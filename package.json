@@ -1,0 +1,35 @@
+{
+  "name": "kernel-kombat-ii",
+  "version": "0.1.0",
+  "description": "Jeu de combat 2D pixel art multijoueur style Street Fighter",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "server": "tsx src/server/index.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/propann/KERNEL-KOMBAT-II.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/propann/KERNEL-KOMBAT-II/issues"
+  },
+  "homepage": "https://github.com/propann/KERNEL-KOMBAT-II#readme",
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "@colyseus/sdk": "^0.18.10",
+    "colyseus": "^0.18.12",
+    "ws": "^8.23.2"
+  }
+}
