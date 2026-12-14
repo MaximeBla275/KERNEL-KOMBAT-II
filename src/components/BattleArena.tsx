@@ -1366,7 +1366,20 @@ export function BattleArena({
           </div>
 
           {/* P1 TERMINAL DIRECTLY BENEATH HEALTH BAR */}
-          <form onSubmit={handleP1Submit} className="bg-[#080c15] border border-slate-700 p-2">
+          <form
+            onSubmit={handleP1Submit}
+            className="bg-[#080c15] border p-2"
+            style={{ borderColor: `${p1Profile.accentColor}99` }}
+          >
+            <div
+              className="flex items-center gap-1.5 mb-1.5 pb-1 border-b"
+              style={{ borderColor: `${p1Profile.accentColor}33` }}
+            >
+              <span className="inline-block w-2 h-2 shrink-0" style={{ backgroundColor: p1Profile.accentColor }} />
+              <span className="font-arcade text-[9px] tracking-wider" style={{ color: p1Profile.accentColor }}>
+                {p1Profile.name} · TERMINAL 1P
+              </span>
+            </div>
             {p1OverheatLeft > 0 && (
               <div className="mb-1.5">
                 <div className="h-1.5 w-full bg-red-950 overflow-hidden">
@@ -1378,6 +1391,9 @@ export function BattleArena({
               </div>
             )}
             <div className="flex items-center gap-2">
+              <span className="font-terminal text-xs font-bold shrink-0" style={{ color: p1Profile.accentColor }}>
+                {p1Profile.name}
+              </span>
               <span
                 className="font-terminal text-xs font-bold shrink-0"
                 style={{ color: SHELL_PACK_META[settings.p1Shell].color }}
@@ -1525,7 +1541,26 @@ export function BattleArena({
           </div>
 
           {/* P2 / CPU / RACK TERMINAL DIRECTLY BENEATH HEALTH BAR */}
-          <form onSubmit={handleP2Submit} className="bg-[#080c15] border border-slate-700 p-2">
+          <form
+            onSubmit={handleP2Submit}
+            className="bg-[#080c15] border p-2"
+            style={{ borderColor: isBonusRack ? '#60a5fa99' : `${p2Profile.accentColor}99` }}
+          >
+            <div
+              className="flex items-center gap-1.5 mb-1.5 pb-1 border-b"
+              style={{ borderColor: isBonusRack ? '#60a5fa33' : `${p2Profile.accentColor}33` }}
+            >
+              <span
+                className="inline-block w-2 h-2 shrink-0"
+                style={{ backgroundColor: isBonusRack ? '#60a5fa' : p2Profile.accentColor }}
+              />
+              <span
+                className="font-arcade text-[9px] tracking-wider"
+                style={{ color: isBonusRack ? '#60a5fa' : p2Profile.accentColor }}
+              >
+                {isBonusRack ? 'WIN-SRV 42U · RACK BONUS' : `${p2Profile.name} · ${mode === 'versus' ? 'TERMINAL 2P' : 'TERMINAL CPU'}`}
+              </span>
+            </div>
             {p2OverheatLeft > 0 && !isBonusRack && (
               <div className="mb-1.5">
                 <div className="h-1.5 w-full bg-red-950 overflow-hidden">
@@ -1537,6 +1572,12 @@ export function BattleArena({
               </div>
             )}
             <div className="flex items-center gap-2">
+              <span
+                className="font-terminal text-xs font-bold shrink-0"
+                style={{ color: isBonusRack ? '#60a5fa' : p2Profile.accentColor }}
+              >
+                {isBonusRack ? 'WIN42U' : p2Profile.name}
+              </span>
               <span
                 className="font-terminal text-xs font-bold shrink-0"
                 style={{ color: isBonusRack ? '#60a5fa' : SHELL_PACK_META[settings.p2Shell].color }}

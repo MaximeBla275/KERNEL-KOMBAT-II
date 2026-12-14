@@ -677,7 +677,7 @@ export function MinimalBattleScreen({
             className="font-terminal text-xs sm:text-sm font-bold shrink-0"
             style={{ color: p1OverheatPct > 0 ? '#f87171' : battle.p1.color || '#4ade80' }}
           >
-            {PROMPT_PREFIX[battle.p1.shell]}
+            {battle.p1.username} {PROMPT_PREFIX[battle.p1.shell]}
           </span>
           {mySide === 'p1' ? (
             <form onSubmit={handleInputSubmit} className="flex-1 min-w-0">
@@ -716,7 +716,7 @@ export function MinimalBattleScreen({
             className="font-terminal text-xs sm:text-sm font-bold shrink-0"
             style={{ color: p2OverheatPct > 0 ? '#f87171' : battle.p2.color || '#38bdf8' }}
           >
-            {PROMPT_PREFIX[battle.p2.shell]}
+            {battle.p2.username} {PROMPT_PREFIX[battle.p2.shell]}
           </span>
           {mySide === 'p2' ? (
             <form onSubmit={handleInputSubmit} className="flex-1 min-w-0">
