@@ -1,9 +1,11 @@
+import { FIGHTER_SHEET_CONFIG } from '../data/fighterSheets';
 import { FighterId } from '../types/game';
 
 /**
  * Chargeur officiel de la trame graphique fournie par l'utilisateur :
  * - Portraits haute fidélité des 12 combattants depuis la grille SELECT YOUR FIGHTER
- * - Frames animées détourées (flood-fill fond bleu-gris) depuis les spritesheets Linus & Tux !
+ * - Frames animées détourées (flood-fill fond bleu-gris) depuis les spritesheets
+ *   de tous les combattants (config générée dans src/data/fighterSheets.ts)
  */
 
 export const ROSTER_SHEET_URL = '/assets/aistudio/Gemini_Generated_Image_xunx7oxunx7oxunx_21840adc.jpeg';
@@ -240,6 +242,15 @@ export function initAttachedSpritesheets() {
   // Load & process Linus and Tux spritesheets
   loadSheetFor('linus', LINUS_SHEET_URL, LINUS_CELLS);
   loadSheetFor('tux', TUX_SHEET_URL, TUX_CELLS);
+
+  // Spritesheets des 10 autres combattants (découpage auto détecté, voir tools/)
+  for (const [fid, cfg] of Object.entries(FIGHTER_SHEET_CONFIG)) {
+    loadSheetFor(
+      fid as FighterId,
+      cfg.url,
+      cfg.cells as Record<SheetAnimKey, [number, number, number, number][]>
+    );
+  }
 }
 
 export function getSpriteSheetFrame(

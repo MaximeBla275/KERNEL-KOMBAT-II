@@ -1,20 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Pause, Play, RotateCcw, Search, Shield, SlidersHorizontal, Sparkles, Terminal, Users } from 'lucide-react';
+import { Pause, Play, RotateCcw, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { getDefaultAssistFor, getFighterById, getStageById } from '../data/fightersAndStages';
 import { DOMAIN_META } from '../data/linuxCommands';
-import {
-  ALL_COMMANDS,
-  getCpuCommandPool,
-  MULTI_OS_FEATURED_COMBOS,
-  OS_BADGE_META,
-  SHELL_PACK_META,
-} from '../data/multiOsCommands';
-import { getOfficialSource, parseCommand, previewCommand } from '../engine/commandParser';
+import { getCpuCommandPool, SHELL_PACK_META } from '../data/multiOsCommands';
+import { parseCommand, previewCommand } from '../engine/commandParser';
 import { CANVAS_H, CANVAS_W, getDomainColor, GROUND_Y, renderBattleScene } from '../engine/pixelArtRenderer';
 import { soundEngine } from '../engine/soundEngine';
 import {
   AssistSpriteVfx,
-  CombatLogItem,
   CommandDomain,
   CommandOS,
   CommandToken,
@@ -145,11 +138,6 @@ export function BattleArena({
 
   // Pause & UI states
   const [paused, setPaused] = useState(false);
-  const [grimoireOpen, setGrimoireOpen] = useState(true);
-  const [grimoireSearch, setGrimoireSearch] = useState('');
-  const [grimoireDomain, setGrimoireDomain] = useState<'all' | CommandDomain>('all');
-  const [grimoireOs, setGrimoireOs] = useState<'all' | CommandOS>('all');
-  const [combatLog, setCombatLog] = useState<CombatLogItem[]>([]);
 
   // HUD snapshot state synced at ~25Hz for crisp dynamic bars without starving 60fps canvas
   const [hud, setHud] = useState(() => ({
@@ -245,10 +233,6 @@ export function BattleArena({
     const t = window.setTimeout(() => p1InputRef.current?.focus(), 120);
     return () => window.clearTimeout(t);
   }, [p2Id, isBonusRack, settings.p1Shell, settings.gameSpeed]);
-
-  const pushLog = useCallback((item: Omit<CombatLogItem, 'id'>) => {
-    setCombatLog((prev) => [{ ...item, id: Date.now() + Math.random() }, ...prev].slice(0, 14));
-  }, []);
 
   const spawnHitParticles = useCallback(
     (x: number, y: number, color: string, count: number, isHeavy: boolean) => {
@@ -357,14 +341,6 @@ export function BattleArena({
           sim.rackBsodTriggered = true;
           soundEngine.bsodCrash();
           spawnFloatingText(350, GROUND_Y - 122, 'BSOD :(', '#60a5fa', 1.2, 'CRITICAL_PROCESS_DIED');
-          pushLog({
-            actor: 'system',
-            command: 'WIN-SRV 42U',
-            moveName: 'BSOD CRASH!',
-            domain: 'network',
-            damage: 0,
-            note: 'Écran bleu critique déclenché !',
-          });
         }
 
         // Rack destroyed!
@@ -489,7 +465,7 @@ export function BattleArena({
         sim.bannerSubtext = `${getFighterById(attacker.fighterId).name} REMPORTE LA MANCHE ${sim.round}!`;
       }
     },
-    [isBonusRack, onMatchEnd, p1Id, p2Id, pushLog, spawnFloatingText, spawnHitParticles]
+    [isBonusRack, onMatchEnd, p1Id, p2Id, spawnFloatingText, spawnHitParticles]
   );
 
   // Trigger a live micro-jab / clash while the player is actively typing tokens!
@@ -565,14 +541,6 @@ export function BattleArena({
         spawnFloatingText(actor.x, GROUND_Y - 88, 'SYNTAX ERR!', '#f87171', 0.9, parsed.primaryCmd);
         if (side === 'p1') setP1Error(parsed.errorReason ?? 'Commande inconnue');
         else setP2Error(parsed.errorReason ?? 'Commande inconnue');
-        pushLog({
-          actor: side,
-          command: rawText,
-          moveName: 'SYNTAX ERROR',
-          domain: 'error',
-          damage: 0,
-          note: parsed.errorReason,
-        });
         return;
       }
 
@@ -678,19 +646,8 @@ export function BattleArena({
         style: projStyle,
       });
 
-      pushLog({
-        actor: side,
-        command: rawText,
-        moveName: parsed.moveName,
-        os: parsed.os,
-        domain: parsed.domain,
-        damage: parsed.damage,
-        heal: parsed.heal,
-        stars: parsed.stars,
-        note: `${parsed.totalTokens} TOK${parsed.crossOsBonus ? ' · TURBO CROSS-OS!' : ''}`,
-      });
     },
-    [isBonusRack, pushLog, spawnFloatingText]
+    [isBonusRack, spawnFloatingText]
   );
 
   // Trigger Tag Striker Assist (just like "ASSIST: LINUS!" in screenshot 3!)
@@ -734,18 +691,8 @@ export function BattleArena({
         style: partner.faction === 'windows' ? 'floppy' : 'hadoken',
       });
 
-      pushLog({
-        actor: side,
-        command: `tag --assist ${partner.id}`,
-        moveName: `ASSIST: ${partner.name}!`,
-        os: partner.defaultShell,
-        domain: partner.affinity,
-        damage: 14,
-        stars: 2,
-        note: 'Frappe Striker Tag Partner',
-      });
     },
-    [isBonusRack, pushLog]
+    [isBonusRack]
   );
 
   // Keyboard shortcut: F1 triggers P1 Tag Assist, Tab toggles P1/P2 in 2P mode
@@ -1197,43 +1144,6 @@ export function BattleArena({
     p2LastValidTokCountRef.current = 0;
     executeCommand('p2', cmd, false, duration);
   };
-
-  const loadIntoP1Terminal = (cmd: string) => {
-    soundEngine.unlock();
-    soundEngine.keyClick();
-    p1UsedGrimoireRef.current = true;
-    p1TypeStartRef.current = null;
-    setP1Input(cmd);
-    p1InputRef.current?.focus();
-    const prev = previewCommand(cmd, p1Id, settings.p1Shell);
-    if (prev?.valid) {
-      triggerLiveTypingClash('p1', prev.domain, prev.os);
-    }
-  };
-
-  // Filtered Official Commands for Grimoire
-  const filteredGrimoire = useMemo(() => {
-    const q = grimoireSearch.trim().toLowerCase();
-    return ALL_COMMANDS.filter((c) => {
-      const allowedOs =
-        settings.p1Shell === 'linux_turbo'
-          ? ['linux', 'cisco']
-          : settings.p1Shell === 'windows_turbo'
-            ? ['windows', 'cisco']
-            : [settings.p1Shell];
-      if (!allowedOs.includes(c.os)) {
-        return false;
-      }
-      if (grimoireOs !== 'all' && c.os !== grimoireOs) return false;
-      if (grimoireDomain !== 'all' && c.domain !== grimoireDomain) return false;
-      if (!q) return true;
-      return (
-        c.cmd.toLowerCase().includes(q) ||
-        c.desc.toLowerCase().includes(q) ||
-        c.example.toLowerCase().includes(q)
-      );
-    }).slice(0, 60);
-  }, [grimoireSearch, grimoireDomain, grimoireOs, settings.p1Shell]);
 
   // Derived HUD metrics
   const p1OverheatLeft = Math.max(0, hud.p1.overheatUntil - hud.nowMs);
@@ -1713,169 +1623,6 @@ export function BattleArena({
             </button>
           </div>
         )}
-      </div>
-
-      {/* BOTTOM SECTION: LIVE COMBAT FEED + OFFICIAL COMMAND GRIMOIRE */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        {/* QUICK COMBOS & LIVE LOG */}
-        <div className="lg:col-span-5 bg-[#0f1526] border border-slate-800 p-3 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
-              <Sparkles className="w-4 h-4" />
-              <span>Combos Rapides ({SHELL_PACK_META[settings.p1Shell].shortLabel})</span>
-            </div>
-            <span className="text-[11px] text-slate-400">Cliquez pour pré-remplir</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            {MULTI_OS_FEATURED_COMBOS[settings.p1Shell].map((cb) => (
-              <button
-                key={cb.cmd}
-                type="button"
-                onClick={() => loadIntoP1Terminal(cb.cmd)}
-                className="text-left p-2 bg-[#090d16] border border-slate-800 hover:border-amber-400/70 transition-colors"
-              >
-                <div className="flex items-center justify-between gap-1 text-[10px] font-terminal">
-                  <span className="font-bold" style={{ color: OS_BADGE_META[cb.os].color }}>
-                    {cb.label}
-                  </span>
-                  <span className="text-amber-300">{'★'.repeat(cb.stars)}</span>
-                </div>
-                <div className="font-terminal text-[11px] text-slate-300 truncate mt-0.5">{cb.cmd}</div>
-              </button>
-            ))}
-          </div>
-
-          <div className="border-t border-slate-800 pt-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 mb-1.5">
-              <Terminal className="w-3.5 h-3.5 text-sky-400" />
-              Journal de combat
-            </div>
-            <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
-              {combatLog.length === 0 ? (
-                <div className="text-xs text-slate-500 font-terminal">
-                  Tapez une commande pour lancer la première attaque…
-                </div>
-              ) : (
-                combatLog.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-2 text-[11px] font-terminal bg-[#090d16] px-2 py-1 border border-slate-800/80"
-                  >
-                    <div className="truncate">
-                      <span className={item.actor === 'p1' ? 'text-amber-300 font-bold' : item.actor === 'p2' ? 'text-sky-300 font-bold' : 'text-purple-300'}>
-                        {item.actor === 'p1' ? '1P' : item.actor === 'p2' ? '2P' : 'SYS'}
-                      </span>{' '}
-                      <span className="text-slate-200">{item.moveName}</span>{' '}
-                      <span className="text-slate-500">({item.command})</span>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      {item.damage > 0 && <span className="text-orange-300 font-bold">-{item.damage}</span>}
-                      {item.note && <span className="text-slate-400 ml-1.5 hidden sm:inline">{item.note}</span>}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* OFFICIAL VERIFIED COMMAND GRIMOIRE (480+ COMMANDS: LINUX / WINDOWS / CISCO) */}
-        <div className="lg:col-span-7 bg-[#0f1526] border border-slate-800 p-3 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <button
-              type="button"
-              onClick={() => setGrimoireOpen((o) => !o)}
-              className="flex items-center gap-2 text-xs font-semibold text-slate-100"
-            >
-              <BookOpen className="w-4 h-4 text-emerald-400" />
-              <span>Grimoire Officiel Vérifié ({ALL_COMMANDS.length} commandes)</span>
-            </button>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(settings.p1Shell === 'linux_turbo' || settings.p1Shell === 'windows_turbo') && (
-                <div className="flex items-center gap-1 mr-1">
-                  {(
-                    settings.p1Shell === 'linux_turbo'
-                      ? (['all', 'linux', 'cisco'] as const)
-                      : (['all', 'windows', 'cisco'] as const)
-                  ).map((os) => (
-                    <button
-                      key={os}
-                      type="button"
-                      onClick={() => setGrimoireOs(os)}
-                      className={`px-2 py-1 text-[10px] font-terminal border ${
-                        grimoireOs === os
-                          ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold'
-                          : 'bg-[#090d16] text-slate-400 border-slate-800'
-                      }`}
-                    >
-                      {os === 'all' ? 'CAMP + CISCO' : os.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {(['all', 'network', 'system', 'text', 'monitoring'] as const).map((dom) => (
-                <button
-                  key={dom}
-                  type="button"
-                  onClick={() => setGrimoireDomain(dom)}
-                  className={`px-2 py-1 text-[10px] font-terminal border ${
-                    grimoireDomain === dom
-                      ? 'bg-slate-700 text-white border-slate-500'
-                      : 'bg-[#090d16] text-slate-400 border-slate-800 hover:text-slate-200'
-                  }`}
-                >
-                  {dom === 'all' ? 'Tous' : DOMAIN_META[dom].shortLabel}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {grimoireOpen && (
-            <>
-              <div className="relative mb-2">
-                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={grimoireSearch}
-                  onChange={(e) => setGrimoireSearch(e.target.value)}
-                  placeholder="Rechercher une commande officielle (ex: iptables, netsh, Get-Process, router ospf, awk...)"
-                  className="w-full bg-[#090d16] border border-slate-800 pl-8 pr-3 py-1.5 text-xs font-terminal text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1">
-                {filteredGrimoire.map((entry) => (
-                  <button
-                    key={`${entry.os}-${entry.cmd}`}
-                    type="button"
-                    onClick={() => loadIntoP1Terminal(entry.example)}
-                    className="text-left p-2 bg-[#090d16] border border-slate-800 hover:border-slate-500 transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-terminal">
-                      <span className="font-bold text-slate-100">
-                        {entry.cmd}{' '}
-                        <span className="text-[10px]" style={{ color: OS_BADGE_META[entry.os].color }}>
-                          [{OS_BADGE_META[entry.os].label}]
-                        </span>
-                      </span>
-                      <span className="text-amber-300 text-[10px]">{'★'.repeat(entry.tier)}</span>
-                    </div>
-                    <div className="text-[11px] text-slate-400 truncate mt-0.5">{entry.desc}</div>
-                    <div className="flex items-center justify-between gap-2 mt-1 text-[10px] font-terminal">
-                      <span className="text-emerald-400/90 truncate">{entry.example}</span>
-                      <span className="text-slate-500 shrink-0 hidden xl:inline">
-                        {getOfficialSource(entry.os, entry.cmd).split('—')[0]}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
       </div>
     </div>
   );
