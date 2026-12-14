@@ -1,0 +1,6 @@
+{
+  "name": "Kernel Kombat II : Sysadmin Edition",
+  "description": "Jeu de combat 16-bit pixel art façon Street Fighter II où chaque commande Linux tapée déclenche des attaques visuelles proportionnelles à sa complexité.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
