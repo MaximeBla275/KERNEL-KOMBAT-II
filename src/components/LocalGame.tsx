@@ -1,0 +1,131 @@
+import React, { useEffect, useState } from 'react';
+import { DEFAULT_SETTINGS, getFighterById, getStageById } from '../data/fightersAndStages';
+import { soundEngine } from '../engine/soundEngine';
+import { FighterId, GameMode, GameSettings, StageId } from '../types/game';
+import { BattleArena, MatchSummaryData } from './BattleArena';
+import { CharacterSelect } from './CharacterSelect';
+import { SettingsModal } from './SettingsModal';
+
+/**
+ * VERSION SOLO (100% local, aucun serveur ni compte requis).
+ *
+ * La simulation BattleArena tourne entièrement côté client ; en mode 'arcade',
+ * le p2 est piloté par l'IA (typing de commandes, voir getCpuCommandPool).
+ *
+ * Seam pour la future version RÉSEAU : même parcours d'écrans
+ * (sélection -> arène -> fin de match), mais l'état du combat ne sera plus
+ * local : il viendra du serveur via WebSocket (NetBattleState / NetBattleAttackEvent,
+ * voir MinimalBattleScreen + server.ts). La sélection perso/stage et le parse
+ * des commandes (commandParser) restent communs aux deux versions.
+ */
+export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
+  const [screen, setScreen] = useState<'select' | 'battle' | 'over'>('select');
+  const [matchId, setMatchId] = useState(0);
+  const [p1Id, setP1Id] = useState<FighterId>('linus');
+  const [p2Id, setP2Id] = useState<FighterId>('ballmer');
+  const [stageId, setStageId] = useState<StageId>('datacenter');
+  const [mode, setMode] = useState<GameMode>('arcade');
+  const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [summary, setSummary] = useState<MatchSummaryData | null>(null);
+
+  useEffect(() => {
+    soundEngine.setMusicTrack('select');
+  }, []);
+
+  const startMatch = () => {
+    soundEngine.menuSelect();
+    setMatchId((n) => n + 1);
+    setScreen('battle');
+  };
+
+  const replay = () => {
+    soundEngine.menuSelect();
+    setMatchId((n) => n + 1);
+    setScreen('battle');
+  };
+
+  const header = (
+    <div className="flex items-center justify-between px-4 py-2 bg-slate-950/80 border-b border-slate-800">
+      <span className="font-['Press_Start_2P'] text-[10px] text-amber-400">KERNEL KOMBAT II — SOLO (local)</span>
+      <button
+        onClick={onSwitchToNet}
+        className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-sky-900/60 border border-sky-500/50 text-sky-300 hover:bg-sky-800/60"
+      >
+        MODE RÉSEAU
+      </button>
+    </div>
+  );
+
+  if (screen === 'battle') {
+    return (
+      <>
+        <BattleArena
+          key={matchId}
+          p1Id={p1Id}
+          p2Id={p2Id}
+          stageId={stageId}
+          mode={mode}
+          settings={settings}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onExitToSelect={() => setScreen('select')}
+          onMatchEnd={(s) => {
+            setSummary(s);
+            setScreen('over');
+          }}
+        />
+        <SettingsModal open={settingsOpen} settings={settings} onChange={setSettings} onClose={() => setSettingsOpen(false)} />
+      </>
+    );
+  }
+
+  if (screen === 'over' && summary) {
+    const winnerName =
+      summary.winner === 'p1' ? getFighterById(summary.p1Id).name : summary.winner === 'p2' ? getFighterById(summary.p2Id).name : 'ÉGALITÉ';
+    return (
+      <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col">
+        {header}
+        <div className="flex-1 flex flex-col items-center justify-center gap-6">
+          <h1 className="font-['Press_Start_2P'] text-xl md:text-3xl text-amber-400">MATCH TERMINÉ</h1>
+          <p className="font-['Press_Start_2P'] text-sm text-emerald-400">Vainqueur : {winnerName}</p>
+          <div className="font-['Press_Start_2P'] text-[10px] text-slate-300 flex flex-col gap-2 text-center leading-relaxed">
+            <span>Rounds — {getFighterById(summary.p1Id).name} {summary.p1Rounds} : {summary.p2Rounds} {getFighterById(summary.p2Id).name}</span>
+            <span>Score : {summary.p1Score}</span>
+            <span>Dégâts : {summary.p1Damage} — Commandes : {summary.p1Commands} — Meilleur coup : {summary.highestHit}</span>
+          </div>
+          <div className="flex gap-4">
+            <button onClick={replay} className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-amber-500/20 border border-amber-400/60 text-amber-300 hover:bg-amber-500/30">
+              REJOUER
+            </button>
+            <button onClick={() => setScreen('select')} className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
+              SÉLECTION
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col">
+      {header}
+      <div className="flex-1 flex flex-col">
+        <CharacterSelect
+          p1Id={p1Id}
+          p2Id={p2Id}
+          stageId={stageId}
+          mode={mode}
+          settings={settings}
+          onSelectP1={setP1Id}
+          onSelectP2={setP2Id}
+          onSelectStage={setStageId}
+          onSelectMode={setMode}
+          onUpdateSettings={setSettings}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onStartMatch={startMatch}
+        />
+      </div>
+      <SettingsModal open={settingsOpen} settings={settings} onChange={setSettings} onClose={() => setSettingsOpen(false)} />
+    </div>
+  );
+}
