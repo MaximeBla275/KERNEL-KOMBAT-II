@@ -288,7 +288,7 @@ Format de chaque tâche :
 
 ## Bloc J — Contenu du jeu
 
-### [ ] J1 · Fichier de textes unique
+### [x] J1 · Fichier de textes unique (commit c38f010)
 - **Dépend de** : A3
 - **À faire** : `src/shared/content/fr.json` avec toutes les clés de `TEXTES.md` ; fonction `t(clé, variables)` ;
   remplacer les textes en dur existants au fil des tâches.
