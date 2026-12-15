@@ -25,7 +25,7 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   (ou ne commiter aucune planche de vérif et l'ajouter au `.gitignore`).
 - [ ] 🟡 **`dist/` traîne en local** avec d'anciens assets. Il est bien ignoré par git, mais
   `npm run clean` avant de tester un build évite de confondre.
-- [ ] 🟡 **README.md = modèle AI Studio** (bannière Google, lien ai.studio, `GEMINI_API_KEY`).
+- [x] 🟡 **README.md = modèle AI Studio** (bannière Google, lien ai.studio, `GEMINI_API_KEY`).
   👉 Réécrire : présentation du jeu, `npm install`, `npm run dev`, lien vers `docs/`.
 - [ ] 🟡 **`@google/genai` est installé mais jamais utilisé** (aucun import dans `src/` ni `server.ts`),
   `metadata.json` annonce une capacité Gemini, `.env.example` demande `GEMINI_API_KEY`.
@@ -89,6 +89,17 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   les atlas n'en ont que 7. `advance`, `charge`, `whiff` et les 3 attaques par domaine retombent
   sur `idle`/`attack`. Le domaine `monitoring` n'a pas de pose du tout.
 - [ ] 🟠 **Pas d'intro** : le jeu s'ouvre directement sur le choix SOLO / RÉSEAU. 👉 séquence d'intro complète (`SPRITES.md` § 2).
+- [ ] 🟠 **Accents mal affichés dans les titres** : la police Press Start 2P n'a pas les lettres
+  accentuées (« MODE RéSEAU », « ARèNE » sur l'écran de sélection). 👉 titres en capitales sans
+  accent dans cette police, ou police de repli pour les accents.
+- [ ] 🟠 **Aperçu du perso sur l'écran de sélection** : dessiné en blocs par le code (ancien rendu),
+  pas avec les sprites. 👉 utiliser le sprite `idle` (ou le grand portrait de sélection).
+- [ ] 🟠 **Combattants trop petits dans l'arène** (~70 px sur un écran de 900) : à revoir avec le
+  passage aux cases de 128 px (`SPRITES.md` § 1).
+- [ ] 🟡 **Décors avec du texte incrusté** (« SUDO FIST », « ROUND 1 » sur les bords) : refaire
+  les fonds propres, sans interface dessinée dedans.
+- [ ] 🟡 **Restes dans les sprites** : petit « 02 » à côté de Tux, texte de chargement à côté
+  d'Explorer (étiquettes des planches d'origine mal effacées).
 - [ ] 🟡 Le chargeur de sprites `initAttachedSpritesheets()` est appelé à chaque image dessinée
   (protégé par un drapeau, donc sans effet, mais à déplacer au démarrage).
 - [ ] 🟡 `FighterProfile` déclare un `assistId` et des sprites d'assist, sans visuel dédié.

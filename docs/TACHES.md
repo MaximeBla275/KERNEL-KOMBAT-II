@@ -28,7 +28,7 @@ Format de chaque tâche :
 - **Dépend de** : A1
 - **À faire** : retirer `@google/genai`, `GEMINI_API_KEY` (`.env.example`, `COOLIFY.md`),
   la capacité Gemini de `metadata.json`, le plugin `copy-unbundled-src-assets` de `vite.config.ts` ;
-  réécrire `README.md` (présentation, lancement, lien `docs/`) ; ajouter `.gitattributes` (`* text=auto eol=lf`).
+  ~~réécrire `README.md`~~ (fait le 15/12) ; ajouter `.gitattributes` (`* text=auto eol=lf`).
 - **Fini quand** : `grep -ri gemini` ne trouve plus rien hors `docs/` ; build OK.
 
 ### [ ] A3 · Outillage : Vitest + scripts
