@@ -45,7 +45,7 @@ export interface BattleState {
 }
 
 export type BattleEvent =
-  | { k: 'jab'; side: Side; dmg: number; tokens: number }
+  | { k: 'jab'; side: Side; dmg: number; tokens: number; domain: CommandDomain; os: CommandOS }
   | {
       k: 'hit';
       side: Side;
@@ -149,7 +149,7 @@ export function applyTyping(state: BattleState, side: Side, text: string, now: n
     if (actor.overheatUntil <= now) {
       const chip = actor.fighterId === 'ballmer' ? BATTLE.JAB_DMG_BALLMER : BATTLE.JAB_DMG;
       defender.hp = Math.max(BATTLE.JAB_MIN_HP, defender.hp - chip);
-      events.push({ k: 'jab', side, dmg: chip, tokens: prev.totalTokens });
+      events.push({ k: 'jab', side, dmg: chip, tokens: prev.totalTokens, domain: prev.domain, os: prev.os });
     }
   }
 

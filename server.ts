@@ -5,8 +5,16 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { WebSocket, WebSocketServer } from 'ws';
-import { getCpuCommandPool } from './src/shared/combat/commands/multiOsCommands.ts';
-import { parseCommand, previewCommand } from './src/shared/combat/commandParser.ts';
+import { createCpu } from './src/shared/combat/cpu.ts';
+import {
+  applyExecute,
+  applyTyping,
+  createBattle,
+  tick,
+  type BattleEvent,
+  type BattleState,
+  type RulesResult,
+} from './src/shared/combat/rules.ts';
 import { CommandOS, FighterId, ShellPack, StageId } from './src/types/game.ts';
 import {
   CHAT_COLORS,
@@ -207,13 +215,12 @@ let countdownSec: number | null = null;
 let countdownInterval: NodeJS.Timeout | null = null;
 
 interface ServerBattleRuntime {
-  state: NetBattleState;
-  p1LastCmds: string[];
-  p2LastCmds: string[];
-  p1LastOs: CommandOS | null;
-  p2LastOs: CommandOS | null;
-  p1LastTokCount: number;
-  p2LastTokCount: number;
+  matchId: string;
+  stageId: StageId;
+  /** Moteur de règles pur (src/shared/combat/rules.ts) : le serveur fait autorité via lui. */
+  rules: BattleState;
+  p1UserId: string;
+  p2UserId: string;
   p1FirstTypeAt: number | null;
   p2FirstTypeAt: number | null;
   timerInterval: NodeJS.Timeout | null;
@@ -221,7 +228,7 @@ interface ServerBattleRuntime {
   botTargetCmd: string;
   botTypedLen: number;
   botWaitUntil: number;
-  roundEndTimeout: NodeJS.Timeout | null;
+  endTimeout: NodeJS.Timeout | null;
 }
 
 let activeBattleRuntime: ServerBattleRuntime | null = null;
@@ -245,15 +252,12 @@ function getSpectatorCount(): number {
 }
 
 function getLobbySnapshot(): LobbySnapshot {
-  if (activeBattleRuntime) {
-    activeBattleRuntime.state.spectatorCount = getSpectatorCount();
-  }
   return {
     players: Array.from(lobbyPlayers.values()),
     chat: chatHistory.slice(-45),
     seats: { ...seats },
     countdownSec,
-    activeBattle: activeBattleRuntime ? activeBattleRuntime.state : null,
+    activeBattle: activeBattleRuntime ? toNetState(activeBattleRuntime) : null,
   };
 }
 
@@ -283,7 +287,7 @@ function cleanupBattle(announce?: string) {
   if (!activeBattleRuntime) return;
   if (activeBattleRuntime.timerInterval) clearInterval(activeBattleRuntime.timerInterval);
   if (activeBattleRuntime.botInterval) clearInterval(activeBattleRuntime.botInterval);
-  if (activeBattleRuntime.roundEndTimeout) clearTimeout(activeBattleRuntime.roundEndTimeout);
+  if (activeBattleRuntime.endTimeout) clearTimeout(activeBattleRuntime.endTimeout);
 
   // Remove bot from lobby if present
   if (lobbyPlayers.has('bot-cpu')) {
@@ -313,24 +317,135 @@ function cleanupBattle(announce?: string) {
   broadcast('lobby:snapshot', getLobbySnapshot());
 }
 
-function makeBattleFighter(player: LobbyPlayer, baseHp = 140): NetBattleFighter {
+/* ---- Conversion état interne (rules) -> état réseau (v1, inchangé côté client) ---- */
+
+function toNetFighter(runtime: ServerBattleRuntime, side: 'p1' | 'p2'): NetBattleFighter {
+  const userId = side === 'p1' ? runtime.p1UserId : runtime.p2UserId;
+  const player = lobbyPlayers.get(userId);
+  const f = runtime.rules[side];
   return {
-    userId: player.id,
-    username: player.username,
-    avatarId: player.avatarId,
-    color: player.color,
-    shell: player.preferredShell,
-    hp: baseHp,
-    maxHp: baseHp,
-    superMeter: 0,
-    chainCount: 0,
-    overheatUntil: 0,
-    overheatDuration: 2800,
-    shieldCharges: 0,
-    roundsWon: 0,
-    livePrompt: '',
-    isBot: player.isBot,
+    userId,
+    username: player?.username ?? '?',
+    avatarId: f.fighterId,
+    color: player?.color ?? '#ffffff',
+    shell: f.shell,
+    hp: f.hp,
+    maxHp: f.maxHp,
+    superMeter: f.super,
+    chainCount: f.chain,
+    overheatUntil: f.overheatUntil,
+    overheatDuration: f.fighterId === 'arch' ? 2100 : 2800,
+    shieldCharges: f.shield,
+    roundsWon: f.rounds,
+    livePrompt: f.prompt,
+    isBot: player?.isBot,
   };
+}
+
+function toNetState(runtime: ServerBattleRuntime): NetBattleState {
+  const st = runtime.rules;
+  return {
+    matchId: runtime.matchId,
+    stageId: runtime.stageId,
+    round: st.round,
+    timerSec: st.timerSec,
+    phase: st.phase,
+    bannerText: st.banner,
+    winnerSide: st.winnerSide,
+    p1: toNetFighter(runtime, 'p1'),
+    p2: toNetFighter(runtime, 'p2'),
+    spectatorCount: getSpectatorCount(),
+  };
+}
+
+function sideOfUser(runtime: ServerBattleRuntime, userId: string): 'p1' | 'p2' | null {
+  if (runtime.p1UserId === userId) return 'p1';
+  if (runtime.p2UserId === userId) return 'p2';
+  return null;
+}
+
+function broadcastBattleEvent(runtime: ServerBattleRuntime, ev: BattleEvent) {
+  if (ev.k === 'jab') {
+    const base = { matchId: runtime.matchId, attacker: ev.side === 'p1' ? ('p1' as const) : ('p2' as const) };
+    broadcast('battle:attack', {
+      ...base,
+      isLiveJab: true,
+      valid: true,
+      command: runtime.rules[ev.side].prompt,
+      moveName: 'LIVE TOKEN',
+      domain: ev.domain,
+      os: ev.os,
+      stars: 1 as const,
+      damage: ev.dmg,
+      heal: 0,
+      grantsShield: false,
+      isSuperCombo: false,
+      totalTokens: ev.tokens,
+    } satisfies NetBattleAttackEvent);
+  } else if (ev.k === 'hit') {
+    const base = { matchId: runtime.matchId, attacker: ev.side === 'p1' ? ('p1' as const) : ('p2' as const) };
+    broadcast('battle:attack', {
+      ...base,
+      isLiveJab: false,
+      valid: true,
+      command: ev.cmd,
+      moveName: ev.move,
+      domain: ev.domain,
+      os: ev.os,
+      stars: ev.stars,
+      damage: ev.dmg,
+      heal: ev.heal,
+      grantsShield: ev.shield,
+      isSuperCombo: ev.superCombo,
+      totalTokens: ev.tokens,
+    } satisfies NetBattleAttackEvent);
+  } else if (ev.k === 'syntax') {
+    const base = { matchId: runtime.matchId, attacker: ev.side === 'p1' ? ('p1' as const) : ('p2' as const) };
+    broadcast('battle:attack', {
+      ...base,
+      isLiveJab: false,
+      valid: false,
+      command: ev.cmd,
+      moveName: 'SYNTAX ERR',
+      domain: 'text' as const,
+      os: 'linux' as const,
+      stars: 1 as const,
+      damage: 0,
+      heal: 0,
+      grantsShield: false,
+      isSuperCombo: false,
+      totalTokens: 0,
+      errorReason: ev.reason,
+    } satisfies NetBattleAttackEvent);
+  }
+}
+
+function onMatchOver(runtime: ServerBattleRuntime, winner: 'p1' | 'p2' | 'draw') {
+  if (runtime.endTimeout) return;
+  let msg = '🤝 Match nul !';
+  if (winner !== 'draw') {
+    const wId = winner === 'p1' ? runtime.p1UserId : runtime.p2UserId;
+    const lId = winner === 'p1' ? runtime.p2UserId : runtime.p1UserId;
+    const wUser = usersCache.find((u) => u.id === wId);
+    const lUser = usersCache.find((u) => u.id === lId);
+    if (wUser) wUser.wins += 1;
+    if (lUser) lUser.losses += 1;
+    statsDirty = true;
+    const wName = lobbyPlayers.get(wId)?.username ?? '?';
+    const lName = lobbyPlayers.get(lId)?.username ?? '?';
+    msg = `🏆 ${wName} a remporté le combat contre ${lName} !`;
+  }
+  runtime.endTimeout = setTimeout(() => {
+    if (activeBattleRuntime === runtime) cleanupBattle(msg);
+  }, 3200);
+}
+
+function handleRulesResult(runtime: ServerBattleRuntime, res: RulesResult) {
+  for (const ev of res.events) {
+    broadcastBattleEvent(runtime, ev);
+    if (ev.k === 'match') onMatchOver(runtime, ev.winner);
+  }
+  broadcast('battle:state', toNetState(runtime));
 }
 
 function startBattleNow(p1: LobbyPlayer, p2: LobbyPlayer) {
@@ -338,344 +453,106 @@ function startBattleNow(p1: LobbyPlayer, p2: LobbyPlayer) {
   if (activeBattleRuntime) cleanupBattle();
 
   const stageId = VALID_STAGES[Math.floor(Math.random() * VALID_STAGES.length)];
-  const state: NetBattleState = {
-    matchId: `match-${Date.now()}`,
-    stageId,
-    round: 1,
-    timerSec: 99,
-    phase: 'FIGHT',
-    bannerText: 'ROUND 1 — FIGHT!',
-    p1: makeBattleFighter(p1),
-    p2: makeBattleFighter(p2),
-    spectatorCount: getSpectatorCount(),
-  };
+  const now = Date.now();
+  const rules = createBattle(
+    { fighterId: p1.avatarId, shell: p1.preferredShell },
+    { fighterId: p2.avatarId, shell: p2.preferredShell },
+    { now }
+  );
 
   const runtime: ServerBattleRuntime = {
-    state,
-    p1LastCmds: [],
-    p2LastCmds: [],
-    p1LastOs: null,
-    p2LastOs: null,
-    p1LastTokCount: 0,
-    p2LastTokCount: 0,
+    matchId: `match-${now}`,
+    stageId,
+    rules,
+    p1UserId: p1.id,
+    p2UserId: p2.id,
     p1FirstTypeAt: null,
     p2FirstTypeAt: null,
     timerInterval: null,
     botInterval: null,
     botTargetCmd: '',
     botTypedLen: 0,
-    botWaitUntil: Date.now() + 1400,
-    roundEndTimeout: null,
+    botWaitUntil: now + 1400,
+    endTimeout: null,
   };
   activeBattleRuntime = runtime;
 
   pushSystemChat(`⚔️ COMBAT LANCÉ : ${p1.username} VS ${p2.username} ! Cliquez sur la table pour regarder !`);
-  broadcast('battle:start', state);
+  broadcast('battle:start', toNetState(runtime));
   broadcast('lobby:snapshot', getLobbySnapshot());
 
   // Clear intro banner after 1.5s
   setTimeout(() => {
-    if (activeBattleRuntime === runtime && runtime.state.phase === 'FIGHT') {
-      runtime.state.bannerText = null;
-      broadcast('battle:state', runtime.state);
+    if (activeBattleRuntime === runtime && runtime.rules.phase === 'FIGHT') {
+      runtime.rules.banner = null;
+      broadcast('battle:state', toNetState(runtime));
     }
   }, 1500);
 
-  // Server-authoritative 1s round timer
+  // Chrono + transitions de rounds : tick() du moteur pur, 1 fois par seconde.
   runtime.timerInterval = setInterval(() => {
     if (activeBattleRuntime !== runtime) return;
-    if (runtime.state.phase !== 'FIGHT') return;
-    runtime.state.timerSec = Math.max(0, runtime.state.timerSec - 1);
-    if (runtime.state.timerSec <= 0) {
-      const stt = runtime.state;
-      const winner: 'p1' | 'p2' | 'draw' =
-        stt.p1.hp === stt.p2.hp ? 'draw' : stt.p1.hp > stt.p2.hp ? 'p1' : 'p2';
-      handleRoundWin(runtime, winner, 'TIME OVER!');
-    } else {
-      broadcast('battle:state', runtime.state);
-    }
+    handleRulesResult(runtime, tick(runtime.rules, Date.now()));
   }, 1000);
 
-  // If P2 is Bot AI, run live typing bot loop on server
+  // Bot IA (niveau sysadmin) : tape caractère par caractère via le moteur partagé.
   if (p2.isBot) {
+    const brain = createCpu('sysadmin', rules.p2.shell);
     runtime.botInterval = setInterval(() => {
       if (activeBattleRuntime !== runtime) return;
-      if (runtime.state.phase !== 'FIGHT') return;
-      const now = Date.now();
-      if (runtime.state.p2.overheatUntil > now) return;
+      if (runtime.rules.phase !== 'FIGHT') return;
+      const nowB = Date.now();
+      if (runtime.rules.p2.overheatUntil > nowB) return;
       if (!runtime.botTargetCmd) {
-        if (now < runtime.botWaitUntil) return;
-        const pool = getCpuCommandPool(runtime.state.p2.shell, 'sysadmin');
-        runtime.botTargetCmd = pool[Math.floor(Math.random() * pool.length)];
+        if (nowB < runtime.botWaitUntil) return;
+        runtime.botTargetCmd = brain.pickCommand(Math.random);
         runtime.botTypedLen = 0;
       } else {
         runtime.botTypedLen += 1;
-        const slice = runtime.botTargetCmd.slice(0, runtime.botTypedLen);
-        handleBattleTyping(runtime, 'p2', slice);
+        handleBattleTyping(runtime, 'p2', runtime.botTargetCmd.slice(0, runtime.botTypedLen));
         if (runtime.botTypedLen >= runtime.botTargetCmd.length) {
           const full = runtime.botTargetCmd;
           runtime.botTargetCmd = '';
           runtime.botTypedLen = 0;
           handleBattleExecute(runtime, 'p2', full);
-          runtime.botWaitUntil = now + 1700;
+          runtime.botWaitUntil = Date.now() + brain.nextPauseMs(Math.random);
         }
       }
     }, 140);
   }
 }
 
-function handleRoundWin(runtime: ServerBattleRuntime, winnerSide: 'p1' | 'p2' | 'draw', banner: string) {
-  const st = runtime.state;
-  if (st.phase !== 'FIGHT') return;
-
-  if (winnerSide !== 'draw') {
-    const winner = winnerSide === 'p1' ? st.p1 : st.p2;
-    winner.roundsWon += 1;
-    st.bannerText = `${banner} ${winner.username.toUpperCase()}`;
-  } else {
-    st.bannerText = `${banner} ÉGALITÉ !`;
-  }
-  st.phase = 'ROUND_END';
-  broadcast('battle:state', st);
-
-  runtime.roundEndTimeout = setTimeout(() => {
-    if (activeBattleRuntime !== runtime) return;
-    const p1Won = st.p1.roundsWon >= 2;
-    const p2Won = st.p2.roundsWon >= 2;
-    // 3 rounds joués sans 2 victoires pour un côté -> match nul (winnerSide: 'draw').
-    const maxRoundsReached = st.round >= 3;
-    if (p1Won || p2Won || maxRoundsReached) {
-      st.phase = 'MATCH_OVER';
-      st.winnerSide = p1Won ? 'p1' : p2Won ? 'p2' : 'draw';
-      const wF = st.winnerSide === 'p1' ? st.p1 : st.winnerSide === 'p2' ? st.p2 : null;
-      st.bannerText = wF ? `VICTOIRE : ${wF.username.toUpperCase()} !` : 'MATCH NUL !';
-      broadcast('battle:state', st);
-
-      // Stats en mémoire uniquement ; écrites sur disque en fin de match (cleanupBattle).
-      if (st.winnerSide !== 'draw') {
-        const winner = st.winnerSide === 'p1' ? st.p1 : st.p2;
-        const loser = st.winnerSide === 'p1' ? st.p2 : st.p1;
-        const wUser = usersCache.find((u) => u.id === winner.userId);
-        const lUser = usersCache.find((u) => u.id === loser.userId);
-        if (wUser) wUser.wins += 1;
-        if (lUser) lUser.losses += 1;
-        statsDirty = true;
-      }
-
-      setTimeout(() => {
-        if (activeBattleRuntime === runtime) {
-          const msg =
-            st.winnerSide === 'draw'
-              ? '🤝 Match nul !'
-              : `🏆 ${wF!.username} a remporté le combat contre ${(st.winnerSide === 'p1' ? st.p2 : st.p1).username} !`;
-          cleanupBattle(msg);
-        }
-      }, 3200);
-    } else {
-      // Next round!
-      st.round += 1;
-      st.timerSec = 99;
-      st.p1.hp = st.p1.maxHp;
-      st.p2.hp = st.p2.maxHp;
-      st.p1.chainCount = 0;
-      st.p2.chainCount = 0;
-      st.p1.overheatUntil = 0;
-      st.p2.overheatUntil = 0;
-      st.p1.livePrompt = '';
-      st.p2.livePrompt = '';
-      st.phase = 'FIGHT';
-      st.bannerText = `ROUND ${st.round} — FIGHT!`;
-      broadcast('battle:state', st);
-      setTimeout(() => {
-        if (activeBattleRuntime === runtime && runtime.state.phase === 'FIGHT') {
-          runtime.state.bannerText = null;
-          broadcast('battle:state', runtime.state);
-        }
-      }, 1300);
-    }
-  }, 2200);
-}
-
 function handleBattleTyping(runtime: ServerBattleRuntime, side: 'p1' | 'p2', rawText: string) {
-  const st = runtime.state;
-  if (st.phase !== 'FIGHT') return;
-  const actor = side === 'p1' ? st.p1 : st.p2;
-  const defender = side === 'p1' ? st.p2 : st.p1;
+  const now = Date.now();
   const clean = sanitizeText(rawText, 120);
-  actor.livePrompt = clean;
-
   // Durée de frappe mesurée par le serveur : heure du 1er battle:typing non vide.
   if (clean.length > 0) {
-    if (side === 'p1' && runtime.p1FirstTypeAt === null) runtime.p1FirstTypeAt = Date.now();
-    if (side === 'p2' && runtime.p2FirstTypeAt === null) runtime.p2FirstTypeAt = Date.now();
+    if (side === 'p1' && runtime.p1FirstTypeAt === null) runtime.p1FirstTypeAt = now;
+    if (side === 'p2' && runtime.p2FirstTypeAt === null) runtime.p2FirstTypeAt = now;
   }
-
-  // Dynamic live token clash WHILE typing!
-  const prev = previewCommand(clean, actor.avatarId, actor.shell);
-  const validToks = prev?.valid ? prev.tokens.filter((t) => t.points > 0).length : 0;
-  const prevCount = side === 'p1' ? runtime.p1LastTokCount : runtime.p2LastTokCount;
-
-  if (clean.length === 0) {
-    if (side === 'p1') runtime.p1LastTokCount = 0;
-    else runtime.p2LastTokCount = 0;
-  } else if (prev?.valid && validToks > prevCount && (clean.endsWith(' ') || clean.endsWith('|') || validToks === 1)) {
-    if (side === 'p1') runtime.p1LastTokCount = validToks;
-    else runtime.p2LastTokCount = validToks;
-
-    if (actor.overheatUntil <= Date.now()) {
-      const chip = actor.avatarId === 'ballmer' ? 3 : 2;
-      defender.hp = Math.max(1, defender.hp - chip); // Live chip never steals K.O., Enter finishes!
-      const ev: NetBattleAttackEvent = {
-        matchId: st.matchId,
-        attacker: side,
-        isLiveJab: true,
-        valid: true,
-        command: clean,
-        moveName: 'LIVE TOKEN',
-        domain: prev.domain,
-        os: prev.os,
-        stars: 1,
-        damage: chip,
-        heal: 0,
-        grantsShield: false,
-        isSuperCombo: false,
-        totalTokens: prev.totalTokens,
-      };
-      broadcast('battle:attack', ev);
-    }
-  }
-
-  broadcast('battle:state', st);
+  handleRulesResult(runtime, applyTyping(runtime.rules, side, rawText, now));
 }
 
-function handleBattleExecute(
-  runtime: ServerBattleRuntime,
-  side: 'p1' | 'p2',
-  rawText: string
-) {
-  const st = runtime.state;
-  if (st.phase !== 'FIGHT') return;
+function handleBattleExecute(runtime: ServerBattleRuntime, side: 'p1' | 'p2', rawText: string) {
   const now = Date.now();
-  const actor = side === 'p1' ? st.p1 : st.p2;
-  const defender = side === 'p1' ? st.p2 : st.p1;
-  const clean = sanitizeText(rawText, 160);
-  actor.livePrompt = '';
-  if (side === 'p1') runtime.p1LastTokCount = 0;
-  else runtime.p2LastTokCount = 0;
-
-  // Le serveur mesure lui-même la durée de frappe (anti-triche : on ignore le client).
   const firstTypeAt = side === 'p1' ? runtime.p1FirstTypeAt : runtime.p2FirstTypeAt;
   const typingDurationMs = firstTypeAt !== null ? now - firstTypeAt : undefined;
   if (side === 'p1') runtime.p1FirstTypeAt = null;
   else runtime.p2FirstTypeAt = null;
 
-  if (actor.overheatUntil > now || !clean) {
-    broadcast('battle:state', st);
-    return;
+  const res = applyExecute(runtime.rules, side, rawText, now, typingDurationMs);
+
+  // Stat commandsRun sur les coups valides (en memoire, persistee en fin de match).
+  if (res.events.some((e) => e.k === 'hit')) {
+    const userId = side === 'p1' ? runtime.p1UserId : runtime.p2UserId;
+    const u = usersCache.find((x) => x.id === userId);
+    if (u) {
+      u.commandsRun += 1;
+      statsDirty = true;
+    }
   }
 
-  const recent = side === 'p1' ? runtime.p1LastCmds : runtime.p2LastCmds;
-  const lastOs = side === 'p1' ? runtime.p1LastOs : runtime.p2LastOs;
-
-  const parsed = parseCommand(clean, {
-    fighterId: actor.avatarId,
-    shellPack: actor.shell,
-    typingDurationMs,
-    recentCommands: recent,
-    lastCommandOs: lastOs,
-    superFull: actor.superMeter >= 100,
-  });
-
-  if (!parsed.valid) {
-    const errEv: NetBattleAttackEvent = {
-      matchId: st.matchId,
-      attacker: side,
-      isLiveJab: false,
-      valid: false,
-      command: clean,
-      moveName: 'SYNTAX ERR',
-      domain: 'text',
-      os: parsed.os,
-      stars: 1,
-      damage: 0,
-      heal: 0,
-      grantsShield: false,
-      isSuperCombo: false,
-      totalTokens: 0,
-      errorReason: parsed.errorReason,
-    };
-    broadcast('battle:attack', errEv);
-    broadcast('battle:state', st);
-    return;
-  }
-
-  // Stat commandsRun incrémentée en mémoire ; persistée en fin de match (cleanupBattle).
-  const dbUser = usersCache.find((u) => u.id === actor.userId);
-  if (dbUser) {
-    dbUser.commandsRun += 1;
-    statsDirty = true;
-  }
-
-  if (side === 'p1') {
-    runtime.p1LastCmds = [...runtime.p1LastCmds.slice(-4), clean.toLowerCase()];
-    runtime.p1LastOs = parsed.os;
-  } else {
-    runtime.p2LastCmds = [...runtime.p2LastCmds.slice(-4), clean.toLowerCase()];
-    runtime.p2LastOs = parsed.os;
-  }
-
-  if (actor.superMeter >= 100 && parsed.stars >= 3) {
-    actor.superMeter = 0;
-  } else {
-    actor.superMeter = Math.min(100, actor.superMeter + 14 + parsed.stars * 5);
-  }
-
-  // Strict 2-command chain overheat rule
-  actor.chainCount += 1;
-  if (actor.chainCount >= 2) {
-    const cool = actor.avatarId === 'arch' ? 2100 : 2700;
-    actor.overheatDuration = cool;
-    actor.overheatUntil = now + cool;
-  }
-
-  if (parsed.grantsShield) {
-    actor.shieldCharges = Math.min(3, actor.shieldCharges + 2);
-    actor.hp = Math.min(actor.maxHp, actor.hp + parsed.heal);
-  }
-
-  let dmg = parsed.damage;
-  if (defender.shieldCharges > 0) {
-    dmg = Math.max(1, Math.round(dmg * 0.7));
-    defender.shieldCharges -= 1;
-  }
-  defender.hp = Math.max(0, defender.hp - dmg);
-  // Counter-hit resets defender's chain & overheat!
-  defender.chainCount = 0;
-  defender.overheatUntil = 0;
-
-  const ev: NetBattleAttackEvent = {
-    matchId: st.matchId,
-    attacker: side,
-    isLiveJab: false,
-    valid: true,
-    command: clean,
-    moveName: parsed.moveName,
-    domain: parsed.domain,
-    os: parsed.os,
-    stars: parsed.stars,
-    damage: dmg,
-    heal: parsed.heal,
-    grantsShield: parsed.grantsShield,
-    isSuperCombo: parsed.isSuperCombo,
-    totalTokens: parsed.totalTokens,
-  };
-  broadcast('battle:attack', ev);
-
-  if (defender.hp <= 0) {
-    handleRoundWin(runtime, side, 'K.O.!');
-  } else {
-    broadcast('battle:state', st);
-  }
+  handleRulesResult(runtime, res);
 }
 
 function checkSeatsAndTriggerCountdown() {
@@ -1087,20 +964,14 @@ async function startServer() {
         case 'lobby:spectate': {
           client.watchingBattle = Boolean(msg.data?.watching);
           if (activeBattleRuntime) {
-            activeBattleRuntime.state.spectatorCount = getSpectatorCount();
-            broadcast('battle:state', activeBattleRuntime.state);
+            broadcast('battle:state', toNetState(activeBattleRuntime));
           }
           break;
         }
 
         case 'battle:typing': {
           if (!activeBattleRuntime) return;
-          const side =
-            activeBattleRuntime.state.p1.userId === player.id
-              ? 'p1'
-              : activeBattleRuntime.state.p2.userId === player.id
-                ? 'p2'
-                : null;
+          const side = sideOfUser(activeBattleRuntime, player.id);
           if (!side) return;
           handleBattleTyping(activeBattleRuntime, side, String(msg.data?.text ?? ''));
           break;
@@ -1108,32 +979,20 @@ async function startServer() {
 
         case 'battle:execute': {
           if (!activeBattleRuntime) return;
-          const side =
-            activeBattleRuntime.state.p1.userId === player.id
-              ? 'p1'
-              : activeBattleRuntime.state.p2.userId === player.id
-                ? 'p2'
-                : null;
+          const side = sideOfUser(activeBattleRuntime, player.id);
           if (!side) return;
-          handleBattleExecute(
-            activeBattleRuntime,
-            side,
-            String(msg.data?.text ?? '')
-          );
+          handleBattleExecute(activeBattleRuntime, side, String(msg.data?.text ?? ''));
           break;
         }
 
         case 'battle:leave': {
           if (!activeBattleRuntime) return;
-          const isFighter =
-            activeBattleRuntime.state.p1.userId === player.id ||
-            activeBattleRuntime.state.p2.userId === player.id;
-          if (isFighter) {
+          const side = sideOfUser(activeBattleRuntime, player.id);
+          if (side) {
             cleanupBattle(`${player.username} a quitté le combat.`);
           } else {
             client.watchingBattle = false;
-            activeBattleRuntime.state.spectatorCount = getSpectatorCount();
-            broadcast('battle:state', activeBattleRuntime.state);
+            broadcast('battle:state', toNetState(activeBattleRuntime));
           }
           break;
         }
@@ -1155,8 +1014,7 @@ async function startServer() {
 
         if (
           activeBattleRuntime &&
-          (activeBattleRuntime.state.p1.userId === player.id ||
-            activeBattleRuntime.state.p2.userId === player.id)
+          sideOfUser(activeBattleRuntime, player.id) !== null
         ) {
           cleanupBattle(`${player.username} s'est déconnecté en plein combat.`);
         } else {
