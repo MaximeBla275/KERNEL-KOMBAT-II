@@ -80,6 +80,7 @@ export const FIGHTER_MANIFEST_SHEET: Partial<Record<FighterId, string>> = {
   debian: 'debian_atlas',
   ballmer: 'ballmer_atlas',
   bsod: 'bsod_atlas',
+  explorer: 'explorer_atlas',
 };
 
 const manifestSheets = new Map<FighterId, { manifest: SpriteManifest; image: HTMLImageElement }>();

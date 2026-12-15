@@ -25,6 +25,7 @@ const AVATAR_SHEETS: Record<string, string> = {
   debian: 'debian_world',
   ballmer: 'ballmer_world',
   bsod: 'bsod_world',
+  explorer: 'explorer_world',
 };
 
 const WALK = 90;
