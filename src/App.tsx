@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
 import { SCREEN_IMAGES } from './data/screens';
-import { CharacterSheetModal } from './components/CharacterSheetModal';
 import { LocalGame } from './components/LocalGame';
-import { MinimalBattleScreen } from './components/MinimalBattleScreen';
-import { RpgLobby } from './components/RpgLobby';
+import { WorldView } from './components/world/WorldView';
 import { soundEngine } from './engine/soundEngine';
 import {
   ChatMessage,
@@ -298,62 +296,9 @@ export default function App() {
     return <AuthScreen onAuthenticated={handleAuthenticated} />;
   }
 
-  const isFighterInBattle = Boolean(
-    activeBattle && (activeBattle.p1.userId === user.id || activeBattle.p2.userId === user.id)
-  );
+  // Mode réseau = monde v2 (E2/E3-lite, D4 côté serveur). Le lobby v1 reste pour D5.
+  return <WorldView token={token} user={user} onLogout={handleLogout} />;
 
-  if (activeBattle && (isFighterInBattle || isSpectating)) {
-    return (
-      <MinimalBattleScreen
-        me={user}
-        battle={activeBattle}
-        lastAttackEvent={lastAttackEvent}
-        attackEventSeq={attackEventSeq}
-        audioEnabled={audioEnabled}
-        onToggleAudio={handleToggleAudio}
-        onTyping={(text) => sendWs('battle:typing', { text })}
-        onExecute={(text, typingDurationMs) =>
-          sendWs('battle:execute', { text, typingDurationMs })
-        }
-        onLeave={() => {
-          sendWs('battle:leave');
-          if (!isFighterInBattle) {
-            setIsSpectating(false);
-          }
-        }}
-      />
-    );
-  }
-
-  return (
-    <>
-      <RpgLobby
-        me={user}
-        snapshot={snapshot}
-        audioEnabled={audioEnabled}
-        onToggleAudio={handleToggleAudio}
-        onMove={(x, y, facing) => sendWs('lobby:move', { x, y, facing })}
-        onSendChat={(text) => sendWs('lobby:chat', { text })}
-        onSit={(seat) => sendWs('lobby:sit', { seat })}
-        onStand={() => sendWs('lobby:stand')}
-        onStartBotBattle={() => sendWs('lobby:start_bot')}
-        onSpectate={() => {
-          if (activeBattle) {
-            setIsSpectating(true);
-            sendWs('lobby:spectate', { watching: true });
-          }
-        }}
-        onOpenSheet={() => setSheetOpen(true)}
-        onLogout={handleLogout}
-      />
-
-      <CharacterSheetModal
-        open={sheetOpen}
-        token={token}
-        user={user}
-        onUpdated={(updated) => setUser(updated)}
-        onClose={() => setSheetOpen(false)}
-      />
-    </>
-  );
+  // Le lobby v1 (RpgLobby) et l'arène réseau v1 restent dans le dépôt pour D5 ;
+  // le mode réseau affiche désormais le monde v2 (WorldView).
 }

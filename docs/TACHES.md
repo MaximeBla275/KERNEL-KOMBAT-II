@@ -119,7 +119,7 @@ Format de chaque tâche :
   spawns (format : `CARTES.md`). Erreur claire si une carte est mal faite.
 - **Fini quand** : tests sur une carte d'exemple : case mur = bloquée, porte trouvée, 2 sièges par table.
 
-### [~] D4 · Monde et salles (serveur) — branche tache/LOT3-reseau-d4 (à valider en PR)
+### [x] D4 · Monde et salles (serveur) (commit 14e677b, branche tache/LOT3-reseau-d4, PR #4)
 - **Dépend de** : D1, D3
 - **Fichiers** : `server/world/world.ts`, `server/net/worldWs.ts`, `server/net/ws.ts`
 - **À faire** : `hello`/`welcome`, `room:snapshot`, `room:move` (vérif vitesse + collisions),
@@ -156,14 +156,14 @@ Format de chaque tâche :
   **provisoire** (carrés de couleur 32 × 32), portes entre les deux, 2 tables dans `linux_lab`.
 - **Fini quand** : les 2 cartes s'ouvrent dans Tiled et passent le test de D3.
 
-### [ ] E2 · Intégrer Phaser : `WorldView`
+### [~] E2 · Intégrer Phaser : `WorldView` — branche tache/E2E3-monde-client (vue canvas 2D à la place de Phaser pour l'instant)
 - **Dépend de** : E1
 - **Fichiers** : `src/client/world/*`
 - **À faire** : composant React `<WorldView/>` qui crée un jeu Phaser ; `WorldScene` charge la carte,
   affiche les calques, caméra qui suit le joueur, zoom ×2 ou ×3 sans flou (`pixelArt: true`).
 - **Fini quand** : on se promène seul dans `hall` (hors ligne) avec collisions.
 
-### [ ] E3 · Brancher le monde sur le serveur
+### [~] E3 · Brancher le monde sur le serveur — branche tache/E2E3-monde-client (client v2 WorldSocket + WorldView canvas, testé 2 navigateurs)
 - **Dépend de** : E2, D4
 - **À faire** : `client/net/socket.ts` (connexion, reconnexion 1→15 s, `hello`) ; envoi `room:move`
   15 Hz ; autres joueurs interpolés ; `room:correct` ; changement de salle avec fondu.

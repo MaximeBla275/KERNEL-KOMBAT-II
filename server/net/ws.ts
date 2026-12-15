@@ -72,7 +72,10 @@ export function attachWebSocketServer(server: http.Server): void {
 
     ws.on('message', (rawBuf) => {
       // v2 d'abord : enveloppe {t,d} validée par les schémas zod (D1)
-      if (handleV2Message(ws, rawBuf.toString('utf-8'))) return;
+      if (handleV2Message(ws, rawBuf.toString('utf-8'))) {
+        clearTimeout(authDeadline); // session v2 authentifiée par hello : plus de deadline v1
+        return;
+      }
 
       let msg: { event?: string; data?: Record<string, unknown> };
       try {
