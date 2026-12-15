@@ -87,6 +87,19 @@ describe('atlas H2 pilote tux_mage (128 px, tools/build_fighter_atlas.py)', () =
   });
 });
 
+describe('planches intermédiaires hors public/ (build allégé)', () => {
+  const SRC = path.resolve(__dirname, '..', 'assets-src', 'sprites');
+  it('tux_mage_a/b/e sont dans assets-src, pas dans public/assets/sprites', () => {
+    for (const n of ['tux_mage_a', 'tux_mage_b', 'tux_mage_e']) {
+      expect(fs.existsSync(path.join(SRC, n, `${n}.json`))).toBe(true);
+      expect(fs.existsSync(path.join(SPRITES_DIR, n))).toBe(false);
+    }
+  });
+  it('l’atlas final tux_mage reste servi depuis public/', () => {
+    expect(fs.existsSync(path.join(SPRITES_DIR, 'tux_mage', 'tux_mage.json'))).toBe(true);
+  });
+});
+
 describe('manifestes générés sur disque (tools/cut_sprites.py)', () => {
   const names = generatedManifests();
   it('au moins 3 planches découpées', () => {

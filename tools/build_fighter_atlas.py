@@ -26,11 +26,17 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cut_sprites import OUT  # public/assets/sprites
+from cut_sprites import OUT  # public/assets/sprites (sortie finale, servie au jeu)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Planches intermédiaires (sources de build, hors public/ pour ne pas alourdir le build) :
+SRC_DIRS = [os.path.join(ROOT, 'assets-src', 'sprites'), OUT]
 
 
 def load_sheet(name):
-    base = os.path.join(OUT, name)
+    base = next((os.path.join(d, name) for d in SRC_DIRS if os.path.isdir(os.path.join(d, name))), None)
+    if base is None:
+        raise SystemExit(f'planche introuvable dans {SRC_DIRS}: {name}')
     with open(os.path.join(base, name + '.json'), encoding='utf-8') as f:
         manifest = json.load(f)
     img = Image.open(os.path.join(base, manifest['image'])).convert('RGBA')

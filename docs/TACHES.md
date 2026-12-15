@@ -236,7 +236,7 @@ Format de chaque tâche :
 - **Fini quand** : une planche d'exemple passe ; une planche avec un tag manquant donne une erreur claire.
   Reste : brancher H2/H3 (animations combat + avatars monde) sur ces manifestes.
 
-### [~] H2 · Animations de combat pilotées par les données — **pilote Tux fait** (branche `tache/H2-tux-combat`) : atlas 128 px `tux_mage` (pieds y=120, centre x=64, regarde à droite, miroir moteur) depuis 3 planches du même mage violet (pas de Root Tux ni pingouin barbu), poses arène idle/jab/attack/shield/hit/ko/victory branchées, secours = atlas 96 px. Reste : tous les autres persos + tags avancés (intro, super, low_hp, typing, whiff, overheat, get_up, taunt…)
+### [~] H2 · Animations de combat pilotées par les données — **pilote Tux fait** (branche `tache/H2-tux-combat`) : atlas 128 px `tux_mage` (pieds y=120, centre x=64, regarde à droite, miroir moteur) depuis 3 planches du même mage violet (pas de Root Tux ni pingouin barbu), poses arène idle/jab/attack/shield/hit/ko/victory branchées, secours = atlas 96 px. Planches intermédiaires (tux_mage_a/b/e, ~7 Mo) sorties de `public/` vers `assets-src/sprites/` (build allégé ; `tools/build_fighter_atlas.py` les lit là, `cut_sprites.py --out-dir` pour les futures planches intermédiaires) ; seul l'atlas final `tux_mage` (~1 Mo) reste servi. Rebuild vérifié identique (md5). Reste : tous les autres persos + tags avancés (intro, super, low_hp, typing, whiff, overheat, get_up, taunt…)
 - **À faire (suite)** :
 - **Dépend de** : H1, C5
 - **À faire** : `SPRITE_FRAME` 128 ; table « état du combat → tag » (`SPRITES.md` § 12) ; durée de frame
