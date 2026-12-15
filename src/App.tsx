@@ -68,7 +68,10 @@ export default function App() {
   const [attackEventSeq, setAttackEventSeq] = useState(0);
 
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [audioEnabled, setAudioEnabled] = useState(true);
+  // ?mute=1 dans l'URL coupe le son au démarrage (pratique en local / accessibilité).
+  const [audioEnabled, setAudioEnabled] = useState(
+    () => !new URLSearchParams(window.location.search).has('mute')
+  );
 
   // Deux versions en parallèle : 'solo' (100% local, sans compte) et 'net'
   // (multijoueur via WebSocket). ?mode=solo|net dans l'URL pré-sélectionne.
