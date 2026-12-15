@@ -345,11 +345,14 @@ Format de chaque tâche :
 
 Suivi détaillé dans `SPRITES.md` § 11. À reporter ici quand une vague est livrée :
 
-**Matière première reçue le 2026-12-15** (11 planches PNG brutes dans `public/assets/recup/`,
+**Matière première reçue le 2026-12-15** (24 planches PNG brutes dans `public/assets/recup/`,
  dédupliquées par md5, non encore découpées ni câblées — attente du pipeline H1-H3) :
- planche combat combattant chauve (1254²), planche Tux mage combat + 3 frames + poses 1536×1024,
- planche Tux monde 4 directions (6×6), planches Clippy animé + poses (×2), planche icônes VFX,
- planche effets dorés, et le hall pixelisé 1672×941 (candidat décor/tileset salle).
+ planche combat combattant chauve (1254²) + portrait/poses + planche monde 4 directions,
+ planches Tux mage (combat, 3 frames, poses 1536×1024, monde 4 directions 6×6),
+ planches Clippy (animé + 2 planches de poses), planche icônes VFX, planches effets
+ (dorés + feu/explosion/poussière), planche de logos rétro, hall pixelisé 1672×941
+ et 8 salles/décors (arcade néon, arène datacenter, duels rétro, salon Redmond,
+ grande salle est, centre réseau cyan, galerie trophées, cafétéria campus).
 - [ ] Vague 1 — Intro + titre
 - [ ] Vague 2 — Linus + Gates complets
 - [ ] Vague 3 — HUD + bannières
