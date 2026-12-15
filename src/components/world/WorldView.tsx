@@ -27,6 +27,7 @@ const AVATAR_SHEETS: Record<string, string> = {
   bsod: 'bsod_world',
   explorer: 'explorer_world',
   cortana: 'cortana_world',
+  gates: 'gates_world',
 };
 
 const WALK = 90;

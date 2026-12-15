@@ -219,6 +219,26 @@ describe('H2/H3 redhat (casting, planches violettes 15/12)', () => {
 
 
 
+
+describe('H2/H3 gates (casting, planches violettes 15/12)', () => {
+  it('atlas 128 px + 7 poses', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'gates_atlas', 'gates_atlas.json'), 'utf-8')));
+    expect(m.frameW).toBe(128);
+    for (const tag of ['idle', 'jab', 'attack', 'shield', 'hit', 'ko', 'victory']) expect(tagFrames(m, tag).length).toBeGreaterThan(0);
+  });
+  it('monde : 4 directions + assise fixe par côté', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'gates_world', 'gates_world.json'), 'utf-8')));
+    const dirs = ['down', 'up', 'left', 'right'] as const;
+    expect(new Set(dirs.map((d) => m.tags[d].from + '-' + m.tags[d].to)).size).toBe(4);
+    expect(m.tags.sit_left.from).toBe(m.tags.sit_left.to);
+    expect(m.tags.sit_right.from).toBe(m.tags.sit_right.to);
+    expect(m.tags.sit_left.from).not.toBe(m.tags.sit_right.from);
+    for (const facing of ['left', 'right'] as const) {
+      expect(new Set([0, 120, 1000, 999999].map((now) => worldAvatarFrame(m, { dir: 'down', anim: 'idle', facing, now }))).size).toBe(1);
+    }
+  });
+});
+
 describe('H2/H3 cortana (casting, planches violettes 15/12)', () => {
   it('atlas 128 px + 7 poses', () => {
     const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'cortana_atlas', 'cortana_atlas.json'), 'utf-8')));
