@@ -1,0 +1,52 @@
+{
+  "name": "debian_atlas",
+  "frame": 128,
+  "feetY": 120,
+  "centerX": 64,
+  "anims": [
+    { "tag": "idle", "cells": [
+      {"sheet": "deb_combat", "row": 0, "col": 0},
+      {"sheet": "deb_combat", "row": 1, "col": 0},
+      {"sheet": "deb_combat", "row": 2, "col": 0},
+      {"sheet": "deb_combat", "row": 4, "col": 0}
+    ]},
+    { "tag": "jab", "cells": [
+      {"sheet": "deb_combat", "row": 0, "col": 1},
+      {"sheet": "deb_combat", "row": 5, "col": 2},
+      {"sheet": "deb_combat", "row": 5, "col": 3},
+      {"sheet": "deb_combat", "row": 5, "col": 4}
+    ]},
+    { "tag": "attack", "cells": [
+      {"sheet": "deb_combat", "row": 3, "col": 1},
+      {"sheet": "deb_combat", "row": 3, "col": 2},
+      {"sheet": "deb_combat", "row": 3, "col": 3},
+      {"sheet": "deb_combat", "row": 3, "col": 4},
+      {"sheet": "deb_combat", "row": 3, "col": 5},
+      {"sheet": "deb_combat", "row": 0, "col": 2}
+    ]},
+    { "tag": "shield", "cells": [
+      {"sheet": "deb_def", "row": 0, "col": 0},
+      {"sheet": "deb_def", "row": 0, "col": 1},
+      {"sheet": "deb_def", "row": 3, "col": 1},
+      {"sheet": "deb_def", "row": 3, "col": 5},
+      {"sheet": "deb_def", "row": 0, "col": 2}
+    ]},
+    { "tag": "hit", "cells": [
+      {"sheet": "deb_def", "row": 4, "col": 2},
+      {"sheet": "deb_def", "row": 4, "col": 3},
+      {"sheet": "deb_def", "row": 4, "col": 4}
+    ]},
+    { "tag": "ko", "cells": [
+      {"sheet": "deb_retro", "row": 3, "col": 3},
+      {"sheet": "deb_retro", "row": 3, "col": 4},
+      {"sheet": "deb_retro", "row": 3, "col": 5},
+      {"sheet": "deb_retro", "row": 4, "col": 0}
+    ]},
+    { "tag": "victory", "cells": [
+      {"sheet": "deb_retro", "row": 0, "col": 2},
+      {"sheet": "deb_retro", "row": 5, "col": 2},
+      {"sheet": "deb_retro", "row": 5, "col": 3},
+      {"sheet": "deb_retro", "row": 0, "col": 2}
+    ]}
+  ]
+}

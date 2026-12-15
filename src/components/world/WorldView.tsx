@@ -22,6 +22,7 @@ const AVATAR_SHEETS: Record<string, string> = {
   stallman: 'stallman_world',
   redhat: 'redhat_world',
   arch: 'arch_world',
+  debian: 'debian_world',
 };
 
 const WALK = 90;
