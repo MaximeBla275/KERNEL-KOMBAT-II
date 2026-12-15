@@ -149,7 +149,7 @@ Format de chaque tâche :
 
 ## Bloc E — Monde vu de dessus (client)
 
-### [ ] E1 · Cartes de démonstration + format
+### [x] E1 · Cartes de démonstration + format (commit 418beb2)
 - **Dépend de** : A1
 - **À faire** : selon `CARTES.md`, créer avec Tiled `hall.tmj` et `linux_lab.tmj` avec un tileset
   **provisoire** (carrés de couleur 32 × 32), portes entre les deux, 2 tables dans `linux_lab`.
