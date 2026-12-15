@@ -345,14 +345,17 @@ Format de chaque tâche :
 
 Suivi détaillé dans `SPRITES.md` § 11. À reporter ici quand une vague est livrée :
 
-**Matière première reçue le 2026-12-15** (24 planches PNG brutes dans `public/assets/recup/`,
+**Matière première reçue le 2026-12-15** (81 planches PNG brutes dans `public/assets/recup/`,
  dédupliquées par md5, non encore découpées ni câblées — attente du pipeline H1-H3) :
- planche combat combattant chauve (1254²) + portrait/poses + planche monde 4 directions,
- planches Tux mage (combat, 3 frames, poses 1536×1024, monde 4 directions 6×6),
- planches Clippy (animé + 2 planches de poses), planche icônes VFX, planches effets
- (dorés + feu/explosion/poussière), planche de logos rétro, hall pixelisé 1672×941
- et 8 salles/décors (arcade néon, arène datacenter, duels rétro, salon Redmond,
- grande salle est, centre réseau cyan, galerie trophées, cafétéria campus).
+ - 1ʳᵉ fournée : planches combat/monde Tux, Clippy et le chauve (portrait + poses + 4 dir),
+   icônes VFX, effets dorés/feu, hall pixelisé, 8 salles/décors, planche de logos
+ - 2ᵉ fournée (12:58-13:47) : **logo rétro KERNEL KOMBAT II**, **planche HUD** (barres vie/super,
+   MAX, icônes bouclier/étoile/pièce/feu), annonces de match 16-bit, chiffres rétro, écrans
+   victoire/défaite cyber, bornes d'arcade, **sprites de spectateurs**, **projectiles 16 bits**,
+   sprites glitch/éclairs, kits UI (terminal, boutons arcade, icônes combat/progression/sociales),
+   inventaires de salles (labo, café, centre réseau, datacenter), tuiles architecturales,
+   PNJ universitaires, et ~15 décors de salles (arènes néon, cathédrale, toit campus, tunnel
+   serveur, promenade néon, réception hacker…).
 - [ ] Vague 1 — Intro + titre
 - [ ] Vague 2 — Linus + Gates complets
 - [ ] Vague 3 — HUD + bannières
