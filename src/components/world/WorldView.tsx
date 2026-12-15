@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { WorldSocket, worldWsUrl, type WorldPlayerMsg } from '../../client/net/socket.ts';
 import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoader.ts';
 import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../../shared/world/tmj.ts';
+import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
 
 interface LoadedMap {
@@ -246,20 +247,9 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         const px = seated ? seatObj!.x : p.x;
         const py = seated ? seatObj!.y : p.y;
         if (sheet) {
-          let fi: number;
-          if (seated) {
-            // pose assise selon le côté de la chaise (sit_left / sit_right), respiration lente
-            const facing = String(seatObj!.properties.facing) === 'left' ? 'sit_left' : 'sit_right';
-            const t = sheet.manifest.tags[facing];
-            const from = t?.from ?? 0;
-            const n = t ? t.to - t.from + 1 : 1;
-            fi = from + (Math.floor(now / 300) % Math.max(1, n));
-          } else {
-            const frames = (sheet.manifest.tags[p.dir]?.to ?? 0) - (sheet.manifest.tags[p.dir]?.from ?? 0) + 1;
-            const from = sheet.manifest.tags[p.dir]?.from ?? 0;
-            const moving = p.anim === 'walk' || p.anim === 'run';
-            fi = moving ? from + (Math.floor(now / 120) % Math.max(1, frames)) : from;
-          }
+          // H3 : assis = 1 pose fixe par orientation (aucune dépendance au temps) ; debout = marche animée
+          const facing = seated ? (String(seatObj!.properties.facing) === 'left' ? 'left' : 'right') : undefined;
+          const fi = worldAvatarFrame(sheet.manifest, { dir: p.dir, anim: p.anim, facing, now });
           const scale = AVATAR_H / sheet.manifest.frameH;
           if (seated) {
             // chaise séparée du sprite
