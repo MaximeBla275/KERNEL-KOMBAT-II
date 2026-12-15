@@ -16,14 +16,16 @@ export function HomeScreen({ profile, onPlaySolo, onCreate }: HomeScreenProps) {
   const fighter = profile ? FIGHTERS.find((f) => f.id === profile.fighterId) : null;
   return (
     <div
-      className="min-h-screen bg-[#0b0e17] bg-cover bg-center text-slate-100 flex flex-col items-center justify-center gap-6 relative px-4"
-      style={{ backgroundImage: `url(${SCREEN_IMAGES.title})` }}
+      className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col items-center justify-center gap-6 relative px-4"
     >
-      <div className="absolute inset-0 bg-black/55 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.08),transparent_60%)] pointer-events-none" />
       <div className="relative text-center flex flex-col items-center gap-4">
-        <h1 className="font-['Press_Start_2P'] text-2xl md:text-4xl text-amber-400 drop-shadow-[0_0_14px_rgba(251,191,36,0.45)]">
-          KERNEL KOMBAT II
-        </h1>
+        <img
+          src={SCREEN_IMAGES.logo}
+          alt="KERNEL KOMBAT II — SYSADMIN EDITION"
+          className="w-72 md:w-[26rem] max-w-full h-auto"
+          style={{ imageRendering: 'pixelated' }}
+        />
         <p className="font-['Press_Start_2P'] text-[9px] text-slate-200">SYSADMIN EDITION</p>
         {profile && fighter && (
           <div className="flex items-center gap-3 border border-amber-400/50 bg-slate-950/70 px-4 py-2">

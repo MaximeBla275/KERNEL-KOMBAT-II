@@ -96,9 +96,12 @@ export function LocalGame({
               {profile?.pseudo ?? p1.name}
             </span>
           </div>
-          <span className="font-['Press_Start_2P'] text-3xl md:text-5xl text-red-500 drop-shadow-[0_0_18px_rgba(239,68,68,0.6)]">
-            VS
-          </span>
+          <img
+            src={SCREEN_IMAGES.vsBanner}
+            alt="VS"
+            className="h-24 md:h-36 w-auto"
+            style={{ imageRendering: 'pixelated' }}
+          />
           <div className="flex flex-col items-center gap-3">
             <div className="border-4 border-sky-400 bg-slate-950 p-1 shadow-[0_0_24px_rgba(56,189,248,0.35)]">
               <FighterPortrait fighterId={p2Id} size={128} />
@@ -143,7 +146,14 @@ export function LocalGame({
         : summary.winner === 'p2'
           ? getFighterById(summary.p2Id).name
           : 'ÉGALITÉ';
-    const overBg = summary.winner === 'p2' ? SCREEN_IMAGES.defeat : SCREEN_IMAGES.victory;
+    const overBg =
+      summary.winner === 'p1' ? SCREEN_IMAGES.victoryCyber : SCREEN_IMAGES.defeatCyber;
+    const overBanner =
+      summary.winner === 'p1'
+        ? SCREEN_IMAGES.bannerWin
+        : summary.winner === 'p2'
+          ? SCREEN_IMAGES.bannerLose
+          : SCREEN_IMAGES.bannerDraw;
     return (
       <div
         className="min-h-screen bg-[#0b0e17] bg-cover bg-center text-slate-100 flex flex-col relative"
@@ -152,6 +162,12 @@ export function LocalGame({
         <div className="absolute inset-0 bg-black/60 pointer-events-none" />
         {header}
         <div className="relative flex-1 flex flex-col items-center justify-center gap-6">
+          <img
+            src={overBanner}
+            alt={summary.winner === 'p1' ? 'YOU WIN' : summary.winner === 'p2' ? 'YOU LOSE' : 'DRAW'}
+            className="w-72 md:w-96 max-w-full h-auto"
+            style={{ imageRendering: 'pixelated' }}
+          />
           <h1 className="font-['Press_Start_2P'] text-xl md:text-3xl text-amber-400">MATCH TERMINÉ</h1>
           <p className="font-['Press_Start_2P'] text-sm text-emerald-400">Vainqueur : {winnerName}</p>
           <div className="font-['Press_Start_2P'] text-[10px] text-slate-300 flex flex-col gap-2 text-center leading-relaxed">
