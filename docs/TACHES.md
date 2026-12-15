@@ -91,7 +91,7 @@ Format de chaque tâche :
 - **Fini quand** : une même commande fait les mêmes dégâts en solo et en ligne (test commun) ;
   `BattleArena.tsx` < 600 lignes.
 
-### [ ] C6 · IA qui tape, partagée
+### [x] C6 · IA qui tape, partagée (commit 14d5302)
 - **Dépend de** : C3
 - **À faire** : `src/shared/combat/cpu.ts` : choix de commande, vitesse de frappe, erreurs, selon
   `intern` / `sysadmin` / `guru` ; utilisée par le solo et le bot serveur.
