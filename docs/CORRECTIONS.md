@@ -75,7 +75,7 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
 
 ## 3. Client
 
-- [ ] 🟠 **Règles de combat écrites deux fois** : `BattleArena.tsx` (solo, 1 670 lignes) et
+- [x] 🟠 **Règles de combat écrites deux fois** : `BattleArena.tsx` (solo, 1 670 lignes) et
   `server.ts` (`handleBattleExecute`). Elles ont déjà divergé (le solo respecte `maxChain`, le
   serveur force 2 ; bouclier, surchauffe…). 👉 sortir les règles dans un module pur
   `src/engine/combatRules.ts` utilisé par les deux.

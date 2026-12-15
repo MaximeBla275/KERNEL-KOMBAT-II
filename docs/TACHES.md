@@ -79,7 +79,7 @@ Format de chaque tâche :
 - **Fini quand** : tests : jab ne peut pas mettre K.O., surchauffe après 2 commandes, contre remet à
   zéro, bouclier −30 %, super à 100 + ≥ 3★, round au chrono, égalité, 2 rounds gagnants.
 
-### [ ] C4 · Brancher `rules.ts` dans le serveur
+### [x] C4 · Brancher `rules.ts` dans le serveur (commit 5fd3604)
 - **Dépend de** : C3, B2
 - **À faire** : `handleBattleTyping` / `handleBattleExecute` / timer appellent `rules.ts`.
 - **Fini quand** : tests existants verts ; partie réseau jouée à 2 navigateurs sans différence visible.
