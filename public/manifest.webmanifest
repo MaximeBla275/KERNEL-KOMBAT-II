@@ -1,0 +1,15 @@
+{
+  "name": "KERNEL KOMBAT II — Sysadmin Edition",
+  "short_name": "KERNEL KOMBAT II",
+  "description": "Jeu de combat rétro où chaque commande shell tapée est une attaque.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0e17",
+  "theme_color": "#0b0e17",
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

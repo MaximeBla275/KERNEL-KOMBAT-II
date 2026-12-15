@@ -1,23 +1,41 @@
-// Écran d'accueil de la démo : logo, Jouer en solo, Créer mon combattant.
-// « Jouer en ligne » n'est PAS proposé comme disponible (recette réseau non passée).
-import React from 'react';
+// Écran d'accueil : Créer un compte et jouer / Se connecter / Installer le jeu / Solo rapide.
+import React, { useEffect, useState } from 'react';
 import { FIGHTERS } from '../shared/fighters';
 import { SCREEN_IMAGES } from '../data/screens';
 import { FighterPortrait } from './FighterPortrait';
 import type { LocalProfile } from '../client/profile';
+import { installState, onInstallStateChange, promptInstall, type InstallState } from '../client/pwa';
 
 interface HomeScreenProps {
   profile: LocalProfile | null;
   onPlaySolo: () => void;
   onCreate: () => void;
+  /** Connexion / inscription -> salon en ligne (?mode=world après auth). */
+  onAccount: () => void;
 }
 
-export function HomeScreen({ profile, onPlaySolo, onCreate }: HomeScreenProps) {
+export function HomeScreen({ profile, onPlaySolo, onCreate, onAccount }: HomeScreenProps) {
   const fighter = profile ? FIGHTERS.find((f) => f.id === profile.fighterId) : null;
+  const [install, setInstall] = useState<InstallState>(installState());
+  const [installMsg, setInstallMsg] = useState('');
+
+  useEffect(() => onInstallStateChange(setInstall), []);
+
+  const handleInstall = async () => {
+    const ok = await promptInstall();
+    if (!ok) {
+      setInstallMsg(
+        install.installed
+          ? 'Le jeu est déjà installé (icône sur l’écran d’accueil).'
+          : 'Installation non proposée par ce navigateur : menu ⋮ → « Installer KERNEL KOMBAT II » (ou « Ajouter à l’écran d’accueil » sur mobile).'
+      );
+    } else {
+      setInstallMsg('Installation lancée !');
+    }
+  };
+
   return (
-    <div
-      className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col items-center justify-center gap-6 relative px-4"
-    >
+    <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col items-center justify-center gap-6 relative px-4">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.08),transparent_60%)] pointer-events-none" />
       <div className="relative text-center flex flex-col items-center gap-4">
         <img
@@ -28,46 +46,73 @@ export function HomeScreen({ profile, onPlaySolo, onCreate }: HomeScreenProps) {
         />
         <p className="font-['Press_Start_2P'] text-[9px] text-slate-200">SYSADMIN EDITION</p>
         {profile && fighter && (
-          <div className="flex items-center gap-3 border border-amber-400/50 bg-slate-950/70 px-4 py-2">
+          <button
+            onClick={onCreate}
+            className="flex items-center gap-3 border border-amber-400/50 bg-slate-950/70 px-4 py-2 hover:bg-slate-900"
+            title="Modifier mon combattant"
+          >
             <FighterPortrait fighterId={profile.fighterId} size={40} />
             <span className="font-['Press_Start_2P'] text-[10px] text-amber-300">
               {profile.pseudo} · {fighter.name}
             </span>
-          </div>
+          </button>
         )}
       </div>
       <div className="relative flex flex-col gap-4 w-80 max-w-full">
         <button
+          onClick={onAccount}
+          className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-sky-500/15 border border-sky-400/60 text-sky-300 hover:bg-sky-500/30 transition-colors text-left"
+        >
+          CRÉER UN COMPTE ET JOUER
+          <span className="block mt-3 text-[8px] text-slate-300 font-sans">
+            Inscription / connexion puis salon en ligne (chat, monde, duels)
+          </span>
+        </button>
+        <button
+          onClick={onAccount}
+          className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-sky-500/10 border border-sky-400/40 text-sky-200 hover:bg-sky-500/20 transition-colors text-left"
+        >
+          SE CONNECTER
+          <span className="block mt-3 text-[8px] text-slate-300 font-sans">
+            Compte existant — retour au salon
+          </span>
+        </button>
+        <button
           onClick={onPlaySolo}
           className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-amber-500/15 border border-amber-400/60 text-amber-300 hover:bg-amber-500/30 transition-colors text-left"
         >
-          {profile ? 'JOUER EN SOLO' : 'JOUER EN SOLO'}
+          SOLO RAPIDE
           <span className="block mt-3 text-[8px] text-slate-300 font-sans">
-            {profile
-              ? `Combat libre contre l'IA avec ${profile.pseudo} — aucun compte requis`
-              : 'Combat libre contre l\'IA — crée d\'abord ton combattant'}
+            Combat contre l'IA, sans compte{profile ? ` — ${profile.pseudo}` : ''}
           </span>
         </button>
         <button
-          onClick={onCreate}
+          onClick={handleInstall}
           className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-emerald-500/15 border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/30 transition-colors text-left"
         >
-          {profile ? 'MON COMBATTANT' : 'CRÉER MON COMBATTANT'}
+          {install.installed ? 'JEU INSTALLÉ' : install.canInstall ? 'INSTALLER LE JEU' : 'INSTALLER LE JEU'}
           <span className="block mt-3 text-[8px] text-slate-300 font-sans">
-            Pseudo + perso, sauvegardé locally sur cet appareil
+            {install.installed
+              ? 'Déjà installé — retrouve-le sur l’écran d’accueil'
+              : 'Version installable (PWA) sur ce domaine — duel et chat exigent Internet'}
           </span>
         </button>
-        <button
-          disabled
-          aria-disabled="true"
-          title="Recette réseau en cours"
-          className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-slate-500/10 border border-slate-600/60 text-slate-500 cursor-not-allowed text-left"
-        >
-          JOUER EN LIGNE
-          <span className="block mt-3 text-[8px] text-slate-500 font-sans">
-            Indisponible pour l'instant — recette multijoueur en cours
-          </span>
-        </button>
+        {installMsg && (
+          <p className="text-[11px] text-slate-300 font-sans bg-slate-900/80 border border-slate-700 px-3 py-2">
+            {installMsg}
+          </p>
+        )}
+        {!profile && (
+          <button
+            onClick={onCreate}
+            className="font-['Press_Start_2P'] text-[10px] px-6 py-4 bg-slate-800/60 border border-slate-600 text-slate-300 hover:bg-slate-700/60 transition-colors text-left"
+          >
+            CRÉER MON COMBATTANT
+            <span className="block mt-2 text-[8px] text-slate-400 font-sans">
+              Pseudo + perso sauvegardé localement pour le solo
+            </span>
+          </button>
+        )}
       </div>
     </div>
   );

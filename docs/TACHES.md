@@ -119,13 +119,14 @@ Format de chaque tâche :
   spawns (format : `CARTES.md`). Erreur claire si une carte est mal faite.
 - **Fini quand** : tests sur une carte d'exemple : case mur = bloquée, porte trouvée, 2 sièges par table.
 
-### [ ] D4 · Monde et salles (serveur)
+### [x] D4 · Monde et salles (serveur) (commit 14e677b, branche tache/LOT3-reseau-d4, PR #4)
 - **Dépend de** : D1, D3
-- **Fichiers** : `server/world/world.ts`, `room.ts`
+- **Fichiers** : `server/world/world.ts`, `server/net/worldWs.ts`, `server/net/ws.ts`
 - **À faire** : `hello`/`welcome`, `room:snapshot`, `room:move` (vérif vitesse + collisions),
-  `room:correct`, `room:delta` 10 Hz, `room:door`, `room:chat`, `room:emote`, diffusion **par salle**.
-- **Fini quand** : tests d'intégration (2 clients `ws` simulés) : A ne reçoit pas les mouvements de B
-  s'ils sont dans 2 salles ; un déplacement à travers un mur est corrigé.
+  `room:correct`, `room:delta` 10 Hz, `room:door`, diffusion **par salle**. Chat exclu de ce lot.
+- **Fini quand** : tests d'intégration (2 vrais clients `ws`) : visibilité même salle, déplacement
+  à travers un mur corrigé, porte = un seul joueur déplacé, pas de fuite inter-salles, déconnexion
+  retirée. ✅ fait (tests/worldD4.test.ts) — reste : revue PR puis coche définitive.
 
 ### [ ] D5 · Tables (serveur)
 - **Dépend de** : D4, C4
@@ -155,14 +156,14 @@ Format de chaque tâche :
   **provisoire** (carrés de couleur 32 × 32), portes entre les deux, 2 tables dans `linux_lab`.
 - **Fini quand** : les 2 cartes s'ouvrent dans Tiled et passent le test de D3.
 
-### [ ] E2 · Intégrer Phaser : `WorldView`
+### [~] E2 · Intégrer Phaser : `WorldView` — branche tache/E2E3-monde-client (vue canvas 2D à la place de Phaser pour l'instant)
 - **Dépend de** : E1
 - **Fichiers** : `src/client/world/*`
 - **À faire** : composant React `<WorldView/>` qui crée un jeu Phaser ; `WorldScene` charge la carte,
   affiche les calques, caméra qui suit le joueur, zoom ×2 ou ×3 sans flou (`pixelArt: true`).
 - **Fini quand** : on se promène seul dans `hall` (hors ligne) avec collisions.
 
-### [ ] E3 · Brancher le monde sur le serveur
+### [~] E3 · Brancher le monde sur le serveur — branche tache/E2E3-monde-client (client v2 WorldSocket + WorldView canvas, testé 2 navigateurs)
 - **Dépend de** : E2, D4
 - **À faire** : `client/net/socket.ts` (connexion, reconnexion 1→15 s, `hello`) ; envoi `room:move`
   15 Hz ; autres joueurs interpolés ; `room:correct` ; changement de salle avec fondu.
@@ -226,12 +227,14 @@ Format de chaque tâche :
 
 ## Bloc H — Pipeline graphique
 
-### [ ] H1 · Import Aseprite
+### [~] H1 · Import Aseprite — branche tache/H1-decoupe-sprites (outil maison à la place de l'export Aseprite)
 - **Dépend de** : A3
-- **À faire** : `tools/import_aseprite.ts` : lit `public/assets/sprites/**/<perso>.json` (export
-  Aseprite, tags) → `src/shared/sprites.generated.ts` ; vérifie les règles de `SPRITES.md` § 1
-  (taille de case, tags obligatoires présents, ancrage).
+- **À faire** : `tools/cut_sprites.py` : découpe une planche PNG (grille détectée par projection alpha
+  ou --cols/--rows) -> `public/assets/sprites/<name>/sheet.png` + `<name>.json` (frames + tags de rangées).
+  Côté jeu : `src/shared/spritesManifest.ts` (pur, zod) + `src/engine/spriteManifestLoader.ts` (fetch + drawImage).
+  ✅ fait : tux_world, chauve_world, tux_mage_world (6x6), clippy_anim (auto-détecté 6x6) + tests (140 OK).
 - **Fini quand** : une planche d'exemple passe ; une planche avec un tag manquant donne une erreur claire.
+  Reste : brancher H2/H3 (animations combat + avatars monde) sur ces manifestes.
 
 ### [ ] H2 · Animations de combat pilotées par les données
 - **Dépend de** : H1, C5

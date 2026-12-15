@@ -1,0 +1,237 @@
+// Câblage WebSocket du monde v2 (D4) : hello/welcome, room:move, room:door, deltas 10 Hz par salle.
+// Réutilise les schémas D1 (parseClientMessage) et le lecteur Tiled D3 (world.ts / mapData.ts).
+// Le client se connecte sur le même /ws du même domaine ; la v1 (lobby) reste routée à part.
+// Pas de chat dans ce lot (room:chat -> error DENIED).
+import type { WebSocket } from 'ws';
+import { PROTOCOL_VERSION } from '../../src/shared/protocol/version.ts';
+import { parseClientMessage } from '../../src/shared/protocol/messages.ts';
+import type { ClientMessage } from '../../src/shared/protocol/messages.ts';
+import { getWorld, resetWorldForTests, type World } from '../world/world.ts';
+import { getUsers, sanitizeText, toPublicProfile, verifyToken } from '../store/users.ts';
+
+const MAX_MSG_PER_SEC = 30; // PROTOCOLE_V2.md § 1
+const MAX_VIOLATIONS_10S = 3;
+const DELTA_HZ = 10;
+
+interface V2Session {
+  userId: string;
+  stamps: number[]; // horodatages des derniers messages (fenêtre 1 s)
+  violations: number[]; // horodatages des dépassements (fenêtre 10 s)
+  chatStamps?: number[]; // fenêtre 1 s pour le chat (2/s)
+}
+
+const sessions = new Map<WebSocket, V2Session>();
+let deltaTimer: ReturnType<typeof setInterval> | null = null;
+
+function send(ws: WebSocket, t: string, d: unknown): void {
+  if (ws.readyState === ws.OPEN) {
+    ws.send(JSON.stringify({ t, d }));
+  }
+}
+
+function sendError(ws: WebSocket, code: 'AUTH' | 'PROTOCOL' | 'RATE' | 'INVALID' | 'DENIED', msg: string, s?: number): void {
+  send(ws, 'error', { code, msg, ...(s !== undefined ? { s } : {}) });
+}
+
+/** Diffuse à tous les clients v2 dont le joueur est dans la salle. */
+function broadcastRoom(world: World, roomId: string, t: string, d: unknown): void {
+  const payload = JSON.stringify({ t, d });
+  for (const [ws, session] of sessions) {
+    if (ws.readyState !== ws.OPEN) continue;
+    const p = world.getPlayer(session.userId);
+    if (p && p.roomId === roomId) ws.send(payload);
+  }
+}
+
+function checkRate(session: V2Session, now: number): 'ok' | 'rate' | 'kick' {
+  session.stamps = session.stamps.filter((t) => now - t < 1000);
+  session.stamps.push(now);
+  if (session.stamps.length <= MAX_MSG_PER_SEC) return 'ok';
+  session.violations = session.violations.filter((t) => now - t < 10_000);
+  session.violations.push(now);
+  return session.violations.length >= MAX_VIOLATIONS_10S ? 'kick' : 'rate';
+}
+
+/**
+ * Tente de traiter un message brut comme message v2.
+ * Retourne true si c'était un message v2 (traité ou rejeté), false sinon (laisser la v1 gérer).
+ */
+export function handleV2Message(ws: WebSocket, raw: string): boolean {
+  const parsed = parseClientMessage(raw);
+  if (!parsed.ok) {
+    // hello mal formé (ex. mauvaise version) : on répond PROTOCOL si c'est bien un hello
+    try {
+      const obj = JSON.parse(raw) as { t?: unknown };
+      if (obj && obj.t === 'hello') {
+        sendError(ws, 'PROTOCOL', 'hello invalide (schéma ou version de protocole)');
+        ws.close(4002, 'protocol version');
+        return true;
+      }
+    } catch { /* JSON illisible -> on laisse la v1 ignorer */ }
+    return false;
+  }
+  const msg: ClientMessage = parsed.msg;
+  const now = Date.now();
+  const session = sessions.get(ws);
+
+  if (!session) {
+    if (msg.t !== 'hello') {
+      sendError(ws, 'PROTOCOL', 'premier message attendu: hello');
+      ws.close(4000, 'protocol');
+      return true;
+    }
+    const hello = msg.d as { token: string; protocol: number; resume: boolean };
+    if (hello.protocol !== PROTOCOL_VERSION) {
+      sendError(ws, 'PROTOCOL', `protocole ${String(hello.protocol)} non supporté (attendu ${PROTOCOL_VERSION})`);
+      ws.close(4002, 'protocol version');
+      return true;
+    }
+    const uid = verifyToken(hello.token);
+    const user = uid ? getUsers().find((u) => u.id === uid) : null;
+    if (!user) {
+      sendError(ws, 'AUTH', 'Session invalide');
+      ws.close(4001, 'auth');
+      return true;
+    }
+    // dédoublonne : une autre socket v2 du même user est fermée
+    for (const [otherWs, other] of sessions) {
+      if (other.userId === user.id && otherWs !== ws) {
+        send(otherWs, 'error', { code: 'REPLACED', msg: 'Reconnexion depuis un autre onglet' });
+        sessions.delete(otherWs);
+        otherWs.close(4003, 'replaced');
+      }
+    }
+    const world = getWorld();
+    const player = world.addPlayer(
+      { id: user.id, name: user.username, avatar: user.avatarId, color: user.color, title: user.title },
+      'hall',
+      now
+    );
+    sessions.set(ws, { userId: user.id, stamps: [now], violations: [] });
+    send(ws, 'welcome', {
+      user: toPublicProfile(user),
+      serverTime: now,
+      roomId: player.roomId,
+      battle: null,
+    });
+    send(ws, 'room:snapshot', world.snapshot(player.roomId));
+    broadcastRoom(world, player.roomId, 'room:enter', world.snapshot(player.roomId).players.find((p) => p.id === user.id));
+    broadcastRoom(world, player.roomId, 'world:notice', { text: `${user.username} a rejoint la salle` });
+    return true;
+  }
+
+  const rate = checkRate(session, now);
+  if (rate === 'kick') {
+    sendError(ws, 'RATE', 'Trop de messages : déconnexion');
+    ws.close(4029, 'rate limit');
+    return true;
+  }
+  if (rate === 'rate') {
+    sendError(ws, 'RATE', 'Trop de messages, ralentissez', msg.s);
+    return true;
+  }
+
+  const world = getWorld();
+  switch (msg.t) {
+    case 'room:move': {
+      const d = msg.d as { x: number; y: number; dir: 'up' | 'down' | 'left' | 'right'; run: boolean };
+      const r = world.movePlayer(session.userId, d.x, d.y, d.dir, d.run, now);
+      if (r.status === 'corrected') {
+        send(ws, 'room:correct', r.correct);
+      }
+      return true;
+    }
+    case 'room:door': {
+      const d = msg.d as { doorId: string };
+      const r = world.tryDoor(session.userId, d.doorId, now);
+      if (!r.ok) {
+        sendError(ws, 'INVALID', r.reason ?? 'porte invalide', msg.s);
+        return true;
+      }
+      // quitte l'ancienne salle, snapshot de la nouvelle
+      broadcastRoom(world, r.from!, 'room:leave', { id: session.userId });
+      const p = world.getPlayer(session.userId);
+      send(ws, 'room:snapshot', world.snapshot(r.to!));
+      if (p) {
+        broadcastRoom(world, r.to!, 'room:enter', world.snapshot(r.to!).players.find((pl) => pl.id === session.userId));
+      }
+      return true;
+    }
+    case 'room:chat': {
+      const d = msg.d as { text: string };
+      const text = sanitizeText(d.text, 140);
+      const p = world.getPlayer(session.userId);
+      if (!text || !p) return true;
+      // limite 2 msg/s
+      session.chatStamps = (session.chatStamps ?? []).filter((t) => now - t < 1000);
+      if (session.chatStamps.length >= 2) {
+        sendError(ws, 'RATE', 'Chat trop rapide', msg.s);
+        return true;
+      }
+      session.chatStamps.push(now);
+      const entry = {
+        id: `c-${now}-${Math.random().toString(36).slice(2, 8)}`,
+        userId: session.userId,
+        username: p.user.name,
+        color: p.user.color,
+        text,
+        timestamp: now,
+      };
+      world.addChat(p.roomId, entry);
+      broadcastRoom(world, p.roomId, 'room:chat', entry);
+      return true;
+    }
+    case 'table:sit': {
+      const d = msg.d as { tableId: string; side: 1 | 2 };
+      const ok = world.sitPlayer(session.userId, d.tableId, d.side === 2 ? 2 : 1);
+      if (!ok) sendError(ws, 'DENIED', 'Siège occupé ou table inconnue', msg.s);
+      return true;
+    }
+    case 'table:stand': {
+      world.standPlayer(session.userId);
+      return true;
+    }
+    default:
+      sendError(ws, 'DENIED', `Message non géré dans cette démo: ${msg.t}`, msg.s);
+      return true;
+  }
+}
+
+/** Appelé à la fermeture de la socket : retire le joueur du monde. Retourne true si c'était une session v2. */
+export function handleV2Close(ws: WebSocket): boolean {
+  const session = sessions.get(ws);
+  if (!session) return false;
+  sessions.delete(ws);
+  const world = getWorld();
+  const leaving = world.getPlayer(session.userId);
+  const removed = world.removePlayer(session.userId);
+  if (removed) {
+    broadcastRoom(world, removed.roomId, 'room:leave', { id: session.userId });
+    broadcastRoom(world, removed.roomId, 'world:notice', {
+      text: `${leaving?.user.name ?? 'Un joueur'} s'est déconnecté de la salle`,
+    });
+  }
+  return true;
+}
+
+/** Boucle de diffusion des deltas par salle (10 Hz). */
+export function startWorldDeltaLoop(): void {
+  if (deltaTimer) return;
+  deltaTimer = setInterval(() => {
+    const world = getWorld();
+    const deltas = world.takeDeltas();
+    for (const [roomId, players] of deltas) {
+      if (players.length === 0) continue;
+      broadcastRoom(world, roomId, 'room:delta', {
+        p: players.map((p) => [p.id, p.x, p.y, p.dir, p.anim] as [string, number, number, string, string]),
+      });
+    }
+  }, 1000 / DELTA_HZ);
+  deltaTimer.unref?.();
+}
+
+/** Pour les tests : réinitialise le monde et les sessions. */
+export function resetWorldStateForTests(): void {
+  sessions.clear();
+  resetWorldForTests();
+}
