@@ -23,6 +23,7 @@ const AVATAR_SHEETS: Record<string, string> = {
   redhat: 'redhat_world',
   arch: 'arch_world',
   debian: 'debian_world',
+  ballmer: 'ballmer_world',
 };
 
 const WALK = 90;

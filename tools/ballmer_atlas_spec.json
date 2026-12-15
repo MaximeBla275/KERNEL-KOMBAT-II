@@ -1,0 +1,53 @@
+{
+  "name": "ballmer_atlas",
+  "frame": 128,
+  "feetY": 120,
+  "centerX": 64,
+  "anims": [
+    { "tag": "idle", "cells": [
+      {"sheet": "bal_16", "row": 1, "col": 0},
+      {"sheet": "bal_c5", "row": 0, "col": 0},
+      {"sheet": "bal_e2", "row": 0, "col": 0},
+      {"sheet": "bal_16", "row": 1, "col": 0}
+    ]},
+    { "tag": "jab", "cells": [
+      {"sheet": "bal_16", "row": 1, "col": 2},
+      {"sheet": "bal_e2", "row": 5, "col": 3},
+      {"sheet": "bal_e2", "row": 5, "col": 4},
+      {"sheet": "bal_e2", "row": 5, "col": 5}
+    ]},
+    { "tag": "attack", "cells": [
+      {"sheet": "bal_16", "row": 4, "col": 0},
+      {"sheet": "bal_16", "row": 4, "col": 1},
+      {"sheet": "bal_16", "row": 4, "col": 2},
+      {"sheet": "bal_c5", "row": 2, "col": 3},
+      {"sheet": "bal_c5", "row": 2, "col": 4},
+      {"sheet": "bal_c5", "row": 4, "col": 5}
+    ]},
+    { "tag": "shield", "cells": [
+      {"sheet": "bal_c5", "row": 1, "col": 2},
+      {"sheet": "bal_c5", "row": 1, "col": 3},
+      {"sheet": "bal_c5", "row": 1, "col": 1},
+      {"sheet": "bal_16", "row": 3, "col": 0}
+    ]},
+    { "tag": "hit", "cells": [
+      {"sheet": "bal_c10", "row": 2, "col": 2},
+      {"sheet": "bal_c10", "row": 2, "col": 3},
+      {"sheet": "bal_c10", "row": 2, "col": 4},
+      {"sheet": "bal_c10", "row": 2, "col": 1}
+    ]},
+    { "tag": "ko", "cells": [
+      {"sheet": "bal_c10", "row": 3, "col": 3},
+      {"sheet": "bal_c10", "row": 3, "col": 4},
+      {"sheet": "bal_c10", "row": 3, "col": 5},
+      {"sheet": "bal_c10", "row": 4, "col": 1},
+      {"sheet": "bal_c10", "row": 4, "col": 2}
+    ]},
+    { "tag": "victory", "cells": [
+      {"sheet": "bal_vic", "row": 0, "col": 0},
+      {"sheet": "bal_vic", "row": 0, "col": 1},
+      {"sheet": "bal_vic", "row": 0, "col": 2},
+      {"sheet": "bal_c10", "row": 5, "col": 2}
+    ]}
+  ]
+}
