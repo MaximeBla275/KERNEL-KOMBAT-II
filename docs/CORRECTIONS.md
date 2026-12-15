@@ -129,7 +129,19 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
 - [ ] 🟡 Portraits de sélection découpés dans **une seule image** (grille « SELECT YOUR FIGHTER »)
   avec des coordonnées en dur → à remplacer par 1 PNG par perso.
 
-## 5. Juridique / publication (à garder en tête avant de rendre public)
+## 5. Ouverture au public (manques relevés le 15/12)
+
+- [ ] 🔴 **Aucune modération** : pas de signalement, pas de muet, pas de bannissement, pas de filtre.
+  👉 `MODERATION.md`, tâches I1 à I3.
+- [ ] 🟠 **Pas de récupération de compte ni de suppression** : un mot de passe oublié = compte perdu ;
+  impossible de supprimer son compte. 👉 `DONNEES_PERSONNELLES.md`, tâches I4 à I6.
+- [ ] 🟠 **Pas de fichier `LICENSE`** : le code est visible mais pas réutilisable légalement. 👉 décision dans `LICENCE.md`, tâche L1.
+- [ ] 🟠 **Déplacements du salon lus avec `event.key`** : sur AZERTY, A va à gauche et W monte ;
+  action sur `E` au lieu d'Espace/Entrée. 👉 `CONTROLES.md`, tâche K1.
+- [ ] 🟡 **Rien de prévu sur téléphone** : le terminal est injouable au clavier tactile. 👉 `CONTROLES.md` § 3, tâche K2.
+- [ ] 🟡 **Textes en dur dans les composants** (impossible à relire ou traduire d'un coup). 👉 tâche J1.
+
+## 6. Juridique / publication (à garder en tête avant de rendre public)
 
 - [ ] 🟠 Le jeu met en scène des **personnes réelles** (Linus Torvalds, Richard Stallman, Bill Gates,
   Steve Ballmer) et des **marques** (Red Hat, Debian, Arch, Windows, Clippy, Cortana, BSOD).

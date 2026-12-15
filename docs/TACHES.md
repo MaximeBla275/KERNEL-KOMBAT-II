@@ -244,6 +244,101 @@ Format de chaque tâche :
 - **À faire** : `<perso>_world.json` → animations Phaser (walk/idle 4 directions, sit, type, cheer, émotes).
 - **Fini quand** : les 12 avatars marchent dans les 4 directions (avec planches provisoires au besoin).
 
+## Bloc I — Comptes, modération, données personnelles
+
+### [ ] I1 · Rôles et commandes de modération
+- **Dépend de** : D4 (fonctionne aussi sur la v1 si fait avant : l'adapter ensuite)
+- **Fichiers** : `server/moderation/*`, `src/shared/protocol/messages.ts`
+- **À faire** : champ `role` (player / moderator / admin), `ADMIN_USERNAMES` ; commandes du chat de
+  `MODERATION.md` § 4 (`/help`, `/ignore`, `/report`, `/warn`, `/mute`, `/kick`, `/ban`, `/rename`,
+  `/reports`, `/whois`, `/announce`, `/role`, `/void`) ; journal `moderation_log`.
+- **Fini quand** : tests : un joueur ne peut pas utiliser une commande de modérateur ; un muet ne peut
+  plus écrire ; un banni est refusé à la connexion avec motif et date.
+
+### [ ] I2 · Filtres automatiques et anti-spam
+- **Dépend de** : I1
+- **À faire** : liste de mots `DATA_DIR/moderation/words.txt` rechargée toutes les 5 min, variantes l33t,
+  filtrage des pseudos et messages, liens bloqués, spam → muet 5 min, limite d'inscriptions par IP.
+- **Fini quand** : tests sur une liste d'exemples (insulte, variante l33t, lien, spam, faux positifs à éviter).
+
+### [ ] I3 · Ignorer / signaler côté client + règles de conduite
+- **Dépend de** : I1, E4
+- **À faire** : menu contextuel sur un joueur (Ignorer, Signaler), options de chat, écran des règles
+  à l'inscription (case obligatoire), bandeaux muet / avertissement / annonce.
+- **Fini quand** : scénario à 2 navigateurs : A ignore B → A ne voit plus B ; B signale A → un modérateur connecté est prévenu.
+
+### [ ] I4 · Codes de secours et mot de passe oublié
+- **Dépend de** : B1
+- **À faire** : 8 codes à l'inscription (affichés une fois, téléchargeables, hachés en base),
+  « Mot de passe oublié ? », régénération, `/resetpass` admin (`DONNEES_PERSONNELLES.md` § 3).
+- **Fini quand** : tests : un code ne sert qu'une fois ; un mauvais code est refusé et compte comme échec de connexion.
+
+### [ ] I5 · « Mon compte » : télécharger mes données, supprimer mon compte
+- **Dépend de** : I4
+- **À faire** : export JSON, changement de mot de passe, suppression avec confirmation
+  `sudo rm -rf mon-compte`, désactivation immédiate et effacement à J+7, « joueur supprimé » dans l'historique.
+- **Fini quand** : tests : compte supprimé → connexion impossible ; reconnexion avant J+7 → compte restauré.
+
+### [ ] I6 · Page Confidentialité, durées de conservation, sécurité des connexions
+- **Dépend de** : I5
+- **À faire** : page « Confidentialité » (texte de `DONNEES_PERSONNELLES.md` § 7) sur le site et dans le
+  menu ; purge automatique (IP > 7 jours, journaux > 1 an) ; 10 échecs de connexion par compte → 15 min d'attente ;
+  mot de passe ≥ 8 caractères.
+- **Fini quand** : la purge est testée avec des dates simulées.
+
+## Bloc J — Contenu du jeu
+
+### [ ] J1 · Fichier de textes unique
+- **Dépend de** : A3
+- **À faire** : `src/shared/content/fr.json` avec toutes les clés de `TEXTES.md` ; fonction `t(clé, variables)` ;
+  remplacer les textes en dur existants au fil des tâches.
+- **Fini quand** : test qui vérifie que chaque clé utilisée dans le code existe dans `fr.json`.
+
+### [ ] J2 · Tutoriel du premier combat
+- **Dépend de** : C5, J1
+- **À faire** : scénario de `TEXTES.md` § 2 (12 étapes, Mannequin, variantes Windows), passable, proposé à la première partie.
+- **Fini quand** : un nouveau joueur va du début à la fin du tuto sans rester bloqué ; « Passer » fonctionne à chaque étape.
+
+### [ ] J3 · Parcours du mode Arcade
+- **Dépend de** : F1
+- **À faire** : `ARCADE.md` : ordre des adversaires par camp, rivaux du même camp, courbe de difficulté,
+  niveau bonus, score, continues, récompenses, fins (texte + illustration provisoire).
+- **Fini quand** : test du générateur de parcours pour les 12 persos (7 combats, jamais soi-même,
+  rival en 6ᵉ, bon boss) ; une partie complète jouable.
+
+### [ ] J4 · Dialogues des PNJ et panneaux
+- **Dépend de** : E4, J1
+- **À faire** : boîte de dialogue RPG (texte qui s'écrit, bips), réplique au hasard selon le contexte
+  (première visite, après victoire/défaite), panneaux `sign`, astuces de Karim et Jo.
+- **Fini quand** : chaque PNJ de `TEXTES.md` § 3 parle dans sa salle.
+
+## Bloc K — Contrôles et appareils
+
+### [ ] K1 · Clavier : positions physiques et AZERTY
+- **Dépend de** : A3 (v1) puis E2 (monde)
+- **À faire** : déplacements et raccourcis via `event.code` ; Action = Espace/Entrée (+ E) ; saisie du
+  terminal via l'événement `input` (touches mortes, AltGr jamais bloqué) ; aide clavier F2 ; réaffectation des touches.
+- **Fini quand** : testé avec une disposition AZERTY et une QWERTY : déplacements identiques, tous les
+  caractères du tableau de `CONTROLES.md` § 2.3 se tapent dans le terminal.
+
+### [ ] K2 · Téléphones et tablettes
+- **Dépend de** : E3
+- **À faire** : détection « tactile sans clavier physique » ; joystick + bouton Action + chat ; tables de
+  combat refusées avec message ; spectateur en portrait ; `autocorrect/autocapitalize/spellcheck` désactivés.
+- **Fini quand** : sur un téléphone, on se promène, on discute et on regarde un combat ; avec un clavier branché, on peut jouer.
+
+### [ ] K3 · Accessibilité
+- **Dépend de** : E4, C5
+- **À faire** : options de `CONTROLES.md` § 4 (couleurs contrastées, taille du texte, réduire flashs, sous-titres).
+- **Fini quand** : chaque option change bien l'affichage et est gardée sur le compte.
+
+## Bloc L — Licence
+
+### [ ] L1 · Mettre la licence en place
+- **Dépend de** : décision du propriétaire (`LICENCE.md` § 6)
+- **À faire** : `LICENSE`, `LICENSE-CONTENT.md`, `CREDITS.md` (polices SIL OFL, bibliothèques, outils), section Licence du README.
+- **Fini quand** : GitHub affiche la licence dans la colonne de droite du dépôt.
+
 ---
 
 ## Tâches graphiques (dessin, pas du code)
@@ -267,4 +362,6 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
       D2 ────┴→ D4 → D5 → D6 → D7     F1 → F2
  E2 → E3 → E4 → E5 → E6
  G1 → G2      H1 → H2 / H3
+ B1 → I4 → I5 → I6     D4 → I1 → I2 → I3
+ A3 → J1 → J2 / J3 / J4     K1 → K2 → K3     (décision) → L1
 ```

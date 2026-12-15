@@ -153,6 +153,9 @@ La liste complète est dans [`docs/CORRECTIONS.md`](docs/CORRECTIONS.md).
 | [Cartes](docs/CARTES.md) | comment dessiner les salles du monde (Tiled) |
 | [Charte graphique](docs/CHARTE_GRAPHIQUE.md) · [Sprites](docs/SPRITES.md) · [Prompts](docs/PROMPTS.md) | le style, la liste des images à faire, les prompts pour les générer |
 | [Sons](docs/SONS.md) | musiques, bruitages et voix à produire |
+| [Arcade](docs/ARCADE.md) · [Textes](docs/TEXTES.md) | le mode Arcade et ses fins, tous les textes du jeu |
+| [Contrôles](docs/CONTROLES.md) | clavier AZERTY / QWERTY, téléphone, accessibilité |
+| [Modération](docs/MODERATION.md) · [Données personnelles](docs/DONNEES_PERSONNELLES.md) | règles de conduite, sanctions, ce qu'on garde sur les joueurs |
 | [Corrections](docs/CORRECTIONS.md) | tout ce qui reste à corriger |
 
 Tu veux contribuer (humain ou IA de code) ? Commence par [`CLAUDE.md`](CLAUDE.md) : il explique

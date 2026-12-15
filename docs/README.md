@@ -10,6 +10,9 @@ Commencer par la **Vision**, puis aller directement à la partie qui te concerne
 | [VISION.md](VISION.md) | Ce qu'on construit : le parcours du joueur, le monde à 7 salles, les tables, le solo. **Fait foi.** |
 | [GAMEPLAY.md](GAMEPLAY.md) | Les règles exactes du combat : points des commandes, étoiles, dégâts, personnages, IA. |
 | [FEUILLE_DE_ROUTE.md](FEUILLE_DE_ROUTE.md) | Les grandes étapes, l'état actuel, les décisions à prendre. |
+| [ARCADE.md](ARCADE.md) | Le mode Arcade : adversaires, rivaux, difficulté, score, les 12 fins. |
+| [TEXTES.md](TEXTES.md) | Tous les textes : tutoriel, personnages du monde, astuces, répliques, messages. |
+| [CONTROLES.md](CONTROLES.md) | Les touches, les claviers AZERTY/QWERTY, les téléphones, l'accessibilité. |
 
 ## Construire (code)
 
@@ -22,10 +25,13 @@ Commencer par la **Vision**, puis aller directement à la partie qui te concerne
 | [CARTES.md](CARTES.md) | Comment dessiner les salles dans Tiled pour que le jeu les comprenne. |
 | [CORRECTIONS.md](CORRECTIONS.md) | Tout ce qui est à corriger, classé par priorité, à cocher. |
 
-## Mettre en ligne
+## Mettre en ligne et ouvrir au public
 
 | Document | En une phrase |
 |---|---|
+| [MODERATION.md](MODERATION.md) | Rôles, sanctions, commandes de modération, filtres, anti-triche, règles de conduite. |
+| [DONNEES_PERSONNELLES.md](DONNEES_PERSONNELLES.md) | Ce qu'on garde sur les joueurs, mot de passe oublié, suppression de compte. |
+| [LICENCE.md](LICENCE.md) | Choisir la licence du code et des images (décision à prendre). |
 | [RESEAU.md](RESEAU.md) | Le multijoueur actuel, le déploiement Coolify et le domaine `kernel-kombat-ii.duckdns.org`. |
 | [../COOLIFY.md](../COOLIFY.md) | La fiche courte de création du service sur Coolify. |
 

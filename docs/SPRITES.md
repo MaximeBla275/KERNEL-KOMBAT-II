@@ -181,6 +181,13 @@ Trois animations par perso qui ne se ressemblent pas d'un perso à l'autre :
 
 **Par perso : ~74 frames uniques. Pour 12 persos : ~890 frames.**
 
+**Personnages en plus** (même cahier des charges que les 12) :
+
+| Perso | Où | Animations |
+|---|---|---|
+| **Le Mannequin** (crash-test en t-shirt « HELLO WORLD ») | tutoriel, mode Entraînement | `idle` 4, `hit_light` 3, `hit_heavy` 5, `ko_fall` 7, `get_up` 6 = 25 frames |
+| **Linus « Kernel Panic »** (boss des joueurs Windows) | Arcade | variante de Linus : plus grand, en flammes ; `intro` 20, `idle` 6, `attack_heavy` 9, `super_*` 22, `phase2_transform` 14, `defeat_boss` 16 = ~90 frames + portraits VS / HUD |
+
 Le boss Gates a en plus :
 | Tag | Frames | Rôle |
 |---|---|---|

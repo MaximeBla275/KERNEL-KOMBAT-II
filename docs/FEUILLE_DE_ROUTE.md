@@ -23,6 +23,12 @@
 | `SPRITES.md` | liste complète des sprites, images et boutons à fabriquer | graphismes |
 | `PROMPTS.md` | prompts prêts à copier pour générer les images | graphismes |
 | `SONS.md` | musiques, bruitages, voix à produire | son |
+| `TEXTES.md` | tutoriel, dialogues des PNJ, astuces, répliques, messages | tout le monde |
+| `ARCADE.md` | parcours du mode Arcade, difficulté, score, 12 fins | tout le monde |
+| `CONTROLES.md` | touches, claviers AZERTY/QWERTY, téléphones, accessibilité | tout le monde |
+| `MODERATION.md` | rôles, sanctions, commandes de modération, filtres, anti-triche | toi + IA de code |
+| `DONNEES_PERSONNELLES.md` | données gardées, mot de passe oublié, suppression de compte, page Confidentialité | toi + IA de code |
+| `LICENCE.md` | choix de la licence du code et des contenus | toi |
 | `../CLAUDE.md`, `../AGENTS.md` | règles de travail des IA de code dans le dépôt | IA de code |
 
 ## État des lieux (15/12/2026)
@@ -54,6 +60,8 @@ Les lettres renvoient aux blocs de `TACHES.md`.
 | 6 | **Intro et titre** | G1 G2 | une entrée qui en met plein la vue |
 | 7 | **Pipeline graphique** | H1 H2 H3 | les planches Aseprite arrivent dans le jeu sans retouche de code |
 | 8 | **Classement** | D7 | ELO, historique, salle des trophées |
+| 9 | **Ouverture au public** | I1 → I6, K1, K2, L1 | modération, comptes récupérables et supprimables, AZERTY, mobile spectateur, licence |
+| 10 | **Contenu** | J1 → J4, K3 | tutoriel, Arcade complet avec ses fins, PNJ qui parlent, accessibilité |
 | ∥ | **Graphismes** (en parallèle de tout) | vagues 0 → 8 de `SPRITES.md` | fiches de référence d'abord, puis intro, Linus + Gates, etc. |
 
 Chaque étape laisse le jeu **jouable** : on ne casse jamais ce qui marche.
@@ -94,3 +102,6 @@ Dates indicatives (quelques heures par jour à côté de la formation). Le code 
 | Qui fait les images | IA seule / IA + retouche / à la main | **IA + retouche Aseprite** (`PROMPTS.md` § 0) |
 | Stockage | `users.json` / SQLite | SQLite à l'arrivée du classement |
 | Public ou privé | amis / formation / public | privé tant que les persos sont des personnes réelles |
+| Licence | MIT / GPL / AGPL / aucune | **AGPL-3.0** pour le code, **CC BY-NC-SA 4.0** pour les contenus (`LICENCE.md`) |
+| Téléphone | bloquer / spectateur seulement / mode tactile | **spectateur seulement** (+ jeu complet avec clavier branché) |
+| Récupération de compte | e-mail / codes de secours | **codes de secours** (aucun e-mail stocké) |

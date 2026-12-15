@@ -9,7 +9,9 @@ dessus (salles, tables de combat) et un mode solo. Déployé en un seul service 
 2. `docs/ARCHITECTURE.md` — principes non négociables et arborescence cible.
 3. `docs/TACHES.md` — prendre **une** tâche dont toutes les dépendances sont `[x]`.
 4. Selon la tâche : `docs/GAMEPLAY.md` (règles de combat exactes), `docs/PROTOCOLE_V2.md` (réseau), `docs/CARTES.md` (cartes Tiled),
-   `docs/SPRITES.md` + `docs/CHARTE_GRAPHIQUE.md` (affichage), `docs/CORRECTIONS.md` (bugs connus).
+   `docs/SPRITES.md` + `docs/CHARTE_GRAPHIQUE.md` (affichage), `docs/CORRECTIONS.md` (bugs connus),
+   `docs/TEXTES.md` (tous les textes : ne pas en inventer d'autres), `docs/ARCADE.md`, `docs/CONTROLES.md`,
+   `docs/MODERATION.md`, `docs/DONNEES_PERSONNELLES.md`.
 
 ## Commandes
 | Commande | Rôle |
@@ -43,6 +45,9 @@ dessus (salles, tables de combat) et un mode solo. Déployé en un seul service 
 - Ne pas modifier les fichiers générés à la main (`src/data/fighterSprites.ts`, futur `*.generated.ts`).
 - Ne jamais commiter `data/`, `.env*` (sauf `.env.example`), `dist/`, `node_modules/`.
 - Textes visibles par le joueur, commentaires et docs : **en français**. Noms de code : anglais.
+- Les textes du jeu viennent de `src/shared/content/fr.json` (repris de `docs/TEXTES.md`), jamais en dur.
+- Clavier : déplacements et raccourcis avec `event.code`, saisie de texte avec l'événement `input` (AZERTY).
+- Ne jamais journaliser un mot de passe, un jeton ou un code de secours.
 
 ## Pièges connus
 - `.gitignore` : écrire `/data/` (racine), pas `data/` qui masque aussi `src/data/`.

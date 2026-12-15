@@ -86,6 +86,8 @@ Plan d'ensemble (indicatif) :
 | Menu (profil, options, quitter) | Échap | fenêtre style RPG |
 | Clic sur le sol | souris | déplacement jusqu'au point (chemin simple) |
 
+Détail des touches (AZERTY / QWERTY), téléphones et accessibilité : `CONTROLES.md`.
+
 ### 3.3 Règles du monde
 - Les joueurs **ne se bloquent pas** entre eux (on se traverse), seuls les murs et meubles bloquent.
 - Le chat est **par salle** (+ messages système globaux : « X a gagné à la table Linux 1 »).
