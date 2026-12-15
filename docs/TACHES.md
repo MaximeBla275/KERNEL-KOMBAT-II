@@ -24,7 +24,7 @@ Format de chaque tâche :
   `git rm -r --cached tools/__pycache__` ; supprimer `tools/fighter_sheets_check.jpg`.
 - **Fini quand** : dans un clone neuf, `npm ci && npm run lint && npm run build` réussit.
 
-### [ ] A2 · Nettoyage AI Studio
+### [x] A2 · Nettoyage AI Studio (commit dcc5e9d)
 - **Dépend de** : A1
 - **À faire** : retirer `@google/genai`, `GEMINI_API_KEY` (`.env.example`, `COOLIFY.md`),
   la capacité Gemini de `metadata.json`, le plugin `copy-unbundled-src-assets` de `vite.config.ts` ;

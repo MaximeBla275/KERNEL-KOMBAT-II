@@ -27,13 +27,13 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   `npm run clean` avant de tester un build évite de confondre.
 - [x] 🟡 **README.md = modèle AI Studio** (bannière Google, lien ai.studio, `GEMINI_API_KEY`).
   👉 Réécrire : présentation du jeu, `npm install`, `npm run dev`, lien vers `docs/`.
-- [ ] 🟡 **`@google/genai` est installé mais jamais utilisé** (aucun import dans `src/` ni `server.ts`),
+- [x] 🟡 **`@google/genai` est installé mais jamais utilisé** (aucun import dans `src/` ni `server.ts`),
   `metadata.json` annonce une capacité Gemini, `.env.example` demande `GEMINI_API_KEY`.
   👉 Retirer la dépendance, la variable et la capacité (ou les garder seulement si une
   fonction IA est vraiment prévue).
-- [ ] 🟡 **`vite.config.ts`** copie `src/assets` dans `dist/` (reste d'AI Studio) alors que le dossier
+- [x] 🟡 **`vite.config.ts`** copie `src/assets` dans `dist/` (reste d'AI Studio) alors que le dossier
   n'existe pas. Sans danger, mais à retirer pour la clarté.
-- [ ] 🟡 Fin de lignes : git prévient LF → CRLF sur chaque fichier. 👉 ajouter un `.gitattributes`
+- [x] 🟡 Fin de lignes : git prévient LF → CRLF sur chaque fichier. 👉 ajouter un `.gitattributes`
   (`* text=auto eol=lf`) pour que Windows et la Pop!_OS/Coolify aient les mêmes fichiers.
 
 ## 2. Serveur réseau (`server.ts`)
