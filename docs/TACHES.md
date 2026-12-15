@@ -190,7 +190,7 @@ Format de chaque tâche :
 
 ## Bloc F — Solo
 
-### [ ] F1 · Menu solo et modes
+### [~] F1 · Menu solo et modes (en cours : branche tache/LOT2-accueil-solo — tranche faite : accueil + créateur local + combat libre vs IA)
 - **Dépend de** : C5, C6
 - **À faire** : menu SOLO : Arcade (adversaires du camp opposé puis boss Gates), Combat libre,
   Entraînement (mannequin + détail des tokens) ; records locaux.
@@ -346,7 +346,9 @@ Format de chaque tâche :
 Suivi détaillé dans `SPRITES.md` § 11. À reporter ici quand une vague est livrée :
 
 **Matière première reçue le 2026-12-15** (81 planches PNG brutes dans `public/assets/recup/`,
- dédupliquées par md5, non encore découpées ni câblées — attente du pipeline H1-H3) :
+ dédupliquées par md5) — **partiellement câblée** (branche tache/LOT2-accueil-solo) : logo accueil,
+ bannière VS, annonces WIN/LOSE/DRAW, écrans victoire/défaite cyber, stage datacenter néon
+ (préparés par `tools/prepare_visuels_2026-12-15.py`). Le reste attend le pipeline H1-H3 :
  - 1ʳᵉ fournée : planches combat/monde Tux, Clippy et le chauve (portrait + poses + 4 dir),
    icônes VFX, effets dorés/feu, hall pixelisé, 8 salles/décors, planche de logos
  - 2ᵉ fournée (12:58-13:47) : **logo rétro KERNEL KOMBAT II**, **planche HUD** (barres vie/super,

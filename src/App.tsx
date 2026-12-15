@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
-import { SCREEN_IMAGES } from './data/screens';
 import { CharacterSheetModal } from './components/CharacterSheetModal';
+import { HomeScreen } from './components/HomeScreen';
+import { CreatorScreen } from './components/CreatorScreen';
 import { LocalGame } from './components/LocalGame';
 import { MinimalBattleScreen } from './components/MinimalBattleScreen';
 import { RpgLobby } from './components/RpgLobby';
 import { soundEngine } from './engine/soundEngine';
+import { loadProfile, type LocalProfile } from './client/profile';
 import {
   ChatMessage,
   LobbySnapshot,
@@ -22,38 +24,7 @@ const EMPTY_SNAPSHOT: LobbySnapshot = {
   activeBattle: null,
 };
 
-function ModeSelect({ onPick }: { onPick: (mode: 'solo' | 'net') => void }) {
-  return (
-    <div
-      className="min-h-screen bg-[#0b0e17] bg-cover bg-center text-slate-100 flex flex-col items-center justify-center gap-8 relative"
-      style={{ backgroundImage: `url(${SCREEN_IMAGES.title})` }}
-    >
-      <div className="absolute inset-0 bg-black/55 pointer-events-none" />
-      <div className="relative text-center flex flex-col gap-4">
-        <h1 className="font-['Press_Start_2P'] text-2xl md:text-4xl text-amber-400 drop-shadow-[0_0_14px_rgba(251,191,36,0.45)]">
-          KERNEL KOMBAT II
-        </h1>
-        <p className="font-['Press_Start_2P'] text-[9px] text-slate-200">SYSADMIN EDITION — CHOISIS TON MODE</p>
-      </div>
-      <div className="relative flex flex-col gap-4 w-80">
-        <button
-          onClick={() => onPick('solo')}
-          className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-amber-500/15 border border-amber-400/60 text-amber-300 hover:bg-amber-500/30 transition-colors text-left"
-        >
-          SOLO
-          <span className="block mt-3 text-[8px] text-slate-300 font-sans">Partie locale contre l'IA — aucun compte requis</span>
-        </button>
-        <button
-          onClick={() => onPick('net')}
-          className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-sky-500/15 border border-sky-400/60 text-sky-300 hover:bg-sky-500/30 transition-colors text-left"
-        >
-          RÉSEAU
-          <span className="block mt-3 text-[8px] text-slate-300 font-sans">Multijoueur en ligne via le serveur WebSocket — compte requis</span>
-        </button>
-      </div>
-    </div>
-  );
-}
+type Screen = 'home' | 'creator' | 'solo' | 'net';
 
 export default function App() {
   // Keep auth Bearer token strictly in React memory (never persisted in Web Storage)
@@ -73,12 +44,13 @@ export default function App() {
     () => !new URLSearchParams(window.location.search).has('mute')
   );
 
-  // Deux versions en parallèle : 'solo' (100% local, sans compte) et 'net'
-  // (multijoueur via WebSocket). ?mode=solo|net dans l'URL pré-sélectionne.
-  const [appMode, setAppMode] = useState<'solo' | 'net' | null>(() => {
+  // Démo : accueil -> (créateur si pas de profil) -> solo local.
+  // Le mode réseau reste accessible en dev via ?mode=net (pas proposé comme disponible à l'accueil).
+  const [screen, setScreen] = useState<Screen>(() => {
     const m = new URLSearchParams(window.location.search).get('mode');
-    return m === 'solo' || m === 'net' ? m : null;
+    return m === 'net' ? 'net' : 'home';
   });
+  const [profile, setProfile] = useState<LocalProfile | null>(() => loadProfile(window.localStorage));
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
@@ -278,7 +250,7 @@ export default function App() {
     setSnapshot(EMPTY_SNAPSHOT);
     setActiveBattle(null);
     setIsSpectating(false);
-    setAppMode(null);
+    setScreen('home');
   };
 
   const handleToggleAudio = () => {
@@ -286,12 +258,31 @@ export default function App() {
     setAudioEnabled((prev) => !prev);
   };
 
-  if (appMode === null) {
-    return <ModeSelect onPick={setAppMode} />;
+  if (screen === 'home') {
+    return (
+      <HomeScreen
+        profile={profile}
+        onPlaySolo={() => setScreen(profile ? 'solo' : 'creator')}
+        onCreate={() => setScreen('creator')}
+      />
+    );
   }
 
-  if (appMode === 'solo') {
-    return <LocalGame onSwitchToNet={() => setAppMode('net')} />;
+  if (screen === 'creator') {
+    return (
+      <CreatorScreen
+        initial={profile}
+        onSave={(p) => {
+          setProfile(p);
+          setScreen('solo');
+        }}
+        onBack={() => setScreen('home')}
+      />
+    );
+  }
+
+  if (screen === 'solo') {
+    return <LocalGame profile={profile} onExitToHome={() => setScreen('home')} />;
   }
 
   if (!token || !user) {

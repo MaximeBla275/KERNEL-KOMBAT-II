@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS, getFighterById, getStageById } from '../data/fighters
 import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, GameMode, GameSettings, StageId } from '../types/game';
+import type { LocalProfile } from '../client/profile';
 import { BattleArena, MatchSummaryData } from './BattleArena';
 import { CharacterSelect } from './CharacterSelect';
 import { FighterPortrait } from './FighterPortrait';
@@ -14,16 +15,25 @@ import { SettingsModal } from './SettingsModal';
  * La simulation BattleArena tourne entièrement côté client ; en mode 'arcade',
  * le p2 est piloté par l'IA (typing de commandes, voir getCpuCommandPool).
  *
+ * Le profil local (src/client/profile.ts) choisit le combattant du joueur 1
+ * et son pseudo affiché dans l'écran VS et le HUD.
+ *
  * Seam pour la future version RÉSEAU : même parcours d'écrans
  * (sélection -> arène -> fin de match), mais l'état du combat ne sera plus
  * local : il viendra du serveur via WebSocket (NetBattleState / NetBattleAttackEvent,
  * voir MinimalBattleScreen + server.ts). La sélection perso/stage et le parse
  * des commandes (commandParser) restent communs aux deux versions.
  */
-export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
+export function LocalGame({
+  profile,
+  onExitToHome,
+}: {
+  profile: LocalProfile | null;
+  onExitToHome: () => void;
+}) {
   const [screen, setScreen] = useState<'select' | 'vs' | 'battle' | 'over'>('select');
   const [matchId, setMatchId] = useState(0);
-  const [p1Id, setP1Id] = useState<FighterId>('linus');
+  const [p1Id, setP1Id] = useState<FighterId>(profile?.fighterId ?? 'linus');
   const [p2Id, setP2Id] = useState<FighterId>('ballmer');
   const [stageId, setStageId] = useState<StageId>('datacenter');
   const [mode, setMode] = useState<GameMode>('arcade');
@@ -56,12 +66,14 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
 
   const header = (
     <div className="flex items-center justify-between px-4 py-2 bg-slate-950/80 border-b border-slate-800">
-      <span className="font-['Press_Start_2P'] text-[10px] text-amber-400">KERNEL KOMBAT II — SOLO (local)</span>
+      <span className="font-['Press_Start_2P'] text-[10px] text-amber-400">
+        KERNEL KOMBAT II — SOLO{profile ? ` — ${profile.pseudo}` : ''}
+      </span>
       <button
-        onClick={onSwitchToNet}
-        className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-sky-900/60 border border-sky-500/50 text-sky-300 hover:bg-sky-800/60"
+        onClick={onExitToHome}
+        className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700"
       >
-        MODE RÉSEAU
+        ACCUEIL
       </button>
     </div>
   );
@@ -80,11 +92,16 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
             <div className="border-4 border-amber-400 bg-slate-950 p-1 shadow-[0_0_24px_rgba(251,191,36,0.35)]">
               <FighterPortrait fighterId={p1Id} size={128} />
             </div>
-            <span className="font-['Press_Start_2P'] text-xs text-amber-300 drop-shadow">{p1.name}</span>
+            <span className="font-['Press_Start_2P'] text-xs text-amber-300 drop-shadow">
+              {profile?.pseudo ?? p1.name}
+            </span>
           </div>
-          <span className="font-['Press_Start_2P'] text-3xl md:text-5xl text-red-500 drop-shadow-[0_0_18px_rgba(239,68,68,0.6)]">
-            VS
-          </span>
+          <img
+            src={SCREEN_IMAGES.vsBanner}
+            alt="VS"
+            className="h-24 md:h-36 w-auto"
+            style={{ imageRendering: 'pixelated' }}
+          />
           <div className="flex flex-col items-center gap-3">
             <div className="border-4 border-sky-400 bg-slate-950 p-1 shadow-[0_0_24px_rgba(56,189,248,0.35)]">
               <FighterPortrait fighterId={p2Id} size={128} />
@@ -109,6 +126,7 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
           stageId={stageId}
           mode={mode}
           settings={settings}
+          p1Name={profile?.pseudo}
           onOpenSettings={() => setSettingsOpen(true)}
           onExitToSelect={() => setScreen('select')}
           onMatchEnd={(s) => {
@@ -123,8 +141,19 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
 
   if (screen === 'over' && summary) {
     const winnerName =
-      summary.winner === 'p1' ? getFighterById(summary.p1Id).name : summary.winner === 'p2' ? getFighterById(summary.p2Id).name : 'ÉGALITÉ';
-    const overBg = summary.winner === 'p2' ? SCREEN_IMAGES.defeat : SCREEN_IMAGES.victory;
+      summary.winner === 'p1'
+        ? profile?.pseudo ?? getFighterById(summary.p1Id).name
+        : summary.winner === 'p2'
+          ? getFighterById(summary.p2Id).name
+          : 'ÉGALITÉ';
+    const overBg =
+      summary.winner === 'p1' ? SCREEN_IMAGES.victoryCyber : SCREEN_IMAGES.defeatCyber;
+    const overBanner =
+      summary.winner === 'p1'
+        ? SCREEN_IMAGES.bannerWin
+        : summary.winner === 'p2'
+          ? SCREEN_IMAGES.bannerLose
+          : SCREEN_IMAGES.bannerDraw;
     return (
       <div
         className="min-h-screen bg-[#0b0e17] bg-cover bg-center text-slate-100 flex flex-col relative"
@@ -133,6 +162,12 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
         <div className="absolute inset-0 bg-black/60 pointer-events-none" />
         {header}
         <div className="relative flex-1 flex flex-col items-center justify-center gap-6">
+          <img
+            src={overBanner}
+            alt={summary.winner === 'p1' ? 'YOU WIN' : summary.winner === 'p2' ? 'YOU LOSE' : 'DRAW'}
+            className="w-72 md:w-96 max-w-full h-auto"
+            style={{ imageRendering: 'pixelated' }}
+          />
           <h1 className="font-['Press_Start_2P'] text-xl md:text-3xl text-amber-400">MATCH TERMINÉ</h1>
           <p className="font-['Press_Start_2P'] text-sm text-emerald-400">Vainqueur : {winnerName}</p>
           <div className="font-['Press_Start_2P'] text-[10px] text-slate-300 flex flex-col gap-2 text-center leading-relaxed">
@@ -140,12 +175,12 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
             <span>Score : {summary.p1Score}</span>
             <span>Dégâts : {summary.p1Damage} — Commandes : {summary.p1Commands} — Meilleur coup : {summary.highestHit}</span>
           </div>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap justify-center gap-4">
             <button onClick={replay} className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-amber-500/20 border border-amber-400/60 text-amber-300 hover:bg-amber-500/30">
-              REJOUER
+              REVANCHE
             </button>
-            <button onClick={() => setScreen('select')} className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
-              SÉLECTION
+            <button onClick={onExitToHome} className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
+              ACCUEIL
             </button>
           </div>
         </div>
