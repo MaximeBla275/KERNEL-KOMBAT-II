@@ -104,13 +104,16 @@ def main():
                         dx, dy = 0, 0
                     else:
                         dx = (fw - cw) // 2
-                        dy = fh - 2 - ch  # pieds à 2 px du bas de la case
+                        dy = max(0, fh - 2 - ch)  # pieds à 2 px du bas ; jamais négatif (case presque pleine : pas de rognage)
                     out_img.paste(cropped, (c * fw + dx, r * fh + dy), cropped)
                 else:
                     out_img.paste(cell, (c * fw, r * fh), cell)
         out_img.save(os.path.join(out_dir, sheet_name))
     else:
-        shutil.copy2(args.sheet, os.path.join(out_dir, sheet_name))
+        # /!\ ne PAS recopier le PNG original : le keying fait en mémoire sur `img`
+        # doit être sauvegardé (alpha écrite), sinon --key-magenta sans --align-feet
+        # perd la transparence.
+        img.save(os.path.join(out_dir, sheet_name))
 
     frames = []
     for r in range(args.rows):

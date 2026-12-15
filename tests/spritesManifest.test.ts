@@ -106,11 +106,15 @@ describe('atlas H2 clippy (128 px, tools/build_fighter_atlas.py)', () => {
 
 describe('planche monde clippy_world (H3)', () => {
   const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'clippy_world', 'clippy_world.json'), 'utf-8')));
-  it('tags 4 directions + pose assise fixe par côté', () => {
-    for (const d of ['down', 'up', 'left', 'right']) {
+  it('tags 4 directions (poses réelles distinctes) + pose assise fixe par côté', () => {
+    const dirs = ['down', 'up', 'left', 'right'] as const;
+    for (const d of dirs) {
       expect(m.tags[d]).toBeDefined();
-      expect(m.tags[d].to - m.tags[d].from).toBeGreaterThanOrEqual(0);
+      expect(m.tags[d].to - m.tags[d].from).toBe(5); // 6 frames de marche par direction
     }
+    // 4 directions = 4 plages de frames distinctes (vraies vues face/dos/gauche/droite)
+    const ranges = dirs.map((d) => m.tags[d].from + '-' + m.tags[d].to);
+    expect(new Set(ranges).size).toBe(4);
     expect(m.tags.sit_left.from).toBe(m.tags.sit_left.to); // 1 image fixe
     expect(m.tags.sit_right.from).toBe(m.tags.sit_right.to);
     expect(m.tags.sit_left.from).not.toBe(m.tags.sit_right.from); // 2 poses distinctes
