@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LogOut, Volume2, VolumeX } from 'lucide-react';
-import { previewCommand } from '../engine/commandParser';
+import { previewCommand } from '../shared/combat/commandParser';
 import {
   CANVAS_H,
   CANVAS_W,

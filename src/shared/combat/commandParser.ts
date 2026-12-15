@@ -1,5 +1,5 @@
-import { getFighterById } from '../data/fightersAndStages';
-import { COMMAND_BY_OS } from '../data/multiOsCommands';
+import { getFighterById } from '../fighters';
+import { COMMAND_BY_OS } from './commands/multiOsCommands';
 import {
   CommandDomain,
   CommandEntry,
@@ -8,7 +8,7 @@ import {
   FighterId,
   ParsedCommandResult,
   ShellPack,
-} from '../types/game';
+} from '../../types/game';
 
 const MOVE_NAMES: Record<CommandOS, Record<CommandDomain, Record<1 | 2 | 3 | 4, string>>> = {
   linux: {

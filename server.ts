@@ -5,8 +5,8 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { WebSocket, WebSocketServer } from 'ws';
-import { getCpuCommandPool } from './src/data/multiOsCommands.ts';
-import { parseCommand, previewCommand } from './src/engine/commandParser.ts';
+import { getCpuCommandPool } from './src/shared/combat/commands/multiOsCommands.ts';
+import { parseCommand, previewCommand } from './src/shared/combat/commandParser.ts';
 import { CommandOS, FighterId, ShellPack, StageId } from './src/types/game.ts';
 import {
   CHAT_COLORS,

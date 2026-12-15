@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCommand } from '../src/engine/commandParser.ts';
+import { parseCommand } from '../src/shared/combat/commandParser.ts';
 
 describe('fumée parseCommand', () => {
   it('accepte une commande valide du pack', () => {

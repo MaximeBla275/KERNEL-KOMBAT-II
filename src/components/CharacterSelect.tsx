@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SlidersHorizontal, Swords, Zap } from 'lucide-react';
 import { FIGHTERS, getFighterById, STAGES } from '../data/fightersAndStages';
-import { SHELL_PACK_META } from '../data/multiOsCommands';
+import { SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, GameMode, GameSettings, ShellPack, StageId } from '../types/game';
 import { AnimatedFighterShowcase, FighterPortrait, StagePreview } from './FighterPortrait';

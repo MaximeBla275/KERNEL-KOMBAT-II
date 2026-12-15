@@ -1,4 +1,4 @@
-import { CommandDomain, CommandEntry } from '../types/game';
+import { CommandDomain, CommandEntry } from '../../../types/game';
 
 export type LinuxCommandEntry = Omit<CommandEntry, 'os'>;
 

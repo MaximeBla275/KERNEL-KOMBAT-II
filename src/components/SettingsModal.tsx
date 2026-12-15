@@ -1,5 +1,5 @@
 import { SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
-import { SHELL_PACK_META } from '../data/multiOsCommands';
+import { SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { DifficultyLevel, GameSettings, ShellPack } from '../types/game';
 
 interface SettingsModalProps {
