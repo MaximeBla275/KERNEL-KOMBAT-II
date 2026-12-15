@@ -99,7 +99,7 @@ Format de chaque tâche :
 
 ## Bloc D — Protocole v2 et serveur découpé
 
-### [ ] D1 · Schémas du protocole v2
+### [x] D1 · Schémas du protocole v2 (commit 6e416d8)
 - **Dépend de** : C1
 - **Fichiers** : `src/shared/protocol/messages.ts`, `version.ts`
 - **À faire** : schémas zod de **tous** les messages de `PROTOCOLE_V2.md` § 4-6, types exportés,
