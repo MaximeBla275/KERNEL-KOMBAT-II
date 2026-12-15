@@ -244,7 +244,7 @@ Format de chaque tâche :
 
 ### [ ] H3 · Personnages du monde pilotés par les données
 - **Dépend de** : H1, E3
-- **À faire** : `<perso>_world.json` → animations Phaser (walk/idle 4 directions, sit, type, cheer, émotes).
+- **À faire** : `<perso>_world.json` → marche et repos dans les quatre directions, assise fixe à la table. Le rendu utilise l’état de siège existant : pose assise immédiate, retour à la pose debout quand le siège est libéré, sans animation de transition.
 - **Fini quand** : les 12 avatars marchent dans les 4 directions (avec planches provisoires au besoin).
 
 ## Bloc I — Comptes, modération, données personnelles
@@ -394,6 +394,7 @@ Suivi détaillé dans `SPRITES.md` § 11. À reporter ici quand une vague est li
 - [ ] Vague 4 — 10 autres combattants (communes)
 - [ ] Vague 5 — Entrées / supers / victoires uniques + effets
 - [ ] Vague 6 — Monde : 12 avatars + tilesets des 7 salles
+  - [ ] H3 pilote Tux (mage violet) : vérifier les planches existantes, puis dessiner ou retoucher les deux poses fixes `sit_left` et `sit_right` pour les sièges opposés. Fond transparent, chaise séparée, point d’appui calé sur chaque assise. Pas de mouvement assis, de frappe au clavier ni de dessins intermédiaires pour s’asseoir ou se relever.
 - [ ] Vague 7 — Décors de combat en couches + 2 nouveaux
 - [ ] Vague 8 — Écrans de fin, crédits, Game Over
 
