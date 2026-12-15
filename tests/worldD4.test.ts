@@ -89,12 +89,14 @@ beforeAll(async () => {
   attachWebSocketServer(server);
   await new Promise<void>((res) => server.listen(0, '127.0.0.1', () => res()));
   port = (server.address() as { port: number }).port;
-});
+}, 30000);
 
 afterAll(async () => {
+  // ferme les connexions encore ouvertes (sinon server.close() attend indéfiniment)
+  (server as unknown as { closeAllConnections?: () => void }).closeAllConnections?.();
   await new Promise((r) => server.close(r));
   rmSync(dataDir, { recursive: true, force: true });
-});
+}, 30000);
 
 describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
   it('deux joueurs se voient dans le hall, deltas, porte, isolation, déconnexion', async () => {
@@ -124,7 +126,8 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
     const x0 = pA.x;
     pA.lastMoveAt = Date.now() - 2000; // white-box : laisse le temps au serveur (90 px/s)
     A.send('room:move', { x: pA.x + 40, y: pA.y, dir: 'right', run: false });
-    const delta = await B.waitFor((m) => m.t === 'room:delta' && m.d.p.some((e: unknown[]) => e[0] === uA.id));
+    // attend le delta où A est à la NOUVELLE position (un delta antérieur peut contenir l'ancienne)
+    const delta = await B.waitFor((m) => m.t === 'room:delta' && m.d.p.some((e: unknown[]) => e[0] === uA.id && e[1] === x0 + 40));
     const entry = delta.d.p.find((e: unknown[]) => e[0] === uA.id);
     expect(entry[1]).toBe(x0 + 40);
 

@@ -42,12 +42,14 @@ beforeAll(async () => {
   attachWebSocketServer(server);
   await new Promise<void>((res) => server.listen(0, '127.0.0.1', () => res()));
   port = (server.address() as { port: number }).port;
-});
+}, 30000);
 
 afterAll(async () => {
+  // ferme les connexions encore ouvertes (sinon server.close() attend indéfiniment)
+  (server as unknown as { closeAllConnections?: () => void }).closeAllConnections?.();
   await new Promise((r) => server.close(r));
   rmSync(dataDir, { recursive: true, force: true });
-});
+}, 30000);
 
 describe('client WorldSocket vs serveur D4', () => {
   it('hello -> welcome+snapshot, move -> delta chez l’autre, porte, leave à la déconnexion', async () => {
@@ -72,7 +74,11 @@ describe('client WorldSocket vs serveur D4', () => {
     pA.lastMoveAt = Date.now() - 2000;
     const x0 = pA.x;
     A.sendMove(x0 + 40, pA.y, 'right', false);
-    await wait(300);
+    // scrute jusqu'à réception du delta (sleep fixe = flaky sur runner CI chargé)
+    {
+      const t0 = Date.now();
+      while (B.players.get(uA.id)?.x !== x0 + 40 && Date.now() - t0 < 10000) await wait(40);
+    }
     expect(B.players.get(uA.id)?.x).toBe(x0 + 40);
 
     // A prend la porte -> A dans linux_lab, B reçoit leave
