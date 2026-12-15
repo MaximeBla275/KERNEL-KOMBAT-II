@@ -112,6 +112,27 @@ describe('World (D4, logique pure)', () => {
     expect(w.getPlayer('usr_aaaaaaaaaaaaaaaa')!.seat).toBeNull();
   });
 
+  it('sièges : déconnexion assis libère la place + pas de déplacement tant qu’assis', () => {
+    const w = makeWorld();
+    w.addPlayer(user('usr_aaaaaaaaaaaaaaaa'), 'linux_lab', 0);
+    w.addPlayer(user('usr_bbbbbbbbbbbbbbbb'), 'linux_lab', 0);
+    expect(w.sitPlayer('usr_aaaaaaaaaaaaaaaa', 'linux_lab:1', 1)).toBe(true);
+    const pA = w.getPlayer('usr_aaaaaaaaaaaaaaaa')!;
+    const x0 = pA.x, y0 = pA.y;
+    // assis : movePlayer ignoré
+    expect(w.movePlayer('usr_aaaaaaaaaaaaaaaa', x0 + 50, y0, 'right', false, 5000).status).toBe('ignored');
+    expect(pA.x).toBe(x0);
+    // déconnexion : le siège est libéré et B peut reprendre la place
+    expect(w.removePlayer('usr_aaaaaaaaaaaaaaaa')).toEqual({ roomId: 'linux_lab' });
+    const snap = w.snapshot('linux_lab');
+    const t = snap.tables.find((t) => t.id === 'linux_lab:1')!;
+    expect(t.seats[0]).toBeNull();
+    expect(w.sitPlayer('usr_bbbbbbbbbbbbbbbb', 'linux_lab:1', 1)).toBe(true);
+    // le snapshot diffuse bien le siège au client
+    const snap2 = w.snapshot('linux_lab');
+    expect(snap2.players.find((p) => p.id === 'usr_bbbbbbbbbbbbbbbb')!.seat).toEqual({ tableId: 'linux_lab:1', side: 1 });
+  });
+
   it('takeDeltas draine les positions modifiées par salle', () => {
     const w = makeWorld();
     w.addPlayer(user('usr_aaaaaaaaaaaaaaaa'), 'hall', 0);

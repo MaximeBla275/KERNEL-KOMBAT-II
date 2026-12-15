@@ -184,11 +184,19 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     case 'table:sit': {
       const d = msg.d as { tableId: string; side: 1 | 2 };
       const ok = world.sitPlayer(session.userId, d.tableId, d.side === 2 ? 2 : 1);
-      if (!ok) sendError(ws, 'DENIED', 'Siège occupé ou table inconnue', msg.s);
+      if (!ok) {
+        sendError(ws, 'DENIED', 'Siège occupé ou table inconnue', msg.s);
+      } else {
+        // le siège est dans le snapshot (pas dans les deltas) : on rediffuse la salle
+        const p = world.getPlayer(session.userId);
+        if (p) broadcastRoom(world, p.roomId, 'room:snapshot', world.snapshot(p.roomId));
+      }
       return true;
     }
     case 'table:stand': {
+      const p = world.getPlayer(session.userId);
       world.standPlayer(session.userId);
+      if (p) broadcastRoom(world, p.roomId, 'room:snapshot', world.snapshot(p.roomId));
       return true;
     }
     default:

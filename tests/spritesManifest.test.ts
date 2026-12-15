@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { frameAt, frameCount, parseManifest, tagFrames } from '../src/shared/spritesManifest.ts';
+import { frameAt, frameCount, parseManifest, tagFrames, worldAvatarFrame } from '../src/shared/spritesManifest.ts';
 
 function pngSize(file: string): { w: number; h: number } {
   const buf = fs.readFileSync(file);
@@ -97,6 +97,33 @@ describe('planches intermédiaires hors public/ (build allégé)', () => {
   });
   it('l’atlas final tux_mage reste servi depuis public/', () => {
     expect(fs.existsSync(path.join(SPRITES_DIR, 'tux_mage', 'tux_mage.json'))).toBe(true);
+  });
+});
+
+describe('worldAvatarFrame (H3 : pose assise FIXE, 1 image par orientation)', () => {
+  const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'tux_mage_world', 'tux_mage_world.json'), 'utf-8')));
+  it('assis : la même image à différents instants, pour les deux côtés', () => {
+    for (const facing of ['left', 'right'] as const) {
+      const tag = facing === 'left' ? m.tags.sit_left : m.tags.sit_right;
+      const frames = new Set([0, 120, 1000, 5000, 999999].map((now) => worldAvatarFrame(m, { dir: 'down', anim: 'idle', facing, now })));
+      expect(frames.size).toBe(1); // une seule image, quel que soit l'instant
+      const fi = worldAvatarFrame(m, { dir: 'down', anim: 'idle', facing, now: 0 });
+      expect(fi).toBeGreaterThanOrEqual(tag.from);
+      expect(fi).toBeLessThanOrEqual(tag.to);
+    }
+    // les deux côtés utilisent bien des poses différentes (gauche vs droite)
+    const l = worldAvatarFrame(m, { dir: 'down', anim: 'idle', facing: 'left', now: 0 });
+    const r = worldAvatarFrame(m, { dir: 'down', anim: 'idle', facing: 'right', now: 0 });
+    expect(l).not.toBe(r);
+  });
+  it('debout : la marche reste animée (dépend du temps), le repos reste fixe', () => {
+    const w0 = worldAvatarFrame(m, { dir: 'down', anim: 'walk', now: 0 });
+    const w1 = worldAvatarFrame(m, { dir: 'down', anim: 'walk', now: 480 });
+    expect(w1).not.toBe(w0); // le cycle de marche continue
+    const i0 = worldAvatarFrame(m, { dir: 'up', anim: 'idle', now: 0 });
+    const i1 = worldAvatarFrame(m, { dir: 'up', anim: 'idle', now: 99999 });
+    expect(i0).toBe(i1);
+    expect(i0).toBe(m.tags.up.from);
   });
 });
 

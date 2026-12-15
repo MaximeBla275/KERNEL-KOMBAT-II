@@ -264,23 +264,23 @@
    "from": 0,
    "to": 5
   },
-  "left": {
+  "up": {
    "from": 6,
    "to": 11
   },
-  "right": {
+  "left": {
    "from": 12,
    "to": 17
   },
-  "up": {
+  "right": {
    "from": 18,
    "to": 23
   },
-  "pose5": {
+  "sit_left": {
    "from": 24,
    "to": 29
   },
-  "pose6": {
+  "sit_right": {
    "from": 30,
    "to": 35
   }
