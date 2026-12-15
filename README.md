@@ -36,11 +36,11 @@ Chaque joueur a son **terminal**. Pendant que tu tapes, chaque mot reconnu donne
 rapide ; quand tu appuies sur **Entrée**, la commande entière part en attaque. Sur la capture
 ci-dessus, la commande en cours se décompose comme ça :
 
-| Morceau | `sudo` | `nmap` | `-sV` | `-p` | `22,80` | `10.0.0.1` | `\|` | `grep` | `open` |
-|---|---|---|---|---|---|---|---|---|---|
-| Points | +8 | +25 | +5 | +5 | +3 | +8 | +14 | +20 | — |
+| Morceau | `sudo` | `nmap` | `-sV` | `-p` | `22,80` | `10.0.0.1` | `\|` | `grep` | `open` | 2 commandes différentes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Points | +8 | +25 | +5 | +5 | +3 | +8 | +14 | +20 | +3 | +8 |
 
-**99 points → 49 dégâts, 4 étoiles, attaque de type réseau.**
+**99 points → 49 dégâts, 4 étoiles, attaque de type réseau.** Le détail du calcul est dans [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md).
 
 Le reste des règles en bref :
 
@@ -145,12 +145,14 @@ La liste complète est dans [`docs/CORRECTIONS.md`](docs/CORRECTIONS.md).
 | Document | Contenu |
 |---|---|
 | [Vision](docs/VISION.md) | ce qu'on veut construire, le parcours du joueur, les salles |
+| [Règles du jeu](docs/GAMEPLAY.md) | le calcul exact des points, des étoiles et des dégâts, les personnages |
 | [Feuille de route](docs/FEUILLE_DE_ROUTE.md) | les grandes étapes |
 | [Tâches](docs/TACHES.md) | le travail découpé, avec ce qui doit marcher à la fin de chaque tâche |
 | [Architecture](docs/ARCHITECTURE.md) | comment le code est (et sera) organisé |
 | [Réseau](docs/RESEAU.md) · [Protocole v2](docs/PROTOCOLE_V2.md) | le multijoueur, le déploiement |
 | [Cartes](docs/CARTES.md) | comment dessiner les salles du monde (Tiled) |
 | [Charte graphique](docs/CHARTE_GRAPHIQUE.md) · [Sprites](docs/SPRITES.md) · [Prompts](docs/PROMPTS.md) | le style, la liste des images à faire, les prompts pour les générer |
+| [Sons](docs/SONS.md) | musiques, bruitages et voix à produire |
 | [Corrections](docs/CORRECTIONS.md) | tout ce qui reste à corriger |
 
 Tu veux contribuer (humain ou IA de code) ? Commence par [`CLAUDE.md`](CLAUDE.md) : il explique

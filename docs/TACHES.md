@@ -216,6 +216,14 @@ Format de chaque tâche :
 - **À faire** : titre animé, PRESS START, après 30 s : défilé des persos puis combat IA contre IA.
 - **Fini quand** : laisser le jeu tourner 2 min montre la démo en boucle.
 
+### [ ] G3 · Sons en fichiers avec repli
+- **Dépend de** : A1
+- **Fichiers** : `src/engine/soundEngine.ts` (puis `src/client/audio/`)
+- **À faire** : charger les fichiers de `public/assets/audio/` (liste `SONS.md`) quand ils existent,
+  garder le son synthétisé sinon ; musique par salle dans le monde, fondu entre deux pistes ;
+  sons du monde atténués selon la distance.
+- **Fini quand** : retirer un fichier audio ne casse rien (repli synthé) ; changer de salle change la musique en fondu.
+
 ## Bloc H — Pipeline graphique
 
 ### [ ] H1 · Import Aseprite

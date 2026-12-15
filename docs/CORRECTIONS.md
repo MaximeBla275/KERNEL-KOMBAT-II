@@ -100,6 +100,13 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   les fonds propres, sans interface dessinée dedans.
 - [ ] 🟡 **Restes dans les sprites** : petit « 02 » à côté de Tux, texte de chargement à côté
   d'Explorer (étiquettes des planches d'origine mal effacées).
+- [ ] 🟠 **Capacités des persos promises mais pas codées** : Défense, Vitesse et Spécial ne
+  servent à rien dans le calcul ; « +10 % PV max » (Debian), « +15 % PV max » (Explorer),
+  « surcharge de jauge » (BSOD), « +20 % pendant la frappe » (Ballmer) ne sont pas appliqués tels
+  qu'annoncés (`GAMEPLAY.md` § 8). 👉 les coder dans `rules.ts` ou corriger les textes.
+- [ ] 🟡 Les packs de commandes annoncent « 270+ » (Linux) et « 140+ » (Windows) : les listes en
+  contiennent ~360 et ~110. 👉 afficher le vrai nombre, calculé.
+- [ ] 🟡 L'assist (F1) n'existe qu'en solo. 👉 décider s'il passe en ligne (moteur commun).
 - [ ] 🟡 Le chargeur de sprites `initAttachedSpritesheets()` est appelé à chaque image dessinée
   (protégé par un drapeau, donc sans effet, mais à déplacer au démarrage).
 - [ ] 🟡 `FighterProfile` déclare un `assistId` et des sprites d'assist, sans visuel dédié.

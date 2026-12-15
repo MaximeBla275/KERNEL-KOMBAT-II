@@ -8,7 +8,7 @@ dessus (salles, tables de combat) et un mode solo. Déployé en un seul service 
 1. `docs/VISION.md` — ce qu'on construit (fait foi en cas de doute).
 2. `docs/ARCHITECTURE.md` — principes non négociables et arborescence cible.
 3. `docs/TACHES.md` — prendre **une** tâche dont toutes les dépendances sont `[x]`.
-4. Selon la tâche : `docs/PROTOCOLE_V2.md` (réseau), `docs/CARTES.md` (cartes Tiled),
+4. Selon la tâche : `docs/GAMEPLAY.md` (règles de combat exactes), `docs/PROTOCOLE_V2.md` (réseau), `docs/CARTES.md` (cartes Tiled),
    `docs/SPRITES.md` + `docs/CHARTE_GRAPHIQUE.md` (affichage), `docs/CORRECTIONS.md` (bugs connus).
 
 ## Commandes

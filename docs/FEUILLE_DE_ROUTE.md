@@ -9,7 +9,9 @@
 
 | Fichier | Rôle | Pour qui |
 |---|---|---|
+| `README.md` (dans `docs/`) | sommaire de toute la documentation | tout le monde |
 | `VISION.md` | ce qu'on veut (parcours, salles, tables, solo) — **fait foi** | tout le monde |
+| `GAMEPLAY.md` | règles exactes du combat (points, étoiles, dégâts, persos) | tout le monde |
 | `FEUILLE_DE_ROUTE.md` | les grandes étapes (ce fichier) | toi |
 | `TACHES.md` | tâches découpées, dépendances, critères « fini quand » | IA de code |
 | `ARCHITECTURE.md` | organisation du code cible, principes non négociables | IA de code |
@@ -20,6 +22,7 @@
 | `CHARTE_GRAPHIQUE.md` | couleurs, polices, règles du pixel art, boutons | graphismes |
 | `SPRITES.md` | liste complète des sprites, images et boutons à fabriquer | graphismes |
 | `PROMPTS.md` | prompts prêts à copier pour générer les images | graphismes |
+| `SONS.md` | musiques, bruitages, voix à produire | son |
 | `../CLAUDE.md`, `../AGENTS.md` | règles de travail des IA de code dans le dépôt | IA de code |
 
 ## État des lieux (15/12/2026)
