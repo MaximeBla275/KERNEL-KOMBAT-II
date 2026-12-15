@@ -380,6 +380,14 @@ Suivi détaillé dans `SPRITES.md` § 11. À reporter ici quand une vague est li
    inventaires de salles (labo, café, centre réseau, datacenter), tuiles architecturales,
    PNJ universitaires, et ~15 décors de salles (arènes néon, cathédrale, toit campus, tunnel
    serveur, promenade néon, réception hacker…).
+- **Nouvelle fournée reçue le 2026-12-15 (soir)** : 75 planches PNG/JPG copiées depuis
+  `Desktop/Fond ecran` (+ sous-dossiers) dans `public/assets/recup/` (dédupliquées par md5,
+  préfixe `2026-12-15_`) — branche `integration/demo-en-ligne`. Nouveaux personnages en
+  planches : pingouin barbu / émeraude / Root Tux sorcier, ninja cybern étique (Arch),
+  moine zen Debian, mage GNU, prophète GNU, espion au fedora rouge, garde au bouclier rouge,
+  pingouins chibi (dont le pingouin à barbichette, bonus de fin) + effets/VFX/émotes.
+  Wallpapers stock et 1 image Mother exclus. `stages/datacenter.jpg` du dossier source
+  diffère du dépôt (md5) : laissé tel quel, à arbitrer.
 - [ ] Vague 1 — Intro + titre
 - [ ] Vague 2 — Linus + Gates complets
 - [ ] Vague 3 — HUD + bannières
