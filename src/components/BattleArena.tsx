@@ -30,6 +30,8 @@ interface BattleArenaProps {
   stageId: StageId;
   mode: GameMode;
   settings: GameSettings;
+  /** Pseudo du profil local (démo solo) affiché à la place du nom du perso. */
+  p1Name?: string;
   onOpenSettings: () => void;
   onExitToSelect: () => void;
   onMatchEnd: (summary: MatchSummaryData) => void;
@@ -41,6 +43,7 @@ export function BattleArena({
   stageId,
   mode,
   settings,
+  p1Name,
   onOpenSettings,
   onExitToSelect,
   onMatchEnd,
@@ -147,6 +150,7 @@ export function BattleArena({
     <BattleHud
       p1Id={p1Id}
       p2Id={p2Id}
+      p1Name={p1Name}
       p1Profile={loop.p1Profile}
       p2Profile={loop.p2Profile}
       stageProfile={loop.stageProfile}

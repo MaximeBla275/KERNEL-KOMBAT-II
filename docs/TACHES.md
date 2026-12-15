@@ -190,7 +190,7 @@ Format de chaque tâche :
 
 ## Bloc F — Solo
 
-### [ ] F1 · Menu solo et modes
+### [~] F1 · Menu solo et modes (en cours : branche tache/LOT2-accueil-solo — tranche faite : accueil + créateur local + combat libre vs IA)
 - **Dépend de** : C5, C6
 - **À faire** : menu SOLO : Arcade (adversaires du camp opposé puis boss Gates), Combat libre,
   Entraînement (mannequin + détail des tokens) ; records locaux.

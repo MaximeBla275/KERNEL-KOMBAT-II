@@ -11,6 +11,8 @@ import type { HudSnapshot } from './sim';
 export interface BattleHudProps {
   p1Id: FighterId;
   p2Id: FighterId;
+  /** Pseudo du profil local (démo solo), prioritaire sur le nom du perso. */
+  p1Name?: string;
   p1Profile: FighterProfile;
   p2Profile: FighterProfile;
   stageProfile: StageProfile;
@@ -49,12 +51,13 @@ export interface BattleHudProps {
 
 export function BattleHud(props: BattleHudProps) {
   const {
-    p1Id, p2Id, p1Profile, p2Profile, stageProfile, mode, settings, isBonusRack, hud, paused,
+    p1Id, p2Id, p1Name, p1Profile, p2Profile, stageProfile, mode, settings, isBonusRack, hud, paused,
     setPaused, onOpenSettings, onExitToSelect, callTagAssist, p1AssistReady, p1Partner,
     p1HpPct, p1TrailPct, p2HpPct, p2TrailPct, p1OverheatLeft, p2OverheatLeft, canvasRef,
     p1InputRef, p2InputRef, p1Input, p2Input, p1Error, p2Error, p1Preview, p2Preview,
     handleP1Change, handleP1Submit, handleP1KeyDown, handleP2Change, handleP2Submit,
   } = props;
+  const p1DisplayName = p1Name ?? p1Profile.name;
   const strip = (preview: ParsedCommandResult | null, err: string | null) => (
     <TokenStrip preview={preview} err={err} />
   );
@@ -125,7 +128,7 @@ export function BattleHud(props: BattleHudProps) {
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-arcade text-[11px] text-amber-300 truncate">{p1Profile.name}</span>
+                  <span className="font-arcade text-[11px] text-amber-300 truncate">{p1DisplayName}</span>
                   <span className="font-terminal text-[11px] text-slate-400">
                     {hud.p1.score.toLocaleString()}
                   </span>
@@ -228,7 +231,7 @@ export function BattleHud(props: BattleHudProps) {
             >
               <span className="inline-block w-2 h-2 shrink-0" style={{ backgroundColor: p1Profile.accentColor }} />
               <span className="font-arcade text-[9px] tracking-wider" style={{ color: p1Profile.accentColor }}>
-                {p1Profile.name} · TERMINAL 1P
+                {p1DisplayName} · TERMINAL 1P
               </span>
             </div>
             {p1OverheatLeft > 0 && (
@@ -243,7 +246,7 @@ export function BattleHud(props: BattleHudProps) {
             )}
             <div className="flex items-center gap-2">
               <span className="font-terminal text-xs font-bold shrink-0" style={{ color: p1Profile.accentColor }}>
-                {p1Profile.name}
+                {p1DisplayName}
               </span>
               <span
                 className="font-terminal text-xs font-bold shrink-0"
