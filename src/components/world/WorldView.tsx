@@ -20,6 +20,7 @@ const AVATAR_SHEETS: Record<string, string> = {
   clippy: 'clippy_world',
   linus: 'linus_world',
   stallman: 'stallman_world',
+  redhat: 'redhat_world',
 };
 
 const WALK = 90;
