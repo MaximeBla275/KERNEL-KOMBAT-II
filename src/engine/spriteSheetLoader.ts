@@ -76,6 +76,7 @@ export const FIGHTER_MANIFEST_SHEET: Partial<Record<FighterId, string>> = {
   linus: 'linus_atlas',
   stallman: 'stallman_atlas',
   redhat: 'redhat_atlas',
+  arch: 'arch_atlas',
 };
 
 const manifestSheets = new Map<FighterId, { manifest: SpriteManifest; image: HTMLImageElement }>();
