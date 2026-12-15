@@ -38,10 +38,10 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
 
 ## 2. Serveur réseau (`server.ts`)
 
-- [ ] 🔴 **Pas de `app.set('trust proxy', 1)`.** Derrière Coolify (Traefik), `req.ip` = l'IP du proxy
+- [x] 🔴 **Pas de `app.set('trust proxy', 1)`.** Derrière Coolify (Traefik), `req.ip` = l'IP du proxy
   pour tout le monde → le limiteur « 25 tentatives / minute » est **partagé par tous les joueurs** :
   25 connexions dans la minute et plus personne ne peut se connecter.
-- [ ] 🔴 **`SESSION_SECRET` absent = secret aléatoire à chaque démarrage** → chaque redéploiement
+- [x] 🔴 **`SESSION_SECRET` absent = secret aléatoire à chaque démarrage** → chaque redéploiement
   déconnecte tout le monde. Il manque aussi dans `.env.example`.
   👉 l'ajouter à `.env.example`, et en production refuser de démarrer s'il est absent.
 - [ ] 🟠 **`typingDurationMs` vient du client** et donne un bonus de vitesse → triche facile
@@ -50,11 +50,11 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
 - [ ] 🟠 **`battle:typing` n'a aucune limite de débit** et chaque frappe renvoie l'état complet à
   **tous** les connectés (même ceux qui ne regardent pas). 👉 limiter à ~20 messages/s par joueur,
   et n'envoyer `battle:*` qu'aux 2 combattants + spectateurs.
-- [ ] 🟠 **Taille des messages WebSocket non bornée** (défaut `ws` = 100 Mo).
+- [x] 🟠 **Taille des messages WebSocket non bornée** (défaut `ws` = 100 Mo).
   👉 `new WebSocketServer({ server, path: '/ws', maxPayload: 4096 })`.
-- [ ] 🟠 **Socket non authentifiée jamais fermée** : on peut ouvrir des connexions sans envoyer `auth`.
+- [x] 🟠 **Socket non authentifiée jamais fermée** : on peut ouvrir des connexions sans envoyer `auth`.
   👉 fermer si pas d'`auth` sous 5 s.
-- [ ] 🟠 **Pas de ping/pong (heartbeat)** : un joueur dont le Wi-Fi coupe reste « fantôme » dans le salon
+- [x] 🟠 **Pas de ping/pong (heartbeat)** : un joueur dont le Wi-Fi coupe reste « fantôme » dans le salon
   et peut bloquer une chaise. 👉 ping toutes les 15 s, coupure si pas de pong.
 - [ ] 🟠 **Déconnexion en plein combat = combat annulé immédiatement**, sans résultat.
   👉 délai de grâce (10 s) pour revenir ; sinon victoire par forfait à l'adversaire.
@@ -67,8 +67,8 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
 - [ ] 🟡 Les 3 messages `auth`, `lobby:*`, `battle:*` sont validés « à la main ». 👉 un petit schéma par
   message (zod ou fonctions de validation) dans un fichier partagé client/serveur.
 - [ ] 🟡 Le stage `windows_rack` (bonus) est exclu du réseau : c'est voulu ? le noter dans le code.
-- [ ] 🟡 Mot de passe minimum 4 caractères : passer à 8.
-- [ ] 🟡 La table `authAttempts` n'est jamais vidée (fuite mémoire lente). 👉 nettoyage toutes les minutes.
+- [x] 🟡 Mot de passe minimum 4 caractères : passer à 8.
+- [x] 🟡 La table `authAttempts` n'est jamais vidée (fuite mémoire lente). 👉 nettoyage toutes les minutes.
 - [ ] 🟡 Le chat n'est gardé qu'en mémoire (perdu au redémarrage) — acceptable, à documenter.
 - [ ] 🟡 Pas de numéro de version de protocole : un client ancien (cache navigateur) peut parler
   à un serveur neuf. 👉 `auth` envoie `protocol: 1`, le serveur répond `auth:error` si différent.

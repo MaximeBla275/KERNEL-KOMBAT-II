@@ -44,7 +44,7 @@ Format de chaque tâche :
 
 ## Bloc B — Sécuriser le service Coolify (v1 actuelle)
 
-### [ ] B1 · Réglages de base du serveur
+### [x] B1 · Réglages de base du serveur (commit 2f909b2)
 - **Dépend de** : A1
 - **Fichiers** : `server.ts`, `.env.example`, `COOLIFY.md`
 - **À faire** : `app.set('trust proxy', 1)` ; `SESSION_SECRET` obligatoire si `NODE_ENV=production`
