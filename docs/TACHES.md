@@ -242,7 +242,8 @@ Format de chaque tâche :
   lue dans le JSON ; repli sur `idle` si tag absent ; `intro`, `super_*`, `victory` déclenchés au bon moment.
 - **Fini quand** : avec la planche de Linus complète, toutes ses animations apparaissent en combat.
 
-### [ ] H3 · Personnages du monde pilotés par les données
+### [~] H3 · Personnages du monde pilotés par les données — **pilote Tux fait** (branche `tache/H3-tux-salon`) : planche `tux_mage_world` régénérée depuis la source recup (fond magenta keyé, tags corrigés `down/up/left/right/sit_left/sit_right` — vérifiés visuellement, `pose5`=assis gauche, `pose6`=assis droite — et pieds alignés par case via `cut_sprites.py --align-feet`) ; marche 4 directions calibrée (pieds stables, arrêt sans glissement) ; assis → reste assis → se lève sur l'état `seat` du serveur (snapshot rediffusé à la salle au changement, siège libéré à la déconnexion, les 2 sièges d'une table occupables, chaise dessinée à part du sprite). Reste : les 11 autres avatars.
+- **À faire (suite)** :
 - **Dépend de** : H1, E3
 - **À faire** : `<perso>_world.json` → animations Phaser (walk/idle 4 directions, sit, type, cheer, émotes).
 - **Fini quand** : les 12 avatars marchent dans les 4 directions (avec planches provisoires au besoin).

@@ -163,6 +163,8 @@ export class World {
   }
 
   removePlayer(userId: string): { roomId: string } | null {
+    // libère le siège éventuel pour que la place soit reprise après déconnexion
+    this.standPlayer(userId);
     for (const [roomId, players] of this.rooms) {
       if (players.delete(userId)) {
         this.markDirty(roomId, userId);
@@ -191,6 +193,7 @@ export class World {
   movePlayer(userId: string, x: number, y: number, dir: Dir, run: boolean, now: number): MoveResult {
     const p = this.getPlayer(userId);
     if (!p) return { status: 'ignored' };
+    if (p.seat) return { status: 'ignored' }; // assis : pas de déplacement
     if (!Number.isFinite(x) || !Number.isFinite(y)) return { status: 'ignored' };
     const map = this.mapOf(p.roomId);
 

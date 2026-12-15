@@ -128,8 +128,13 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
               return Math.hypot(me.x - cx, me.y - cy) < 110;
             });
             if (t) {
-              const side = (t.properties.tableId as string).endsWith(':2') ? 2 : 1;
-              sockNow.sendSit(String(t.properties.tableId), side);
+              // siège libre côté serveur (occupation lue dans les joueurs assis du snapshot)
+              const tableId = String(t.properties.tableId);
+              const side1Taken = [...sockNow.players.values()].some(
+                (pl) => pl.seat && String(pl.seat.tableId) === tableId && pl.seat.side === 1
+              );
+              const side = side1Taken ? 2 : 1;
+              sockNow.sendSit(tableId, side);
             }
           }
         }
@@ -150,13 +155,15 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
 
       // --- mouvement local (prédiction) + envoi 15 Hz ---
       const keys = keysRef.current;
+      const meNow = sockRef.current?.players.get(user.id);
+      const seatedNow = !!meNow?.seat; // assis : le serveur ignore les déplacements
       let dx = 0, dy = 0;
       if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
       if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
       if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
       if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
       const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
-      if (dx !== 0 || dy !== 0) {
+      if (!seatedNow && (dx !== 0 || dy !== 0)) {
         const len = Math.hypot(dx, dy);
         dx /= len; dy /= len;
         const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -226,21 +233,56 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         if (sheetName && !sheet) {
           loadSpriteSheet(sheetName).then((s) => { sheetsRef.current.set(sheetName, s); setTick((t) => t + 1); }).catch(() => {});
         }
+        // siège (état serveur) : position = objet 'seat' de la carte, chaise dessinée à part
+        const seatObj = p.seat
+          ? loaded.map.objects.find(
+              (o) =>
+                o.type === 'seat' &&
+                String(o.properties.tableId) === String(p.seat!.tableId) &&
+                Number(o.properties.side) === p.seat!.side
+            )
+          : null;
+        const seated = !!(p.seat && seatObj);
+        const px = seated ? seatObj!.x : p.x;
+        const py = seated ? seatObj!.y : p.y;
         if (sheet) {
-          const frames = (sheet.manifest.tags[p.dir]?.to ?? 0) - (sheet.manifest.tags[p.dir]?.from ?? 0) + 1;
-          const from = sheet.manifest.tags[p.dir]?.from ?? 0;
-          const moving = p.anim === 'walk' || p.anim === 'run';
-          const fi = moving ? from + (Math.floor(now / 120) % Math.max(1, frames)) : from;
+          let fi: number;
+          if (seated) {
+            // pose assise selon le côté de la chaise (sit_left / sit_right), respiration lente
+            const facing = String(seatObj!.properties.facing) === 'left' ? 'sit_left' : 'sit_right';
+            const t = sheet.manifest.tags[facing];
+            const from = t?.from ?? 0;
+            const n = t ? t.to - t.from + 1 : 1;
+            fi = from + (Math.floor(now / 300) % Math.max(1, n));
+          } else {
+            const frames = (sheet.manifest.tags[p.dir]?.to ?? 0) - (sheet.manifest.tags[p.dir]?.from ?? 0) + 1;
+            const from = sheet.manifest.tags[p.dir]?.from ?? 0;
+            const moving = p.anim === 'walk' || p.anim === 'run';
+            fi = moving ? from + (Math.floor(now / 120) % Math.max(1, frames)) : from;
+          }
           const scale = AVATAR_H / sheet.manifest.frameH;
-          drawSpriteFrame(ctx, sheet, fi, Math.round(p.x - (sheet.manifest.frameW * scale) / 2), Math.round(p.y - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
+          if (seated) {
+            // chaise séparée du sprite
+            ctx.fillStyle = '#7c4a1e';
+            ctx.fillRect(Math.round(px) - 13, Math.round(py) - 20, 26, 8); // dossier
+            ctx.fillStyle = '#5b3416';
+            ctx.fillRect(Math.round(px) - 13, Math.round(py) - 12, 26, 12); // assise
+          }
+          drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
         } else {
+          if (seated) {
+            ctx.fillStyle = '#7c4a1e';
+            ctx.fillRect(Math.round(px) - 13, Math.round(py) - 20, 26, 8);
+            ctx.fillStyle = '#5b3416';
+            ctx.fillRect(Math.round(px) - 13, Math.round(py) - 12, 26, 12);
+          }
           ctx.fillStyle = p.id === user.id ? '#fbbf24' : '#38bdf8';
-          ctx.fillRect(p.x - 12, p.y - 28, 24, 28);
+          ctx.fillRect(px - 12, py - 28, 24, 28);
         }
         ctx.font = '10px monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = p.id === user.id ? '#fde68a' : '#e2e8f0';
-        ctx.fillText(p.name, p.x, p.y - (sheet ? AVATAR_H + 6 : 34));
+        ctx.fillText(p.name, px, py - (sheet ? AVATAR_H + 6 : 34));
       }
       ctx.restore();
     };
