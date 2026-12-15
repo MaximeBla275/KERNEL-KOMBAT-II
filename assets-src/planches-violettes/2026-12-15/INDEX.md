@@ -325,3 +325,12 @@ Planches Tux magique / boss final + pose assise :
 
 Dont la planche **« Pingouin mage assis, tourné à gauche-9.png »** = pose assise tournée à gauche (complète la pose assise droite côté salon).
 - 8 variantes « (1) » du 20:08 écartées (doublons md5 internes).
+
+---
+
+## Rapprochement SHA-256 du 16/12 (bilan PR #10)
+
+- Rescan complet de `Fond ecran/` (461 images) par **SHA-256** vs Git : 109 non-Git, **tous déjà importés** sur cette branche (101 fichiers) + 8 doublons internes « (1) » écartés. **Aucun nouveau fichier** depuis le dernier lot 20:08.
+- **15/15 noms Clippy du bilan retrouvés** (par taille exacte, puis SHA-256) — renommés avec des noms descriptifs, déjà importés : `Clippy, robot trombone en pixel art-1.png` (fiche modèle), `Clippy combattant, sprite sheet rétro-2.png`, `Clippy en action, planche de sprites-3.png`, `Effets de déchiquetage de trombone-4.png`, `Clippy en 36 sprites rétro-5.png`, `Clippy pixel art en 12 poses-6.png`, `Planche de sprites Clippy _ statut et KO-7.png`, `Planche de sprites du paperclip combatif-8.png`, `Planche pixel art du trombone robot-9.png`, `Planche de sprites du trombone robot-10.png`, `Planche de sprites du robot papierclip-11.png`, `Clippy, planche de sprites en vol-12.png`, `Clippy robot _ victoire et assistance-13.png`, `Planche de sprites du robot pince volante-14.png`, `Planche d’émotes du robot trombone-15.png`.
+- **Root Archmage (boss Linux = Tux magique) : 5 planches manquantes** (dernier dossier encore en génération) : attaques magiques (36 sprites), marche RPG (24), réactions RPG (24), portraits (12), effets magiques (24). À récupérer dans la Bibliothèque/dernier dossier quand prêts — ne pas redessiner.
+- Sols/décors : les planches de sols sont aussi dans ces dossiers (voir groupes « Décors, mobilier, machines, PNJ » ci-dessus).
