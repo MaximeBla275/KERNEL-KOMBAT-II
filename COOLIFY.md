@@ -9,7 +9,7 @@ sur **un seul port**. Aucun second backend, aucun port public supplémentaire.
 | Paramètre | Valeur |
 |---|---|
 | Dépôt | `propann/KERNEL-KOMBAT-II` |
-| Branche / SHA candidat | **`integration/demo-en-ligne`** (SHA `58a8079` au 2026-12-15) ou SHA épinglé — **pas `main` en recette** |
+| Branche / SHA candidat | **`integration/demo-en-ligne`** (SHA `6c6b908` au 2026-12-15) ou SHA épinglé — **pas `main` en recette** |
 | Build Pack | `Dockerfile` (détection auto à la racine, ou champ « Dockerfile » = `/Dockerfile`) |
 | Port exposé | `3000` (conteneur) — **aucun mapping public direct** : le trafic passe uniquement par le domaine HTTPS géré par le proxy (Traefik) |
 | Domaine | `https://www.kernel-kombat-ii.duckdns.org` (HTTPS via le proxy Coolify) — le client ouvre `wss://www.kernel-kombat-ii.duckdns.org/ws` |
@@ -63,7 +63,7 @@ NODE_ENV=production PORT=3000 DATA_DIR=./data SESSION_SECRET=<secret-long> npm s
 > Note recette 2026-12-15 : Docker n'étant pas disponible sur le poste de build (GAMMA),
 > la **construction d'image** (`docker build`) n'a pas été exécutée ici ; le runtime de
 > production ci-dessus a été validé à la place sur la branche `integration/demo-en-ligne`
-> (SHA `58a8079`) : `GET /` 200, `GET /api/health` 200, WS `/ws` auth OK, `manifest.webmanifest`
+> (SHA `6c6b908`) : `GET /` 200, `GET /api/health` 200, WS `/ws` auth OK, `manifest.webmanifest`
 > et `sw.js` servis, compte de test persisté après recréation du process (même `DATA_DIR`,
 > `SESSION_SECRET` stable, re-login 200, re-register 409, ancien jeton WS toujours accepté).
 > **Restera à valider sur IONOS** : le build Docker réel et le déploiement Coolify.
