@@ -25,7 +25,12 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-// Ephemeral secret fallback in memory if SESSION_SECRET is not provided via Coolify env
+// SESSION_SECRET est obligatoire en production : sinon chaque redémarrage déconnecte tout le monde.
+if (IS_PROD && !process.env.SESSION_SECRET) {
+  console.error('ERREUR: SESSION_SECRET manquant (obligatoire avec NODE_ENV=production). Arrêt.');
+  process.exit(1);
+}
+// Hors production : secret éphémère en mémoire (développement local uniquement).
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
 // Persistent data store (Coolify volume friendly) with strict path confinement
@@ -675,10 +680,19 @@ function checkSeatsAndTriggerCountdown() {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '64kb' }));
+  // Derrière Coolify (Traefik), req.ip doit refléter le vrai client, pas le proxy.
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '4kb' }));
 
   // Simple in-memory rate limiter for auth routes
   const authAttempts = new Map<string, { count: number; resetAt: number }>();
+  // Purge des entrées expirées toutes les minutes (évite une fuite mémoire lente).
+  setInterval(() => {
+    const now = Date.now();
+    for (const [ip, rec] of authAttempts.entries()) {
+      if (rec.resetAt < now) authAttempts.delete(ip);
+    }
+  }, 60_000).unref();
   const authRateLimit = (req: Request, res: Response, next: NextFunction) => {
     const ip = req.ip || 'unknown';
     const now = Date.now();
@@ -729,9 +743,9 @@ async function startServer() {
         error: 'Le nom doit contenir entre 3 et 18 caractères (lettres, chiffres, _ ou -).',
       });
     }
-    if (password.length < 4 || password.length > 64) {
+    if (password.length < 8 || password.length > 64) {
       return res.status(400).json({
-        error: 'Le mot de passe doit contenir entre 4 et 64 caractères.',
+        error: 'Le mot de passe doit contenir entre 8 et 64 caractères.',
       });
     }
     if (usersCache.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
@@ -808,9 +822,36 @@ async function startServer() {
 
   // Create HTTP server & attach WebSocket Server on /ws
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server, path: '/ws' });
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
+
+  // Heartbeat : ping toutes les 15 s, on ferme les sockets sans pong (Wi-Fi coupé, onglet fantôme).
+  const heartbeat = setInterval(() => {
+    for (const ws of wss.clients) {
+      const w = ws as WebSocket & { isAlive?: boolean };
+      if (w.isAlive === false) {
+        w.terminate();
+        continue;
+      }
+      w.isAlive = false;
+      ws.ping();
+    }
+  }, 15_000);
+  wss.on('close', () => clearInterval(heartbeat));
 
   wss.on('connection', (ws) => {
+    const w = ws as WebSocket & { isAlive?: boolean };
+    w.isAlive = true;
+    ws.on('pong', () => {
+      w.isAlive = true;
+    });
+
+    // Pas d'auth sous 5 s -> fermeture de la socket.
+    const authDeadline = setTimeout(() => {
+      if (!clients.has(ws)) {
+        ws.close(4001, 'auth timeout');
+      }
+    }, 5_000);
+
     ws.on('message', (rawBuf) => {
       let msg: { event?: string; data?: Record<string, unknown> };
       try {
@@ -836,6 +877,7 @@ async function startServer() {
           }
         }
 
+        clearTimeout(authDeadline);
         clients.set(ws, {
           ws,
           userId: user.id,
@@ -1063,6 +1105,7 @@ async function startServer() {
     });
 
     ws.on('close', () => {
+      clearTimeout(authDeadline);
       const client = clients.get(ws);
       if (!client) return;
       clients.delete(ws);
