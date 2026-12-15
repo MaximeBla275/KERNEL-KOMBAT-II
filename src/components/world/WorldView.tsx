@@ -17,7 +17,7 @@ interface LoadedMap {
 /** fighterId -> planche découpée (H1) ; les autres ont un avatar couleur de secours. */
 const AVATAR_SHEETS: Record<string, string> = {
   tux: 'tux_mage_world',
-  clippy: 'clippy_anim',
+  clippy: 'clippy_world',
 };
 
 const WALK = 90;

@@ -72,6 +72,7 @@ function loadAtlasFor(fighterId: FighterId, url: string, frames: Record<string, 
 // L'atlas 96 px (FIGHTER_SPRITE_CONFIG) reste le secours si le manifeste n'est pas chargé.
 export const FIGHTER_MANIFEST_SHEET: Partial<Record<FighterId, string>> = {
   tux: 'tux_mage',
+  clippy: 'clippy_atlas',
 };
 
 const manifestSheets = new Map<FighterId, { manifest: SpriteManifest; image: HTMLImageElement }>();

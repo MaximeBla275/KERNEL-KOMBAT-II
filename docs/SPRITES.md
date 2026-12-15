@@ -173,7 +173,13 @@ Trois animations par perso qui ne se ressemblent pas d'un perso à l'autre :
 | **arch** | tombe du plafond en position ninja, pancarte « btw » | **PACMAN -SYU SLASH!** : traversée éclair avec traînée de Pac-Man jaunes | rengaine son sabre, texte « I use Arch, btw » |
 | **debian** | en lévitation, méditation, la spirale rouge tourne derrière | **APT ZEN SPIRAL!** : la spirale grandit et aspire l'adversaire | méditation, se soigne (petits « +HP ») |
 | **ballmer** | court depuis le bord de l'écran en criant, en sueur | **DEVELOPERS ROAR!** : saute, rugit, onde de choc sonore avec lettres « DEVELOPERS » | danse de la chaise, sueur qui gicle |
-| **clippy** | sort d'une page de document qui se déchire, yeux qui clignent | **PAPERCLIP SHRED!** : se déplie en mécha à lames, tourbillon de trombones | bulle « Il semble que vous ayez gagné ! » |
+| **clippy** | sort d'une page de document qui se déchire, yeux qui clignent |
+
+### Clippy (pilote H2/H3, branche `tache/H2H3-clippy`)
+- Sources : planche 6×6 `2026-12-15_exec-f147229d…` (= `clippy_anim`), planche 24 poses `2026-12-15_exec-933a7bd6…` (grille irrégulière, non découpée), portrait `chars/clippy.jpg`.
+- Intégré : atlas arène 128 px `clippy_atlas` (idle r0, jab/attack r2-r3, shield r4c0-c1, hit r4c4, ko r4c2-c3, victory r4c5) + monde `clippy_world` (4 directions = r0, assis = r4c2/r4c3).
+- **Dessins encore nécessaires** : poses de marche 4 directions propres au salon (haut/gauche/droite) et pose assise dédiée par côté (trombone assis sur chaise, vu de face/gauche/droite) — la pose couchée enroulée reste un repli provisoire. Planche 24 poses `exec-933a7bd6` à redécouper proprement (garde bras croisés r3c0, pointé avec étincelle r2c2, recul r4, victoire poings levés) si on veut les réutiliser en arène.
+ **PAPERCLIP SHRED!** : se déplie en mécha à lames, tourbillon de trombones | bulle « Il semble que vous ayez gagné ! » |
 | **bsod** | l'écran entier devient bleu, il se « recompose » pixel par pixel | **CRITICAL CRASH!** : l'arène devient écran bleu, code d'erreur géant qui écrase | smiley `:(` devient `:)` |
 | **explorer** | apparaît en chargement lent : sablier, barre bloquée à 99 % | **HOURGLASS STUN!** : sablier géant qui fige l'adversaire, puis coup de bouclier « e » | brandit le bouclier, popup « Page chargée » |
 | **cortana** | hologramme qui se matérialise depuis un anneau de lumière | **TELEMETRY LASER!** : drones de données qui scannent puis tirent un rayon plasma | anneau qui pulse, « Analyse terminée » |
