@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Découpe une planche de sprites (PNG avec transparence) en grille régulière et génère
+le manifeste JSON consommé par le jeu (src/shared/spritesManifest.ts + loader runtime).
+
+Cela remplace l'export Aseprite manuel (H1) : la grille est détectée automatiquement
+(projection alpha) ou passée explicitement (--cols/--rows).
+
+Usage:
+  python tools/cut_sprites.py --sheet public/assets/recup/xxx.png --name tux_world --cols 6 --rows 6
+  python tools/cut_sprites.py --sheet planche.png --name clippy --detect
+  python tools/cut_sprites.py --sheet planche.png --name tux_world --cols 6 --rows 6 --row-tags down,left,right,up
+
+Sortie: public/assets/sprites/<name>/sheet.png + <name>.json
+"""
+import argparse
+import json
+import os
+import shutil
+
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'public', 'assets', 'sprites')
+
+
+def detect_grid(img):
+    """Détecte cols/rows par projection de l'alpha (regroupement des intervalles non vides)."""
+    w, h = img.size
+    a = img.getchannel('A')
+    col_has = [any(a.getpixel((x, y)) > 8 for y in range(h)) for x in range(w)]
+    row_has = [any(a.getpixel((x, y)) > 8 for x in range(w)) for y in range(h)]
+
+    def runs(flags):
+        out, start = [], None
+        for i, f in enumerate(flags):
+            if f and start is None:
+                start = i
+            elif not f and start is not None:
+                out.append((start, i - 1))
+                start = None
+        if start is not None:
+            out.append((start, len(flags) - 1))
+        return out
+
+    cols = runs(col_has)
+    rows = runs(row_has)
+    return len(cols), len(rows), cols, rows
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--sheet', required=True)
+    ap.add_argument('--name', required=True)
+    ap.add_argument('--cols', type=int)
+    ap.add_argument('--rows', type=int)
+    ap.add_argument('--detect', action='store_true')
+    ap.add_argument('--row-tags', default='',
+                    help='tags séparés par des virgules, un par rangée (ex: down,left,right,up)')
+    args = ap.parse_args()
+
+    img = Image.open(args.sheet).convert('RGBA')
+    w, h = img.size
+
+    if args.detect and not (args.cols and args.rows):
+        dc, dr, cols_runs, rows_runs = detect_grid(img)
+        args.cols = args.cols or dc
+        args.rows = args.rows or dr
+        print(f'détection: {args.cols} colonnes x {args.rows} rangées')
+    if not args.cols or not args.rows:
+        ap.error('préciser --cols/--rows ou --detect')
+
+    fw, fh = w // args.cols, h // args.rows
+    if fw * args.cols != w or fh * args.rows != h:
+        print(f'!! taille non divisible exactement: cellules {fw}x{fh} (reste ignoré)')
+
+    out_dir = os.path.join(OUT, args.name)
+    os.makedirs(out_dir, exist_ok=True)
+    sheet_name = 'sheet.png'
+    shutil.copy2(args.sheet, os.path.join(out_dir, sheet_name))
+
+    frames = []
+    for r in range(args.rows):
+        for c in range(args.cols):
+            frames.append({'i': r * args.cols + c, 'x': c * fw, 'y': r * fh, 'w': fw, 'h': fh})
+
+    tags = {}
+    row_tags = [t.strip() for t in args.row_tags.split(',') if t.strip()]
+    for r in range(args.rows):
+        tag = row_tags[r] if r < len(row_tags) else f'row{r}'
+        tags[tag] = {'from': r * args.cols, 'to': (r + 1) * args.cols - 1}
+
+    manifest = {
+        'name': args.name,
+        'image': sheet_name,
+        'frameW': fw,
+        'frameH': fh,
+        'cols': args.cols,
+        'rows': args.rows,
+        'frames': frames,
+        'tags': tags,
+    }
+    path = os.path.join(out_dir, args.name + '.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=1)
+    print(f'{os.path.relpath(path, ROOT)}  {args.cols}x{args.rows} = {len(frames)} frames de {fw}x{fh}')
+
+
+if __name__ == '__main__':
+    main()

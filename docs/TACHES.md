@@ -226,12 +226,14 @@ Format de chaque tâche :
 
 ## Bloc H — Pipeline graphique
 
-### [ ] H1 · Import Aseprite
+### [~] H1 · Import Aseprite — branche tache/H1-decoupe-sprites (outil maison à la place de l'export Aseprite)
 - **Dépend de** : A3
-- **À faire** : `tools/import_aseprite.ts` : lit `public/assets/sprites/**/<perso>.json` (export
-  Aseprite, tags) → `src/shared/sprites.generated.ts` ; vérifie les règles de `SPRITES.md` § 1
-  (taille de case, tags obligatoires présents, ancrage).
+- **À faire** : `tools/cut_sprites.py` : découpe une planche PNG (grille détectée par projection alpha
+  ou --cols/--rows) -> `public/assets/sprites/<name>/sheet.png` + `<name>.json` (frames + tags de rangées).
+  Côté jeu : `src/shared/spritesManifest.ts` (pur, zod) + `src/engine/spriteManifestLoader.ts` (fetch + drawImage).
+  ✅ fait : tux_world, chauve_world, tux_mage_world (6x6), clippy_anim (auto-détecté 6x6) + tests (140 OK).
 - **Fini quand** : une planche d'exemple passe ; une planche avec un tag manquant donne une erreur claire.
+  Reste : brancher H2/H3 (animations combat + avatars monde) sur ces manifestes.
 
 ### [ ] H2 · Animations de combat pilotées par les données
 - **Dépend de** : H1, C5

@@ -1,0 +1,87 @@
+// Tests du pipeline de découpage (H1) : module pur + validation des manifestes générés sur disque.
+import { describe, expect, it } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+import { frameAt, frameCount, parseManifest, tagFrames } from '../src/shared/spritesManifest.ts';
+
+function pngSize(file: string): { w: number; h: number } {
+  const buf = fs.readFileSync(file);
+  // IHDR : largeur/hauteur en big-endian aux offsets 16 et 20
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+}
+
+const SPRITES_DIR = path.resolve(__dirname, '..', 'public', 'assets', 'sprites');
+
+function generatedManifests(): string[] {
+  return fs
+    .readdirSync(SPRITES_DIR)
+    .filter((d) => fs.existsSync(path.join(SPRITES_DIR, d, `${d}.json`)));
+}
+
+describe('parseManifest (pur)', () => {
+  const valid = {
+    name: 'x', image: 'sheet.png', frameW: 10, frameH: 10, cols: 2, rows: 2,
+    frames: [
+      { i: 0, x: 0, y: 0, w: 10, h: 10 },
+      { i: 1, x: 10, y: 0, w: 10, h: 10 },
+      { i: 2, x: 0, y: 10, w: 10, h: 10 },
+      { i: 3, x: 10, y: 10, w: 10, h: 10 },
+    ],
+    tags: { row0: { from: 0, to: 1 } },
+  };
+  it('accepte un manifeste valide', () => {
+    expect(parseManifest(valid).name).toBe('x');
+  });
+  it('rejette frames != cols*rows', () => {
+    expect(() => parseManifest({ ...valid, frames: valid.frames.slice(0, 3) })).toThrow();
+  });
+  it('rejette une frame hors limites', () => {
+    const bad = { ...valid, frames: valid.frames.map((f) => ({ ...f, w: 99 })) };
+    expect(() => parseManifest(bad)).toThrow();
+  });
+  it('rejette un tag hors limites', () => {
+    expect(() => parseManifest({ ...valid, tags: { x: { from: 0, to: 99 } } })).toThrow();
+  });
+  it('rejette un JSON invalide', () => {
+    expect(() => parseManifest({ hello: 'world' })).toThrow();
+    expect(() => parseManifest(null)).toThrow();
+  });
+});
+
+describe('frameAt / tagFrames / frameCount', () => {
+  const m = parseManifest({
+    name: 'x', image: 'sheet.png', frameW: 10, frameH: 10, cols: 2, rows: 2,
+    frames: [
+      { i: 0, x: 0, y: 0, w: 10, h: 10 },
+      { i: 1, x: 10, y: 0, w: 10, h: 10 },
+      { i: 2, x: 0, y: 10, w: 10, h: 10 },
+      { i: 3, x: 10, y: 10, w: 10, h: 10 },
+    ],
+    tags: { down: { from: 2, to: 3 } },
+  });
+  it('frameCount', () => expect(frameCount(m)).toBe(4));
+  it('frameAt clamp', () => {
+    expect(frameAt(m, 99).i).toBe(3);
+    expect(frameAt(m, -5).i).toBe(0);
+  });
+  it('tagFrames retourne la plage du tag, [] si inconnu', () => {
+    expect(tagFrames(m, 'down').map((f) => f.i)).toEqual([2, 3]);
+    expect(tagFrames(m, 'up')).toEqual([]);
+  });
+});
+
+describe('manifestes générés sur disque (tools/cut_sprites.py)', () => {
+  const names = generatedManifests();
+  it('au moins 3 planches découpées', () => {
+    expect(names.length).toBeGreaterThanOrEqual(3);
+  });
+  it.each(names.map((n) => [n] as const))('%s : manifeste valide et planche cohérente', (name) => {
+    const dir = path.join(SPRITES_DIR, name);
+    const manifest = parseManifest(JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf-8')));
+    expect(manifest.frames.length).toBe(manifest.cols * manifest.rows);
+    expect(Object.keys(manifest.tags).length).toBe(manifest.rows);
+    const img = pngSize(path.join(dir, manifest.image));
+    expect(img.w).toBeGreaterThanOrEqual(manifest.frameW * manifest.cols);
+    expect(img.h).toBeGreaterThanOrEqual(manifest.frameH * manifest.rows);
+  });
+});
