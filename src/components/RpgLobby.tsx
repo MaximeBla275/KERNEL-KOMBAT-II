@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Eye, LogOut, Monitor, Send, UserCog, Users, Volume2, VolumeX } from 'lucide-react';
 import { SHELL_PACK_META } from '../data/multiOsCommands';
+import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import { drawRosterPortraitFromSheet, initAttachedSpritesheets } from '../engine/spriteSheetLoader';
 import { LobbyPlayer, LobbySnapshot, UserProfile } from '../types/multiplayer';
@@ -445,7 +446,10 @@ export function RpgLobby({
   };
 
   return (
-    <div className="min-h-screen bg-[#090d17] text-slate-100 flex flex-col">
+    <div
+      className="min-h-screen bg-[#090d17] bg-cover bg-center text-slate-100 flex flex-col"
+      style={{ backgroundImage: `url(${SCREEN_IMAGES.lobby})` }}
+    >
       {/* COMPACT LOUNGE TOP BAR */}
       <header className="bg-[#0e1424] border-b border-slate-800 px-4 py-2.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">

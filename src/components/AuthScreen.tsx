@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LogIn, UserPlus } from 'lucide-react';
 import { FIGHTERS } from '../data/fightersAndStages';
+import { SCREEN_IMAGES } from '../data/screens';
 import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../data/multiOsCommands';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, ShellPack } from '../types/game';
@@ -55,8 +56,12 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#090d17] text-slate-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-[#101626] border-2 border-slate-700 shadow-2xl overflow-hidden">
+    <div
+      className="min-h-screen bg-[#090d17] bg-cover bg-center text-slate-100 flex items-center justify-center p-4 relative"
+      style={{ backgroundImage: `url(${SCREEN_IMAGES.title})` }}
+    >
+      <div className="absolute inset-0 bg-[#090d17]/70 pointer-events-none" />
+      <div className="relative w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-[#101626] border-2 border-slate-700 shadow-2xl overflow-hidden">
         {/* LEFT: VISUAL HEADER & PREVIEW */}
         <div className="lg:col-span-5 bg-[#0b101e] border-b lg:border-b-0 lg:border-r border-slate-800 p-6 flex flex-col justify-between gap-6">
           <div className="space-y-3">

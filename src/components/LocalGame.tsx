@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { DEFAULT_SETTINGS, getFighterById, getStageById } from '../data/fightersAndStages';
+import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, GameMode, GameSettings, StageId } from '../types/game';
 import { BattleArena, MatchSummaryData } from './BattleArena';
 import { CharacterSelect } from './CharacterSelect';
+import { FighterPortrait } from './FighterPortrait';
 import { SettingsModal } from './SettingsModal';
 
 /**
@@ -19,7 +21,7 @@ import { SettingsModal } from './SettingsModal';
  * des commandes (commandParser) restent communs aux deux versions.
  */
 export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
-  const [screen, setScreen] = useState<'select' | 'battle' | 'over'>('select');
+  const [screen, setScreen] = useState<'select' | 'vs' | 'battle' | 'over'>('select');
   const [matchId, setMatchId] = useState(0);
   const [p1Id, setP1Id] = useState<FighterId>('linus');
   const [p2Id, setP2Id] = useState<FighterId>('ballmer');
@@ -33,16 +35,23 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
     soundEngine.setMusicTrack('select');
   }, []);
 
+  // Écran VS (dessin INSERT COIN) avant chaque match
+  useEffect(() => {
+    if (screen !== 'vs') return;
+    const t = window.setTimeout(() => setScreen('battle'), 2600);
+    return () => window.clearTimeout(t);
+  }, [screen, matchId]);
+
   const startMatch = () => {
     soundEngine.menuSelect();
     setMatchId((n) => n + 1);
-    setScreen('battle');
+    setScreen('vs');
   };
 
   const replay = () => {
     soundEngine.menuSelect();
     setMatchId((n) => n + 1);
-    setScreen('battle');
+    setScreen('vs');
   };
 
   const header = (
@@ -56,6 +65,39 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
       </button>
     </div>
   );
+
+  if (screen === 'vs') {
+    const p1 = getFighterById(p1Id);
+    const p2 = getFighterById(p2Id);
+    return (
+      <div
+        className="min-h-screen bg-[#0b0e17] bg-cover bg-center relative flex flex-col items-center justify-center"
+        style={{ backgroundImage: `url(${SCREEN_IMAGES.vs})` }}
+      >
+        <div className="absolute inset-0 bg-black/45 pointer-events-none" />
+        <div className="relative flex items-center gap-8 md:gap-14">
+          <div className="flex flex-col items-center gap-3">
+            <div className="border-4 border-amber-400 bg-slate-950 p-1 shadow-[0_0_24px_rgba(251,191,36,0.35)]">
+              <FighterPortrait fighterId={p1Id} size={128} />
+            </div>
+            <span className="font-['Press_Start_2P'] text-xs text-amber-300 drop-shadow">{p1.name}</span>
+          </div>
+          <span className="font-['Press_Start_2P'] text-3xl md:text-5xl text-red-500 drop-shadow-[0_0_18px_rgba(239,68,68,0.6)]">
+            VS
+          </span>
+          <div className="flex flex-col items-center gap-3">
+            <div className="border-4 border-sky-400 bg-slate-950 p-1 shadow-[0_0_24px_rgba(56,189,248,0.35)]">
+              <FighterPortrait fighterId={p2Id} size={128} />
+            </div>
+            <span className="font-['Press_Start_2P'] text-xs text-sky-300 drop-shadow">{p2.name}</span>
+          </div>
+        </div>
+        <p className="relative mt-8 font-['Press_Start_2P'] text-[9px] text-slate-100 animate-pulse">
+          PREPARE FOR BATTLE!
+        </p>
+      </div>
+    );
+  }
 
   if (screen === 'battle') {
     return (
@@ -82,10 +124,15 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
   if (screen === 'over' && summary) {
     const winnerName =
       summary.winner === 'p1' ? getFighterById(summary.p1Id).name : summary.winner === 'p2' ? getFighterById(summary.p2Id).name : 'ÉGALITÉ';
+    const overBg = summary.winner === 'p2' ? SCREEN_IMAGES.defeat : SCREEN_IMAGES.victory;
     return (
-      <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col">
+      <div
+        className="min-h-screen bg-[#0b0e17] bg-cover bg-center text-slate-100 flex flex-col relative"
+        style={{ backgroundImage: `url(${overBg})` }}
+      >
+        <div className="absolute inset-0 bg-black/60 pointer-events-none" />
         {header}
-        <div className="flex-1 flex flex-col items-center justify-center gap-6">
+        <div className="relative flex-1 flex flex-col items-center justify-center gap-6">
           <h1 className="font-['Press_Start_2P'] text-xl md:text-3xl text-amber-400">MATCH TERMINÉ</h1>
           <p className="font-['Press_Start_2P'] text-sm text-emerald-400">Vainqueur : {winnerName}</p>
           <div className="font-['Press_Start_2P'] text-[10px] text-slate-300 flex flex-col gap-2 text-center leading-relaxed">
@@ -107,10 +154,15 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col">
-      {header}
-      <div className="flex-1 flex flex-col">
-        <CharacterSelect
+    <div
+      className="min-h-screen bg-[#0b0e17] bg-cover bg-center text-slate-100 flex flex-col relative"
+      style={{ backgroundImage: `url(${SCREEN_IMAGES.select})` }}
+    >
+      <div className="absolute inset-0 bg-[#0b0e17]/75 pointer-events-none" />
+      <div className="relative flex flex-col flex-1">
+        {header}
+        <div className="flex-1 flex flex-col">
+          <CharacterSelect
           p1Id={p1Id}
           p2Id={p2Id}
           stageId={stageId}
@@ -124,6 +176,7 @@ export function LocalGame({ onSwitchToNet }: { onSwitchToNet: () => void }) {
           onOpenSettings={() => setSettingsOpen(true)}
           onStartMatch={startMatch}
         />
+        </div>
       </div>
       <SettingsModal open={settingsOpen} settings={settings} onChange={setSettings} onClose={() => setSettingsOpen(false)} />
     </div>

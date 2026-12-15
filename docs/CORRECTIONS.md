@@ -1,0 +1,120 @@
+# KERNEL KOMBAT II — Corrections à faire
+
+> Relevé du 15/12/2026, fait sur la copie locale (`main` = `origin/main`, commit `aed60b5`
+> + modifications non commitées). Chaque ligne : **où**, **le problème**, **ce qu'il faut faire**.
+> Cocher au fur et à mesure.
+
+Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
+
+---
+
+## 1. Dépôt et build (à faire AVANT le prochain commit)
+
+- [x] 🔴 **`.gitignore` : la ligne `data/` ignore aussi `src/data/`.**
+  Conséquence : `src/data/fighterSprites.ts` et `src/data/screens.ts` ne seront jamais envoyés
+  sur GitHub → le build Coolify cassera (imports introuvables).
+  👉 Remplacer `data/` par `/data/` (seulement le dossier des comptes à la racine).
+- [x] 🔴 **Les nouveaux assets ne sont pas suivis par git** : `public/assets/sprites/`,
+  `public/assets/screens/`, `public/assets/stages/`, `public/assets/chars/linus.jpg`, `tux.jpg`,
+  5 images `recup/`, `tools/bake_fighter_sprites.py`, `tools/prepare_screen_assets.py`.
+  👉 `git add` ces fichiers dans le même commit que le code qui les utilise.
+- [x] 🟠 **`tools/__pycache__/*.pyc` est commité** (avant l'ajout de la règle).
+  👉 `git rm -r --cached tools/__pycache__`.
+- [ ] 🟠 **`tools/fighter_sheets_check.jpg`** (ancienne planche de vérif) reste dans le dépôt alors que
+  le script qui la produisait est supprimé. 👉 la supprimer, garder seulement `fighter_sprites_check.jpg`
+  (ou ne commiter aucune planche de vérif et l'ajouter au `.gitignore`).
+- [ ] 🟡 **`dist/` traîne en local** avec d'anciens assets. Il est bien ignoré par git, mais
+  `npm run clean` avant de tester un build évite de confondre.
+- [ ] 🟡 **README.md = modèle AI Studio** (bannière Google, lien ai.studio, `GEMINI_API_KEY`).
+  👉 Réécrire : présentation du jeu, `npm install`, `npm run dev`, lien vers `docs/`.
+- [ ] 🟡 **`@google/genai` est installé mais jamais utilisé** (aucun import dans `src/` ni `server.ts`),
+  `metadata.json` annonce une capacité Gemini, `.env.example` demande `GEMINI_API_KEY`.
+  👉 Retirer la dépendance, la variable et la capacité (ou les garder seulement si une
+  fonction IA est vraiment prévue).
+- [ ] 🟡 **`vite.config.ts`** copie `src/assets` dans `dist/` (reste d'AI Studio) alors que le dossier
+  n'existe pas. Sans danger, mais à retirer pour la clarté.
+- [ ] 🟡 Fin de lignes : git prévient LF → CRLF sur chaque fichier. 👉 ajouter un `.gitattributes`
+  (`* text=auto eol=lf`) pour que Windows et la Pop!_OS/Coolify aient les mêmes fichiers.
+
+## 2. Serveur réseau (`server.ts`)
+
+- [ ] 🔴 **Pas de `app.set('trust proxy', 1)`.** Derrière Coolify (Traefik), `req.ip` = l'IP du proxy
+  pour tout le monde → le limiteur « 25 tentatives / minute » est **partagé par tous les joueurs** :
+  25 connexions dans la minute et plus personne ne peut se connecter.
+- [ ] 🔴 **`SESSION_SECRET` absent = secret aléatoire à chaque démarrage** → chaque redéploiement
+  déconnecte tout le monde. Il manque aussi dans `.env.example`.
+  👉 l'ajouter à `.env.example`, et en production refuser de démarrer s'il est absent.
+- [ ] 🟠 **`typingDurationMs` vient du client** et donne un bonus de vitesse → triche facile
+  (envoyer `typingDurationMs: 1`). 👉 le serveur mesure lui-même : heure du 1er `battle:typing`
+  non vide → heure du `battle:execute`.
+- [ ] 🟠 **`battle:typing` n'a aucune limite de débit** et chaque frappe renvoie l'état complet à
+  **tous** les connectés (même ceux qui ne regardent pas). 👉 limiter à ~20 messages/s par joueur,
+  et n'envoyer `battle:*` qu'aux 2 combattants + spectateurs.
+- [ ] 🟠 **Taille des messages WebSocket non bornée** (défaut `ws` = 100 Mo).
+  👉 `new WebSocketServer({ server, path: '/ws', maxPayload: 4096 })`.
+- [ ] 🟠 **Socket non authentifiée jamais fermée** : on peut ouvrir des connexions sans envoyer `auth`.
+  👉 fermer si pas d'`auth` sous 5 s.
+- [ ] 🟠 **Pas de ping/pong (heartbeat)** : un joueur dont le Wi-Fi coupe reste « fantôme » dans le salon
+  et peut bloquer une chaise. 👉 ping toutes les 15 s, coupure si pas de pong.
+- [ ] 🟠 **Déconnexion en plein combat = combat annulé immédiatement**, sans résultat.
+  👉 délai de grâce (10 s) pour revenir ; sinon victoire par forfait à l'adversaire.
+- [ ] 🟠 **`saveUsersToDisk()` synchrone à chaque commande valide** (`commandsRun += 1`) : écriture du
+  fichier complet plusieurs fois par seconde en combat. 👉 compter en mémoire et sauvegarder
+  en fin de match (ou toutes les 30 s).
+- [ ] 🟠 **Égalité au chrono = victoire de P1** (`p1.hp >= p2.hp`). 👉 gérer `draw` (le type existe déjà).
+- [ ] 🟡 Une seule table / un seul combat à la fois sur tout le serveur (`activeBattleRuntime` global).
+  Normal pour la V1, à faire évoluer (voir `RESEAU.md` § Évolutions).
+- [ ] 🟡 Les 3 messages `auth`, `lobby:*`, `battle:*` sont validés « à la main ». 👉 un petit schéma par
+  message (zod ou fonctions de validation) dans un fichier partagé client/serveur.
+- [ ] 🟡 Le stage `windows_rack` (bonus) est exclu du réseau : c'est voulu ? le noter dans le code.
+- [ ] 🟡 Mot de passe minimum 4 caractères : passer à 8.
+- [ ] 🟡 La table `authAttempts` n'est jamais vidée (fuite mémoire lente). 👉 nettoyage toutes les minutes.
+- [ ] 🟡 Le chat n'est gardé qu'en mémoire (perdu au redémarrage) — acceptable, à documenter.
+- [ ] 🟡 Pas de numéro de version de protocole : un client ancien (cache navigateur) peut parler
+  à un serveur neuf. 👉 `auth` envoie `protocol: 1`, le serveur répond `auth:error` si différent.
+
+## 3. Client
+
+- [ ] 🟠 **Règles de combat écrites deux fois** : `BattleArena.tsx` (solo, 1 670 lignes) et
+  `server.ts` (`handleBattleExecute`). Elles ont déjà divergé (le solo respecte `maxChain`, le
+  serveur force 2 ; bouclier, surchauffe…). 👉 sortir les règles dans un module pur
+  `src/engine/combatRules.ts` utilisé par les deux.
+- [ ] 🟠 **Jeton de session gardé seulement en mémoire React** : un F5 = reconnexion obligatoire.
+  👉 choix à faire : `sessionStorage` (simple) ou cookie `HttpOnly` (plus sûr).
+- [ ] 🟠 **Le serveur sait que l'auth a échoué mais le client se reconnecte en boucle** toutes les 2 s
+  si le jeton est expiré. 👉 sur `auth:error`, revenir à l'écran de connexion sans reconnecter.
+- [ ] 🟠 **Salon : les joueurs sont dessinés en « tête + rectangle »** (portrait 28 px sur un bloc de
+  couleur). Il manque de vrais sprites de marche (voir `SPRITES.md` § 7).
+- [ ] 🟠 **Poses non couvertes par les sprites** : le moteur connaît 12 poses (`FighterPose`),
+  les atlas n'en ont que 7. `advance`, `charge`, `whiff` et les 3 attaques par domaine retombent
+  sur `idle`/`attack`. Le domaine `monitoring` n'a pas de pose du tout.
+- [ ] 🟠 **Pas d'intro** : le jeu s'ouvre directement sur le choix SOLO / RÉSEAU. 👉 séquence d'intro complète (`SPRITES.md` § 2).
+- [ ] 🟡 Le chargeur de sprites `initAttachedSpritesheets()` est appelé à chaque image dessinée
+  (protégé par un drapeau, donc sans effet, mais à déplacer au démarrage).
+- [ ] 🟡 `FighterProfile` déclare un `assistId` et des sprites d'assist, sans visuel dédié.
+
+## 4. Graphismes (qualité des sources)
+
+- [ ] 🟠 **Les planches sources sont des JPG générés par IA** : fond bleu-gris à détourer, artefacts
+  de compression, tailles et nombre de frames différents d'un perso à l'autre, mains/visages
+  qui changent d'une frame à l'autre. Le script `bake_fighter_sprites.py` fait au mieux mais
+  le résultat reste inégal (voir `tools/fighter_sprites_check.jpg`).
+  👉 refaire les planches selon le cahier des charges de `SPRITES.md` (PNG transparent,
+  grille fixe, même taille pour tous).
+- [ ] 🔴 **Linus n'a pas le même look** sur l'écran titre (cheveux, lunettes, t-shirt vert) et sur
+  sa planche de sprites (crâne rasé, survêtement noir). 👉 décider du look, faire une **fiche de
+  référence par perso** avant tout nouveau sprite (`SPRITES.md` § 0 bis, `PROMPTS.md` § 2).
+- [ ] 🟠 `title.jpg` et `lobby.jpg` ont **le texte et les boutons dessinés dans l'image** (non
+  cliquables, non traduisibles, flous en grand). 👉 versions sans texte + boutons en HTML (`SPRITES.md` § 13).
+- [ ] 🟠 Plusieurs persos réutilisent la même rangée pour 2 poses (`hit` = `shield`,
+  `ko` = `victory` = dernière cellule) : redhat, debian, ballmer, clippy, bsod, explorer, cortana.
+- [ ] 🟡 Portraits de sélection découpés dans **une seule image** (grille « SELECT YOUR FIGHTER »)
+  avec des coordonnées en dur → à remplacer par 1 PNG par perso.
+
+## 5. Juridique / publication (à garder en tête avant de rendre public)
+
+- [ ] 🟠 Le jeu met en scène des **personnes réelles** (Linus Torvalds, Richard Stallman, Bill Gates,
+  Steve Ballmer) et des **marques** (Red Hat, Debian, Arch, Windows, Clippy, Cortana, BSOD).
+  En usage privé/formation, c'est de la parodie sans souci. Pour une diffusion publique :
+  rendre les personnages clairement caricaturaux (noms détournés, ex. « Linuz », « Bill G8s »),
+  pas de logos officiels, et une mention « parodie, non affiliée ».

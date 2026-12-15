@@ -8,11 +8,53 @@ import {
   ProjectileVfx,
   StageId,
 } from '../types/game';
+import { STAGE_IMAGES } from '../data/screens';
 import { getSpriteSheetFrame, initAttachedSpritesheets, SheetAnimKey } from './spriteSheetLoader';
 
 export const CANVAS_W = 480;
 export const CANVAS_H = 240;
 export const GROUND_Y = 206;
+
+/* Fonds de scène issus des dessins (public/assets/stages/*.jpg), chargés à
+   la volée ; tant que l'image n'est pas prête, on retombe sur le rendu
+   procédural historique. */
+const stageImageCache: Partial<Record<StageId, HTMLImageElement | null>> = {};
+
+function getStageImage(stageId: StageId): HTMLImageElement | null {
+  if (typeof window === 'undefined') return null;
+  const cached = stageImageCache[stageId];
+  if (cached !== undefined) {
+    return cached && cached.complete && cached.naturalWidth > 0 ? cached : null;
+  }
+  const img = new Image();
+  img.src = STAGE_IMAGES[stageId];
+  stageImageCache[stageId] = img;
+  return null;
+}
+
+function drawStageImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  camX: number
+) {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const scale = Math.max(CANVAS_W / iw, CANVAS_H / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  // parallaxe légère, clampée dans la zone de dépassement
+  const baseX = (CANVAS_W - dw) / 2;
+  const dx = Math.max(CANVAS_W - dw, Math.min(0, baseX - camX * 0.15));
+  const dy = (CANVAS_H - dh) / 2;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, dx, dy, dw, dh);
+  // voile sombre en bas pour détacher les sprites du décor
+  const grad = ctx.createLinearGradient(0, GROUND_Y - 60, 0, CANVAS_H);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.38)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, GROUND_Y - 60, CANVAS_W, CANVAS_H - (GROUND_Y - 60));
+}
 
 export interface RenderSceneState {
   stageId: StageId;
@@ -139,6 +181,11 @@ export function drawStageBackground(
   camX: number,
   crowdCheerTimer: number
 ) {
+  const stageImg = getStageImage(stageId);
+  if (stageImg) {
+    drawStageImageCover(ctx, stageImg, camX);
+    return;
+  }
   if (stageId === 'redmond_cathedral') {
     drawRedmondCathedralStage(ctx, time, camX, crowdCheerTimer);
   } else if (stageId === 'openspace') {
