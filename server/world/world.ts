@@ -71,6 +71,11 @@ export class World {
   readonly tableSeats = new Map<string, { side1: string | null; side2: string | null }>();
   /** roomId -> userIds dont la position a changé depuis le dernier delta */
   private readonly dirty = new Map<string, Set<string>>();
+  /** D5 : fournisseur posé par server/tables/tableManager.ts — partie dynamique de la
+   * TableView (phase, countdown, queue, spectators, score). null = table toujours FREE. */
+  tableViewProvider:
+    | ((tableId: string) => Partial<Pick<TableViewData, 'phase' | 'countdown' | 'queue' | 'spectators' | 'score'>> | null)
+    | null = null;
 
   constructor(maps: Map<string, MapData>) {
     const errors = validateMaps(maps);
@@ -283,14 +288,18 @@ export class World {
         const p = this.getPlayer(uid);
         return p ? { id: p.user.id as never, name: p.user.name, avatar: p.user.avatar } : null;
       };
+      // D5 : phase/countdown/queue/spectators/score viennent du TableManager (provider) ;
+      // les sièges restent calculés ici. Sans provider : comportement historique (FREE).
+      const extra = this.tableViewProvider?.(t.tableId) ?? null;
       return {
         id: t.tableId as TableViewData['id'],
         kind: t.kind,
         seats: [seatView(occ.side1), seatView(occ.side2)] as [null, null],
-        phase: 'FREE' as const,
-        countdown: null,
-        queue: [],
-        spectators: 0,
+        phase: extra?.phase ?? ('FREE' as const),
+        countdown: extra?.countdown ?? null,
+        queue: extra?.queue ?? [],
+        spectators: extra?.spectators ?? 0,
+        ...(extra?.score ? { score: extra.score } : {}),
       };
     });
   }

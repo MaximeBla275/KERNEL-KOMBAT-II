@@ -7,6 +7,14 @@ import { PROTOCOL_VERSION } from '../../src/shared/protocol/version.ts';
 import { parseClientMessage } from '../../src/shared/protocol/messages.ts';
 import type { ClientMessage } from '../../src/shared/protocol/messages.ts';
 import { getWorld, resetWorldForTests, type World } from '../world/world.ts';
+import {
+  getTableManager,
+  initTableManager,
+  resetTableManagerForTests,
+  type TableEmit,
+  type TableManager,
+  type TableManagerOptions,
+} from '../tables/tableManager.ts';
 import { getUsers, sanitizeText, toPublicProfile, verifyToken } from '../store/users.ts';
 
 const MAX_MSG_PER_SEC = 30; // PROTOCOLE_V2.md § 1
@@ -22,6 +30,26 @@ interface V2Session {
 
 const sessions = new Map<WebSocket, V2Session>();
 let deltaTimer: ReturnType<typeof setInterval> | null = null;
+
+/** D5 : émissions du TableManager vers les sockets v2 (câblage réseau). */
+const tableEmit: TableEmit = {
+  sendToUser(userId, t, d) {
+    for (const [ws, session] of sessions) {
+      if (session.userId === userId && ws.readyState === ws.OPEN) send(ws, t, d);
+    }
+  },
+  broadcastRoom(roomId, t, d) {
+    broadcastRoom(getWorld(), roomId, t, d);
+  },
+};
+
+/** TableManager singleton, (ré)initialisé si le monde a été rechargé (tests). */
+function getTables(): TableManager {
+  const world = getWorld();
+  const mgr = getTableManager();
+  if (mgr && mgr.world === world) return mgr;
+  return initTableManager(world, tableEmit);
+}
 
 function send(ws: WebSocket, t: string, d: unknown): void {
   if (ws.readyState === ws.OPEN) {
@@ -112,7 +140,7 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
       user: toPublicProfile(user),
       serverTime: now,
       roomId: player.roomId,
-      battle: null,
+      battle: getTables().battleStateFor(user.id), // reprise d'un combat en cours (resume)
     });
     send(ws, 'room:snapshot', world.snapshot(player.roomId));
     broadcastRoom(world, player.roomId, 'room:enter', world.snapshot(player.roomId).players.find((p) => p.id === user.id));
@@ -143,6 +171,12 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     }
     case 'room:door': {
       const d = msg.d as { doorId: string };
+      // D5 : on ne change pas de salle depuis un siège (se lever d'abord)
+      const pDoor = world.getPlayer(session.userId);
+      if (pDoor?.seat) {
+        sendError(ws, 'DENIED', 'Se lever de la table avant de passer la porte', msg.s);
+        return true;
+      }
       const r = world.tryDoor(session.userId, d.doorId, now);
       if (!r.ok) {
         sendError(ws, 'INVALID', r.reason ?? 'porte invalide', msg.s);
@@ -183,12 +217,70 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     }
     case 'table:sit': {
       const d = msg.d as { tableId: string; side: 1 | 2 };
-      const ok = world.sitPlayer(session.userId, d.tableId, d.side === 2 ? 2 : 1);
-      if (!ok) sendError(ws, 'DENIED', 'Siège occupé ou table inconnue', msg.s);
+      // D5 : validation serveur (proximité, salle, phase) avant d'occuper le siège
+      const check = getTables().checkSit(session.userId, d.tableId, d.side === 2 ? 2 : 1);
+      const ok = check.ok && world.sitPlayer(session.userId, d.tableId, d.side === 2 ? 2 : 1);
+      if (!ok) {
+        sendError(ws, 'DENIED', check.ok ? 'Siège occupé ou table inconnue' : (check.reason ?? 'Assise impossible'), msg.s);
+      } else {
+        // le siège est dans le snapshot (pas dans les deltas) : on rediffuse la salle
+        const p = world.getPlayer(session.userId);
+        if (p) broadcastRoom(world, p.roomId, 'room:snapshot', world.snapshot(p.roomId));
+      }
+      if (ok) getTables().afterSeatChange(session.userId, d.tableId, now); // D5 : phase + table:update
       return true;
     }
     case 'table:stand': {
+      // D5 : pas de table:stand en plein combat (l'abandon passe par battle:forfeit)
+      const deny = getTables().standDenyReason(session.userId);
+      if (deny) {
+        sendError(ws, 'DENIED', deny, msg.s);
+        return true;
+      }
+      const p = world.getPlayer(session.userId);
+      const seatTableId = p?.seat?.tableId ?? null;
       world.standPlayer(session.userId);
+      if (p) broadcastRoom(world, p.roomId, 'room:snapshot', world.snapshot(p.roomId));
+      // D5 : annule un compte à rebours en cours, libère la place
+      getTables().afterSeatChange(session.userId, seatTableId, now);
+      return true;
+    }
+    case 'table:queue': {
+      const d = msg.d as { tableId: string; join: boolean };
+      const r = getTables().setQueue(session.userId, d.tableId, d.join);
+      if (!r.ok) sendError(ws, 'DENIED', r.reason ?? 'File indisponible', msg.s);
+      return true;
+    }
+    case 'table:watch': {
+      const d = msg.d as { tableId: string; watch: boolean };
+      const r = getTables().setWatch(session.userId, d.tableId, d.watch, now);
+      if (!r.ok) sendError(ws, 'DENIED', r.reason ?? 'Spectateur impossible', msg.s);
+      return true;
+    }
+    case 'table:bot': {
+      // pas de table bot dans ce lot
+      sendError(ws, 'DENIED', 'Pas de table bot dans ce lot', msg.s);
+      return true;
+    }
+    case 'battle:type': {
+      const d = msg.d as { text: string };
+      getTables().battleType(session.userId, String(d.text ?? ''), now);
+      return true;
+    }
+    case 'battle:exec': {
+      const d = msg.d as { text: string };
+      getTables().battleExec(session.userId, String(d.text ?? ''), now);
+      return true;
+    }
+    case 'battle:forfeit': {
+      const r = getTables().battleForfeit(session.userId, now);
+      if (!r.ok) sendError(ws, 'DENIED', r.reason ?? 'Pas en combat', msg.s);
+      return true;
+    }
+    case 'battle:rematch': {
+      const d = msg.d as { want: boolean };
+      const r = getTables().rematch(session.userId, Boolean(d.want), now);
+      if (!r.ok) sendError(ws, 'DENIED', r.reason ?? 'Revanche indisponible', msg.s);
       return true;
     }
     default:
@@ -204,6 +296,10 @@ export function handleV2Close(ws: WebSocket): boolean {
   sessions.delete(ws);
   const world = getWorld();
   const leaving = world.getPlayer(session.userId);
+  // D5 : libère le siège éventuel (annule un compte à rebours, termine un combat en cours)
+  const seatTableId = leaving?.seat?.tableId ?? null;
+  if (leaving?.seat) world.standPlayer(session.userId);
+  if (seatTableId) getTables().afterSeatChange(session.userId, seatTableId, Date.now());
   const removed = world.removePlayer(session.userId);
   if (removed) {
     broadcastRoom(world, removed.roomId, 'room:leave', { id: session.userId });
@@ -226,12 +322,15 @@ export function startWorldDeltaLoop(): void {
         p: players.map((p) => [p.id, p.x, p.y, p.dir, p.anim] as [string, number, number, string, string]),
       });
     }
+    // D5 : fait avancer les tables (compte à rebours, chrono de combat, fenêtre de résultat)
+    getTables().tick(Date.now());
   }, 1000 / DELTA_HZ);
   deltaTimer.unref?.();
 }
 
-/** Pour les tests : réinitialise le monde et les sessions. */
-export function resetWorldStateForTests(): void {
+/** Pour les tests : réinitialise le monde, le gestionnaire de tables et les sessions. */
+export function resetWorldStateForTests(tableOptions?: TableManagerOptions): void {
   sessions.clear();
   resetWorldForTests();
+  resetTableManagerForTests(tableOptions);
 }

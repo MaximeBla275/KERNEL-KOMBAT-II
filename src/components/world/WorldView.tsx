@@ -2,10 +2,18 @@
 // planches découpées (spritesManifest), mouvements clavier -> room:move (15 Hz),
 // portes -> room:door, autres joueurs interpolés depuis room:delta.
 import React, { useEffect, useRef, useState } from 'react';
-import { WorldSocket, worldWsUrl, type WorldPlayerMsg } from '../../client/net/socket.ts';
+import {
+  WorldSocket,
+  worldWsUrl,
+  type WorldPlayerMsg,
+  type BattleStateMsg,
+  type BattleEventMsg,
+  type BattleEndMsg,
+} from '../../client/net/socket.ts';
 import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoader.ts';
 import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../../shared/world/tmj.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
+import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 
 interface LoadedMap {
   map: ClientMap;
@@ -32,6 +40,18 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
   const [chat, setChat] = useState<Array<{ id: string; username: string; color: string; text: string }>>([]);
   const [notices, setNotices] = useState<string[]>([]);
   const [chatInput, setChatInput] = useState('');
+  // D5/E5 : parcours table -> arène -> salon
+  const [battle, setBattle] = useState<BattleStateMsg | null>(null);
+  const [lastEvent, setLastEvent] = useState<BattleEventMsg | null>(null);
+  const [eventSeq, setEventSeq] = useState(0);
+  const [result, setResult] = useState<BattleEndMsg | null>(null);
+  const [myRematch, setMyRematch] = useState(false);
+  const serverOffsetRef = useRef(0);
+  const sitRetriedTableRef = useRef<string | null>(null); // retry DENIED -> autre siège, 1 fois par table
+  const battleRef = useRef<BattleStateMsg | null>(null);
+  battleRef.current = battle;
+  const resultRef = useRef<BattleEndMsg | null>(null);
+  resultRef.current = result;
 
   const sockRef = useRef<WorldSocket | null>(null);
   const mapsRef = useRef<Map<string, LoadedMap>>(new Map());
@@ -71,9 +91,11 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
 
   useEffect(() => {
     const sock = new WorldSocket(worldWsUrl(), token, {
-      onWelcome: (roomId) => {
+      onWelcome: (roomId, serverTime, welcomeBattle) => {
         setRoomName(roomId);
         setStatus('');
+        serverOffsetRef.current = serverTime - Date.now();
+        if (welcomeBattle) setBattle(welcomeBattle); // reprise d'un combat en cours
         loadMap(roomId).then(() => setTick((t) => t + 1));
       },
       onSnapshot: (roomId, players, chatLog) => {
@@ -81,6 +103,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         const me = players.find((p) => p.id === user.id);
         if (me) selfRef.current = { x: me.x, y: me.y };
         if (chatLog) setChat(chatLog.map((c) => ({ id: c.id, username: c.username, color: c.color, text: c.text })));
+        sitRetriedTableRef.current = null; // assise réussie (ou snapshot reçu) : le retry repart à zéro
         loadMap(roomId).then(() => setTick((t) => t + 1));
         setOnline(players.length);
       },
@@ -95,8 +118,25 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       onLeave: () => { setOnline(sock.players.size); versionRef.current++; setTick((t) => t + 1); },
       onDelta: () => { versionRef.current++; },
       onCorrect: (x, y) => { selfRef.current = { x, y }; },
-      onError: (code, msg) => setStatus(`${code}: ${msg}`),
+      onError: (code, msg) => {
+        setStatus(`${code}: ${msg}`);
+        // D5 : table:sit refusé (siège pris) -> retente l'autre côté, une seule fois par table
+        const s = sockRef.current;
+        const ls = s?.lastSit ?? null;
+        if (code === 'DENIED' && s && ls && sitRetriedTableRef.current !== ls.tableId) {
+          sitRetriedTableRef.current = ls.tableId;
+          const other: 1 | 2 = ls.side === 1 ? 2 : 1;
+          s.lastSit = null;
+          s.sendSit(ls.tableId, other);
+        }
+      },
       onClose: () => setStatus('déconnecté — reconnexion…'),
+      // D5/E5 : tables + combat v2
+      onTableUpdate: () => { versionRef.current++; setTick((t) => t + 1); },
+      onBattleStart: (b) => { setResult(null); setMyRematch(false); setBattle(b); },
+      onBattleState: (b) => setBattle(b),
+      onBattleEvent: (e) => { setLastEvent(e); setEventSeq((n) => n + 1); },
+      onBattleEnd: (d) => { setResult(d); setBattle(null); }, // retour au salon + écran de résultat
     });
     sockRef.current = sock;
     sock.connect();
@@ -104,6 +144,10 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
     const dbg = {
       get roomId() { return sock.roomId; },
       get players() { return sock.players; },
+      get tables() { return sock.tables; },
+      get meId() { return user.id; },
+      get battle() { return battleRef.current; },
+      get result() { return resultRef.current; },
     };
     (window as unknown as { __kk2world?: typeof dbg }).__kk2world = dbg;
 
@@ -242,6 +286,40 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         ctx.fillStyle = p.id === user.id ? '#fde68a' : '#e2e8f0';
         ctx.fillText(p.name, p.x, p.y - (sheet ? AVATAR_H + 6 : 34));
       }
+
+      // D5/E5 : écran au-dessus de chaque table (état serveur : phase, compte à rebours, sièges)
+      for (const o of map.objects) {
+        if (o.type !== 'table_screen') continue;
+        const tv = sockNow.tables.get(String(o.properties.tableId));
+        const label = tv
+          ? tv.phase === 'COUNTDOWN'
+            ? `⚔ ${tv.countdown ?? ''}`
+            : tv.phase === 'FIGHT'
+              ? '⚔ COMBAT !'
+              : tv.phase === 'RESULT'
+                ? '🏆 RÉSULTAT'
+                : tv.phase === 'WAITING'
+                  ? '… en attente'
+                  : 'libre'
+          : '…';
+        const s1 = tv?.seats[0]?.name ?? '—';
+        const s2 = tv?.seats[1]?.name ?? '—';
+        ctx.fillStyle = 'rgba(2,6,23,0.85)';
+        ctx.fillRect(Math.round(o.x), Math.round(o.y), Math.round(o.width), Math.round(o.height));
+        ctx.strokeStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : '#334155';
+        ctx.strokeRect(Math.round(o.x) + 0.5, Math.round(o.y) + 0.5, Math.round(o.width) - 1, Math.round(o.height) - 1);
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : '#94a3b8';
+        ctx.fillText(label, Math.round(o.x + o.width / 2), Math.round(o.y + 18));
+        ctx.font = '9px monospace';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(`${s1}  vs  ${s2}`, Math.round(o.x + o.width / 2), Math.round(o.y + 34));
+        if (tv?.phase === 'RESULT' && tv.score) {
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText(`${tv.score.p1Rounds} - ${tv.score.p2Rounds}`, Math.round(o.x + o.width / 2), Math.round(o.y + 48));
+        }
+      }
       ctx.restore();
     };
     raf = requestAnimationFrame(loop);
@@ -307,6 +385,76 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       <div className="px-4 py-2 text-center text-xs text-slate-400 font-sans">
         ZQSD / flèches pour bouger · Maj pour courir · porte = changer de salle · E près d'une table = s'asseoir / se lever
       </div>
+
+      {/* D5/E5 : compte à rebours au-dessus du monde quand ma table décompte */}
+      {(() => {
+        const mePl = sockRef.current?.players.get(user.id);
+        const myTable = mePl?.seat ? sockRef.current?.tables.get(mePl.seat.tableId) : undefined;
+        if (!battle && myTable?.phase === 'COUNTDOWN') {
+          return (
+            <div className="fixed inset-0 z-30 flex items-center justify-center pointer-events-none">
+              <span className="font-['Press_Start_2P'] text-6xl text-amber-400 drop-shadow-[0_4px_0_rgba(0,0,0,0.8)]">
+                {myTable.countdown ?? '…'}
+              </span>
+            </div>
+          );
+        }
+        return null;
+      })()}
+
+      {/* D5/E5 : arène plein écran par-dessus le monde pendant le combat */}
+      {battle && (
+        <TableBattleScreenV2
+          me={user}
+          battle={battle}
+          lastEvent={lastEvent}
+          eventSeq={eventSeq}
+          serverOffsetMs={serverOffsetRef.current}
+          audioEnabled
+          onToggleAudio={() => {}}
+          onTyping={(text) => sockRef.current?.sendBattleType(text)}
+          onExecute={(text) => sockRef.current?.sendBattleExec(text)}
+          onLeave={() => {
+            const mySide = battle.p1.userId === user.id ? 1 : battle.p2.userId === user.id ? 2 : 0;
+            if (mySide) sockRef.current?.sendBattleForfeit(); // abandon = défaite
+            setBattle(null);
+          }}
+        />
+      )}
+
+      {/* D5/E5 : résultat affiché au salon après battle:end, avec revanche possible */}
+      {!battle && result && (() => {
+        const mePl = sockRef.current?.players.get(user.id);
+        const myTable = mePl?.seat ? sockRef.current?.tables.get(mePl.seat.tableId) : undefined;
+        if (myTable?.phase !== 'RESULT') return null; // la table a déjà basculé (l'autre est parti)
+        const lastBattle = battleRef.current;
+        const winnerName =
+          result.winner === 0 ? null : result.winner === 1 ? lastBattle?.p1.name : lastBattle?.p2.name;
+        return (
+          <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60">
+            <div className="border-2 border-amber-400 bg-slate-950/95 px-8 py-6 text-center shadow-2xl">
+              <div className="font-['Press_Start_2P'] text-sm text-amber-400 mb-4">
+                {winnerName ? `🏆 ${winnerName} remporte le duel !` : '🤝 Match nul !'}
+              </div>
+              <div className="text-xs text-slate-400 mb-5 font-sans">Raison : {result.reason} — table {lastBattle?.tableId}</div>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={() => { setMyRematch(true); sockRef.current?.sendBattleRematch(true); }}
+                  className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-amber-500 text-black border-2 border-amber-200 hover:bg-amber-400"
+                >
+                  {myRematch ? 'REVANCHE ✓ (attente…)' : 'REVANCHE'}
+                </button>
+                <button
+                  onClick={() => { setResult(null); sockRef.current?.sendStand(); }}
+                  className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-slate-800 text-slate-200 border-2 border-slate-600 hover:bg-slate-700"
+                >
+                  SE LEVER
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

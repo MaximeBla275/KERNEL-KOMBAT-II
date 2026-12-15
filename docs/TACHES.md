@@ -128,13 +128,22 @@ Format de chaque tâche :
   à travers un mur corrigé, porte = un seul joueur déplacé, pas de fuite inter-salles, déconnexion
   retirée. ✅ fait (tests/worldD4.test.ts) — reste : revue PR puis coche définitive.
 
-### [ ] D5 · Tables (serveur)
+### [~] D5 · Tables (serveur) — **lot 1 fait** (branche `tache/D5E5-table-double-v2`) : `server/tables/tableManager.ts` + `battleRuntime.ts`
 - **Dépend de** : D4, C4
-- **Fichiers** : `server/tables/table.ts`, `battleRuntime.ts`
+- **Fichiers** : `server/tables/tableManager.ts`, `server/tables/battleRuntime.ts` (+ câblage `worldWs.ts`)
 - **À faire** : machine à états de `ARCHITECTURE.md` § 4.3 : sit/stand, compte à rebours, combat,
   résultat, file d'attente, spectateurs, revanche, table `bot`. Plusieurs combats en même temps.
+- **Fait (lot 1)** : table double `free` : assise validée serveur (proximité, salle, siège libre),
+  2 sièges -> compte à rebours 3 s (`table:update`), annulation si on se lève avant le départ,
+  un seul duel v2 par table via `TableBattle` (moteur pur `rules.ts`, `battle:start/state/event/end`),
+  résultat + retour au salon + revanche (`battle:rematch` des 2 -> nouveau compte à rebours),
+  spectateurs (`table:watch` -> flux battle + compteur), forfait (`battle:forfeit`), déconnexion
+  en combat = `battle:end DISCONNECT`, 2 tables en parallèle isolées, stats profil (wins/losses).
+- **Reste** : file d'attente (`table:queue`, actuellement DENIED), table `bot` (`table:bot`, DENIED),
+  pause/reconnexion 10 s (D6), classement (D7).
 - **Fini quand** : tests d'intégration : 2 tables jouent en parallèle sans se mélanger ; se lever
   pendant le compte à rebours l'annule ; la file d'attente fait tourner les joueurs.
+  ✅ lot 1 : `tests/tableManager.test.ts` (12 tests) + `tests/tableD5.test.ts` (3 tests WS, 2 clients).
 
 ### [ ] D6 · Reconnexion et pause
 - **Dépend de** : D5
@@ -175,13 +184,19 @@ Format de chaque tâche :
   1-4, menu Échap (profil, options, quitter), nom de la salle à l'entrée, PNJ guide qui parle.
 - **Fini quand** : toutes les actions de `VISION.md` § 3.2 fonctionnent.
 
-### [ ] E5 · Tables dans le monde
+### [~] E5 · Tables dans le monde — **lot 1 fait** (branche `tache/D5E5-table-double-v2`)
 - **Dépend de** : E4, D5
 - **À faire** : s'asseoir (Action près d'un siège), écran au-dessus de la table (état), file d'attente,
   regarder un combat ; quand le combat commence, l'arène s'ouvre en plein écran par-dessus le monde,
   et se referme au retour.
+- **Fait (lot 1)** : `WorldView.tsx` + `socket.ts` (handlers `table:update`/`battle:*`) +
+  `TableBattleScreenV2.tsx` (adaptateur v2 -> `MinimalBattleScreen`, arène plein écran par-dessus le monde) :
+  E près d'une table = s'asseoir (retry sur l'autre siège si DENIED), écran de table dessiné au-dessus
+  de chaque `table_screen` (phase/compte à rebours/noms/score), bandeau 3-2-1, arène à `battle:start`,
+  overlay résultat + boutons Revanche / Se lever après `battle:end`, retour au salon.
+- **Reste** : file d'attente cliquable, mode spectateur depuis l'écran de la table, bulles ⚔.
 - **Fini quand** : scénario complet à 2 navigateurs : arriver, marcher, s'asseoir, combattre,
-  revenir dans le monde, revanche.
+  revenir dans le monde, revanche. ✅ recette 2 navigateurs (voir PR).
 
 ### [ ] E6 · Toutes les salles
 - **Dépend de** : E5

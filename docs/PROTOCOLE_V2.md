@@ -66,7 +66,7 @@ sequenceDiagram
 | `room:door` | `{ doorId: string }` | joueur sur la zone de la porte | `room:leave` puis `room:snapshot` de la nouvelle salle |
 | `room:chat` | `{ text: string }` | 1–140 caractères, ≤ 2/s | diffusé `room:chat` |
 | `room:emote` | `{ emote: "wave" \| "rage" \| "laugh" \| "gg" }` | ≤ 1/s | diffusé `room:emote` |
-| `table:sit` | `{ tableId, side: Side }` | joueur à ≤ 24 px du siège, siège libre, table pas en combat | `table:update` |
+| `table:sit` | `{ tableId, side: Side }` | joueur dans la salle de la table, à ≤ 48 px du siège **ou** ≤ 110 px du centre de la table (rayon de détection du client E), siège libre, table pas en combat, pas déjà assis ailleurs | `table:update` |
 | `table:stand` | `{}` | joueur assis, pas en combat | `table:update` |
 | `table:queue` | `{ tableId, join: boolean }` | joueur à ≤ 64 px de la table | `table:update` |
 | `table:watch` | `{ tableId, watch: boolean }` | joueur dans la salle | `battle:state` (si combat) |
@@ -132,13 +132,13 @@ type FighterState = {
 };
 
 type BattleEvent =
-  | { k: "jab"; side: Side; dmg: number; tokens: number }
+  | { k: "jab"; side: Side; dmg: number; tokens: number; domain?: CommandDomain; os?: CommandOS } // D5 : domain/os optionnels (couleurs client)
   | { k: "hit"; side: Side; cmd: string; move: string; domain: CommandDomain; os: CommandOS;
-      stars: 1|2|3|4; dmg: number; heal: number; shield: boolean; superCombo: boolean }
+      stars: 1|2|3|4; dmg: number; heal: number; shield: boolean; superCombo: boolean; tokens?: number } // D5 : tokens optionnel
   | { k: "syntax"; side: Side; cmd: string; reason: string }
   | { k: "overheat"; side: Side; until: number }
   | { k: "ko"; side: Side }
-  | { k: "round"; winner: Side; reason: "KO" | "TIME" }
+  | { k: "round"; winner: Side | 0; reason: "KO" | "TIME" } // D5 : 0 = round nul
   | { k: "disconnect"; side: Side; graceUntil: number }
   | { k: "reconnect"; side: Side };
 ```

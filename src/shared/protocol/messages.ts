@@ -106,16 +106,22 @@ export const BattleState = z.strictObject({
 });
 
 export const BattleEvent = z.discriminatedUnion('k', [
-  z.strictObject({ k: z.literal('jab'), side: Side, dmg: z.number().int().min(1), tokens: z.number().int().min(0) }),
+  // D5 : domain/os optionnels sur le jab (couleurs/VFX côté client, facultatifs)
+  z.strictObject({
+    k: z.literal('jab'), side: Side, dmg: z.number().int().min(1), tokens: z.number().int().min(0),
+    domain: CommandDomain.optional(), os: CommandOS.optional(),
+  }),
   z.strictObject({
     k: z.literal('hit'), side: Side, cmd: z.string().max(160), move: z.string().max(64),
     domain: CommandDomain, os: CommandOS, stars: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     dmg: z.number().int().min(0), heal: z.number().int().min(0), shield: z.boolean(), superCombo: z.boolean(),
+    tokens: z.number().int().min(0).optional(), // D5 : nb de tokens (affichage), facultatif
   }),
   z.strictObject({ k: z.literal('syntax'), side: Side, cmd: z.string().max(160), reason: z.string().max(200) }),
   z.strictObject({ k: z.literal('overheat'), side: Side, until: z.number().int().min(0) }),
   z.strictObject({ k: z.literal('ko'), side: Side }),
-  z.strictObject({ k: z.literal('round'), winner: Side, reason: z.enum(['KO', 'TIME']) }),
+  // D5 : winner 0 = round nul (égalité), comme battle:end
+  z.strictObject({ k: z.literal('round'), winner: z.union([Side, z.literal(0)]), reason: z.enum(['KO', 'TIME']) }),
   z.strictObject({ k: z.literal('disconnect'), side: Side, graceUntil: z.number().int().min(0) }),
   z.strictObject({ k: z.literal('reconnect'), side: Side }),
 ]);
