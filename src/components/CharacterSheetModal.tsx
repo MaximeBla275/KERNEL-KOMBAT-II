@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Save, X } from 'lucide-react';
 import { FIGHTERS } from '../data/fightersAndStages';
-import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../data/multiOsCommands';
+import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { FighterId, ShellPack } from '../types/game';
 import { CHAT_COLORS, UserProfile } from '../types/multiplayer';
 import { FighterPortrait } from './FighterPortrait';

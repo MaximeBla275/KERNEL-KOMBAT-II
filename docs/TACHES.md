@@ -15,7 +15,7 @@ Format de chaque tâche :
 
 ## Bloc A — Remettre le dépôt d'aplomb
 
-### [ ] A1 · Corriger `.gitignore` et suivre les fichiers oubliés
+### [x] A1 · Corriger `.gitignore` et suivre les fichiers oubliés (commit 14b6d41)
 - **Dépend de** : —
 - **Fichiers** : `.gitignore`, `public/assets/**`, `tools/**`, `src/data/*`
 - **À faire** : `data/` → `/data/` ; ajouter `public/assets/{sprites,screens,stages}`, `chars/linus.jpg`,
@@ -24,27 +24,27 @@ Format de chaque tâche :
   `git rm -r --cached tools/__pycache__` ; supprimer `tools/fighter_sheets_check.jpg`.
 - **Fini quand** : dans un clone neuf, `npm ci && npm run lint && npm run build` réussit.
 
-### [ ] A2 · Nettoyage AI Studio
+### [x] A2 · Nettoyage AI Studio (commit dcc5e9d)
 - **Dépend de** : A1
 - **À faire** : retirer `@google/genai`, `GEMINI_API_KEY` (`.env.example`, `COOLIFY.md`),
   la capacité Gemini de `metadata.json`, le plugin `copy-unbundled-src-assets` de `vite.config.ts` ;
   ~~réécrire `README.md`~~ (fait le 15/12) ; ajouter `.gitattributes` (`* text=auto eol=lf`).
 - **Fini quand** : `grep -ri gemini` ne trouve plus rien hors `docs/` ; build OK.
 
-### [ ] A3 · Outillage : Vitest + scripts
+### [x] A3 · Outillage : Vitest + scripts (commit bfd40ea)
 - **Dépend de** : A1
 - **À faire** : installer Vitest ; scripts `test`, `test:watch`, `check` (= lint + test + build) ;
   1 test de fumée sur `parseCommand` (`ls -la` valide, `zzz` invalide).
 - **Fini quand** : `npm run check` passe.
 
-### [ ] A4 · Intégration continue GitHub Actions
+### [x] A4 · Intégration continue GitHub Actions (commit 0e9fbc0)
 - **Dépend de** : A3
 - **À faire** : `.github/workflows/ci.yml` : Node 22, `npm ci`, `npm run check` sur chaque push/PR.
 - **Fini quand** : la CI est verte sur `main`.
 
 ## Bloc B — Sécuriser le service Coolify (v1 actuelle)
 
-### [ ] B1 · Réglages de base du serveur
+### [x] B1 · Réglages de base du serveur (commit 2f909b2)
 - **Dépend de** : A1
 - **Fichiers** : `server.ts`, `.env.example`, `COOLIFY.md`
 - **À faire** : `app.set('trust proxy', 1)` ; `SESSION_SECRET` obligatoire si `NODE_ENV=production`
@@ -52,7 +52,7 @@ Format de chaque tâche :
   ping/pong 15 s ; nettoyage de `authAttempts` ; mot de passe ≥ 8.
 - **Fini quand** : tests manuels de `RESEAU.md` § 4.5 OK sur `kernel-kombat-ii.duckdns.org`.
 
-### [ ] B2 · Moins d'écritures disque, égalité, durée de frappe serveur
+### [x] B2 · Moins d'écritures disque, égalité, durée de frappe serveur (commit 1da4c3c)
 - **Dépend de** : B1
 - **À faire** : stats en mémoire, sauvegarde en fin de match ; égalité au chrono gérée ;
   durée de frappe mesurée par le serveur (ignorer `typingDurationMs` du client).
@@ -60,38 +60,38 @@ Format de chaque tâche :
 
 ## Bloc C — Moteur de combat commun (`src/shared/combat`)
 
-### [ ] C1 · Déplacer le parser et les commandes dans `src/shared/combat/`
+### [x] C1 · Déplacer le parser et les commandes dans `src/shared/combat/` (commit 3608e80)
 - **Dépend de** : A3
 - **À faire** : déplacer `commandParser.ts`, `linuxCommands.ts`, `multiOsCommands.ts` ; corriger les
   imports ; aucun import de React/DOM dans `src/shared/` (ajouter une règle de lint ou un test qui le vérifie).
 - **Fini quand** : build OK, tests OK, le jeu solo et réseau fonctionnent comme avant.
 
-### [ ] C2 · Tests du parser
+### [x] C2 · Tests du parser (commit 628fa3a)
 - **Dépend de** : C1
 - **À faire** : ≥ 40 cas : commandes Linux/Windows/Cisco valides et invalides, étoiles, tokens,
   bonus d'affinité, commande répétée (`isStale`), super combo.
 - **Fini quand** : couverture du parser ≥ 80 %.
 
-### [ ] C3 · Écrire `rules.ts` (fonctions pures)
+### [x] C3 · Écrire `rules.ts` (fonctions pures) (commit 92015ee)
 - **Dépend de** : C1
 - **À faire** : `createBattle`, `applyTyping`, `applyExecute`, `tick` selon `ARCHITECTURE.md` § 5 ;
   constantes dans `constants.ts` (vie, chrono, surchauffe, bouclier…) ; le temps est un paramètre.
 - **Fini quand** : tests : jab ne peut pas mettre K.O., surchauffe après 2 commandes, contre remet à
   zéro, bouclier −30 %, super à 100 + ≥ 3★, round au chrono, égalité, 2 rounds gagnants.
 
-### [ ] C4 · Brancher `rules.ts` dans le serveur
+### [x] C4 · Brancher `rules.ts` dans le serveur (commit 5fd3604)
 - **Dépend de** : C3, B2
 - **À faire** : `handleBattleTyping` / `handleBattleExecute` / timer appellent `rules.ts`.
 - **Fini quand** : tests existants verts ; partie réseau jouée à 2 navigateurs sans différence visible.
 
-### [ ] C5 · Brancher `rules.ts` dans le solo
+### [x] C5 · Brancher `rules.ts` dans le solo (commit a546ba4)
 - **Dépend de** : C3
 - **À faire** : `BattleArena.tsx` utilise `rules.ts` pour toute la logique ; le composant ne garde
   que l'affichage et les effets. Le découper (arène, terminal, HUD, journal de combat).
 - **Fini quand** : une même commande fait les mêmes dégâts en solo et en ligne (test commun) ;
   `BattleArena.tsx` < 600 lignes.
 
-### [ ] C6 · IA qui tape, partagée
+### [x] C6 · IA qui tape, partagée (commit 14d5302)
 - **Dépend de** : C3
 - **À faire** : `src/shared/combat/cpu.ts` : choix de commande, vitesse de frappe, erreurs, selon
   `intern` / `sysadmin` / `guru` ; utilisée par le solo et le bot serveur.
@@ -99,20 +99,20 @@ Format de chaque tâche :
 
 ## Bloc D — Protocole v2 et serveur découpé
 
-### [ ] D1 · Schémas du protocole v2
+### [x] D1 · Schémas du protocole v2 (commit 6e416d8)
 - **Dépend de** : C1
 - **Fichiers** : `src/shared/protocol/messages.ts`, `version.ts`
 - **À faire** : schémas zod de **tous** les messages de `PROTOCOLE_V2.md` § 4-6, types exportés,
   fonction `parseClientMessage(raw)`.
 - **Fini quand** : tests : chaque message valide passe, chaque champ invalide est refusé.
 
-### [ ] D2 · Découper `server.ts` en `server/`
+### [x] D2 · Découper `server.ts` en `server/` (commit f396fae)
 - **Dépend de** : B1
 - **À faire** : arborescence de `ARCHITECTURE.md` § 3 (`index.ts`, `config.ts`, `http/auth.ts`,
   `store/`, `net/connection.ts`), **sans changer le comportement** (encore v1).
 - **Fini quand** : `npm run dev` et Docker démarrent ; tests manuels v1 OK ; `server.ts` supprimé.
 
-### [ ] D3 · Lecture des cartes Tiled côté serveur
+### [x] D3 · Lecture des cartes Tiled côté serveur (commit c821799)
 - **Dépend de** : D2, E1
 - **Fichiers** : `server/world/mapData.ts`
 - **À faire** : lire `public/assets/maps/*.tmj` : grille de collision, portes, tables, sièges,
@@ -149,7 +149,7 @@ Format de chaque tâche :
 
 ## Bloc E — Monde vu de dessus (client)
 
-### [ ] E1 · Cartes de démonstration + format
+### [x] E1 · Cartes de démonstration + format (commit 418beb2)
 - **Dépend de** : A1
 - **À faire** : selon `CARTES.md`, créer avec Tiled `hall.tmj` et `linux_lab.tmj` avec un tileset
   **provisoire** (carrés de couleur 32 × 32), portes entre les deux, 2 tables dans `linux_lab`.
@@ -288,7 +288,7 @@ Format de chaque tâche :
 
 ## Bloc J — Contenu du jeu
 
-### [ ] J1 · Fichier de textes unique
+### [x] J1 · Fichier de textes unique (commit c38f010)
 - **Dépend de** : A3
 - **À faire** : `src/shared/content/fr.json` avec toutes les clés de `TEXTES.md` ; fonction `t(clé, variables)` ;
   remplacer les textes en dur existants au fil des tâches.

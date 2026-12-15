@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { LogIn, UserPlus } from 'lucide-react';
 import { FIGHTERS } from '../data/fightersAndStages';
 import { SCREEN_IMAGES } from '../data/screens';
-import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../data/multiOsCommands';
+import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, ShellPack } from '../types/game';
 import { CHAT_COLORS, UserProfile } from '../types/multiplayer';

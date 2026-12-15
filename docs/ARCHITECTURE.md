@@ -175,3 +175,5 @@ combat en cours si le serveur l'a gardé.
 | 15/12/2026 | Phaser 3 pour le monde (proposé, à confirmer) | cartes Tiled + caméra + animations sans tout réécrire |
 | 15/12/2026 | Combat : on garde le renderer canvas actuel au départ | il fonctionne, on évite une réécriture |
 | 15/12/2026 | Un seul conteneur sur Coolify, état en mémoire | petit service, simple à opérer |
+| 15/12/2026 | Moteur de combat pur dans `src/shared/combat/rules.ts` (createBattle/applyTyping/applyExecute/tick, temps injecté) | un seul moteur pour le solo et le serveur, testable sans réseau |
+| 15/12/2026 | `server.ts` monolithique découpé en `server/` (config, store/users, http/auth, net/state+battle+ws, index.ts), comportement v1 inchangé | maintenable, prêt pour world/ et tables/ |

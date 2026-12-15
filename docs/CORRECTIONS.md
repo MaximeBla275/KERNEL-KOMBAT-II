@@ -20,62 +20,62 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   👉 `git add` ces fichiers dans le même commit que le code qui les utilise.
 - [x] 🟠 **`tools/__pycache__/*.pyc` est commité** (avant l'ajout de la règle).
   👉 `git rm -r --cached tools/__pycache__`.
-- [ ] 🟠 **`tools/fighter_sheets_check.jpg`** (ancienne planche de vérif) reste dans le dépôt alors que
+- [x] 🟠 **`tools/fighter_sheets_check.jpg`** (ancienne planche de vérif) reste dans le dépôt alors que
   le script qui la produisait est supprimé. 👉 la supprimer, garder seulement `fighter_sprites_check.jpg`
   (ou ne commiter aucune planche de vérif et l'ajouter au `.gitignore`).
 - [ ] 🟡 **`dist/` traîne en local** avec d'anciens assets. Il est bien ignoré par git, mais
   `npm run clean` avant de tester un build évite de confondre.
 - [x] 🟡 **README.md = modèle AI Studio** (bannière Google, lien ai.studio, `GEMINI_API_KEY`).
   👉 Réécrire : présentation du jeu, `npm install`, `npm run dev`, lien vers `docs/`.
-- [ ] 🟡 **`@google/genai` est installé mais jamais utilisé** (aucun import dans `src/` ni `server.ts`),
+- [x] 🟡 **`@google/genai` est installé mais jamais utilisé** (aucun import dans `src/` ni `server.ts`),
   `metadata.json` annonce une capacité Gemini, `.env.example` demande `GEMINI_API_KEY`.
   👉 Retirer la dépendance, la variable et la capacité (ou les garder seulement si une
   fonction IA est vraiment prévue).
-- [ ] 🟡 **`vite.config.ts`** copie `src/assets` dans `dist/` (reste d'AI Studio) alors que le dossier
+- [x] 🟡 **`vite.config.ts`** copie `src/assets` dans `dist/` (reste d'AI Studio) alors que le dossier
   n'existe pas. Sans danger, mais à retirer pour la clarté.
-- [ ] 🟡 Fin de lignes : git prévient LF → CRLF sur chaque fichier. 👉 ajouter un `.gitattributes`
+- [x] 🟡 Fin de lignes : git prévient LF → CRLF sur chaque fichier. 👉 ajouter un `.gitattributes`
   (`* text=auto eol=lf`) pour que Windows et la Pop!_OS/Coolify aient les mêmes fichiers.
 
 ## 2. Serveur réseau (`server.ts`)
 
-- [ ] 🔴 **Pas de `app.set('trust proxy', 1)`.** Derrière Coolify (Traefik), `req.ip` = l'IP du proxy
+- [x] 🔴 **Pas de `app.set('trust proxy', 1)`.** Derrière Coolify (Traefik), `req.ip` = l'IP du proxy
   pour tout le monde → le limiteur « 25 tentatives / minute » est **partagé par tous les joueurs** :
   25 connexions dans la minute et plus personne ne peut se connecter.
-- [ ] 🔴 **`SESSION_SECRET` absent = secret aléatoire à chaque démarrage** → chaque redéploiement
+- [x] 🔴 **`SESSION_SECRET` absent = secret aléatoire à chaque démarrage** → chaque redéploiement
   déconnecte tout le monde. Il manque aussi dans `.env.example`.
   👉 l'ajouter à `.env.example`, et en production refuser de démarrer s'il est absent.
-- [ ] 🟠 **`typingDurationMs` vient du client** et donne un bonus de vitesse → triche facile
+- [x] 🟠 **`typingDurationMs` vient du client** et donne un bonus de vitesse → triche facile
   (envoyer `typingDurationMs: 1`). 👉 le serveur mesure lui-même : heure du 1er `battle:typing`
   non vide → heure du `battle:execute`.
 - [ ] 🟠 **`battle:typing` n'a aucune limite de débit** et chaque frappe renvoie l'état complet à
   **tous** les connectés (même ceux qui ne regardent pas). 👉 limiter à ~20 messages/s par joueur,
   et n'envoyer `battle:*` qu'aux 2 combattants + spectateurs.
-- [ ] 🟠 **Taille des messages WebSocket non bornée** (défaut `ws` = 100 Mo).
+- [x] 🟠 **Taille des messages WebSocket non bornée** (défaut `ws` = 100 Mo).
   👉 `new WebSocketServer({ server, path: '/ws', maxPayload: 4096 })`.
-- [ ] 🟠 **Socket non authentifiée jamais fermée** : on peut ouvrir des connexions sans envoyer `auth`.
+- [x] 🟠 **Socket non authentifiée jamais fermée** : on peut ouvrir des connexions sans envoyer `auth`.
   👉 fermer si pas d'`auth` sous 5 s.
-- [ ] 🟠 **Pas de ping/pong (heartbeat)** : un joueur dont le Wi-Fi coupe reste « fantôme » dans le salon
+- [x] 🟠 **Pas de ping/pong (heartbeat)** : un joueur dont le Wi-Fi coupe reste « fantôme » dans le salon
   et peut bloquer une chaise. 👉 ping toutes les 15 s, coupure si pas de pong.
 - [ ] 🟠 **Déconnexion en plein combat = combat annulé immédiatement**, sans résultat.
   👉 délai de grâce (10 s) pour revenir ; sinon victoire par forfait à l'adversaire.
-- [ ] 🟠 **`saveUsersToDisk()` synchrone à chaque commande valide** (`commandsRun += 1`) : écriture du
+- [x] 🟠 **`saveUsersToDisk()` synchrone à chaque commande valide** (`commandsRun += 1`) : écriture du
   fichier complet plusieurs fois par seconde en combat. 👉 compter en mémoire et sauvegarder
   en fin de match (ou toutes les 30 s).
-- [ ] 🟠 **Égalité au chrono = victoire de P1** (`p1.hp >= p2.hp`). 👉 gérer `draw` (le type existe déjà).
+- [x] 🟠 **Égalité au chrono = victoire de P1** (`p1.hp >= p2.hp`). 👉 gérer `draw` (le type existe déjà).
 - [ ] 🟡 Une seule table / un seul combat à la fois sur tout le serveur (`activeBattleRuntime` global).
   Normal pour la V1, à faire évoluer (voir `RESEAU.md` § Évolutions).
 - [ ] 🟡 Les 3 messages `auth`, `lobby:*`, `battle:*` sont validés « à la main ». 👉 un petit schéma par
   message (zod ou fonctions de validation) dans un fichier partagé client/serveur.
 - [ ] 🟡 Le stage `windows_rack` (bonus) est exclu du réseau : c'est voulu ? le noter dans le code.
-- [ ] 🟡 Mot de passe minimum 4 caractères : passer à 8.
-- [ ] 🟡 La table `authAttempts` n'est jamais vidée (fuite mémoire lente). 👉 nettoyage toutes les minutes.
+- [x] 🟡 Mot de passe minimum 4 caractères : passer à 8.
+- [x] 🟡 La table `authAttempts` n'est jamais vidée (fuite mémoire lente). 👉 nettoyage toutes les minutes.
 - [ ] 🟡 Le chat n'est gardé qu'en mémoire (perdu au redémarrage) — acceptable, à documenter.
 - [ ] 🟡 Pas de numéro de version de protocole : un client ancien (cache navigateur) peut parler
   à un serveur neuf. 👉 `auth` envoie `protocol: 1`, le serveur répond `auth:error` si différent.
 
 ## 3. Client
 
-- [ ] 🟠 **Règles de combat écrites deux fois** : `BattleArena.tsx` (solo, 1 670 lignes) et
+- [x] 🟠 **Règles de combat écrites deux fois** : `BattleArena.tsx` (solo, 1 670 lignes) et
   `server.ts` (`handleBattleExecute`). Elles ont déjà divergé (le solo respecte `maxChain`, le
   serveur force 2 ; bouclier, surchauffe…). 👉 sortir les règles dans un module pur
   `src/engine/combatRules.ts` utilisé par les deux.
@@ -106,7 +106,7 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   qu'annoncés (`GAMEPLAY.md` § 8). 👉 les coder dans `rules.ts` ou corriger les textes.
 - [ ] 🟡 Les packs de commandes annoncent « 270+ » (Linux) et « 140+ » (Windows) : les listes en
   contiennent ~360 et ~110. 👉 afficher le vrai nombre, calculé.
-- [ ] 🟡 L'assist (F1) n'existe qu'en solo. 👉 décider s'il passe en ligne (moteur commun).
+- [~] 🟡 L'assist (F1) n'existe qu'en solo (moteur commun en place, assist à décider).
 - [ ] 🟡 Le chargeur de sprites `initAttachedSpritesheets()` est appelé à chaque image dessinée
   (protégé par un drapeau, donc sans effet, mais à déplacer au démarrage).
 - [ ] 🟡 `FighterProfile` déclare un `assistId` et des sprites d'assist, sans visuel dédié.

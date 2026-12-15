@@ -1,4 +1,4 @@
-import { CommandDomain, CommandEntry, CommandOS, DifficultyLevel, ShellPack } from '../types/game';
+import { CommandDomain, CommandEntry, CommandOS, DifficultyLevel, ShellPack } from '../../../types/game';
 import { LINUX_COMMANDS } from './linuxCommands';
 
 type CompactOsCmd = [string, CommandOS, CommandDomain, 1 | 2 | 3 | 4, string, string];

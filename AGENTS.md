@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Les règles de travail des agents de code (Codex, Gemini, Cursor, Claude…) sont dans **`CLAUDE.md`**
+Les règles de travail des agents de code (Codex, Cursor, Claude…) sont dans **`CLAUDE.md`**
 à la racine du dépôt : elles s'appliquent à tous les agents, sans exception.
 
 Résumé :

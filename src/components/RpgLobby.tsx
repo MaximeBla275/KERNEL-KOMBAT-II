@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Eye, LogOut, Monitor, Send, UserCog, Users, Volume2, VolumeX } from 'lucide-react';
-import { SHELL_PACK_META } from '../data/multiOsCommands';
+import { SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import { drawRosterPortraitFromSheet, initAttachedSpritesheets } from '../engine/spriteSheetLoader';
