@@ -19,7 +19,6 @@ KERNEL KOMBAT II tient en **un seul service** : `server.ts` sert le client build
 | `DATA_DIR` | `/data` | comptes utilisateurs (`users.json`) |
 | `SESSION_SECRET` | chaîne aléatoire longue | signature des tokens de session |
 | `APP_URL` | URL publique du service |Liens/invitations |
-| `GEMINI_API_KEY` | (optionnel) | fonctionnalités IA |
 
 ## Volume persistant
 
