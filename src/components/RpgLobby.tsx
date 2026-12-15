@@ -90,6 +90,11 @@ export function RpgLobby({
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [snapshot.chat.length]);
 
+  // hook de debug/recette : snapshot v1 (données publiques, jamais le jeton)
+  useEffect(() => {
+    (window as unknown as { __kk2lobby?: unknown }).__kk2lobby = snapshot;
+  }, [snapshot]);
+
   // Keyboard movement (WASD / Arrows + E to sit/spectate)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
