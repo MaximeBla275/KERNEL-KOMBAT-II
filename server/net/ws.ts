@@ -1,6 +1,9 @@
-// WebSocket /ws (v1) : auth par jeton, heartbeat 15 s, auth timeout 5 s, switch des messages.
+// WebSocket /ws : deux protocoles cohabitent sur le même endpoint —
+// v2 (monde multi-salles, enveloppe {t,d}, voir worldWs.ts) routé en premier,
+// v1 (lobby, événements {event,data}) en secours. Le client v2 envoie hello en premier.
 import http from 'http';
 import { WebSocket, WebSocketServer } from 'ws';
+import { handleV2Close, handleV2Message, startWorldDeltaLoop } from './worldWs.ts';
 import type { CommandOS, ShellPack } from '../../src/types/game.ts';
 import {
   activeBattleRuntime,
@@ -37,6 +40,7 @@ import type { ChatMessage, LobbyPlayer } from '../../src/types/multiplayer.ts';
 
 export function attachWebSocketServer(server: http.Server): void {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
+  startWorldDeltaLoop();
 
   // Heartbeat : ping toutes les 15 s, on ferme les sockets sans pong (Wi-Fi coupé, onglet fantôme).
   const heartbeat = setInterval(() => {
@@ -67,6 +71,9 @@ export function attachWebSocketServer(server: http.Server): void {
     }, 5_000);
 
     ws.on('message', (rawBuf) => {
+      // v2 d'abord : enveloppe {t,d} validée par les schémas zod (D1)
+      if (handleV2Message(ws, rawBuf.toString('utf-8'))) return;
+
       let msg: { event?: string; data?: Record<string, unknown> };
       try {
         msg = JSON.parse(rawBuf.toString('utf-8'));
@@ -299,6 +306,7 @@ export function attachWebSocketServer(server: http.Server): void {
     });
 
     ws.on('close', () => {
+      if (handleV2Close(ws)) return; // session v2 : le monde gère le retrait du joueur
       clearTimeout(authDeadline);
       const client = clients.get(ws);
       if (!client) return;

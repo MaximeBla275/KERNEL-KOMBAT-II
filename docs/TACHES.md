@@ -119,13 +119,14 @@ Format de chaque tâche :
   spawns (format : `CARTES.md`). Erreur claire si une carte est mal faite.
 - **Fini quand** : tests sur une carte d'exemple : case mur = bloquée, porte trouvée, 2 sièges par table.
 
-### [ ] D4 · Monde et salles (serveur)
+### [~] D4 · Monde et salles (serveur) — branche tache/LOT3-reseau-d4 (à valider en PR)
 - **Dépend de** : D1, D3
-- **Fichiers** : `server/world/world.ts`, `room.ts`
+- **Fichiers** : `server/world/world.ts`, `server/net/worldWs.ts`, `server/net/ws.ts`
 - **À faire** : `hello`/`welcome`, `room:snapshot`, `room:move` (vérif vitesse + collisions),
-  `room:correct`, `room:delta` 10 Hz, `room:door`, `room:chat`, `room:emote`, diffusion **par salle**.
-- **Fini quand** : tests d'intégration (2 clients `ws` simulés) : A ne reçoit pas les mouvements de B
-  s'ils sont dans 2 salles ; un déplacement à travers un mur est corrigé.
+  `room:correct`, `room:delta` 10 Hz, `room:door`, diffusion **par salle**. Chat exclu de ce lot.
+- **Fini quand** : tests d'intégration (2 vrais clients `ws`) : visibilité même salle, déplacement
+  à travers un mur corrigé, porte = un seul joueur déplacé, pas de fuite inter-salles, déconnexion
+  retirée. ✅ fait (tests/worldD4.test.ts) — reste : revue PR puis coche définitive.
 
 ### [ ] D5 · Tables (serveur)
 - **Dépend de** : D4, C4
