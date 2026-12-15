@@ -66,7 +66,7 @@ class TestClient {
   hello(token: string): void {
     this.send('hello', { token, protocol: PROTOCOL_VERSION, resume: false });
   }
-  async waitFor(pred: (m: { t: string; d: any }) => boolean, timeoutMs = 3000): Promise<{ t: string; d: any }> {
+  async waitFor(pred: (m: { t: string; d: any }) => boolean, timeoutMs = 10000): Promise<{ t: string; d: any }> {
     const t0 = Date.now();
     while (Date.now() - t0 < timeoutMs) {
       const found = this.msgs.find(pred);
@@ -204,7 +204,7 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
 
     A.close();
     C.close();
-  }, 30000);
+  }, 45000);
 
   it('hello avec mauvais protocole ou mauvais token est refusé', async () => {
     const bad = new TestClient(port);

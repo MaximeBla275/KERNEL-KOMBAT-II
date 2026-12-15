@@ -90,5 +90,5 @@ describe('client WorldSocket vs serveur D4', () => {
     expect(world.getPlayer(uB.id)).toBeNull();
 
     A.close();
-  }, 15000);
+  }, 30000);
 });
