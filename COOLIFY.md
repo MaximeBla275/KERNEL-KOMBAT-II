@@ -1,32 +1,65 @@
 # Déploiement sur Coolify
 
 KERNEL KOMBAT II tient en **un seul service** : `server/index.ts` sert le client buildé
-(`dist/`) en HTTP statique et le WebSocket multijoueur sur `/ws`, sur le même port.
+(`dist/`) en HTTP statique, l'API REST (`/api/*`) et le WebSocket multijoueur sur `/ws`,
+sur **un seul port**. Aucun second backend, aucun port public supplémentaire.
 
-## Créer le service
+## Application déjà reliée au dépôt
 
-1. Coolify → **New Resource → Application**
-2. Source : dépôt GitHub `propann/KERNEL-KOMBAT-II`, branche `main`
-3. **Build Pack** : `Dockerfile` (détection auto à la racine du dépôt)
-4. **Ports** : exposé `3000` → mappe le port public souhaité dessus
+| Paramètre | Valeur |
+|---|---|
+| Dépôt | `propann/KERNEL-KOMBAT-II` |
+| Branche / SHA candidat | branche de recette (ex. `tache/LOT1-deploiement`) ou SHA épinglé — **pas `main` en recette** |
+| Build Pack | `Dockerfile` (détection auto à la racine, ou champ « Dockerfile » = `/Dockerfile`) |
+| Port exposé | `3000` (conteneur) — **aucun mapping public direct** : le trafic passe uniquement par le domaine HTTPS géré par le proxy (Traefik) |
+| Domaine | HTTPS via le proxy Coolify (ex. `https://kernel-kombat-ii.duckdns.org`) — le client ouvre `wss://<domaine>/ws` |
+| Healthcheck | `GET /api/health` → 200 `{status:"ok",...}` (aussi câblé en `HEALTHCHECK` dans le Dockerfile) |
+| Volume | volume dédié monté sur **`/data`** (`DATA_DIR=/data`) — comptes `users.json` persistés entre redéploiements |
 
 ## Variables d'environnement
 
 | Variable | Valeur | Rôle |
 |---|---|---|
-| `NODE_ENV` | `production` | sert `dist/` au lieu du dev Vite |
-| `PORT` | `3000` | port d'écoute (HTTP + WS) |
-| `DATA_DIR` | `/data` | comptes utilisateurs (`users.json`) |
-| `SESSION_SECRET` | chaîne aléatoire longue | signature des tokens de session |
-| `APP_URL` | URL publique du service |Liens/invitations |
+| `NODE_ENV` | `production` | sert `dist/` + exige `SESSION_SECRET` (arrêt clair sinon, voir `server/config.ts`) |
+| `PORT` | `3000` | port d'écoute unique (HTTP + WS) |
+| `DATA_DIR` | `/data` | persistance des comptes (volume Coolify) |
+| `SESSION_SECRET` | chaîne aléatoire longue | **fournie uniquement à l'exécution** (variable d'environnement Coolify), jamais commitée dans Git, jamais affichée dans les logs |
+| `APP_URL` | URL publique HTTPS du service | liens/invitations |
 
-## Volume persistant
+## Recette — pas d'auto-déploiement
 
-Monte un volume Coolify sur **`/data`** (DATA_DIR) pour conserver les comptes
-entre les redéploiements.
+Pendant la recette : **désactiver l'auto-déploiement** sur push (Coolify → service → Auto Deploy OFF).
+Chaque candidat est déployé manuellement depuis la branche/le SHAchosen, testé, puis validé.
 
-## Vérification
+### Vérifications de recette (à faire sur le candidat)
 
-- `GET /` → 200, HTML du jeu
-- `GET /ws` → réponse WebSocket (400/426 hors handshake WS attendu)
-- Le jeu se connecte automatiquement à `ws(s)://<host>/ws`
+- `GET /` → 200 (HTML du jeu, `dist/index.html`)
+- `GET /api/health` → 200 JSON
+- Connexion WebSocket réelle sur `wss://<domaine>/ws` (handshake + `hello`/`auth`)
+- Persistance : créer un compte de test, redéployer/recréer le conteneur (même volume `/data`), se reconnecter → le compte est toujours là
+- Hors handshake WS, `GET /ws` répond 400/426 (attendu)
+
+### Revenir au dernier SHA sain sans effacer `/data`
+
+1. Noter le SHA sain actuel (dernier déploiement validé) — ex. dans `docs/TACHES.md` ou le changelog de recette.
+2. Coolify → service → **Redeploy** avec le SHA sain épinglé (champ « Build → Commit SHA »), ou `git revert` du commit fautif sur la branche de recette puis redeploy de la branche. **Ne pas supprimer le service ni le volume.**
+3. Le volume `/data` reste monté tel quel : comptes et données inchangés.
+4. Re-vérifier `GET /api/health` → 200 puis `GET /` → 200, et une connexion `/ws`.
+
+## Développement local (hors Coolify)
+
+```bash
+npm ci
+npm run dev        # Vite en middleware + serveur sur http://localhost:3000
+```
+
+Build + démarrage façon production (équivalent du conteneur, sans Docker) :
+
+```bash
+npm ci && npm run build
+NODE_ENV=production PORT=3000 DATA_DIR=./data SESSION_SECRET=<secret-long> npm start
+```
+
+> Note recette 2026-12-15 : Docker n'étant pas disponible sur le poste de build (GAMMA),
+> la **construction d'image** (`docker build`) n'a pas été exécutée ici ; le runtime de
+> production ci-dessus a été validé à la place (voir commit de la branche `tache/LOT1-deploiement`).
