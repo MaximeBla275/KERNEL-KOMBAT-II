@@ -1,6 +1,6 @@
 # Déploiement sur Coolify
 
-KERNEL KOMBAT II tient en **un seul service** : `server.ts` sert le client buildé
+KERNEL KOMBAT II tient en **un seul service** : `server/index.ts` sert le client buildé
 (`dist/`) en HTTP statique et le WebSocket multijoueur sur `/ws`, sur le même port.
 
 ## Créer le service
