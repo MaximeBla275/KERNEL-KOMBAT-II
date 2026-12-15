@@ -13,6 +13,15 @@ Format de chaque tâche :
 
 ---
 
+
+### Import visuels 2026-12-15 (branche `tache/import-visuels-2026-12-15`)
+- Dossier source GAMMA : `Desktop/Fond ecran/krnel combat` + sous-dossiers (`aistudio`, `chars`, `maps`, `screens`, `sprites`, `stages`) — 70 fichiers, comparaison **par empreinte md5**.
+- **Ajout : 1 fichier** `assets-src/planches-violettes/2026-12-15/datacenter.jpg` (décor arène datacenter 1600×401, hors `public/`, aucun fichier utilisé en jeu remplacé).
+- **Doublons : 69 fichiers** déjà dans Git par md5 — non réimportés. Aucun fichier copié hors projet, originaux intacts.
+- **135 planches à fond violet/magenta** dans `public/assets/recup/` classées par perso/usage dans `assets-src/planches-violettes/2026-12-15/INDEX.md` (pingouins/Tux, mage GNU, moine zen, ninja cyber, espion fedora, Linus, Stallman, chauve/Ballmer, UI/HUD, VFX, inventaires, décors/PNJ).
+- **Clippy** : aucune planche à fond violet n'existe (scan complet) ; sources retenues = `exec-f147229d` (6×6 transparent) pour combat+salon+assise (1 image fixe par côté) et `exec-933a7bd6` (24 poses, comparaison/secours avec `clippy_anim`). Sprites vérifiés sur fond clair et sombre (captures `clippy_*_clair_sombre.png`).
+- **Dessins manquants** : planches Clippy à fond violet (combat 4+ poses, salon 4 directions, assise 2 côtés) à produire.
+
 ## Bloc A — Remettre le dépôt d'aplomb
 
 ### [x] A1 · Corriger `.gitignore` et suivre les fichiers oubliés (commit 14b6d41)
