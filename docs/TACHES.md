@@ -106,7 +106,7 @@ Format de chaque tâche :
   fonction `parseClientMessage(raw)`.
 - **Fini quand** : tests : chaque message valide passe, chaque champ invalide est refusé.
 
-### [ ] D2 · Découper `server.ts` en `server/`
+### [x] D2 · Découper `server.ts` en `server/` (commit f396fae)
 - **Dépend de** : B1
 - **À faire** : arborescence de `ARCHITECTURE.md` § 3 (`index.ts`, `config.ts`, `http/auth.ts`,
   `store/`, `net/connection.ts`), **sans changer le comportement** (encore v1).

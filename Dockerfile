@@ -18,5 +18,5 @@ ENV DATA_DIR=/data
 EXPOSE 3000
 VOLUME ["/data"]
 
-# server.ts sert dist/ en statique et le WebSocket sur /ws (voir server.ts, IS_PROD)
+# server/index.ts sert dist/ en statique et le WebSocket sur /ws (voir server/, IS_PROD)
 CMD ["npm", "start"]

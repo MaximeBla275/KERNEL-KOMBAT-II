@@ -74,10 +74,10 @@ describe('fonction t()', () => {
 });
 
 describe('chaque t() du code existe dans fr.json', () => {
-  it('scan de src/ et server.ts', () => {
+  it('scan de src/ et server/', () => {
     const utilisés = new Set<string>();
     const re = /\bt\(\s*'([a-z0-9_.]+)'/g;
-    for (const f of [...fichiersCode(path.join(ROOT, 'src')), path.join(ROOT, 'server.ts')]) {
+    for (const f of [...fichiersCode(path.join(ROOT, 'src')), ...fichiersCode(path.join(ROOT, 'server'))]) {
       const src = fs.readFileSync(f, 'utf-8');
       for (const m of src.matchAll(re)) utilisés.add(m[1]);
     }
