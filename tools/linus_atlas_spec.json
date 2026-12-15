@@ -1,0 +1,57 @@
+{
+  "name": "linus_atlas",
+  "frame": 128,
+  "feetY": 120,
+  "centerX": 64,
+  "anims": [
+    { "tag": "idle", "cells": [
+      {"sheet": "linus_a", "row": 0, "col": 0},
+      {"sheet": "linus_a", "row": 0, "col": 1},
+      {"sheet": "linus_a", "row": 0, "col": 2},
+      {"sheet": "linus_a", "row": 0, "col": 3},
+      {"sheet": "linus_a", "row": 0, "col": 4},
+      {"sheet": "linus_a", "row": 0, "col": 5}
+    ]},
+    { "tag": "jab", "cells": [
+      {"sheet": "linus_e", "row": 0, "col": 0},
+      {"sheet": "linus_e", "row": 0, "col": 1},
+      {"sheet": "linus_e", "row": 0, "col": 2},
+      {"sheet": "linus_e", "row": 1, "col": 0},
+      {"sheet": "linus_e", "row": 1, "col": 1}
+    ]},
+    { "tag": "attack", "cells": [
+      {"sheet": "linus_e", "row": 1, "col": 2},
+      {"sheet": "linus_e", "row": 1, "col": 3},
+      {"sheet": "linus_e", "row": 1, "col": 4},
+      {"sheet": "linus_e", "row": 2, "col": 2},
+      {"sheet": "linus_e", "row": 2, "col": 3},
+      {"sheet": "linus_a", "row": 4, "col": 2},
+      {"sheet": "linus_a", "row": 4, "col": 3}
+    ]},
+    { "tag": "shield", "cells": [
+      {"sheet": "linus_a", "row": 2, "col": 0},
+      {"sheet": "linus_a", "row": 2, "col": 1},
+      {"sheet": "linus_a", "row": 2, "col": 2},
+      {"sheet": "linus_a", "row": 2, "col": 3},
+      {"sheet": "linus_e", "row": 0, "col": 3},
+      {"sheet": "linus_e", "row": 0, "col": 4}
+    ]},
+    { "tag": "hit", "cells": [
+      {"sheet": "linus_a", "row": 1, "col": 1},
+      {"sheet": "linus_a", "row": 1, "col": 2},
+      {"sheet": "linus_a", "row": 1, "col": 3},
+      {"sheet": "linus_a", "row": 1, "col": 4}
+    ]},
+    { "tag": "ko", "cells": [
+      {"sheet": "linus_a", "row": 5, "col": 4},
+      {"sheet": "linus_a", "row": 5, "col": 5}
+    ]},
+    { "tag": "victory", "cells": [
+      {"sheet": "linus_e", "row": 3, "col": 2},
+      {"sheet": "linus_e", "row": 3, "col": 3},
+      {"sheet": "linus_e", "row": 3, "col": 4},
+      {"sheet": "linus_d", "row": 0, "col": 3},
+      {"sheet": "linus_d", "row": 0, "col": 4}
+    ]}
+  ]
+}
