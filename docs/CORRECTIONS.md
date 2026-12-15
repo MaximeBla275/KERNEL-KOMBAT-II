@@ -44,7 +44,7 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
 - [x] 🔴 **`SESSION_SECRET` absent = secret aléatoire à chaque démarrage** → chaque redéploiement
   déconnecte tout le monde. Il manque aussi dans `.env.example`.
   👉 l'ajouter à `.env.example`, et en production refuser de démarrer s'il est absent.
-- [ ] 🟠 **`typingDurationMs` vient du client** et donne un bonus de vitesse → triche facile
+- [x] 🟠 **`typingDurationMs` vient du client** et donne un bonus de vitesse → triche facile
   (envoyer `typingDurationMs: 1`). 👉 le serveur mesure lui-même : heure du 1er `battle:typing`
   non vide → heure du `battle:execute`.
 - [ ] 🟠 **`battle:typing` n'a aucune limite de débit** et chaque frappe renvoie l'état complet à
@@ -58,10 +58,10 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   et peut bloquer une chaise. 👉 ping toutes les 15 s, coupure si pas de pong.
 - [ ] 🟠 **Déconnexion en plein combat = combat annulé immédiatement**, sans résultat.
   👉 délai de grâce (10 s) pour revenir ; sinon victoire par forfait à l'adversaire.
-- [ ] 🟠 **`saveUsersToDisk()` synchrone à chaque commande valide** (`commandsRun += 1`) : écriture du
+- [x] 🟠 **`saveUsersToDisk()` synchrone à chaque commande valide** (`commandsRun += 1`) : écriture du
   fichier complet plusieurs fois par seconde en combat. 👉 compter en mémoire et sauvegarder
   en fin de match (ou toutes les 30 s).
-- [ ] 🟠 **Égalité au chrono = victoire de P1** (`p1.hp >= p2.hp`). 👉 gérer `draw` (le type existe déjà).
+- [x] 🟠 **Égalité au chrono = victoire de P1** (`p1.hp >= p2.hp`). 👉 gérer `draw` (le type existe déjà).
 - [ ] 🟡 Une seule table / un seul combat à la fois sur tout le serveur (`activeBattleRuntime` global).
   Normal pour la V1, à faire évoluer (voir `RESEAU.md` § Évolutions).
 - [ ] 🟡 Les 3 messages `auth`, `lobby:*`, `battle:*` sont validés « à la main ». 👉 un petit schéma par
