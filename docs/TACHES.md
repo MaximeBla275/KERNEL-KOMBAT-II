@@ -346,6 +346,7 @@ Format de chaque tâche :
 
 ### [x] M1 · Accueil 4 entrées (Créer un compte et jouer / Se connecter / Installer le jeu / Solo rapide sans compte) + créateur de combattant local — commits f87e65b, branche `integration/demo-en-ligne`
 - Recette navigateur : 4 boutons présents, solo invité → combat complet → revanche OK (captures 50-55).
+- **Fix fin de match solo** (branche `integration/demo-en-ligne`) : `useBattleLoop` restait bloqué en `ROUND_END` après un K.O. (tickRules n'était plus appelé) → le match ne se terminait jamais. Corrigé : tick dans la branche ROUND_END → nouvelle manche ou MATCH_OVER. Recette : match solo terminé en 19s (2 K.O., écran « MATCH TERMINÉ » + REVANCHE qui relance) — captures 60-61.
 
 ### [x] M2 · Salon v2 (`?mode=world`) : salles hall/linux_lab, chat de salle avec isolement serveur, avis de connexion/déconnexion, sièges de table arbitrés par le serveur (sans duel v2 pour l'instant)
 - Tests : `tests/worldD4.test.ts` (chat reçu dans la salle, pas dans l'autre, avis de déconnexion), `tests/world.test.ts` (sièges) ; recette 3 comptes navigateur (captures 50-55).

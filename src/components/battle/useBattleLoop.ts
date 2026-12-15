@@ -772,8 +772,46 @@ export function useBattleLoop({
             }
           }
         } else if (sim.phase === 'ROUND_END') {
-          // L'affichage attend la transition décidée par rules.ts (tick plus haut).
+          // rules.ts fait autorité : on fait avancer le moteur pour passer
+          // ROUND_END -> FIGHT (nouvelle manche) ou MATCH_OVER (fin du match).
+          // (tick n'est plus appelé dans la branche FIGHT tant que sim.phase != FIGHT)
           sim.phaseTimer -= rawDt;
+          const resEnd = tickRules(rulesRef.current, nowMs);
+          mirrorRules();
+          for (const ev of resEnd.events) {
+            if (ev.k === 'match') {
+              sim.phase = 'MATCH_DONE';
+              soundEngine.victoryFanfare();
+              onMatchEnd({
+                winner: ev.winner,
+                p1Id,
+                p2Id,
+                isBonusRack: false,
+                rackDestroyed: false,
+                rackTimeSec: null,
+                p1Rounds: rulesRef.current.p1.rounds,
+                p2Rounds: rulesRef.current.p2.rounds,
+                p1Score: sim.p1.score,
+                p1Damage: sim.totalP1Damage,
+                p1Commands: sim.totalP1Commands,
+                highestHit: sim.highestHit,
+              });
+            }
+          }
+          if (rulesRef.current.phase === 'FIGHT') {
+            // Nouvelle manche : petite intro locale, chrono remis à zéro.
+            sim.round = rulesRef.current.round;
+            sim.phase = 'INTRO';
+            sim.phaseTimer = 1.4;
+            sim.bannerText = `ROUND ${rulesRef.current.round}`;
+            sim.bannerSubtext = 'PRET... FIGHT!';
+            sim.projectiles = [];
+            sim.assists = [];
+            rulesRef.current.roundStartedAt = nowMs;
+            setP1Input('');
+            setP2Input('');
+            soundEngine.roundStart();
+          }
         }
 
         // Dynamic Fighter Footwork, Poses & Elastic Return
