@@ -365,6 +365,8 @@ Format de chaque tâche :
 
 ## Tâches graphiques (dessin, pas du code)
 
+- [Bilan graphique du 15 décembre 2026](BILAN-GRAPHIQUE-2026-12-15.md) : inventaire exhaustif du bilan atelier, comparaison Git, et reprise des graphismes joueurs le 16 décembre. Compter séparément production, import, intégration et déploiement.
+
 Suivi détaillé dans `SPRITES.md` § 11. À reporter ici quand une vague est livrée :
 
 **Matière première reçue le 2026-12-15** (81 planches PNG brutes dans `public/assets/recup/`,
