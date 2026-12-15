@@ -20,7 +20,7 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   👉 `git add` ces fichiers dans le même commit que le code qui les utilise.
 - [x] 🟠 **`tools/__pycache__/*.pyc` est commité** (avant l'ajout de la règle).
   👉 `git rm -r --cached tools/__pycache__`.
-- [ ] 🟠 **`tools/fighter_sheets_check.jpg`** (ancienne planche de vérif) reste dans le dépôt alors que
+- [x] 🟠 **`tools/fighter_sheets_check.jpg`** (ancienne planche de vérif) reste dans le dépôt alors que
   le script qui la produisait est supprimé. 👉 la supprimer, garder seulement `fighter_sprites_check.jpg`
   (ou ne commiter aucune planche de vérif et l'ajouter au `.gitignore`).
 - [ ] 🟡 **`dist/` traîne en local** avec d'anciens assets. Il est bien ignoré par git, mais
