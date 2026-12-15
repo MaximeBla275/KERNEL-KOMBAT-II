@@ -87,7 +87,8 @@ export function getManifestAnimFrame(
   const frames = tagFrames(sheet.manifest, anim);
   if (frames.length === 0) return null;
   const fps = anim === 'attack' || anim === 'jab' ? 10 : 6;
-  const idx = Math.floor(time * fps) % frames.length;
+  let idx = Math.floor((Number.isFinite(time) ? time : 0) * fps) % frames.length;
+  if (idx < 0) idx = 0; // time négatif ou NaN (première frame) -> frame 0
   return { sheet, i: frames[idx].i };
 }
 
