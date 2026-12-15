@@ -6,3 +6,6 @@ data
 *.log
 .env
 .env.local
+.github
+coverage
+tests
