@@ -37,7 +37,7 @@ Format de chaque tâche :
   1 test de fumée sur `parseCommand` (`ls -la` valide, `zzz` invalide).
 - **Fini quand** : `npm run check` passe.
 
-### [ ] A4 · Intégration continue GitHub Actions
+### [x] A4 · Intégration continue GitHub Actions (commit 0e9fbc0)
 - **Dépend de** : A3
 - **À faire** : `.github/workflows/ci.yml` : Node 22, `npm ci`, `npm run check` sur chaque push/PR.
 - **Fini quand** : la CI est verte sur `main`.
