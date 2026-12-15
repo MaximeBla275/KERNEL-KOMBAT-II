@@ -112,7 +112,7 @@ Format de chaque tâche :
   `store/`, `net/connection.ts`), **sans changer le comportement** (encore v1).
 - **Fini quand** : `npm run dev` et Docker démarrent ; tests manuels v1 OK ; `server.ts` supprimé.
 
-### [ ] D3 · Lecture des cartes Tiled côté serveur
+### [x] D3 · Lecture des cartes Tiled côté serveur (commit c821799)
 - **Dépend de** : D2, E1
 - **Fichiers** : `server/world/mapData.ts`
 - **À faire** : lire `public/assets/maps/*.tmj` : grille de collision, portes, tables, sièges,
