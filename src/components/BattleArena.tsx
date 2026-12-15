@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { getDefaultAssistFor, getFighterById, getStageById } from '../data/fightersAndStages';
-import { DOMAIN_META } from '../data/linuxCommands';
-import { getCpuCommandPool, SHELL_PACK_META } from '../data/multiOsCommands';
-import { parseCommand, previewCommand } from '../engine/commandParser';
+import { DOMAIN_META } from '../shared/combat/commands/linuxCommands';
+import { getCpuCommandPool, SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
+import { parseCommand, previewCommand } from '../shared/combat/commandParser';
 import { CANVAS_H, CANVAS_W, getDomainColor, GROUND_Y, renderBattleScene } from '../engine/pixelArtRenderer';
 import { soundEngine } from '../engine/soundEngine';
 import {

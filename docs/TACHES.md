@@ -60,7 +60,7 @@ Format de chaque tâche :
 
 ## Bloc C — Moteur de combat commun (`src/shared/combat`)
 
-### [ ] C1 · Déplacer le parser et les commandes dans `src/shared/combat/`
+### [x] C1 · Déplacer le parser et les commandes dans `src/shared/combat/` (commit 3608e80)
 - **Dépend de** : A3
 - **À faire** : déplacer `commandParser.ts`, `linuxCommands.ts`, `multiOsCommands.ts` ; corriger les
   imports ; aucun import de React/DOM dans `src/shared/` (ajouter une règle de lint ou un test qui le vérifie).
