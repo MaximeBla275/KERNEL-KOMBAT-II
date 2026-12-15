@@ -1,0 +1,122 @@
+function f() {
+  const applyDamageToTarget = useCallback(
+    (attackerSide, rawDamage, domain, stars, moveName, isLiveJab = false) => {
+      const sim = simRef.current;
+      if (sim.phase !== "FIGHT") return;
+      const now = Date.now();
+      const attacker = attackerSide === "p1" ? sim.p1 : sim.p2;
+      const color = getDomainColor(domain);
+      if (attacker.comboResetAt > now) {
+        attacker.comboHits += 1;
+      } else {
+        attacker.comboHits = 1;
+      }
+      attacker.comboResetAt = now + 3800;
+      if (isBonusRack && attackerSide === "p1") {
+        const dmg = Math.max(1, rawDamage);
+        sim.rackHp = Math.max(0, sim.rackHp - dmg);
+        sim.rackHitFlash = 0.16;
+        sim.rackShake = isLiveJab ? 0.45 : stars >= 3 ? 1.5 : 0.85;
+        sim.screenShake = Math.max(sim.screenShake, isLiveJab ? 0.2 : stars >= 3 ? 1.1 : 0.5);
+        sim.p1.score += dmg * 120;
+        sim.totalP1Damage += dmg;
+        if (dmg > sim.highestHit) sim.highestHit = dmg;
+        if (!isLiveJab) {
+          sim.hitstop = stars >= 3 ? 0.08 : 0.03;
+          sim.crowdCheerTimer = Math.max(sim.crowdCheerTimer, stars >= 3 ? 2.2 : 1);
+        }
+        spawnHitParticles(348, GROUND_Y - 52, color, isLiveJab ? 6 : 14 + stars * 4, stars >= 3);
+        spawnFloatingText(
+          350,
+          GROUND_Y - (isLiveJab ? 78 : 96),
+          `-${dmg}`,
+          isLiveJab ? "#e2e8f0" : "#facc15",
+          isLiveJab ? 0.8 : stars >= 3 ? 1.25 : 1,
+          isLiveJab ? void 0 : moveName
+        );
+        soundEngine.hitImpact(isLiveJab ? 1 : stars);
+        if (!sim.rackBsodTriggered && sim.rackHp <= sim.rackMaxHp * 0.55 && sim.rackHp > 0) {
+          sim.rackBsodTriggered = true;
+          soundEngine.bsodCrash();
+          spawnFloatingText(350, GROUND_Y - 122, "BSOD :(", "#60a5fa", 1.2, "CRITICAL_PROCESS_DIED");
+        }
+        if (sim.rackHp <= 0) {
+          soundEngine.koBoom();
+          soundEngine.victoryFanfare();
+          sim.screenShake = 2;
+          sim.crowdCheerTimer = 4;
+          for (let d = 0; d < 36; d++) {
+            const ang = -Math.PI * Math.random();
+            const spd = 70 + Math.random() * 170;
+            sim.particles.push({
+              x: 348 + (Math.random() - 0.5) * 44,
+              y: GROUND_Y - 50 + (Math.random() - 0.5) * 50,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 60,
+              size: 4 + Math.random() * 5,
+              color: d % 4 === 0 ? "#15803d" : d % 3 === 0 ? "#2563eb" : d % 2 === 0 ? "#facc15" : "#475569",
+              life: 1.3 + Math.random() * 0.8,
+              maxLife: 2.1,
+              gravity: 240,
+              shape: "debris"
+            });
+          }
+          sim.p1.pose = "victory";
+          sim.phase = "MATCH_DONE";
+          sim.bannerText = "RACK DETRUIT!";
+          const elapsed = Math.max(1, Math.round((45 - sim.roundTimeLeft) * 10) / 10);
+          sim.bannerSubtext = `BSOD TOTAL EN ${elapsed}s!`;
+          window.setTimeout(() => {
+            onMatchEnd({
+              winner: "p1",
+              p1Id,
+              p2Id,
+              isBonusRack: true,
+              rackDestroyed: true,
+              rackTimeSec: elapsed,
+              p1Rounds: 1,
+              p2Rounds: 0,
+              p1Score: sim.p1.score + Math.round(sim.roundTimeLeft * 500),
+              p1Damage: sim.totalP1Damage,
+              p1Commands: sim.totalP1Commands,
+              highestHit: sim.highestHit
+            });
+          }, 2200);
+        }
+        return;
+      }
+      const defender = attackerSide === "p1" ? sim.p2 : sim.p1;
+      const defProfile = getFighterById(defender.fighterId);
+      void defProfile;
+      const color2 = color;
+      defender.pose = "hit";
+      defender.poseUntil = now + (isLiveJab ? 170 : 380);
+      defender.x = Math.max(60, Math.min(420, defender.x + (attackerSide === "p1" ? 1 : -1) * (isLiveJab ? 3 : 10)));
+      if (attackerSide === "p1") {
+        sim.p2HitFlashUntil = now + 200;
+        sim.totalP1Damage += rawDamage;
+        if (rawDamage > sim.highestHit) sim.highestHit = rawDamage;
+      } else {
+        sim.p1HitFlashUntil = now + 200;
+      }
+      if (!isLiveJab) {
+        sim.hitstop = stars >= 3 ? 0.085 : 0.03;
+        sim.screenShake = Math.max(sim.screenShake, stars >= 4 ? 1.4 : stars >= 3 ? 0.9 : 0.45);
+        sim.crowdCheerTimer = Math.max(sim.crowdCheerTimer, stars >= 3 ? 2.4 : 0.9);
+      } else {
+        sim.screenShake = Math.max(sim.screenShake, 0.18);
+      }
+      spawnHitParticles(defender.x, GROUND_Y - 46, color2, isLiveJab ? 5 : 12 + stars * 5, stars >= 3);
+      spawnFloatingText(
+        defender.x,
+        GROUND_Y - (isLiveJab ? 78 : 96),
+        `-${rawDamage}`,
+        isLiveJab ? "#e2e8f0" : stars >= 4 ? "#facc15" : color2,
+        isLiveJab ? 0.75 : stars >= 4 ? 1.25 : 1,
+        isLiveJab ? void 0 : moveName
+      );
+      soundEngine.hitImpact(isLiveJab ? 1 : stars);
+    },
+    [isBonusRack, spawnFloatingText, spawnHitParticles]
+  );
+}

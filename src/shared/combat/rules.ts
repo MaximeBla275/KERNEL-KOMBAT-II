@@ -25,6 +25,8 @@ export interface BattleOptions {
   roundTimeSec?: number;
   roundsToWin?: number;
   maxRounds?: number;
+  /** commandes d'affilée avant surchauffe (99 = illimité) */
+  overheatChain?: number;
 }
 
 export interface BattleState {
@@ -104,6 +106,7 @@ export function createBattle(
     roundTimeSec: options.roundTimeSec ?? BATTLE.ROUND_TIME_SEC,
     roundsToWin: options.roundsToWin ?? BATTLE.ROUNDS_TO_WIN,
     maxRounds: options.maxRounds ?? BATTLE.MAX_ROUNDS,
+    overheatChain: options.overheatChain ?? BATTLE.OVERHEAT_CHAIN,
   };
   return {
     round: 1,
@@ -211,7 +214,7 @@ export function applyExecute(
 
   // Surchauffe après N commandes d'affilée.
   actor.chain += 1;
-  if (actor.chain >= BATTLE.OVERHEAT_CHAIN) {
+  if (actor.chain >= state.opts.overheatChain) {
     const cool = actor.fighterId === 'arch' ? BATTLE.OVERHEAT_MS_ARCH : BATTLE.OVERHEAT_MS;
     actor.overheatUntil = now + cool;
     events.push({ k: 'overheat', side, until: actor.overheatUntil });

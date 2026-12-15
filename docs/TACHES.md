@@ -84,7 +84,7 @@ Format de chaque tâche :
 - **À faire** : `handleBattleTyping` / `handleBattleExecute` / timer appellent `rules.ts`.
 - **Fini quand** : tests existants verts ; partie réseau jouée à 2 navigateurs sans différence visible.
 
-### [ ] C5 · Brancher `rules.ts` dans le solo
+### [x] C5 · Brancher `rules.ts` dans le solo (commit a546ba4)
 - **Dépend de** : C3
 - **À faire** : `BattleArena.tsx` utilise `rules.ts` pour toute la logique ; le composant ne garde
   que l'affichage et les effets. Le découper (arène, terminal, HUD, journal de combat).
