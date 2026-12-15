@@ -9,10 +9,10 @@ sur **un seul port**. Aucun second backend, aucun port public supplémentaire.
 | Paramètre | Valeur |
 |---|---|
 | Dépôt | `propann/KERNEL-KOMBAT-II` |
-| Branche / SHA candidat | branche de recette (ex. `tache/LOT1-deploiement`) ou SHA épinglé — **pas `main` en recette** |
+| Branche / SHA candidat | **`integration/demo-en-ligne`** (SHA `58a8079` au 2026-12-15) ou SHA épinglé — **pas `main` en recette** |
 | Build Pack | `Dockerfile` (détection auto à la racine, ou champ « Dockerfile » = `/Dockerfile`) |
 | Port exposé | `3000` (conteneur) — **aucun mapping public direct** : le trafic passe uniquement par le domaine HTTPS géré par le proxy (Traefik) |
-| Domaine | HTTPS via le proxy Coolify (ex. `https://kernel-kombat-ii.duckdns.org`) — le client ouvre `wss://<domaine>/ws` |
+| Domaine | `https://www.kernel-kombat-ii.duckdns.org` (HTTPS via le proxy Coolify) — le client ouvre `wss://www.kernel-kombat-ii.duckdns.org/ws` |
 | Healthcheck | `GET /api/health` → 200 `{status:"ok",...}` (aussi câblé en `HEALTHCHECK` dans le Dockerfile) |
 | Volume | volume dédié monté sur **`/data`** (`DATA_DIR=/data`) — comptes `users.json` persistés entre redéploiements |
 
@@ -29,7 +29,7 @@ sur **un seul port**. Aucun second backend, aucun port public supplémentaire.
 ## Recette — pas d'auto-déploiement
 
 Pendant la recette : **désactiver l'auto-déploiement** sur push (Coolify → service → Auto Deploy OFF).
-Chaque candidat est déployé manuellement depuis la branche/le SHAchosen, testé, puis validé.
+Chaque candidat est déployé manuellement depuis la branche/le SHA choisi, testé, puis validé. **Candidat courant : `integration/demo-en-ligne` — STOP avant merge ou Deploy sans GO opérateur.**
 
 ### Vérifications de recette (à faire sur le candidat)
 
@@ -62,4 +62,8 @@ NODE_ENV=production PORT=3000 DATA_DIR=./data SESSION_SECRET=<secret-long> npm s
 
 > Note recette 2026-12-15 : Docker n'étant pas disponible sur le poste de build (GAMMA),
 > la **construction d'image** (`docker build`) n'a pas été exécutée ici ; le runtime de
-> production ci-dessus a été validé à la place (voir commit de la branche `tache/LOT1-deploiement`).
+> production ci-dessus a été validé à la place sur la branche `integration/demo-en-ligne`
+> (SHA `58a8079`) : `GET /` 200, `GET /api/health` 200, WS `/ws` auth OK, `manifest.webmanifest`
+> et `sw.js` servis, compte de test persisté après recréation du process (même `DATA_DIR`,
+> `SESSION_SECRET` stable, re-login 200, re-register 409, ancien jeton WS toujours accepté).
+> **Restera à valider sur IONOS** : le build Docker réel et le déploiement Coolify.

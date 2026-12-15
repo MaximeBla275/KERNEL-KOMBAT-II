@@ -156,14 +156,14 @@ Format de chaque tâche :
   **provisoire** (carrés de couleur 32 × 32), portes entre les deux, 2 tables dans `linux_lab`.
 - **Fini quand** : les 2 cartes s'ouvrent dans Tiled et passent le test de D3.
 
-### [~] E2 · Intégrer Phaser : `WorldView` — branche tache/E2E3-monde-client (vue canvas 2D à la place de Phaser pour l'instant)
+### [x] E2 · Vue monde 2D : `WorldView` (commit ddab787, intégré dans `integration/demo-en-ligne` — vue canvas 2D à la place de Phaser)
 - **Dépend de** : E1
 - **Fichiers** : `src/client/world/*`
 - **À faire** : composant React `<WorldView/>` qui crée un jeu Phaser ; `WorldScene` charge la carte,
   affiche les calques, caméra qui suit le joueur, zoom ×2 ou ×3 sans flou (`pixelArt: true`).
 - **Fini quand** : on se promène seul dans `hall` (hors ligne) avec collisions.
 
-### [~] E3 · Brancher le monde sur le serveur — branche tache/E2E3-monde-client (client v2 WorldSocket + WorldView canvas, testé 2 navigateurs)
+### [x] E3 · Brancher le monde sur le serveur (commit ddab787, intégré dans `integration/demo-en-ligne` — testé 2 navigateurs : hall → labo, isolement des salles)
 - **Dépend de** : E2, D4
 - **À faire** : `client/net/socket.ts` (connexion, reconnexion 1→15 s, `hello`) ; envoi `room:move`
   15 Hz ; autres joueurs interpolés ; `room:correct` ; changement de salle avec fondu.
@@ -191,7 +191,7 @@ Format de chaque tâche :
 
 ## Bloc F — Solo
 
-### [~] F1 · Menu solo et modes (en cours : branche tache/LOT2-accueil-solo — tranche faite : accueil + créateur local + combat libre vs IA)
+### [~] F1 · Menu solo et modes (branche `integration/demo-en-ligne` : accueil 4 entrées + créateur local + solo invité vs IA OK ; mode Arcade pas encore)
 - **Dépend de** : C5, C6
 - **À faire** : menu SOLO : Arcade (adversaires du camp opposé puis boss Gates), Combat libre,
   Entraînement (mannequin + détail des tokens) ; records locaux.
@@ -341,6 +341,24 @@ Format de chaque tâche :
 - **Dépend de** : décision du propriétaire (`LICENCE.md` § 6)
 - **À faire** : `LICENSE`, `LICENSE-CONTENT.md`, `CREDITS.md` (polices SIL OFL, bibliothèques, outils), section Licence du README.
 - **Fini quand** : GitHub affiche la licence dans la colonne de droite du dépôt.
+
+## Bloc M — Intégration démo en ligne (branche `integration/demo-en-ligne`)
+
+### [x] M1 · Accueil 4 entrées (Créer un compte et jouer / Se connecter / Installer le jeu / Solo rapide sans compte) + créateur de combattant local — commits f87e65b, branche `integration/demo-en-ligne`
+- Recette navigateur : 4 boutons présents, solo invité → combat complet → revanche OK (captures 50-55).
+
+### [x] M2 · Salon v2 (`?mode=world`) : salles hall/linux_lab, chat de salle avec isolement serveur, avis de connexion/déconnexion, sièges de table arbitrés par le serveur (sans duel v2 pour l'instant)
+- Tests : `tests/worldD4.test.ts` (chat reçu dans la salle, pas dans l'autre, avis de déconnexion), `tests/world.test.ts` (sièges) ; recette 3 comptes navigateur (captures 50-55).
+
+### [x] M3 · Lobby/duel v1 conservé (`?mode=net`) pendant la transition — ?mode=world reste le défaut après connexion
+- Recette navigateur : 2 comptes → 2 sièges → countdown → duel complet → retour salon (captures 56-59). Hook `window.__kk2world` ne contient plus la socket (jeton non exposé).
+
+### [~] M4 · PWA (manifest + service worker : shell seul en cache, `/api/*` et `/ws` jamais en cache) + bouton « Installer le jeu » avec aide si non proposé
+- Vérifié : manifest 200, SW enregistré, icônes servies (recette navigateur). **Non testé** : le déclenchement réel du `beforeinstallprompt` (navigateur headless) — à valider sur un vrai navigateur.
+
+### [x] M5 · Runtime production validé localement : `NODE_ENV=production PORT=3000 DATA_DIR=<volume> SESSION_SECRET=<secret> npm start` → `GET /` 200, `GET /api/health` 200, WS `/ws` auth OK, compte persisté après recréation du process (même `DATA_DIR`, même `SESSION_SECRET`). **Non exécuté** : `docker build` (pas de Docker sur GAMMA) — voir COOLIFY.md.
+
+### [~] M6 · Déploiement Coolify préparé, **pas déclenché** : candidat `integration/demo-en-ligne`, auto-déploiement OFF, un seul service/port 3000, volume `/data`, STOP avant merge/deploy sans GO opérateur (voir COOLIFY.md)
 
 ---
 
