@@ -267,6 +267,40 @@ describe('D5/E5 lot 1 — table double v2 sur /ws (vrais clients)', () => {
     B.close();
   }, 45000);
 
+  it('vrai match nul : personne ne frappe -> manche au chrono (TIME) -> battle:end winner 0', async () => {
+    const uE = makeUser('ErinD5');
+    const uF = makeUser('FredD5');
+    const E = new TestClient(port);
+    const F = new TestClient(port);
+    await Promise.all([E.open(), F.open()]);
+    E.hello(uE.token);
+    F.hello(uF.token);
+    await E.waitFor((m) => m.t === 'welcome');
+    await F.waitFor((m) => m.t === 'welcome');
+    await goToLab(E, uE.id);
+    await goToLab(F, uF.id);
+    placeAtSeat(uE.id, 'linux_lab:2', 1);
+    placeAtSeat(uF.id, 'linux_lab:2', 2);
+    E.send('table:sit', { tableId: 'linux_lab:2', side: 1 });
+    await E.waitFor((m) => m.t === 'table:update' && m.d.id === 'linux_lab:2' && m.d.phase === 'WAITING', 8000, 'E assis');
+    F.send('table:sit', { tableId: 'linux_lab:2', side: 2 });
+    const start = await E.waitFor((m) => m.t === 'battle:start', 10000, 'battle:start');
+    expect(start.d.p1.userId).toBe(uE.id);
+    // aucun battle:exec : la manche se termine au chrono (roundTimeSec=30 dans TEST_OPTS)
+    // PV égales -> manche nulle (draw) -> maxRounds=1 -> match nul
+    const end = await E.waitFor(
+      (m) => m.t === 'battle:end' && m.d.battleId === start.d.battleId,
+      60000, 'battle:end du match nul'
+    );
+    expect(end.d.winner).toBe(0); // vrai nul
+    expect(end.d.reason).toBe('TIME'); // motif de la manche décisive mémorisé = TIME, pas KO
+    const endF = await F.waitFor((m) => m.t === 'battle:end' && m.d.winner === 0, 8000, 'battle:end nul reçu par F');
+    expect(endF.d.reason).toBe('TIME');
+    await E.waitFor((m) => m.t === 'table:update' && m.d.id === 'linux_lab:2' && m.d.phase === 'RESULT', 8000, 'RESULT');
+    E.close();
+    F.close();
+  }, 75000);
+
   it('cohabitation v1/v2 : un client v1 (auth + lobby) fonctionne toujours sur /ws', async () => {
     const u = makeUser('V1D5');
     const c = new TestClient(port);

@@ -16,7 +16,15 @@ export type WorldPlayerMsg = z.infer<typeof WorldPlayer>;
 export type TableViewMsg = z.infer<typeof TableView>;
 export type BattleStateMsg = z.infer<typeof BattleState>;
 export type BattleEventMsg = z.infer<typeof BattleEvent>;
-export type BattleEndMsg = { battleId: string; winner: 0 | 1 | 2; reason: 'KO' | 'TIME' | 'FORFEIT' | 'DISCONNECT' };
+export type BattleEndMsg = {
+  battleId: string;
+  winner: 0 | 1 | 2;
+  reason: 'KO' | 'TIME' | 'FORFEIT' | 'DISCONNECT';
+  // renseignés côté client à la réception (capture avant battle = null) :
+  tableId?: string;
+  p1Name?: string;
+  p2Name?: string;
+};
 
 export interface ChatEntryMsg {
   id: string;

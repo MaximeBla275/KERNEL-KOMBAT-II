@@ -10,6 +10,7 @@ import {
   type BattleEvent as RulesEvent,
   type BattleState as RulesState,
   type BattleOptions,
+  type RulesResult,
 } from '../../src/shared/combat/rules.ts';
 import {
   BattleState as V2BattleStateSchema,
@@ -104,6 +105,9 @@ export class TableBattle {
   rules: RulesState;
   private readonly fighters: Record<V2Side, FighterInfo>;
   private readonly firstTypeAt: Record<V2Side, number | null> = { 1: null, 2: null };
+  /** Motif (KO/TIME) de la dernière manche terminée — mémorisé AU-DELÀ du tick de fin
+   * de manche : l'événement 'match' arrive dans un tick ultérieur, sans événement 'round'. */
+  private lastRoundReason: 'KO' | 'TIME' | null = null;
 
   constructor(
     tableId: string,
@@ -169,13 +173,32 @@ export class TableBattle {
     };
   }
 
+  /** Mémorise le motif des manches et convertit les événements du moteur. */
+  private convert(res: RulesResult): { events: V2BattleEvent[]; matchWinner: 1 | 2 | 0 | null; matchReason: 'KO' | 'TIME' | null } {
+    const events: V2BattleEvent[] = [];
+    let matchWinner: 1 | 2 | 0 | null = null;
+    let matchReason: 'KO' | 'TIME' | null = null;
+    for (const ev of res.events) {
+      if (ev.k === 'round') this.lastRoundReason = ev.reason; // manche terminée : on mémorise
+      if (ev.k === 'match') {
+        matchWinner = ev.winner === 'draw' ? 0 : rulesToSide(ev.winner);
+        // motif de la manche DÉCISIVE, mémorisé depuis le tick de fin de manche
+        matchReason = this.lastRoundReason ?? 'KO';
+        continue;
+      }
+      const v2 = toV2Event(ev);
+      if (v2) events.push(v2);
+    }
+    return { events, matchWinner, matchReason };
+  }
+
   /** battle:type — le serveur mesure lui-même la durée de frappe. */
   applyType(userId: string, text: string, now: number): V2BattleEvent[] {
     const side = this.sideOf(userId);
     if (!side) return [];
     if (text.trim().length > 0 && this.firstTypeAt[side] === null) this.firstTypeAt[side] = now;
     const res = applyTyping(this.rules, sideToRules(side), text, now);
-    return res.events.map(toV2Event).filter((e): e is V2BattleEvent => e !== null);
+    return this.convert(res).events;
   }
 
   /** battle:exec (Entrée) — durée de frappe mesurée côté serveur. */
@@ -185,30 +208,17 @@ export class TableBattle {
     const typingDurationMs = this.firstTypeAt[side] !== null ? now - this.firstTypeAt[side]! : undefined;
     this.firstTypeAt[side] = null;
     const res = applyExecute(this.rules, sideToRules(side), text, now, typingDurationMs);
-    return res.events.map(toV2Event).filter((e): e is V2BattleEvent => e !== null);
+    return this.convert(res).events;
   }
 
   /**
    * Avance le temps (chrono, transitions de round, match). Retourne les événements v2
-   * + `matchWinner` quand le match se termine (événement 'match' du moteur).
+   * + `matchWinner`/`matchReason` quand le match se termine (événement 'match' du moteur,
+   * dans un tick ultérieur de la fin de manche : le motif vient de lastRoundReason).
    */
   tick(now: number): { events: V2BattleEvent[]; matchWinner: 1 | 2 | 0 | null; matchReason: 'KO' | 'TIME' | null } {
     const res = tickRules(this.rules, now);
-    const events: V2BattleEvent[] = [];
-    let matchWinner: 1 | 2 | 0 | null = null;
-    let matchReason: 'KO' | 'TIME' | null = null;
-    for (const ev of res.events) {
-      if (ev.k === 'match') {
-        matchWinner = ev.winner === 'draw' ? 0 : rulesToSide(ev.winner);
-        // raison du round qui a décidé (dernier round joué)
-        const lastRound = [...res.events].reverse().find((e) => e.k === 'round');
-        matchReason = lastRound && lastRound.k === 'round' ? lastRound.reason : 'KO';
-        continue;
-      }
-      const v2 = toV2Event(ev);
-      if (v2) events.push(v2);
-    }
-    return { events, matchWinner, matchReason };
+    return this.convert(res);
   }
 
   get phase(): RulesState['phase'] {

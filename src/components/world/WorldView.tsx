@@ -14,6 +14,7 @@ import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoa
 import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../../shared/world/tmj.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
 import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
+import { captureBattleEnd } from './tableBattleV2.ts';
 
 interface LoadedMap {
   map: ClientMap;
@@ -136,7 +137,8 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       onBattleStart: (b) => { setResult(null); setMyRematch(false); setBattle(b); },
       onBattleState: (b) => setBattle(b),
       onBattleEvent: (e) => { setLastEvent(e); setEventSeq((n) => n + 1); },
-      onBattleEnd: (d) => { setResult(d); setBattle(null); }, // retour au salon + écran de résultat
+      // D5 finitions : on capture noms des 2 joueurs + id de table AVANT de vider le combat
+      onBattleEnd: (d) => { setResult(captureBattleEnd(d, battleRef.current)); setBattle(null); },
     });
     sockRef.current = sock;
     sock.connect();
@@ -422,21 +424,23 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         />
       )}
 
-      {/* D5/E5 : résultat affiché au salon après battle:end, avec revanche possible */}
+      {/* D5/E5 : résultat affiché au salon après battle:end, avec revanche possible.
+          Noms + table capturés à la réception de battle:end (avant battle = null). */}
       {!battle && result && (() => {
         const mePl = sockRef.current?.players.get(user.id);
         const myTable = mePl?.seat ? sockRef.current?.tables.get(mePl.seat.tableId) : undefined;
         if (myTable?.phase !== 'RESULT') return null; // la table a déjà basculé (l'autre est parti)
-        const lastBattle = battleRef.current;
         const winnerName =
-          result.winner === 0 ? null : result.winner === 1 ? lastBattle?.p1.name : lastBattle?.p2.name;
+          result.winner === 0 ? null : result.winner === 1 ? result.p1Name : result.p2Name;
         return (
           <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60">
             <div className="border-2 border-amber-400 bg-slate-950/95 px-8 py-6 text-center shadow-2xl">
               <div className="font-['Press_Start_2P'] text-sm text-amber-400 mb-4">
                 {winnerName ? `🏆 ${winnerName} remporte le duel !` : '🤝 Match nul !'}
               </div>
-              <div className="text-xs text-slate-400 mb-5 font-sans">Raison : {result.reason} — table {lastBattle?.tableId}</div>
+              <div className="text-xs text-slate-400 mb-5 font-sans">
+                {result.p1Name} vs {result.p2Name} — Raison : {result.reason} — table {result.tableId}
+              </div>
               <div className="flex gap-3 justify-center">
                 <button
                   onClick={() => { setMyRematch(true); sockRef.current?.sendBattleRematch(true); }}

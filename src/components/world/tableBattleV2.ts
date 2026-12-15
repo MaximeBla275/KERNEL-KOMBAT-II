@@ -29,8 +29,13 @@ export function v2FighterToNet(f: V2Fighter, serverOffsetMs: number): NetBattleF
     maxHp: f.maxHp,
     superMeter: f.super,
     chainCount: f.chain,
-    // overheatUntil est une époque serveur : on le ramène dans l'horloge locale
-    overheatUntil: f.overheatUntil > 0 ? f.overheatUntil + serverOffsetMs : 0,
+    // overheatUntil est une époque SERVEUR. L'écart (serveur − navigateur) vaut
+    // serverOffsetMs = serverTime − Date.now() au welcome : pour ramener l'époque serveur
+    // dans l'horloge du navigateur, on SOUSTRAIT cet écart :
+    //   clientTime = serverTime − (serverTime − clientNow) = clientNow  ✓
+    // Le délai réel restant (overheatUntil − serverNow) est alors identique quelle que
+    // soit la dérive des deux horloges (testé à ±60 s).
+    overheatUntil: f.overheatUntil > 0 ? f.overheatUntil - serverOffsetMs : 0,
     overheatDuration: f.avatar === 'arch' ? 2100 : 2800,
     shieldCharges: f.shield,
     roundsWon: f.rounds,
@@ -59,6 +64,29 @@ export function v2BattleToNet(
     p1: v2FighterToNet(b.p1, opts.serverOffsetMs),
     p2: v2FighterToNet(b.p2, opts.serverOffsetMs),
     spectatorCount: opts.spectatorCount,
+  };
+}
+
+/** battle:end + noms/identifiants capturés AVANT de vider le combat actif (sinon perdus). */
+export interface CapturedBattleEnd {
+  battleId: string;
+  winner: 0 | 1 | 2;
+  reason: 'KO' | 'TIME' | 'FORFEIT' | 'DISCONNECT';
+  tableId?: string;
+  p1Name?: string;
+  p2Name?: string;
+}
+
+/**
+ * Capture le résultat avec les noms des deux joueurs et l'id de la table, pris sur
+ * l'état de combat encore actif au moment du battle:end (ensuite battle = null).
+ */
+export function captureBattleEnd(end: { battleId: string; winner: 0 | 1 | 2; reason: 'KO' | 'TIME' | 'FORFEIT' | 'DISCONNECT' }, battle: V2Battle | null): CapturedBattleEnd {
+  return {
+    ...end,
+    tableId: battle?.tableId,
+    p1Name: battle?.p1.name,
+    p2Name: battle?.p2.name,
   };
 }
 

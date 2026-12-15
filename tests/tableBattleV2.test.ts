@@ -1,7 +1,7 @@
 // Tests de l'adaptateur v2 -> v1 (src/components/world/tableBattleV2.ts) :
 // le parcours table -> arène v2 réutilise MinimalBattleScreen via ces conversions pures.
 import { describe, expect, it } from 'vitest';
-import { v2BattleToNet, v2EventToNet, type V2Battle, type V2Event } from '../src/components/world/tableBattleV2.ts';
+import { v2BattleToNet, v2EventToNet, v2FighterToNet, captureBattleEnd, type V2Battle, type V2Event } from '../src/components/world/tableBattleV2.ts';
 import { parseServerMessage } from '../src/shared/protocol/messages.ts';
 
 function v2Battle(over: Partial<V2Battle> = {}): V2Battle {
@@ -40,8 +40,8 @@ describe('adaptateur v2 -> v1 (tableBattleV2)', () => {
     expect(net.p1.hp).toBe(120);
     expect(net.p1.shieldCharges).toBe(1);
     expect(net.p1.livePrompt).toBe('sudo ap');
-    // overheatUntil serveur + offset client
-    expect(net.p2.overheatUntil).toBe(1_800_000 + 5000);
+    // overheatUntil serveur − offset (serverTime − Date.now()) = époque navigateur
+    expect(net.p2.overheatUntil).toBe(1_800_000 - 5000);
     expect(net.p1.overheatUntil).toBe(0);
     expect(net.p2.overheatDuration).toBe(2800);
   });
@@ -54,6 +54,39 @@ describe('adaptateur v2 -> v1 (tableBattleV2)', () => {
     const draw = v2Battle({ phase: 'MATCH_OVER' });
     draw.p1.rounds = 1; draw.p2.rounds = 1;
     expect(v2BattleToNet(draw, { spectatorCount: 0, serverOffsetMs: 0 }).winnerSide).toBe('draw');
+  });
+
+  it('overheatUntil : SOUSTRACTION de l\'écart serveur−navigateur — délai réel identique à ±60 s', () => {
+    const serverNow = 1_800_000_000_000;
+    const remainingMs = 2800; // surchauffe restante côté serveur
+    const baseFighter = v2Battle().p1;
+    for (const skew of [60_000, -60_000]) {
+      // horloge navigateur décalée de `skew` par rapport au serveur
+      const clientNow = serverNow - skew;
+      const serverOffsetMs = serverNow - clientNow; // = serverTime − Date.now() au welcome
+      expect(serverOffsetMs).toBe(skew);
+      const f = { ...baseFighter, overheatUntil: serverNow + remainingMs };
+      const net = v2FighterToNet(f, serverOffsetMs);
+      // le client compare à SON horloge (Date.now()) : le délai affiché doit rester remainingMs
+      expect(net.overheatUntil - clientNow).toBe(remainingMs);
+    }
+    // overheatUntil = 0 reste 0 (pas de surchauffe en cours)
+    expect(v2FighterToNet({ ...baseFighter, overheatUntil: 0 }, 60_000).overheatUntil).toBe(0);
+  });
+
+  it('captureBattleEnd conserve les noms des 2 joueurs et l\'id de table avant vidage du combat', () => {
+    const b = v2Battle(); // p1.name = Alice, p2.name = Bob, tableId = linux_lab:1
+    const end = { battleId: b.battleId, winner: 1 as const, reason: 'KO' as const };
+    const cap = captureBattleEnd(end, b);
+    expect(cap.winner).toBe(1);
+    expect(cap.reason).toBe('KO');
+    expect(cap.p1Name).toBe('Alice');
+    expect(cap.p2Name).toBe('Bob');
+    expect(cap.tableId).toBe('linux_lab:1');
+    // cas nul : winner 0 -> l'overlay affichera "Match nul", noms toujours présents
+    const capDraw = captureBattleEnd({ ...end, winner: 0 as const, reason: 'TIME' as const }, b);
+    expect(capDraw.p1Name).toBe('Alice');
+    expect(capDraw.p2Name).toBe('Bob');
   });
 
   it('PAUSED (pas dans ce lot) se replie sur ROUND_END côté affichage', () => {
