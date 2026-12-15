@@ -15,7 +15,7 @@ Format de chaque tâche :
 
 ## Bloc A — Remettre le dépôt d'aplomb
 
-### [ ] A1 · Corriger `.gitignore` et suivre les fichiers oubliés
+### [x] A1 · Corriger `.gitignore` et suivre les fichiers oubliés (commit 14b6d41)
 - **Dépend de** : —
 - **Fichiers** : `.gitignore`, `public/assets/**`, `tools/**`, `src/data/*`
 - **À faire** : `data/` → `/data/` ; ajouter `public/assets/{sprites,screens,stages}`, `chars/linus.jpg`,
