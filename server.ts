@@ -214,6 +214,8 @@ interface ServerBattleRuntime {
   p2LastOs: CommandOS | null;
   p1LastTokCount: number;
   p2LastTokCount: number;
+  p1FirstTypeAt: number | null;
+  p2FirstTypeAt: number | null;
   timerInterval: NodeJS.Timeout | null;
   botInterval: NodeJS.Timeout | null;
   botTargetCmd: string;
@@ -223,6 +225,7 @@ interface ServerBattleRuntime {
 }
 
 let activeBattleRuntime: ServerBattleRuntime | null = null;
+let statsDirty = false; // stats modifiées en mémoire, écrites sur disque en fin de match
 
 function broadcast(event: string, data: unknown) {
   const payload = JSON.stringify({ event, data });
@@ -301,6 +304,10 @@ function cleanupBattle(announce?: string) {
   }
 
   activeBattleRuntime = null;
+  if (statsDirty) {
+    saveUsersToDisk();
+    statsDirty = false;
+  }
   if (announce) pushSystemChat(announce);
   broadcast('battle:ended', {});
   broadcast('lobby:snapshot', getLobbySnapshot());
@@ -351,6 +358,8 @@ function startBattleNow(p1: LobbyPlayer, p2: LobbyPlayer) {
     p2LastOs: null,
     p1LastTokCount: 0,
     p2LastTokCount: 0,
+    p1FirstTypeAt: null,
+    p2FirstTypeAt: null,
     timerInterval: null,
     botInterval: null,
     botTargetCmd: '',
@@ -378,7 +387,9 @@ function startBattleNow(p1: LobbyPlayer, p2: LobbyPlayer) {
     if (runtime.state.phase !== 'FIGHT') return;
     runtime.state.timerSec = Math.max(0, runtime.state.timerSec - 1);
     if (runtime.state.timerSec <= 0) {
-      const winner: 'p1' | 'p2' = runtime.state.p1.hp >= runtime.state.p2.hp ? 'p1' : 'p2';
+      const stt = runtime.state;
+      const winner: 'p1' | 'p2' | 'draw' =
+        stt.p1.hp === stt.p2.hp ? 'draw' : stt.p1.hp > stt.p2.hp ? 'p1' : 'p2';
       handleRoundWin(runtime, winner, 'TIME OVER!');
     } else {
       broadcast('battle:state', runtime.state);
@@ -405,7 +416,7 @@ function startBattleNow(p1: LobbyPlayer, p2: LobbyPlayer) {
           const full = runtime.botTargetCmd;
           runtime.botTargetCmd = '';
           runtime.botTypedLen = 0;
-          handleBattleExecute(runtime, 'p2', full, full.length * 130);
+          handleBattleExecute(runtime, 'p2', full);
           runtime.botWaitUntil = now + 1700;
         }
       }
@@ -413,35 +424,51 @@ function startBattleNow(p1: LobbyPlayer, p2: LobbyPlayer) {
   }
 }
 
-function handleRoundWin(runtime: ServerBattleRuntime, winnerSide: 'p1' | 'p2', banner: string) {
+function handleRoundWin(runtime: ServerBattleRuntime, winnerSide: 'p1' | 'p2' | 'draw', banner: string) {
   const st = runtime.state;
   if (st.phase !== 'FIGHT') return;
 
-  const winner = winnerSide === 'p1' ? st.p1 : st.p2;
-  const loser = winnerSide === 'p1' ? st.p2 : st.p1;
-  winner.roundsWon += 1;
+  if (winnerSide !== 'draw') {
+    const winner = winnerSide === 'p1' ? st.p1 : st.p2;
+    winner.roundsWon += 1;
+    st.bannerText = `${banner} ${winner.username.toUpperCase()}`;
+  } else {
+    st.bannerText = `${banner} ÉGALITÉ !`;
+  }
   st.phase = 'ROUND_END';
-  st.bannerText = `${banner} ${winner.username.toUpperCase()}`;
   broadcast('battle:state', st);
 
   runtime.roundEndTimeout = setTimeout(() => {
     if (activeBattleRuntime !== runtime) return;
-    if (winner.roundsWon >= 2) {
+    const p1Won = st.p1.roundsWon >= 2;
+    const p2Won = st.p2.roundsWon >= 2;
+    // 3 rounds joués sans 2 victoires pour un côté -> match nul (winnerSide: 'draw').
+    const maxRoundsReached = st.round >= 3;
+    if (p1Won || p2Won || maxRoundsReached) {
       st.phase = 'MATCH_OVER';
-      st.winnerSide = winnerSide;
-      st.bannerText = `VICTOIRE : ${winner.username.toUpperCase()} !`;
+      st.winnerSide = p1Won ? 'p1' : p2Won ? 'p2' : 'draw';
+      const wF = st.winnerSide === 'p1' ? st.p1 : st.winnerSide === 'p2' ? st.p2 : null;
+      st.bannerText = wF ? `VICTOIRE : ${wF.username.toUpperCase()} !` : 'MATCH NUL !';
       broadcast('battle:state', st);
 
-      // Update persistent wins/losses on server!
-      const wUser = usersCache.find((u) => u.id === winner.userId);
-      const lUser = usersCache.find((u) => u.id === loser.userId);
-      if (wUser) wUser.wins += 1;
-      if (lUser) lUser.losses += 1;
-      saveUsersToDisk();
+      // Stats en mémoire uniquement ; écrites sur disque en fin de match (cleanupBattle).
+      if (st.winnerSide !== 'draw') {
+        const winner = st.winnerSide === 'p1' ? st.p1 : st.p2;
+        const loser = st.winnerSide === 'p1' ? st.p2 : st.p1;
+        const wUser = usersCache.find((u) => u.id === winner.userId);
+        const lUser = usersCache.find((u) => u.id === loser.userId);
+        if (wUser) wUser.wins += 1;
+        if (lUser) lUser.losses += 1;
+        statsDirty = true;
+      }
 
       setTimeout(() => {
         if (activeBattleRuntime === runtime) {
-          cleanupBattle(`🏆 ${winner.username} a remporté le combat contre ${loser.username} !`);
+          const msg =
+            st.winnerSide === 'draw'
+              ? '🤝 Match nul !'
+              : `🏆 ${wF!.username} a remporté le combat contre ${(st.winnerSide === 'p1' ? st.p2 : st.p1).username} !`;
+          cleanupBattle(msg);
         }
       }, 3200);
     } else {
@@ -476,6 +503,12 @@ function handleBattleTyping(runtime: ServerBattleRuntime, side: 'p1' | 'p2', raw
   const defender = side === 'p1' ? st.p2 : st.p1;
   const clean = sanitizeText(rawText, 120);
   actor.livePrompt = clean;
+
+  // Durée de frappe mesurée par le serveur : heure du 1er battle:typing non vide.
+  if (clean.length > 0) {
+    if (side === 'p1' && runtime.p1FirstTypeAt === null) runtime.p1FirstTypeAt = Date.now();
+    if (side === 'p2' && runtime.p2FirstTypeAt === null) runtime.p2FirstTypeAt = Date.now();
+  }
 
   // Dynamic live token clash WHILE typing!
   const prev = previewCommand(clean, actor.avatarId, actor.shell);
@@ -518,8 +551,7 @@ function handleBattleTyping(runtime: ServerBattleRuntime, side: 'p1' | 'p2', raw
 function handleBattleExecute(
   runtime: ServerBattleRuntime,
   side: 'p1' | 'p2',
-  rawText: string,
-  typingDurationMs?: number
+  rawText: string
 ) {
   const st = runtime.state;
   if (st.phase !== 'FIGHT') return;
@@ -530,6 +562,12 @@ function handleBattleExecute(
   actor.livePrompt = '';
   if (side === 'p1') runtime.p1LastTokCount = 0;
   else runtime.p2LastTokCount = 0;
+
+  // Le serveur mesure lui-même la durée de frappe (anti-triche : on ignore le client).
+  const firstTypeAt = side === 'p1' ? runtime.p1FirstTypeAt : runtime.p2FirstTypeAt;
+  const typingDurationMs = firstTypeAt !== null ? now - firstTypeAt : undefined;
+  if (side === 'p1') runtime.p1FirstTypeAt = null;
+  else runtime.p2FirstTypeAt = null;
 
   if (actor.overheatUntil > now || !clean) {
     broadcast('battle:state', st);
@@ -571,11 +609,11 @@ function handleBattleExecute(
     return;
   }
 
-  // Persist commandsRun stat
+  // Stat commandsRun incrémentée en mémoire ; persistée en fin de match (cleanupBattle).
   const dbUser = usersCache.find((u) => u.id === actor.userId);
   if (dbUser) {
     dbUser.commandsRun += 1;
-    saveUsersToDisk();
+    statsDirty = true;
   }
 
   if (side === 'p1') {
@@ -1077,12 +1115,10 @@ async function startServer() {
                 ? 'p2'
                 : null;
           if (!side) return;
-          const dur = Number(msg.data?.typingDurationMs);
           handleBattleExecute(
             activeBattleRuntime,
             side,
-            String(msg.data?.text ?? ''),
-            Number.isFinite(dur) ? dur : undefined
+            String(msg.data?.text ?? '')
           );
           break;
         }

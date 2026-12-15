@@ -52,7 +52,7 @@ Format de chaque tâche :
   ping/pong 15 s ; nettoyage de `authAttempts` ; mot de passe ≥ 8.
 - **Fini quand** : tests manuels de `RESEAU.md` § 4.5 OK sur `kernel-kombat-ii.duckdns.org`.
 
-### [ ] B2 · Moins d'écritures disque, égalité, durée de frappe serveur
+### [x] B2 · Moins d'écritures disque, égalité, durée de frappe serveur (commit 1da4c3c)
 - **Dépend de** : B1
 - **À faire** : stats en mémoire, sauvegarde en fin de match ; égalité au chrono gérée ;
   durée de frappe mesurée par le serveur (ignorer `typingDurationMs` du client).
