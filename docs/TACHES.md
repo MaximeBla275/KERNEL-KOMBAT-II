@@ -31,7 +31,7 @@ Format de chaque tâche :
   ~~réécrire `README.md`~~ (fait le 15/12) ; ajouter `.gitattributes` (`* text=auto eol=lf`).
 - **Fini quand** : `grep -ri gemini` ne trouve plus rien hors `docs/` ; build OK.
 
-### [ ] A3 · Outillage : Vitest + scripts
+### [x] A3 · Outillage : Vitest + scripts (commit bfd40ea)
 - **Dépend de** : A1
 - **À faire** : installer Vitest ; scripts `test`, `test:watch`, `check` (= lint + test + build) ;
   1 test de fumée sur `parseCommand` (`ls -la` valide, `zzz` invalide).
