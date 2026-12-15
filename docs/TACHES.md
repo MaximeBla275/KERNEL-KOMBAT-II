@@ -66,7 +66,7 @@ Format de chaque tâche :
   imports ; aucun import de React/DOM dans `src/shared/` (ajouter une règle de lint ou un test qui le vérifie).
 - **Fini quand** : build OK, tests OK, le jeu solo et réseau fonctionnent comme avant.
 
-### [ ] C2 · Tests du parser
+### [x] C2 · Tests du parser (commit 628fa3a)
 - **Dépend de** : C1
 - **À faire** : ≥ 40 cas : commandes Linux/Windows/Cisco valides et invalides, étoiles, tokens,
   bonus d'affinité, commande répétée (`isStale`), super combo.
