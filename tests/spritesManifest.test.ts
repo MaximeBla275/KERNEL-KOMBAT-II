@@ -70,6 +70,36 @@ describe('frameAt / tagFrames / frameCount', () => {
   });
 });
 
+describe('atlas H2 pilote tux_mage (128 px, tools/build_fighter_atlas.py)', () => {
+  const dir = path.join(SPRITES_DIR, 'tux_mage');
+  const manifest = parseManifest(JSON.parse(fs.readFileSync(path.join(dir, 'tux_mage.json'), 'utf-8')));
+  it('cases 128x128, PNG 896x896', () => {
+    expect(manifest.frameW).toBe(128);
+    expect(manifest.frameH).toBe(128);
+    const img = pngSize(path.join(dir, manifest.image));
+    expect(img.w).toBe(manifest.frameW * manifest.cols);
+    expect(img.h).toBe(manifest.frameH * manifest.rows);
+  });
+  it('les 7 poses de l’arène sont présentes (idle/jab/attack/shield/hit/ko/victory)', () => {
+    for (const tag of ['idle', 'jab', 'attack', 'shield', 'hit', 'ko', 'victory']) {
+      expect(tagFrames(manifest, tag).length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('planches intermédiaires hors public/ (build allégé)', () => {
+  const SRC = path.resolve(__dirname, '..', 'assets-src', 'sprites');
+  it('tux_mage_a/b/e sont dans assets-src, pas dans public/assets/sprites', () => {
+    for (const n of ['tux_mage_a', 'tux_mage_b', 'tux_mage_e']) {
+      expect(fs.existsSync(path.join(SRC, n, `${n}.json`))).toBe(true);
+      expect(fs.existsSync(path.join(SPRITES_DIR, n))).toBe(false);
+    }
+  });
+  it('l’atlas final tux_mage reste servi depuis public/', () => {
+    expect(fs.existsSync(path.join(SPRITES_DIR, 'tux_mage', 'tux_mage.json'))).toBe(true);
+  });
+});
+
 describe('manifestes générés sur disque (tools/cut_sprites.py)', () => {
   const names = generatedManifests();
   it('au moins 3 planches découpées', () => {

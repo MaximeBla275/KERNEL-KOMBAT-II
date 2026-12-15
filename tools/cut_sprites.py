@@ -56,6 +56,8 @@ def main():
     ap.add_argument('--detect', action='store_true')
     ap.add_argument('--row-tags', default='',
                     help='tags séparés par des virgules, un par rangée (ex: down,left,right,up)')
+    ap.add_argument('--out-dir', default=OUT,
+                    help="dossier de sortie (défaut public/assets/sprites ; mettre assets-src/sprites pour une planche intermédiaire hors build)")
     args = ap.parse_args()
 
     img = Image.open(args.sheet).convert('RGBA')
@@ -73,7 +75,7 @@ def main():
     if fw * args.cols != w or fh * args.rows != h:
         print(f'!! taille non divisible exactement: cellules {fw}x{fh} (reste ignoré)')
 
-    out_dir = os.path.join(OUT, args.name)
+    out_dir = os.path.join(args.out_dir, args.name)
     os.makedirs(out_dir, exist_ok=True)
     sheet_name = 'sheet.png'
     shutil.copy2(args.sheet, os.path.join(out_dir, sheet_name))

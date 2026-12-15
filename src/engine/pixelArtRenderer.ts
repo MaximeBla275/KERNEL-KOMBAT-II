@@ -9,7 +9,8 @@ import {
   StageId,
 } from '../types/game';
 import { STAGE_IMAGES } from '../data/screens';
-import { getSpriteSheetFrame, initAttachedSpritesheets, SheetAnimKey } from './spriteSheetLoader';
+import { getManifestAnimFrame, getSpriteSheetFrame, initAttachedSpritesheets, SheetAnimKey } from './spriteSheetLoader';
+import { drawSpriteFrame } from './spriteManifestLoader.ts';
 
 export const CANVAS_W = 480;
 export const CANVAS_H = 240;
@@ -777,17 +778,6 @@ export function drawFighter(
     ctx.globalAlpha = 1;
   }
 
-  if (isKo) {
-    ctx.translate(0, -10);
-    ctx.rotate(-Math.PI / 2);
-  } else if (isHit) {
-    ctx.translate(-6, 0);
-  } else if (isAttacking) {
-    ctx.translate(10, 0);
-  } else if (isJab) {
-    ctx.translate(6, 0);
-  }
-
   const breath = isKo ? 0 : Math.round(Math.sin(time * 7) * 1.5);
   const flashWhite = isHit && Math.floor(time * 30) % 2 === 0;
 
@@ -805,16 +795,41 @@ export function drawFighter(
             : isJab
               ? 'jab'
               : 'idle';
-  const sheetFrame = getSpriteSheetFrame(state.fighterId, sheetAnim, time);
-  if (sheetFrame) {
+  // H2 pilote : atlas 128 px piloté par manifeste (poses déjà directionnelles, K.O. déjà couché
+  // dans la planche -> pas de rotation ni de translation de pose). Secours = atlas 96 px.
+  const manifestAnim = getManifestAnimFrame(state.fighterId, sheetAnim, time);
+  if (!manifestAnim) {
+    if (isKo) {
+      ctx.translate(0, -10);
+      ctx.rotate(-Math.PI / 2);
+    } else if (isHit) {
+      ctx.translate(-6, 0);
+    } else if (isAttacking) {
+      ctx.translate(10, 0);
+    } else if (isJab) {
+      ctx.translate(6, 0);
+    }
+  }
+  if (manifestAnim) {
     ctx.save();
     if (flashWhite) {
       ctx.filter = 'brightness(2.2)';
     }
-    ctx.drawImage(sheetFrame, -48, -94 + breath, 96, 96);
+    // case 128 px, pieds à y=120 -> origine au sol : -64 en x, 2-120 = -118 en y
+    drawSpriteFrame(ctx, manifestAnim.sheet, manifestAnim.i, -64, -118 + breath, 128, 128);
     ctx.restore();
   } else {
-    drawFighterSpriteById(ctx, state.fighterId, time, breath, isAttacking, isJab, isVictory, flashWhite);
+    const sheetFrame = getSpriteSheetFrame(state.fighterId, sheetAnim, time);
+    if (sheetFrame) {
+      ctx.save();
+      if (flashWhite) {
+        ctx.filter = 'brightness(2.2)';
+      }
+      ctx.drawImage(sheetFrame, -48, -94 + breath, 96, 96);
+      ctx.restore();
+    } else {
+      drawFighterSpriteById(ctx, state.fighterId, time, breath, isAttacking, isJab, isVictory, flashWhite);
+    }
   }
 
   // Active Monitoring Cyber-Shield Hex Aura
