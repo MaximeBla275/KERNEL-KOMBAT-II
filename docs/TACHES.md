@@ -72,7 +72,7 @@ Format de chaque tâche :
   bonus d'affinité, commande répétée (`isStale`), super combo.
 - **Fini quand** : couverture du parser ≥ 80 %.
 
-### [ ] C3 · Écrire `rules.ts` (fonctions pures)
+### [x] C3 · Écrire `rules.ts` (fonctions pures) (commit 92015ee)
 - **Dépend de** : C1
 - **À faire** : `createBattle`, `applyTyping`, `applyExecute`, `tick` selon `ARCHITECTURE.md` § 5 ;
   constantes dans `constants.ts` (vie, chrono, surchauffe, bouclier…) ; le temps est un paramètre.
