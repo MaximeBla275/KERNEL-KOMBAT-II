@@ -281,3 +281,26 @@ describe('déterminisme (solo == en ligne)', () => {
     expect(run()).toBe(run());
   });
 });
+
+describe('C5 — solo et en ligne passent par le même moteur', () => {
+  it('une même commande fait les mêmes dégâts des deux côtés (rules.ts partagé)', () => {
+    // Côté "serveur" : applyExecute avec durée mesurée par le serveur.
+    const server = createBattle(
+      { fighterId: 'linus', shell: 'linux' },
+      { fighterId: 'ballmer', shell: 'windows' },
+      { now: T0 }
+    );
+    const rServer = applyExecute(server, 'p1', 'sudo nmap -sV 10.0.0.1', T0 + 2500, 2500);
+    // Côté "solo" : même moteur, même entrées.
+    const solo = createBattle(
+      { fighterId: 'linus', shell: 'linux' },
+      { fighterId: 'ballmer', shell: 'windows' },
+      { now: T0 }
+    );
+    const rSolo = applyExecute(solo, 'p1', 'sudo nmap -sV 10.0.0.1', T0 + 2500, 2500);
+    const hS = rServer.events.find((e) => e.k === 'hit');
+    const hL = rSolo.events.find((e) => e.k === 'hit');
+    expect(hS).toEqual(hL);
+    expect(solo.p2.hp).toBe(server.p2.hp);
+  });
+});

@@ -112,15 +112,15 @@ Total **99** → ★★★★ → base 5 + 99 × 0,42 = 46,6 → bornée à **44
 | PV de départ | 140 | réglable : 100 / 140 / 200 |
 | Chrono | 99 s | réglable : 60 / 99 / infini |
 | Rounds gagnants | 2 | 2 |
-| Surchauffe | après **2** commandes d'affilée : bloqué 2,7 s (Arch : 2,1 s) | après N commandes, N réglable : 2 / 3 / illimité ⚠ |
+| Surchauffe | après **2** commandes d'affilée : bloqué 2,8 s (Arch : 2,1 s) ; réglable en solo (2 / 3 / illimité) | idem (même moteur `rules.ts`) |
 | Contre | être touché remet à zéro sa propre série et sa surchauffe | idem |
 | Bouclier | max 3 charges ; chaque charge réduit un coup de 30 % | idem |
 | Super | +14 + 5 × étoiles par commande ; à 100 avec une commande ≥ 3★ → super combo, jauge remise à 0 | idem |
-| Égalité au chrono | ⚠ donnée gagnante au joueur 1 | à vérifier |
+| Égalité au chrono | round nul, match nul après 3 rounds sans 2 victoires (`winnerSide: 'draw'`) | idem |
 | Assist (renfort) | — | **F1** : le partenaire attaque (14 dégâts), recharge 10 s ⚠ absent en ligne |
 | Vitesse du jeu | ×1 | réglable ×1 / ×1,25 / ×1,5 |
 
-Les ⚠ disparaîtront avec le moteur de règles commun (tâches C3 à C5 de `TACHES.md`).
+Le moteur de règles commun (`src/shared/combat/rules.ts`, tâches C3 à C5) est en place : solo et en ligne donnent les mêmes dégâts. Reste ⚠ : l'assist F1 n'existe qu'en solo.
 
 ## 8. Les personnages
 

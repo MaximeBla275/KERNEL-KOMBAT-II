@@ -106,7 +106,7 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   qu'annoncés (`GAMEPLAY.md` § 8). 👉 les coder dans `rules.ts` ou corriger les textes.
 - [ ] 🟡 Les packs de commandes annoncent « 270+ » (Linux) et « 140+ » (Windows) : les listes en
   contiennent ~360 et ~110. 👉 afficher le vrai nombre, calculé.
-- [ ] 🟡 L'assist (F1) n'existe qu'en solo. 👉 décider s'il passe en ligne (moteur commun).
+- [~] 🟡 L'assist (F1) n'existe qu'en solo (moteur commun en place, assist à décider).
 - [ ] 🟡 Le chargeur de sprites `initAttachedSpritesheets()` est appelé à chaque image dessinée
   (protégé par un drapeau, donc sans effet, mais à déplacer au démarrage).
 - [ ] 🟡 `FighterProfile` déclare un `assistId` et des sprites d'assist, sans visuel dédié.
