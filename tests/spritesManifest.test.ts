@@ -161,6 +161,40 @@ describe('planche monde linus_world (H3 : vraies 4 directions + assise fixe)', (
   });
 });
 
+describe('atlas H2 stallman (128 px, planches violettes 15/12)', () => {
+  const dir = path.join(SPRITES_DIR, 'stallman_atlas');
+  const manifest = parseManifest(JSON.parse(fs.readFileSync(path.join(dir, 'stallman_atlas.json'), 'utf-8')));
+  it('cases 128x128, PNG 896x896, 7 poses arène', () => {
+    expect(manifest.frameW).toBe(128);
+    expect(manifest.frameH).toBe(128);
+    const img = pngSize(path.join(dir, manifest.image));
+    expect(img.w).toBe(manifest.frameW * manifest.cols);
+    expect(img.h).toBe(manifest.frameH * manifest.rows);
+    for (const tag of ['idle', 'jab', 'attack', 'shield', 'hit', 'ko', 'victory']) {
+      expect(tagFrames(manifest, tag).length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('planche monde stallman_world (H3 : 4 directions + assise fixe)', () => {
+  const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'stallman_world', 'stallman_world.json'), 'utf-8')));
+  it('4 directions distinctes de 6 frames ; assise 1 image fixe par côté', () => {
+    const dirs = ['down', 'up', 'left', 'right'] as const;
+    const ranges = dirs.map((d) => m.tags[d].from + '-' + m.tags[d].to);
+    expect(new Set(ranges).size).toBe(4);
+    for (const d of dirs) expect(m.tags[d].to - m.tags[d].from).toBe(5);
+    expect(m.tags.sit_left.from).toBe(m.tags.sit_left.to);
+    expect(m.tags.sit_right.from).toBe(m.tags.sit_right.to);
+    expect(m.tags.sit_left.from).not.toBe(m.tags.sit_right.from);
+  });
+  it('pose assise fixe à tout instant, pour les deux côtés', () => {
+    for (const facing of ['left', 'right'] as const) {
+      const frames = new Set([0, 120, 1000, 5000, 999999].map((now) => worldAvatarFrame(m, { dir: 'down', anim: 'idle', facing, now })));
+      expect(frames.size).toBe(1);
+    }
+  });
+});
+
 describe('planches intermédiaires hors public/ (build allégé)', () => {
   const SRC = path.resolve(__dirname, '..', 'assets-src', 'sprites');
   it('tux_mage_a/b/e sont dans assets-src, pas dans public/assets/sprites', () => {

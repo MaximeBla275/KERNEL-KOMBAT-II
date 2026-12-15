@@ -1,0 +1,55 @@
+{
+  "name": "stallman_atlas",
+  "frame": 128,
+  "feetY": 120,
+  "centerX": 64,
+  "anims": [
+    { "tag": "idle", "cells": [
+      {"sheet": "stall_b", "row": 0, "col": 0},
+      {"sheet": "stall_b", "row": 0, "col": 1},
+      {"sheet": "stall_b", "row": 0, "col": 2},
+      {"sheet": "stall_b", "row": 0, "col": 3},
+      {"sheet": "stall_b", "row": 0, "col": 4},
+      {"sheet": "stall_b", "row": 0, "col": 5}
+    ]},
+    { "tag": "jab", "cells": [
+      {"sheet": "stall_c", "row": 1, "col": 2},
+      {"sheet": "stall_c", "row": 2, "col": 3},
+      {"sheet": "stall_c", "row": 2, "col": 4}
+    ]},
+    { "tag": "attack", "cells": [
+      {"sheet": "stall_c", "row": 0, "col": 4},
+      {"sheet": "stall_c", "row": 0, "col": 6},
+      {"sheet": "stall_c", "row": 2, "col": 5},
+      {"sheet": "stall_c", "row": 3, "col": 4},
+      {"sheet": "stall_c", "row": 3, "col": 5},
+      {"sheet": "stall_d", "row": 0, "col": 5},
+      {"sheet": "stall_d", "row": 0, "col": 7}
+    ]},
+    { "tag": "shield", "cells": [
+      {"sheet": "stall_d", "row": 1, "col": 5},
+      {"sheet": "stall_d", "row": 1, "col": 6},
+      {"sheet": "stall_d", "row": 2, "col": 0},
+      {"sheet": "stall_d", "row": 2, "col": 2},
+      {"sheet": "stall_c", "row": 4, "col": 3},
+      {"sheet": "stall_c", "row": 4, "col": 5}
+    ]},
+    { "tag": "hit", "cells": [
+      {"sheet": "stall_d", "row": 4, "col": 1},
+      {"sheet": "stall_d", "row": 4, "col": 2},
+      {"sheet": "stall_d", "row": 4, "col": 3},
+      {"sheet": "stall_b", "row": 5, "col": 1},
+      {"sheet": "stall_b", "row": 5, "col": 2}
+    ]},
+    { "tag": "ko", "cells": [
+      {"sheet": "stall_d", "row": 5, "col": 2},
+      {"sheet": "stall_d", "row": 5, "col": 3}
+    ]},
+    { "tag": "victory", "cells": [
+      {"sheet": "stall_c", "row": 5, "col": 2},
+      {"sheet": "stall_c", "row": 5, "col": 3},
+      {"sheet": "stall_c", "row": 5, "col": 4},
+      {"sheet": "stall_a", "row": 4, "col": 0}
+    ]}
+  ]
+}

@@ -19,6 +19,7 @@ const AVATAR_SHEETS: Record<string, string> = {
   tux: 'tux_mage_world',
   clippy: 'clippy_world',
   linus: 'linus_world',
+  stallman: 'stallman_world',
 };
 
 const WALK = 90;

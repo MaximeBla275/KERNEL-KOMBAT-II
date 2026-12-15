@@ -175,6 +175,11 @@ Trois animations par perso qui ne se ressemblent pas d'un perso à l'autre :
 | **ballmer** | court depuis le bord de l'écran en criant, en sueur | **DEVELOPERS ROAR!** : saute, rugit, onde de choc sonore avec lettres « DEVELOPERS » | danse de la chaise, sueur qui gicle |
 | **clippy** | sort d'une page de document qui se déchire, yeux qui clignent |
 
+### Stallman — GNU Prophet (branche `tache/H2H3-stallman`)
+- Sources (recup 2026-12-15, fond violet) : `Sprites chibi GNU en pixel art 6×6-11` (stallman_world : 4 directions + 2 rangées assis), `Planche de sprites 16-bit du prophète GNU-5` (stall_b : idle/hit), `Spritesheet du mage GNU en action-2` (stall_c : attaques/runes/shout), `Mage GNU en spritesheet pixel art-4` (stall_d : bouclier disque/impact/KO), `Fiche modèle du sage GNU-1` + `Planche de sprites chibi de Stallman-14` + `Avatar GNU chibi` + `Douze portraits GNU Prophet` (comparaison). `chars/stallman.jpg` + `sprites/stallman.png` = secours.
+- Intégré : `stallman_atlas` 128 px (7 poses) + `stallman_world` (4 directions + assise fixe par côté). Vérifié clair/sombre.
+- Rien de manquant côté poses pour Stallman.
+
 ### Linus — Kernel Rage (branche `tache/H2H3-linus`)
 - Sources (recup 2026-12-15, fond violet, identifiées par nom/empreinte) : `Planche_arcade_6×6_d’un_combattant_rageur-7` (linus_a), `Planche_de_sprites_chibi_24_poses_pixel_art-12` (linus_c, 4 directions), `Planche_sprite_chibi_de_Linus,_24_poses-9` (linus_d, assis/victoire), `Planche_de_sprites_Linus,_six_attaques_rétro-3` (linus_e), `Planche_modèle_de_Kernel_Rage-1` (référence), `Linus,_spritesheet_d’arcade_16_bits-5`, `Planche_du_combattant_rétro_au_clavier_flottant-2` (comparaison). Portrait `chars/linus.jpg` + ancien `sprites/linus.png` = secours uniquement.
 - Intégré : atlas arène 128 px `linus_atlas` + monde `linus_world` (4 directions réelles + assise fixe par côté). Vérifié sur fond clair et sombre.
