@@ -369,6 +369,16 @@ clignotent) et `toit_du_campus` (boss final, nuit, orage). **Total : 6 décors.*
 
 ## 11. Récapitulatif
 
+### Règle de renouvellement des graphismes
+
+Les planches à fond violet réalisées pour KERNEL KOMBAT II sont la source de référence pour tous les lots graphiques : personnages (combat et salon), portraits, effets, PNJ, salles, arènes et interface. Traiter les remplacements par personnage ou famille de visuels, pas par échange global de fichiers. Si aucun équivalent violet ne couvre le même usage, conserver le visuel en place et noter précisément le dessin manquant. Ne pas supprimer les anciens visuels de secours avant la validation des remplaçants.
+
+- Récupérer et dédupliquer les nouvelles planches avant de découper. Conserver les originaux intacts dans le stock de sources ; ranger les nouveaux imports hors de `public/` (par exemple `assets-src/planches-violettes/AAAA-MM-JJ/`). Dans le suivi du lot, noter le fichier source, son empreinte, le visuel remplacé et les éléments manquants.
+- Sur les sprites et les éléments isolés, détourer uniquement l'aplat violet de fond : préserver le violet du sujet, ses contours et les effets voulus. Vérifier le résultat sur fond clair et sombre. Ne pas détourer automatiquement les décors ou écrans pleins où le violet fait partie du dessin.
+- Servir uniquement les exports utilisés par le jeu, avec leur atlas et manifeste quand il y en a. Vérifier ancrage, sens, animation et passage en jeu avant chaque remplacement. Dans le salon, l'assise reste fixe : une image par côté, chaise séparée.
+- Ne pas modifier le gameplay, la branche `deploy/coolify` ou la production dans un lot graphique.
+
+
 | Bloc | Frames / images |
 |---|---|
 | Intro du jeu (§ 2) | ~150 + 3 panoramas + police |
