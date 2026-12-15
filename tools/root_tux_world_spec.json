@@ -1,0 +1,171 @@
+{
+ "name": "root_tux_world",
+ "frameW": 256,
+ "frameH": 256,
+ "cols": 6,
+ "rows": 6,
+ "tags": [
+  {
+   "tag": "down",
+   "cells": [
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "up",
+   "cells": [
+    {
+     "sheet": "rt_w",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "sheet": "rt_w",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "sheet": "rt_w",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "sheet": "rt_w",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "rt_w",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "sheet": "rt_w",
+     "row": 1,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "left",
+   "cells": [
+    {
+     "sheet": "rt_w",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "sheet": "rt_w",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "sheet": "rt_w",
+     "row": 2,
+     "col": 2
+    },
+    {
+     "sheet": "rt_w",
+     "row": 2,
+     "col": 3
+    },
+    {
+     "sheet": "rt_w",
+     "row": 2,
+     "col": 4
+    },
+    {
+     "sheet": "rt_w",
+     "row": 2,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "right",
+   "cells": [
+    {
+     "sheet": "rt_w",
+     "row": 3,
+     "col": 0
+    },
+    {
+     "sheet": "rt_w",
+     "row": 3,
+     "col": 1
+    },
+    {
+     "sheet": "rt_w",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "sheet": "rt_w",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "rt_w",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "rt_w",
+     "row": 3,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "sit_left",
+   "cells": [
+    {
+     "sheet": "rt_poses",
+     "row": 3,
+     "col": 0,
+     "mirror": true
+    }
+   ]
+  },
+  {
+   "tag": "sit_right",
+   "cells": [
+    {
+     "sheet": "rt_poses",
+     "row": 3,
+     "col": 0,
+     "mirror": false
+    }
+   ]
+  }
+ ]
+}

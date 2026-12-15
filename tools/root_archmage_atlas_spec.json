@@ -1,0 +1,188 @@
+{
+ "name": "root_archmage_atlas",
+ "frame": 128,
+ "feetY": 120,
+ "centerX": 64,
+ "anims": [
+  {
+   "tag": "idle",
+   "cells": [
+    {
+     "sheet": "rm_cbt",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "rm_cbt",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "rm_em",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "rm_cbt",
+     "row": 0,
+     "col": 0
+    }
+   ]
+  },
+  {
+   "tag": "jab",
+   "cells": [
+    {
+     "sheet": "rm_cbt",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "sheet": "rm_cbt",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "sheet": "rm_cbt",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "rm_cbt",
+     "row": 1,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "attack",
+   "cells": [
+    {
+     "sheet": "rm_cbt",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "rm_cbt",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "rm_cbt",
+     "row": 3,
+     "col": 5
+    },
+    {
+     "sheet": "rm_16",
+     "row": 4,
+     "col": 4
+    },
+    {
+     "sheet": "rm_16",
+     "row": 5,
+     "col": 3
+    },
+    {
+     "sheet": "rm_16",
+     "row": 5,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "shield",
+   "cells": [
+    {
+     "sheet": "rm_em",
+     "row": 3,
+     "col": 1
+    },
+    {
+     "sheet": "rm_em",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "sheet": "rm_em",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "rm_em",
+     "row": 3,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "hit",
+   "cells": [
+    {
+     "sheet": "rm_def",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "sheet": "rm_def",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "rm_def",
+     "row": 1,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "ko",
+   "cells": [
+    {
+     "sheet": "rm_def",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "sheet": "rm_def",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "rm_def",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "rm_def",
+     "row": 3,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "victory",
+   "cells": [
+    {
+     "sheet": "rm_def",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "rm_def",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "rm_def",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "rm_em",
+     "row": 1,
+     "col": 4
+    }
+   ]
+  }
+ ]
+}
