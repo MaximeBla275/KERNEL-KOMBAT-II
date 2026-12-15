@@ -26,6 +26,7 @@ const AVATAR_SHEETS: Record<string, string> = {
   ballmer: 'ballmer_world',
   bsod: 'bsod_world',
   explorer: 'explorer_world',
+  cortana: 'cortana_world',
 };
 
 const WALK = 90;

@@ -81,6 +81,7 @@ export const FIGHTER_MANIFEST_SHEET: Partial<Record<FighterId, string>> = {
   ballmer: 'ballmer_atlas',
   bsod: 'bsod_atlas',
   explorer: 'explorer_atlas',
+  cortana: 'cortana_atlas',
 };
 
 const manifestSheets = new Map<FighterId, { manifest: SpriteManifest; image: HTMLImageElement }>();
