@@ -11,6 +11,22 @@
 
 La démo de référence inclut le hall avec avatars chibi, mobilier et borne Command Arcade, des PNJ à répliques locales, les tables v2, le duel v1, le solo, le versus local, le HUD images, le VS, les effets de combat et la sauvegarde confirmée des comptes. Sur le site public, l'accueil, la santé HTTP, les mentions légales, l'inscription, le refus d'un mauvais mot de passe, la reconnexion, l'avatar conservé et l'entrée du compte test dans le hall via WSS ont été vérifiés. Cela ne vaut pas une partie complète en production. La table v2 a été éprouvée en recette combinée, pas de nouveau annoncée comme testée en ligne.
 
+## Derniers lots vérifiés sur Git
+
+| Lot | Référence et preuve | Statut |
+| --- | --- | --- |
+| Hall, borne, tables, HUD, VS et effets | [Démo `767fdab`](https://github.com/propann/KERNEL-KOMBAT-II/commit/767fdab2ae912558b6ada8af940602164d7b1c70) ; [recette combinée Vibe 2](https://github.com/propann/KERNEL-KOMBAT-II/pull/13#issuecomment-7766752548) | Déjà dans la démo ; ne pas rejouer les fusions du HUD, du VS ou des VFX. |
+| Cache PWA | [PR #19](https://github.com/propann/KERNEL-KOMBAT-II/pull/19), `7b87659` | Déjà ancêtre du socle de recette ; ni second cherry-pick, ni preuve d'installation PWA réelle. |
+| Nouveau décor du hall | [Vibe 1, `da5c913`](https://github.com/propann/KERNEL-KOMBAT-II/commit/da5c91348b0ecd89e3960b311bdef28bce11a4eb), [CI verte](https://github.com/propann/KERNEL-KOMBAT-II/actions/runs/49777415747) | PNG et TSJ publiés. Le rapport comporte un aperçu, pas une recette du hall avec le tileset branché. |
+| SHA du service en ligne | [PR #20](https://github.com/propann/KERNEL-KOMBAT-II/pull/20), `2d636f7` ; [CI : 362 tests et build](https://github.com/propann/KERNEL-KOMBAT-II/actions/runs/49777046013) | PR de recette, non fusionnée. L'injection runtime de `SOURCE_COMMIT` sur Coolify reste à vérifier après un futur déploiement. |
+| Chat et fiche joueur | Branche ou SHA à renseigner par Vibe 2 | Dernière vérification Git : pas de nouvelle livraison identifiée pour ce lot. Le chat existant n'est pas à refaire de zéro. |
+
+### Premier raccordement du tileset
+
+- Le hall du socle utilise `tilesets/prov.tsj` et `firstgid=1`. Les couches sol, murs et collision utilisent respectivement les GID 1, 2 et 4 (0 étant vide). Le nouveau TSJ conserve l'échelle de 32 px et `collides=true` pour l'ID local 3 (GID 4).
+- Modifier seulement la référence de tileset dans `hall.tmj` lors du premier passage : `tilesets/hall.tsj`. Garder les cellules et les 24 objets à l'identique, ainsi que `linux_lab.tmj` et l'ancien tileset. Le GID 8 est un mur de marbre, pas un sol : suivre la [table détaillée de Vibe 1 au SHA livré](https://github.com/propann/KERNEL-KOMBAT-II/blob/da5c91348b0ecd89e3960b311bdef28bce11a4eb/docs/TILESET-HALL-2026-12-16.md).
+- Contrôler les réponses des fichiers TMJ, TSJ et PNG, puis rejouer les interactions à deux navigateurs sur le SHA assemblé. La CI séparée de deux lots ne vaut pas une recette commune.
+
 ## Deux lots à intégrer sans se marcher dessus
 
 | Lot | Responsable | Livrable et limite |
