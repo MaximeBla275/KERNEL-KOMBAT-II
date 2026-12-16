@@ -30,21 +30,26 @@ interface LoadedMap {
   img: HTMLImageElement;
 }
 
-/** fighterId -> planche découpée (H1) ; les autres ont un avatar couleur de secours. */
-const AVATAR_SHEETS: Record<string, string> = {
+/** Lot visuels 16/12 : emprises (tuiles, z) des planches de décors, chargées à la volée. */
+type EmpriseMap = Map<string, Record<string, { tuiles: [number, number]; z: string }>>;
+const empriseCache = new Map<string, Record<string, { tuiles: [number, number]; z: string }>>();
+/** PNJ du salon (lot C) : planche monde du fighter associé (Tux/Linus/Clippy). */
+const NPC_SHEETS: Record<string, string> = {
   tux: 'tux_mage_world',
-  clippy: 'clippy_world',
   linus: 'linus_world',
-  stallman: 'stallman_world',
-  redhat: 'redhat_world',
-  arch: 'arch_world',
-  debian: 'debian_world',
-  ballmer: 'ballmer_world',
-  bsod: 'bsod_world',
-  explorer: 'explorer_world',
-  cortana: 'cortana_world',
-  gates: 'gates_world',
+  clippy: 'clippy_world',
 };
+
+async function loadEmprise(sheet: string): Promise<Record<string, { tuiles: [number, number]; z: string }>> {
+  const hit = empriseCache.get(sheet);
+  if (hit) return hit;
+  const res = await fetch(`/assets/sprites/${sheet}/${sheet}.emprise.json`);
+  if (!res.ok) throw new Error(`emprise introuvable: ${sheet}`);
+  const raw = (await res.json()) as { items?: Record<string, { tuiles: [number, number]; z: string }> };
+  const items = raw.items ?? {};
+  empriseCache.set(sheet, items);
+  return items;
+}
 
 const WALK = 90;
 const RUN = 150;
@@ -75,6 +80,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
   const sockRef = useRef<WorldSocket | null>(null);
   const mapsRef = useRef<Map<string, LoadedMap>>(new Map());
   const sheetsRef = useRef<Map<string, { manifest: import('../../shared/spritesManifest.ts').SpriteManifest; image: HTMLImageElement }>>(new Map());
+  const empriseRef = useRef<EmpriseMap>(empriseCache);
   const selfRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const keysRef = useRef<Set<string>>(new Set());
   const lastDirRef = useRef<'up' | 'down' | 'left' | 'right'>('down');
@@ -329,28 +335,102 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         }
       }
 
-      // joueurs triés par y (self en dernier si même y)
-      const players = [...sockNow.players.values()].sort((a, b) => a.y - b.y || (a.id === user.id ? 1 : -1));
-      for (const p of players) {
-        const sheetName = AVATAR_SHEETS[p.avatar];
-        const sheet = sheetName ? sheetsRef.current.get(sheetName) : undefined;
-        if (sheetName && !sheet) {
-          loadSpriteSheet(sheetName).then((s) => { sheetsRef.current.set(sheetName, s); setTick((t) => t + 1); }).catch(() => {});
+      // Lot visuels 16/12 : avatar chibi pour tous les joueurs du salon (combattant d'arène inchangé)
+      const PLAYER_SHEET = 'avatar_chibi';
+      // pré-chargement des planches du salon (chibi + décors + borne)
+      for (const sn of [PLAYER_SHEET, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS)]) {
+        if (!sheetsRef.current.has(sn)) {
+          loadSpriteSheet(sn).then((sh) => { sheetsRef.current.set(sn, sh); setTick((t) => t + 1); }).catch(() => {});
         }
-        // siège (état serveur) : position = objet 'seat' de la carte, chaise dessinée à part
-        const seatObj = p.seat
+      }
+
+      // décors : objets 'decor' (sheet+tag) et borne 'arcade' (planche borne_arcade, tag idle)
+      const emprises = empriseRef.current;
+      const decorList: { y: number; sheet: string; tag: string; x: number; o: (typeof map.objects)[number] }[] = [];
+      const solList: typeof decorList = [];
+      for (const o of map.objects) {
+        if (o.type !== 'decor' && o.type !== 'arcade') continue;
+        const sheet = o.type === 'arcade' ? 'borne_arcade' : String(o.properties.sheet ?? '');
+        const tag = o.type === 'arcade' ? 'idle' : String(o.properties.tag ?? '');
+        if (!sheet || !tag) continue;
+        if (!emprises.has(sheet)) {
+          loadEmprise(sheet)
+            .then((e) => { emprises.set(sheet, e); setTick((t) => t + 1); })
+            .catch(() => { emprises.set(sheet, {}); });
+        }
+        const z = emprises.get(sheet)?.[tag]?.z ?? 'y-sort';
+        const item = { y: o.y, sheet, tag, x: o.x, o };
+        (z === 'sol' ? solList : decorList).push(item);
+      }
+      const drawDecor = (d: (typeof decorList)[number]) => {
+        const sheet = sheetsRef.current.get(d.sheet);
+        if (!sheet) return;
+        const t = sheet.manifest.tags[d.tag];
+        if (!t) return;
+        const tw = (emprises.get(d.sheet)?.[d.tag]?.tuiles?.[0] ?? 1) * 32;
+        const dw = tw;
+        const dh = sheet.manifest.frameH * (tw / sheet.manifest.frameW);
+        drawSpriteFrame(ctx, sheet, t.from, Math.round(d.x - dw / 2), Math.round(d.y - dh), Math.round(dw), Math.round(dh));
+      };
+      // objets au sol d'abord (tapis, pouf), puis y-sort mélangé joueurs + décors
+      for (const d of solList.sort((a, b) => a.y - b.y)) drawDecor(d);
+
+      const seatOf = (p: (typeof sockNow.players extends Map<string, infer P> ? P : never)) =>
+        p.seat
           ? loaded.map.objects.find(
-              (o) =>
-                o.type === 'seat' &&
-                String(o.properties.tableId) === String(p.seat!.tableId) &&
-                Number(o.properties.side) === p.seat!.side
+              (o) => o.type === 'seat' && String(o.properties.tableId) === String(p.seat!.tableId) && Number(o.properties.side) === p.seat!.side
             )
           : null;
+
+      // Lot C : PNJ adressables (Tux/Linus/Clippy) — planche monde du fighter, nom affiché
+      const npcList: { y: number; o: (typeof map.objects)[number]; persona: NonNullable<ReturnType<typeof getPersona>> }[] = [];
+      for (const o of map.objects) {
+        if (o.type !== 'npc') continue;
+        const npcId = String(o.properties.npcId ?? '');
+        if (npcId === 'guide') continue;
+        const persona = getPersona(npcId);
+        if (!persona) continue;
+        npcList.push({ y: o.y, o, persona });
+      }
+
+      const players = [...sockNow.players.values()];
+      const actors = [
+        ...decorList.map((d) => ({ y: d.y, kind: 'decor' as const, d })),
+        ...npcList.map((n) => ({ y: n.y, kind: 'npc' as const, n })),
+        ...players.map((p) => {
+          const so = seatOf(p);
+          return { y: so ? so.y : p.y, kind: 'player' as const, p };
+        }),
+      ].sort((a, b) => a.y - b.y || (a.kind === 'player' && b.kind === 'player' ? (a.p.id === user.id ? 1 : -1) : 0));
+
+      for (const a of actors) {
+        if (a.kind === 'decor') { drawDecor(a.d); continue; }
+        if (a.kind === 'npc') {
+          const sheetName = NPC_SHEETS[a.n.persona.fighterId];
+          const sheet = sheetName ? sheetsRef.current.get(sheetName) : undefined;
+          const px = Math.round(a.n.o.x), py = Math.round(a.n.o.y);
+          if (sheet) {
+            const fi = worldAvatarFrame(sheet.manifest, { dir: 'down', anim: 'idle', facing: undefined, now });
+            const scale = AVATAR_H / sheet.manifest.frameH;
+            drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
+          } else {
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(px - 10, py - 24, 20, 24);
+          }
+          ctx.fillStyle = '#7dd3fc';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(a.n.persona.name, px, py - (sheet ? AVATAR_H + 6 : 30));
+          continue;
+        }
+        const p = a.p;
+        const sheet = sheetsRef.current.get(PLAYER_SHEET);
+        const seatObj = seatOf(p);
         const seated = !!(p.seat && seatObj);
         const px = seated ? seatObj!.x : p.x;
         const py = seated ? seatObj!.y : p.y;
         if (sheet) {
-          // H3 : assis = 1 pose fixe par orientation (aucune dépendance au temps) ; debout = marche animée
+          // H3 : assis = 1 pose fixe par orientation (sit_left/sit_right du chibi) ; debout = marche animée
           const facing = seated ? (String(seatObj!.properties.facing) === 'left' ? 'left' : 'right') : undefined;
           const fi = worldAvatarFrame(sheet.manifest, { dir: p.dir, anim: p.anim, facing, now });
           const scale = AVATAR_H / sheet.manifest.frameH;
@@ -378,32 +458,6 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         ctx.fillText(p.name, px, py - (sheet ? AVATAR_H + 6 : 34));
       }
 
-      // Lot C : PNJ du salon (fiches versionnées) — sprite monde du fighter associé + nom
-      for (const o of map.objects) {
-        if (o.type !== 'npc') continue;
-        const npcId = String(o.properties.npcId ?? '');
-        if (npcId === 'guide') continue; // borne d'info historique, non adressable
-        const persona = getPersona(npcId);
-        if (!persona) continue;
-        const sheetName = AVATAR_SHEETS[persona.fighterId];
-        const sheet = sheetName ? sheetsRef.current.get(sheetName) : undefined;
-        if (sheetName && !sheet) {
-          loadSpriteSheet(sheetName).then((s) => { sheetsRef.current.set(sheetName, s); setTick((t) => t + 1); }).catch(() => {});
-        }
-        const px = Math.round(o.x), py = Math.round(o.y);
-        if (sheet) {
-          const fi = worldAvatarFrame(sheet.manifest, { dir: 'down', anim: 'idle', facing: undefined, now });
-          const scale = AVATAR_H / sheet.manifest.frameH;
-          drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
-        } else {
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(px - 10, py - 24, 20, 24);
-        }
-        ctx.fillStyle = '#7dd3fc';
-        ctx.font = 'bold 10px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(persona.name, px, py - (sheet ? AVATAR_H + 6 : 30));
-      }
 
       // Lot B : dessiner la borne arcade (une seule, dans le hall)
       for (const o of map.objects) {

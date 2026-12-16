@@ -1,0 +1,23 @@
+{
+ "name": "borne_arcade",
+ "image": "sheet.png",
+ "frameW": 256,
+ "frameH": 256,
+ "cols": 1,
+ "rows": 1,
+ "frames": [
+  {
+   "i": 0,
+   "x": 0,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  }
+ ],
+ "tags": {
+  "idle": {
+   "from": 0,
+   "to": 0
+  }
+ }
+}

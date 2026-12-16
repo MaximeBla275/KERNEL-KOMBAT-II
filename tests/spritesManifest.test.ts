@@ -221,6 +221,150 @@ describe('H2/H3 redhat (casting, planches violettes 15/12)', () => {
 
 
 
+
+describe('salon 16/12 — exports prêts à brancher (non câblés)', () => {
+  it('avatar_chibi : 4 directions + assise fixe par côté', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'avatar_chibi', 'avatar_chibi.json'), 'utf-8')));
+    const dirs = ['down', 'up', 'left', 'right'] as const;
+    expect(new Set(dirs.map((d) => m.tags[d].from + '-' + m.tags[d].to)).size).toBe(4);
+    expect(m.tags.sit_left.from).toBe(m.tags.sit_left.to);
+    expect(m.tags.sit_right.from).toBe(m.tags.sit_right.to);
+    expect(m.tags.sit_left.from).not.toBe(m.tags.sit_right.from);
+    for (const facing of ['left', 'right'] as const) {
+      expect(new Set([0, 120, 1000, 999999].map((now) => worldAvatarFrame(m, { dir: 'down', anim: 'idle', facing, now }))).size).toBe(1);
+    }
+  });
+  it('pnj_salon : 4 PNJ x 6 frames', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'pnj_salon', 'pnj_salon.json'), 'utf-8')));
+    for (const t of ['pnj_dev', 'pnj_employe', 'pnj_tech', 'pnj_barista']) expect(tagFrames(m, t).length).toBe(6);
+  });
+  it('pnj_campus / spectateurs_salon : 4 persos x 6 frames', () => {
+    for (const [name, tags] of [['pnj_campus', ['pnj_etudiante', 'pnj_savant', 'pnj_hacker', 'pnj_robot']], ['spectateurs_salon', ['spec_vert', 'spec_orange', 'spec_bleu', 'spec_violet']]] as const) {
+      const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, name + '.json'), 'utf-8')));
+      for (const t of tags) expect(tagFrames(m, t).length).toBe(6);
+    }
+  });
+  it('avatar_chibi_emotes : 30 tags 1 frame', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'avatar_chibi_emotes', 'avatar_chibi_emotes.json'), 'utf-8')));
+    expect(Object.keys(m.tags).length).toBe(30);
+    for (const t of Object.values(m.tags)) expect(t.from).toBe(t.to);
+  });
+  it('machines_salon : 24 tags nommés', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'machines_salon', 'machines_salon.json'), 'utf-8')));
+    expect(Object.keys(m.tags).length).toBe(24);
+  });
+  it('objets_arcade + mobilier_salon : tags nommés 1 objet/case', () => {
+    for (const name of ['objets_arcade', 'mobilier_salon']) {
+      const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, name + '.json'), 'utf-8')));
+      expect(Object.keys(m.tags).length).toBe(24);
+      for (const t of Object.values(m.tags)) expect(t.from).toBe(t.to);
+    }
+    const b = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'borne_arcade', 'borne_arcade.json'), 'utf-8')));
+    expect(b.tags.idle.from).toBe(0);
+    const meta = JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'borne_arcade', 'borne_arcade.meta.json'), 'utf-8'));
+    expect(meta.emprise.ancre).toBe('bas-centre');
+    expect(meta.emprise.largeur_tuiles).toBe(1);
+    expect(meta.emprise.hauteur_tuiles).toBe(1);
+  });
+});
+
+describe('lot 3 (16/12) — HUD / annonces / VFX prêts à brancher (non câblés)', () => {
+  const load = (name: string) =>
+    parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.json`), 'utf-8')));
+
+  it('annonces_combat : ko/double_ko/time_over/perfect, 4 frames par annonce (grille 4x4)', () => {
+    const m = load('annonces_combat');
+    expect(m.frameW).toBe(384);
+    expect(m.frameH).toBe(256);
+    for (const t of ['ko', 'double_ko', 'time_over', 'perfect']) expect(tagFrames(m, t).length).toBe(4);
+    const sheet = pngSize(path.join(SPRITES_DIR, 'annonces_combat', 'sheet.png'));
+    expect(sheet.w).toBe(4 * 384);
+    expect(sheet.h).toBe(4 * 256);
+  });
+
+  it('annonces_match : you_win/you_lose/draw/new_record, 4 frames', () => {
+    const m = load('annonces_match');
+    for (const t of ['you_win', 'you_lose', 'draw', 'new_record']) expect(tagFrames(m, t).length).toBe(4);
+  });
+
+  it('annonces_round : round1/round2/final/fight, 4 frames (planche irrégulière recentrée)', () => {
+    const m = load('annonces_round');
+    expect(m.cols).toBe(4);
+    expect(m.rows).toBe(4);
+    for (const t of ['round1', 'round2', 'final', 'fight']) expect(tagFrames(m, t).length).toBe(4);
+  });
+
+  it('chiffres_retro : d0..d9 + d0_rouge..d9_rouge, 1 frame par chiffre', () => {
+    const m = load('chiffres_retro');
+    expect(Object.keys(m.tags).length).toBe(20);
+    for (let i = 0; i < 10; i++) {
+      expect(tagFrames(m, `d${i}`).length).toBe(1);
+      expect(tagFrames(m, `d${i}_rouge`).length).toBe(1);
+    }
+  });
+
+  it('hud_elements : 18 éléments nommés, 1 frame chacun (barres, MAX, flammes, icônes, boucliers)', () => {
+    const m = load('hud_elements');
+    const names = ['barre_cadre_jaune_g', 'barre_cadre_jaune_d', 'barre_vert', 'barre_rouge', 'barre_vide',
+      'barre_cadre_bleu_g', 'barre_cyan', 'max', 'max_flash', 'barre_cadre_orange_g', 'barre_orange',
+      'flamme', 'flamme_flash', 'icone_rond', 'icone_piece', 'icone_etoile', 'bouclier_vide', 'bouclier_plein'];
+    expect(Object.keys(m.tags)).toEqual(names);
+    for (const t of Object.values(m.tags)) expect(t.from).toBe(t.to);
+    const meta = JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'hud_elements', 'hud_elements.meta.json'), 'utf-8'));
+    expect(meta.ancre).toBe('centre');
+  });
+
+  it('vfx_* : 6 frames par rangée nommée (flammes, projectiles, météo, runes, éclairs, glitch, eclair_vs)', () => {
+    const specs: Array<[string, string[]]> = [
+      ['vfx_flammes', ['poing_feu', 'pilier_feu', 'anneau_feu', 'feu_sol']],
+      ['vfx_projectiles', ['mail', 'boule_feu', 'shuriken', 'onde']],
+      ['vfx_meteo', ['pluie', 'splash', 'eclair_bleu', 'confettis']],
+      ['vfx_runes', ['rune_cercle', 'rayon_chip', 'rune_bouclier', 'portail_glace']],
+      ['vfx_eclairs', ['eclair_cyan', 'flash_etoile']],
+      ['vfx_glitch', ['glitch', 'visee']],
+      ['vfx_eclair_vs', ['eclair_hero', 'vs']],
+      ['vfx_combat', ['etincelle', 'explosion', 'orbe_glace', 'anneau_etoiles']],
+      ['vfx_magie_doree', ['taureau_charge', 'eclair_dore', 'portail_dore', 'baton_magie']],
+      ['vfx_emeraude', ['sceau_vert', 'laser_vert', 'bouclier_vert', 'vortex_vert']],
+      ['vfx_arcade', ['feu_follet', 'eclair_rampant', 'nuage_fumee', 'feu_sol']],
+      ['vfx_cyan', ['sceau_cyan', 'slash_cyan', 'fleche_cyan', 'triangle_glace']],
+      ['vfx_shadow', ['vortex_rouge', 'faux_rouge', 'dash_ombre', 'bouclier_cadenas']],
+    ];
+    for (const [name, tags] of specs) {
+      const m = load(name);
+      for (const t of tags) expect(tagFrames(m, t).length).toBe(6);
+    }
+  });
+
+  it('lot UI 16/12 : 4 planches d icônes 6x4 avec 24 tags nommés chacune', () => {
+    for (const name of ['icons_combat', 'icons_arcade', 'icons_progression', 'icons_sociales']) {
+      const m = load(name);
+      expect(m.cols).toBe(6);
+      expect(m.rows).toBe(4);
+      expect(Object.keys(m.tags).length).toBe(24);
+      for (const t of Object.values(m.tags)) expect(t.from).toBe(t.to);
+    }
+    const c = load('icons_combat');
+    for (const t of ['mail', 'flamme', 'radar', 'terminal', 'etoile_3', 'bouclier_plein', 'barre_rouge', 'badge_linux', 'cpu']) {
+      expect(tagFrames(c, t).length).toBe(1);
+    }
+  });
+
+  it('lot UI 16/12 : kits UI par composantes (ui_01.. 1 frame chacun) + logo + scène', () => {
+    for (const [name, n] of [['kit_ui_cyber', 17], ['kit_ui_terminal', 14]] as const) {
+      const m = load(name);
+      expect(Object.keys(m.tags).length).toBe(n);
+      const meta = JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.meta.json`), 'utf-8'));
+      expect(meta.positions.length).toBe(n);
+    }
+    const logo = fs.readFileSync(path.join(SPRITES_DIR, '..', 'screens', 'logo_retro.png'));
+    expect(logo.readUInt32BE(16)).toBeGreaterThan(1000); // largeur PNG
+    // décors de réserve NON embarqués dans public/ (source conservée dans assets-src)
+    expect(fs.existsSync(path.join(SPRITES_DIR, '..', '..', '..', 'assets-src', 'decors-reserve', 'salle_ouverte_serveurs.jpg'))).toBe(true);
+    expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'decors'))).toBe(false);
+  });
+});
+
 describe('H2/H3 persos secrets (casting) — assets prêts, NON câblés (pas de fighterId)', () => {
   for (const [atlas, world] of [['root_tux_atlas', 'root_tux_world'], ['root_archmage_atlas', 'root_archmage_world']] as const) {
     it(`${atlas} : atlas 128 px + 7 poses`, () => {
@@ -424,7 +568,8 @@ describe('manifestes générés sur disque (tools/cut_sprites.py)', () => {
     const dir = path.join(SPRITES_DIR, name);
     const manifest = parseManifest(JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf-8')));
     expect(manifest.frames.length).toBe(manifest.cols * manifest.rows);
-    expect(Object.keys(manifest.tags).length).toBe(manifest.rows);
+    // feuilles monde : 1 tag/rangée ; planches d'objets (mobilier/arcade) : 1 tag par case
+    expect(Object.keys(manifest.tags).length).toBeGreaterThanOrEqual(manifest.rows);
     const img = pngSize(path.join(dir, manifest.image));
     expect(img.w).toBeGreaterThanOrEqual(manifest.frameW * manifest.cols);
     expect(img.h).toBeGreaterThanOrEqual(manifest.frameH * manifest.rows);

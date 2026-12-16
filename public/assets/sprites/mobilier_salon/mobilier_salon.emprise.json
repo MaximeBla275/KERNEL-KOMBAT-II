@@ -1,0 +1,197 @@
+{
+ "note": "emprise proposée en tuiles de 32 px, ancre bas-centre ; z: sol = rendu avant tout, y-sort = trié avec les avatars par y d’ancre",
+ "items": {
+  "fenetre_vitree": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "fenetre_coin": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "pilier": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "porte": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "fenetre_plantes": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "banniere": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "bureau": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "ecran_pc": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "laptop": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "caisson": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "chaise_bureau": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "poste_travail": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "canape": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "fauteuil": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "table_basse": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "chaise_bleue": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "plante": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "fontaine_eau": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "table_reunion": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "tableau_blanc": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "ecran_stats": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "lampe_bureau": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "imprimante": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "tapis": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "sol"
+  }
+ }
+}
