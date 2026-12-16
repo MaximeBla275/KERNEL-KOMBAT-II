@@ -35,6 +35,50 @@ Tuiles animées (néons, écrans) : OK via animation Tiled.
 | Arbre (tronc + houppier 2×2), clôture/haie (collides), portail d'entrée | 1536×1024 | idem | tuiles 32×32, clôture en `collides` | bordures du parc |
 | Props : fontaine complète, statues, panneaux | 1536×1024 | 6×4 @256, fond magenta | sprites + emprise | `decor` sur `park` |
 
+
+## 2bis. Détail des planches extérieur & bâtiments (tilesets 32×32 + props)
+
+Toutes les planches de tileset : **1536×1024 PNG opaque**, grille **16×8 cases de 96 px**
+(le découpeur prend la sous-tuile 32×32 la plus pleine de chaque case, comme pour `hall`),
+servies en tuiles 32×32 via `tools/make_tileset.py <planche> <theme> --collides <ids>`.
+Les éléments hauts (murs, arbres, façade) se posent en **props multi-tuiles** (section props)
+OU en tuiles superposées calques `walls` + `above` (le `above` passe devant les joueurs, z y-sort).
+
+### Tileset `central_building` (bâtiment central : salon + arène) — ~32 tuiles
+| Rangée (96 px) | Tuiles 32 px attendues |
+|---|---|
+| r0 | sol moquette clair, sol moquette sombre, parquet, tapis rouge, seuil lumineux, paillasson, dalle arène, plaque métal |
+| r1 | mur pierre bas, mur pierre haut (2 tuiles verticales), angle ext, angle int, pilier, colonne, fenêtre, porte entrée |
+| r2 | estrade niveau 1, estrade niveau 2, estrade niveau 3, gradin rangée 1, gradin rangée 2, barrière, néon (animé), spot |
+| r3 | toit plat, toit pente, gouttière, enseigne « ARENA », logo Linux/Windows sur façade, clim, câble |
+
+### Tileset `park` (extérieur) — ~32 tuiles
+| Rangée | Tuiles attendues |
+|---|---|
+| r0 | herbe claire, herbe sombre, herbe haute (= zone de rencontre, non bloquante), allée pavée droite, allée pavée angle, terre, gravier, fleur |
+| r1 | bord d'eau, eau (animée), pont bois, pelouse sport, banc (tuile), réverbère, poubelle, panneau |
+| r2 | tronc arbre, houppier arbre (2×2), buisson, clôture bois (collides), haie (collides), portail (collides sauf centre), rocher, racine |
+| r3 | fontaine base, bord fontaine, drapeau, statue socle, buisson fleuri, tas de feuilles, nid, flaque |
+
+### Temples & cathédrales — 1 planche 1536×1024 par thème
+- `temple_linux` / `temple_windows` : sol dalles, colonne, chapiteau, autel, tapis, vitrail, icône camp (pingouin / fenêtre), porte temple, lanterne.
+- `cathedrale_linux` / `cathedrale_windows` : nef dalles, pilier gothique, arc, vitrail animé, orgue (tuiles), cierge, tapis rouge, rosace.
+
+### Props multi-tuiles (PNG **transparent alpha**, planche 1536×1024 = 6×4 cases de 256×256, une case = un prop)
+| Prop | Cases | Emprise (tuiles 32 px) | z | Carte |
+|---|---|---|---|---|
+| Façade bâtiment central complète (avec porte) | 1 case | 5×4 (160×128 px) | front | park (face au bâtiment) |
+| Fontaine du parc | 1 case | 2×2 | y-sort | park |
+| Arbre complet | 1 case | 2×3 | front | park |
+| Portail entrée | 1 case | 3×2 | front | park |
+| Autel temple | 1 case | 2×2 | front | temple_* |
+| Orgue cathédrale | 1 case | 3×2 | front | cathedrale_* |
+| Table de duel salon + 2 sièges gamer + écran | 1 case | 6×3 | y-sort | central_hall |
+| Estrade arène complète (3 niveaux + néons) | 1 case | 8×5 | front | arena |
+| Statue / buste trophée | 1 case | 1×2 | y-sort | trophies |
+
+Emprise servie via `<nom>.emprise.json` : `{ "<tag>": { "tuiles": [w, h], "z": "y-sort" | "front" | "back" } }`.
+
 ## 3. Priorité 3 — Temples — tilesets `temple_linux` / `temple_windows`
 
 Par temple : sols temple, colonnes, autel, tapis, vitraux, icônes du camp (pingouin vs fenêtres).
