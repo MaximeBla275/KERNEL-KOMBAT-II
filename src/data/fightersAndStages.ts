@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   sfxEnabled: true,
   musicVolume: 0.45,
   sfxVolume: 0.75,
+  musicVariant: 'alternate',
   crtScanlines: true,
   autoAssist: true,
 };

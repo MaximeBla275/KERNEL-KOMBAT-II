@@ -268,6 +268,18 @@ export function SettingsModal({ open, settings, onChange, onClose }: SettingsMod
                 onChange={(e) => update({ musicVolume: parseFloat(e.target.value) })}
                 className="w-full accent-amber-400"
               />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-slate-400">Version des pistes MP3</span>
+                <select
+                  value={settings.musicVariant ?? 'alternate'}
+                  onChange={(e) => update({ musicVariant: e.target.value as 'a' | 'b' | 'alternate' })}
+                  className="bg-[#0b0f1b] border border-slate-700 text-xs text-slate-200 px-2 py-1"
+                >
+                  <option value="alternate">A ↔ B (alternée)</option>
+                  <option value="a">Version A</option>
+                  <option value="b">Version B</option>
+                </select>
+              </div>
             </div>
 
             <div className="space-y-2">

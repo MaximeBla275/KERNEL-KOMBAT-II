@@ -96,6 +96,7 @@ export default function App() {
       sfxEnabled: audioEnabled && settings.sfxEnabled,
       musicVolume: settings.musicVolume,
       sfxVolume: settings.sfxVolume,
+      musicVariant: settings.musicVariant ?? 'alternate',
     });
   }, [audioEnabled, settings]);
 

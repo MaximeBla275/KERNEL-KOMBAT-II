@@ -144,3 +144,6 @@ musiques titre/combat → monde → cris des persos.
 | `boss_theme_drop.mp3` | `boss` | boss |
 
 Lecture via `HTMLAudioElement` (boucle, volume = `musicVolume`), repli sur le séquenceur synth 16-bit si la piste est absente. Son coupé (`?mute=1` ou toggle) -> `src` vidée, aucun téléchargement. Volume musique/SFX réglable par sliders dans RÉGLAGES (accueil + salon + solo), persisté dans `kk2.settings.v1`. SW : les MP3 passent en cache runtime sous `/assets/` (public), le shell précaché est inchangé. Tests : `tests/audioTracks.test.ts`. Recette navigateur 5/5 PASS + salon (warm_retro_pads chargé, bouton RÉGLAGES présent).
+
+### Variantes A/B (16/12, même branche)
+Chaque morceau existe en version A (`*.mp3`) et B (`*_b.mp3`, les « (1) » de GAMMA). Réglage « Version des pistes MP3 » dans RÉGLAGES : **A**, **B**, ou **alternée** (défaut : change de version à chaque morceau). Persisté dans `kk2.settings.v1` (`musicVariant`).

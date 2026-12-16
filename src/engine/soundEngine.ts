@@ -15,6 +15,17 @@ export const MP3_TRACKS: Partial<Record<MusicTrack, string>> = {
   boss: '/assets/audio/boss_theme_drop.mp3', // boss
 };
 
+/** Variantes B des mêmes morceaux (livraison 16/12, « (1) » côté GAMMA). */
+export const MP3_TRACKS_B: Partial<Record<MusicTrack, string>> = {
+  select: '/assets/audio/cyberpunk_pulse_b.mp3',
+  lounge: '/assets/audio/warm_retro_pads_b.mp3',
+  battle: '/assets/audio/arcade_assault_b.mp3',
+  turbo_battle: '/assets/audio/arcade_assault_b.mp3',
+  boss: '/assets/audio/boss_theme_drop_b.mp3',
+};
+
+export type MusicVariant = 'a' | 'b' | 'alternate';
+
 /**
  * Moteur Audio Arcade 16-bit Web Audio API (CPS-1 / Street Fighter II)
  * - Séquenceur musical 4 canaux (Lead Synth, Arpège, Basse FM, Batterie Kick/Snare/HiHat)
@@ -26,6 +37,8 @@ class ArcadeSoundEngine {
   public sfxEnabled = true;
   public musicVolume = 0.45;
   public sfxVolume = 0.75;
+  public musicVariant: MusicVariant = 'alternate';
+  private variantFlip = false;
 
   private currentTrack: MusicTrack = 'none';
   private musicTimer: number | null = null;
@@ -57,11 +70,13 @@ class ArcadeSoundEngine {
     sfxEnabled: boolean;
     musicVolume: number;
     sfxVolume: number;
+    musicVariant?: MusicVariant;
   }) {
     this.musicEnabled = opts.musicEnabled;
     this.sfxEnabled = opts.sfxEnabled;
     this.musicVolume = opts.musicVolume;
     this.sfxVolume = opts.sfxVolume;
+    if (opts.musicVariant) this.musicVariant = opts.musicVariant;
     this.applyMp3State();
     if (!this.musicEnabled) {
       this.stopMusicLoop();
@@ -73,6 +88,7 @@ class ArcadeSoundEngine {
   public setMusicTrack(track: MusicTrack) {
     if (this.currentTrack === track && this.musicTimer !== null) return;
     if (this.currentTrack === track && this.mp3El) return;
+    if (this.currentTrack !== track) this.variantFlip = !this.variantFlip; // 'alternate' : A puis B à chaque morceau
     this.currentTrack = track;
     this.step = 0;
     this.stopMusicLoop();
@@ -85,7 +101,11 @@ class ArcadeSoundEngine {
   /** Joue/arrête la piste MP3 associée au morceau courant (repli synth si absente).
    *  Son coupé -> src vidée : aucun téléchargement tant que le volume/mute est off. */
   private applyMp3State() {
-    const src = MP3_TRACKS[this.currentTrack];
+    const base = MP3_TRACKS[this.currentTrack];
+    const src =
+      base && this.musicVariant !== 'a'
+        ? (this.musicVariant === 'b' ? MP3_TRACKS_B[this.currentTrack] : this.variantFlip ? MP3_TRACKS_B[this.currentTrack] : base) ?? base
+        : base;
     const want = !!src && this.musicEnabled && this.currentTrack !== 'none' && typeof window !== 'undefined';
     if (!want) {
       this.stopMp3();
