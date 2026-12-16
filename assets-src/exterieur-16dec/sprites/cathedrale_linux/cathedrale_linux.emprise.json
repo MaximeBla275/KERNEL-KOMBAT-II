@@ -1,0 +1,220 @@
+{
+ "items": {
+  "toit_tour": {
+   "tuiles": [
+    2.9375,
+    3.6875
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "fleche": {
+   "tuiles": [
+    1.1,
+    2.95
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "contrefort": {
+   "tuiles": [
+    1.6672,
+    2.0281
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "gargouille": {
+   "tuiles": [
+    1.0195,
+    1.3828
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "toit_nervure": {
+   "tuiles": [
+    3.8719,
+    3.1172
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "paratonnerre": {
+   "tuiles": [
+    0.5766,
+    1.6594
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "portail": {
+   "tuiles": [
+    2.9813,
+    3.3188
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "vitrail_ambre": {
+   "tuiles": [
+    0.9352,
+    1.9359
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "vitrail_vert": {
+   "tuiles": [
+    0.9352,
+    1.9359
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "rosace": {
+   "tuiles": [
+    2.1203,
+    2.0844
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "pilier": {
+   "tuiles": [
+    0.5508,
+    1.3828
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "muret": {
+   "tuiles": [
+    1.3828,
+    0.7383
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "lanterne_ambre": {
+   "tuiles": [
+    0.5273,
+    1.2445
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "lanterne_verte": {
+   "tuiles": [
+    0.5168,
+    1.2445
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "escalier": {
+   "tuiles": [
+    1.3828,
+    0.9492
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "borne": {
+   "tuiles": [
+    0.6797,
+    1.3828
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "terminal": {
+   "tuiles": [
+    1.2906,
+    1.2141
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "pupitre": {
+   "tuiles": [
+    1.0195,
+    1.3828
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "grille": {
+   "tuiles": [
+    2.0742,
+    1.5293
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "pilier_gauche": {
+   "tuiles": [
+    0.5391,
+    1.3828
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "pilier_droit": {
+   "tuiles": [
+    0.5391,
+    1.3828
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "jardiniere": {
+   "tuiles": [
+    1.9359,
+    1.2633
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "arbre": {
+   "tuiles": [
+    0.7875,
+    1.9359
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  },
+  "drain": {
+   "tuiles": [
+    1.3828,
+    1.2891
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort",
+   "fit": "contain"
+  }
+ }
+}

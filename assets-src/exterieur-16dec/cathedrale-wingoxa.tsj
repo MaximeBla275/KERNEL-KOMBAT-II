@@ -1,0 +1,14 @@
+{
+ "columns": 6,
+ "image": "sprites/cathedrale_wingoxa/sheet.png",
+ "imagewidth": 768,
+ "imageheight": 512,
+ "margin": 0,
+ "spacing": 0,
+ "name": "cathedrale-wingoxa",
+ "objectalignment": "bottom",
+ "tilecount": 24,
+ "tilewidth": 128,
+ "tileheight": 128,
+ "type": "tileset"
+}
