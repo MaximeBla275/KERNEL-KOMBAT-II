@@ -362,6 +362,20 @@ describe('lot 3 (16/12) — HUD / annonces / VFX prêts à brancher (non câblé
     expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'decors', 'salle_ouverte_serveurs.jpg'))).toBe(true);
   });
 
+  it('collection 16/12 : avatar_chibi_emotes2 (24 tags emote2_NN) + réserve indexée', () => {
+    const m = load('avatar_chibi_emotes2');
+    expect(m.cols).toBe(6);
+    expect(m.rows).toBe(4);
+    expect(Object.keys(m.tags).length).toBe(24);
+    expect(tagFrames(m, 'emote2_01').length).toBe(1);
+    const idx = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets-src', 'reserve', 'INDEX.json'), 'utf-8'));
+    expect(idx.entries.length).toBeGreaterThanOrEqual(14);
+    // le pingouin à auréole (Root Tux secret) est en réserve, jamais sous public/ comme avatar sélectionnable
+    const secret = idx.entries.find((e: any) => e.file.includes('pingouins'));
+    expect(secret).toBeTruthy();
+    expect(secret.file.startsWith('reserve/')).toBe(true);
+  });
+
   it('lot salon++ 16/12 : 5 planches objets 6x4 (24 tags r{r}c{c}), 3 portraits 4x3 (12 expr), boutons/bordures', () => {
     for (const name of ['hall_trophees', 'machines_industrielles', 'station_gaming', 'ecrans_borne_arcade', 'ambiance_tech']) {
       const m = load(name);
