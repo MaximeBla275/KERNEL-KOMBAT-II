@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { UserProfile } from '../../types/multiplayer';
+import type { RecentTableMatch, UserProfile } from '../../types/multiplayer';
 
 export function PlayerSheet({ token, user, onClose }: {
   token: string;
@@ -8,6 +8,7 @@ export function PlayerSheet({ token, user, onClose }: {
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState(user);
+  const [matches, setMatches] = useState<RecentTableMatch[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'unavailable'>('loading');
 
   useEffect(() => {
@@ -26,10 +27,11 @@ export function PlayerSheet({ token, user, onClose }: {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error('Profil indisponible');
-        const data = await response.json() as { user?: UserProfile };
+        const data = await response.json() as { user?: UserProfile; recentTableMatches?: RecentTableMatch[] };
         if (data.user?.id !== user.id) throw new Error('Profil invalide');
         if (controller.signal.aborted) return;
         setProfile(data.user);
+        setMatches(Array.isArray(data.recentTableMatches) ? data.recentTableMatches : []);
         setState('ready');
       } catch {
         if (!controller.signal.aborted) setState('unavailable');
@@ -70,6 +72,24 @@ export function PlayerSheet({ token, user, onClose }: {
           </div>
         ))}
       </dl>
+      {state === 'ready' && (
+        <section className="mt-5" aria-labelledby="latest-matches-heading">
+          <h3 id="latest-matches-heading" className="text-sm font-semibold">Derniers duels à une table</h3>
+          {matches.length === 0
+            ? <p className="mt-2 text-sm text-slate-400">Aucun duel enregistré dans le salon.</p>
+            : <ul className="mt-2 max-h-44 overflow-y-auto divide-y divide-slate-800">
+              {matches.map((match) => (
+                <li key={match.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                  <span className="min-w-0 break-words">{match.opponent}</span>
+                  <span className="shrink-0 font-semibold tabular-nums">
+                    {match.outcome === 'win' ? 'Victoire' : match.outcome === 'loss' ? 'Défaite' : 'Nul'} · {match.roundsFor}–{match.roundsAgainst}
+                    {match.reason === 'FORFEIT' ? ' (forfait)' : match.reason === 'DISCONNECT' ? ' (déconnexion)' : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>}
+        </section>
+      )}
       {state === 'loading' && <p role="status" className="mt-3 text-xs text-slate-400">Actualisation des scores…</p>}
       {state === 'unavailable' && <p role="status" className="mt-3 text-xs text-amber-300">Actualisation impossible : dernières valeurs connues.</p>}
     </dialog>
