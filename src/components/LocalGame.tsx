@@ -8,6 +8,7 @@ import type { LocalProfile } from '../client/profile';
 import { BattleArena, MatchSummaryData } from './BattleArena';
 import { CharacterSelect } from './CharacterSelect';
 import { FighterPortrait } from './FighterPortrait';
+import { IconSprite } from './IconSprite';
 import { SettingsModal } from './SettingsModal';
 
 /**
@@ -98,12 +99,15 @@ export function LocalGame({
               {profile?.pseudo ?? p1.name}
             </span>
           </div>
-          <img
-            src={SCREEN_IMAGES.vsBanner}
-            alt="VS"
-            className="h-24 md:h-36 w-auto"
-            style={{ imageRendering: 'pixelated' }}
-          />
+          <div className="flex flex-col items-center gap-1">
+            <img
+              src={SCREEN_IMAGES.vsBanner}
+              alt="VS"
+              className="h-24 md:h-36 w-auto"
+              style={{ imageRendering: 'pixelated' }}
+            />
+            <IconSprite sheet="vfx_eclair_vs" tag="vs" size={56} animated className="opacity-90" />
+          </div>
           <div className="flex flex-col items-center gap-3">
             <div className="border-4 border-sky-400 bg-slate-950 p-1 shadow-[0_0_24px_rgba(56,189,248,0.35)]">
               <FighterPortrait fighterId={p2Id} size={128} />
@@ -170,7 +174,14 @@ export function LocalGame({
             className="w-72 md:w-96 max-w-full h-auto"
             style={{ imageRendering: 'pixelated' }}
           />
-          <h1 className="font-['Press_Start_2P'] text-xl md:text-3xl text-amber-400">MATCH TERMINÉ</h1>
+          <div className="flex items-center gap-4">
+            <IconSprite
+              sheet={summary.winner === 'p1' ? 'icons_arcade' : summary.winner === 'p2' ? 'icons_sociales' : 'icons_arcade'}
+              tag={summary.winner === 'p1' ? 'trophee' : summary.winner === 'p2' ? 'bulle_croix' : 'piece_or'}
+              size={56}
+            />
+            <h1 className="font-['Press_Start_2P'] text-xl md:text-3xl text-amber-400">MATCH TERMINÉ</h1>
+          </div>
           <p className="font-['Press_Start_2P'] text-sm text-emerald-400">Vainqueur : {winnerName}</p>
           <div className="font-['Press_Start_2P'] text-[10px] text-slate-300 flex flex-col gap-2 text-center leading-relaxed">
             <span>Rounds — {getFighterById(summary.p1Id).name} {summary.p1Rounds} : {summary.p2Rounds} {getFighterById(summary.p2Id).name}</span>

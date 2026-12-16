@@ -18,6 +18,7 @@ export const SCREEN_IMAGES = {
   bannerLose: '/assets/screens/banner_lose.png', // annonce YOU LOSE
   bannerDraw: '/assets/screens/banner_draw.png', // annonce DRAW
   victoryCyber: '/assets/screens/victory_cyber.jpg', // écran de victoire cyber (fond plein)
+  logoRetro: '/assets/screens/logo_retro.png', // logo KERNEL KOMBAT II THE OPEN WAR (lot 16/12, fond transparent)
   defeatCyber: '/assets/screens/defeat_cyber.jpg', // écran de défaite cyber (fond plein)
 } as const;
 
