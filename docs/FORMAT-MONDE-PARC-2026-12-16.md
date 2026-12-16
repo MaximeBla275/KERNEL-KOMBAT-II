@@ -76,7 +76,7 @@ Générateur : `python tools/make_tileset.py <planche_source.png> <theme> [--col
 
 ## 3. Format des props et décors (multi-tuiles)
 
-- PNG **transparent** (fond magenta `rgb(255,0,255)` keyé à l'import, détails du perso/objet préservés),
+- PNG **transparent (alpha) préféré** — conservé tel quel ; fond magenta `rgb(255,0,255)` accepté en secours (keyé à l'import, seul le magenta pur est retiré),
   planche découpée en cases (ex. 6×4 @256 px) puis publiée en spritesheet + manifeste :
   `public/assets/sprites/<nom>/<nom>.json` (`frameW/frameH/cols/rows/frames/tags`, format
   `src/shared/spritesManifest.ts`) + `sheet.png` + sidecar **`<nom>.emprise.json`**

@@ -3,8 +3,9 @@
 > Combats encore dans le salon, pas de scénario extérieur pour l'instant : priorité au
 > **bâtiment central** (salon + arène), puis le **parc**, puis temples/cathédrales.
 > Tout est importé par **SHA-256** (`tools/import_planches.py`) → `assets-src/` → exports dans `public/`.
-> Fond violet/magenta `rgb(255,0,255)` accepté partout : il est keyé en transparence à l'import
-> (les détails du perso/objet sont préservés).
+> **Fond transparent (PNG avec alpha) préféré** : il est conservé tel quel.
+> Fond magenta `rgb(255,0,255)` accepté en secours : keyé en transparence à l'import
+> (seul le magenta pur est retiré, les détails violet du perso/objet sont préservés).
 
 ## 0. Ce qui existe déjà (ne pas redessiner)
 
@@ -53,10 +54,10 @@ Même format que les joueurs existants (qui ont marché) :
 | Fiche avatar | 1536×1024 | 4×2 cases de 384×512 | rangée 0 = 4 directions (face/dos/gauche/droite), rangée 1 = 4 portraits d'expression | `player_<id>_portrait` |
 | Marche | 1536×1024 | 6×4 cases de 256×256 | 4 rangées = down/up/left/right, 6 frames | `player_<id>` tags down/up/left/right |
 | Assise | 2172×724 | 6×2 cases de 362×362 | rangée 0 = assis face gauche, rangée 1 = assis face droite (1 image fixe suffit par côté) | tags sit_left/sit_right |
-| Borne arcade | 2172×724 ou 1536×1024 6×4 @256 | 6×2 @362 | rangée 0 = gestes borne face gauche, rangée 1 = face droite | tags arcade_left/arcade_right |
+| Borne arcade | 2172×724 ou 1536×1024 6×4 @256, fond transparent préféré | 6×2 @362 | rangée 0 = gestes borne face gauche, rangée 1 = face droite | tags arcade_left/arcade_right |
 | Course (optionnel) | 1536×1024 | 6×4 @256 | 4 rangées de course | tag run_* (optionnel) |
 
-Fond magenta sur toutes ces planches. Un personnage complet = 3–4 planches (fiche + marche + assise + borne).
+Fond **transparent (alpha) sur toutes ces planches** — le magenta n'est qu'un secours. Un personnage complet = 3–4 planches (fiche + marche + assise + borne).
 
 ## 6. Formats récapitulatifs
 
@@ -64,7 +65,7 @@ Fond magenta sur toutes ces planches. Un personnage complet = 3–4 planches (fi
 |---|---|---|
 | Tileset | PNG opaque + `.tsj`, tuiles 32×32 | PNG 256×N px, < 300 Ko |
 | Sprite/props | PNG transparent (magenta keyé) + `<nom>.json` (manifest : frameW/H, cols/rows, frames, tags) + `emprise.json` | planche 1536×1024 ≈ 1,5–2 Mo source ; export découpé ≪ source |
-| Planche source | PNG/JPG, grille régulière, fond magenta | importée telle quelle dans `assets-src/` (SHA-256 loguée) |
+| Planche source | PNG (alpha) préféré / JPG opaque, grille régulière, magenta accepté | importée telle quelle dans `assets-src/` (SHA-256 loguée) |
 | Cartes | `.tmj` Tiled (voir docs/CARTES.md + FORMAT-MONDE-PARC-2026-12-16.md) | 30×20 à 60×40 tuiles |
 | Musique | MP3 | déjà livré (4 morceaux × A/B) |
 
