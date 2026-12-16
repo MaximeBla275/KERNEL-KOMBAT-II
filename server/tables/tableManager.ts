@@ -335,6 +335,7 @@ export class TableManager {
       const opponent = battle.fighterInfo(side === 1 ? 2 : 1);
       const ours = side === 1 ? state.p1.rounds : state.p2.rounds;
       const theirs = side === 1 ? state.p2.rounds : state.p1.rounds;
+      const outcome: 'draw' | 'win' | 'loss' = winner === 0 ? 'draw' : winner === side ? 'win' : 'loss';
       changes.set(i, {
         ...u,
         wins: (u.wins ?? 0) + Number(winner === side),
@@ -343,7 +344,7 @@ export class TableManager {
         recentTableMatches: [{
           id: battle.battleId, playedAt: now, opponent: opponent.name,
           roundsFor: ours, roundsAgainst: theirs,
-          outcome: winner === 0 ? 'draw' : winner === side ? 'win' : 'loss', reason,
+          outcome, reason,
         }, ...history].slice(0, 20),
       });
     }
