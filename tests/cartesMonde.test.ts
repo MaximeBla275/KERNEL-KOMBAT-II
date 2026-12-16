@@ -16,9 +16,9 @@ describe('cartes du monde Parc', () => {
       expect(fs.existsSync(path.join(MAPS, `${r}.tmj`))).toBe(true);
     }
   });
-  it('validateMaps ne remonte aucune erreur sur les 9 salles', () => {
+  it('validateMaps ne remonte aucune erreur sur toutes les salles', () => {
     const maps = loadAllMaps(MAPS);
-    expect(maps.size).toBe(9);
+    expect(maps.size).toBe(fs.readdirSync(MAPS).filter((f) => f.endsWith('.tmj')).length);
     expect(validateMaps(maps)).toEqual([]);
   });
   it('hall a une porte vers park et park un spawn from_hall', () => {
