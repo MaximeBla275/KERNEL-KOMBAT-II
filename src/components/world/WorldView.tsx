@@ -18,6 +18,13 @@ import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
 import { getPersona } from '../../shared/world/personas/index.ts';
+import {
+  initialChatPanel,
+  toggleChatPanel,
+  onIncomingChat,
+  onChatRoomChanged,
+  type ChatPanelState,
+} from '../../shared/world/chatPanel.ts';
 
 // Lot B : borne arcade du hall — chargée à l'ouverture uniquement.
 const CommandArcadeGame = lazy(() =>
@@ -64,6 +71,12 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
   const [chat, setChat] = useState<Array<{ id: string; username: string; color: string; text: string }>>([]);
   const [notices, setNotices] = useState<string[]>([]);
   const [chatInput, setChatInput] = useState('');
+  // Chat repliable : état ouvert/fermé + non-lus + salle courante (logique pure testée)
+  const [chatPanel, setChatPanel] = useState<ChatPanelState>(() => initialChatPanel(null));
+  const chatPanelRef = useRef(chatPanel);
+  chatPanelRef.current = chatPanel;
+  const chatInputRef = useRef<HTMLInputElement | null>(null);
+  const lastChatRoomRef = useRef<string | null>(null);
   // D5/E5 : parcours table -> arène -> salon
   const [battle, setBattle] = useState<BattleStateMsg | null>(null);
   const [lastEvent, setLastEvent] = useState<BattleEventMsg | null>(null);
@@ -134,15 +147,24 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       },
       onSnapshot: (roomId, players, chatLog) => {
         setRoomName(roomId);
+        // changement de salle : le chat du hall ne doit PAS rester affiché dans le labo
+        if (lastChatRoomRef.current !== roomId) {
+          lastChatRoomRef.current = roomId;
+          setChatPanel((s) => onChatRoomChanged(s, roomId));
+          setChat([]);
+          setNotices([]);
+        }
         const me = players.find((p) => p.id === user.id);
         if (me) selfRef.current = { x: me.x, y: me.y };
-        if (chatLog) setChat(chatLog.map((c) => ({ id: c.id, username: c.username, color: c.color, text: c.text })));
+        // chatLog est toujours fourni (par salle) : on remplace, jamais d'ajout
+        setChat((chatLog ?? []).map((c) => ({ id: c.id, username: c.username, color: c.color, text: c.text })));
         sitRetriedTableRef.current = null; // assise réussie (ou snapshot reçu) : le retry repart à zéro
         loadMap(roomId).then(() => setTick((t) => t + 1));
         setOnline(players.length);
       },
       onChat: (entry) => {
         setChat((prev) => [...prev.slice(-29), { id: entry.id, username: entry.username, color: entry.color, text: entry.text }]);
+        setChatPanel((s) => onIncomingChat(s)); // non-lu uniquement si panneau fermé
       },
       onNotice: (text) => {
         setNotices((prev) => [...prev.slice(-3), text]);
@@ -191,10 +213,24 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
     (window as unknown as { __kk2world?: typeof dbg }).__kk2world = dbg;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      const ae = document.activeElement as HTMLElement | null;
+      const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+      // Échap pendant la saisie chat : on rend le focus (et donc les contrôles), sans rien envoyer
+      if (e.code === 'Escape' && typing) {
+        ae.blur();
+        keysRef.current.clear();
+        return;
+      }
       // Lot B/C : borne arcade ou dialogue PNJ ouvert -> aucun déplacement, aucun chat, aucune table
       if (arcadeOpenRef.current || npcDialogRef.current) return;
-      const tag = (document.activeElement as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return; // saisie chat
+      if (typing) return; // saisie chat : aucun déplacement
+      // Entrée hors saisie : rouvre le chat si besoin et donne le focus à la saisie
+      if (e.code === 'Enter' && !battleRef.current) {
+        e.preventDefault();
+        if (!chatPanelRef.current.open) setChatPanel((s) => (s.open ? s : { ...s, open: true, unread: 0 }));
+        setTimeout(() => chatInputRef.current?.focus(), 0);
+        return;
+      }
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       keysRef.current.add(e.code);
       // E près d'une table : s'asseoir / se lever (siège arbitré par le serveur)
@@ -528,50 +564,69 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         <span className="font-['Press_Start_2P'] text-[10px] text-amber-400">
           KERNEL KOMBAT II — MONDE · {roomName} · {online} en ligne {status && `· ${status}`}
         </span>
+        <span className="hidden sm:inline text-[10px] font-sans text-slate-400" title="L'avatar chibi du salon est indépendant du combattant choisi pour l'arène">
+          salon : chibi · arène : {user.avatarId}
+        </span>
         <button onClick={onLogout} className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
           QUITTER
         </button>
       </div>
       <div className="flex-1 flex items-stretch justify-center gap-3 p-4 min-h-0">
         <canvas ref={canvasRef} width={960} height={600} className="border border-slate-700 bg-black max-w-full max-h-full" style={{ imageRendering: 'pixelated' }} />
-        <div className="hidden md:flex flex-col w-72 border border-slate-700 bg-slate-950/80 min-h-0">
-          <div className="px-3 py-2 border-b border-slate-800 font-['Press_Start_2P'] text-[8px] text-amber-400">
-            CHAT — {roomName}
-          </div>
-          <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-1.5 text-xs font-sans">
-            {notices.map((n, i) => (
-              <div key={`n${i}`} className="text-amber-200/80 italic">— {n} —</div>
-            ))}
-            {chat.map((c) => (
-              <div key={c.id}>
-                <span className="font-bold" style={{ color: c.color }}>{c.username}</span>
-                <span className="text-slate-200"> : {c.text}</span>
-              </div>
-            ))}
-          </div>
-          <form
-            className="flex border-t border-slate-800"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const t = chatInput.trim();
-              if (!t) return;
-              sockRef.current?.sendChat(t);
-              setChatInput('');
-            }}
+        <div className={`hidden md:flex flex-col w-72 border border-slate-700 bg-slate-950/80 ${chatPanel.open ? 'min-h-0' : 'shrink-0'}`}>
+          <button
+            type="button"
+            onClick={() => setChatPanel((s) => toggleChatPanel(s))}
+            className="flex items-center justify-between px-3 py-2 border-b border-slate-800 font-['Press_Start_2P'] text-[8px] text-amber-400 hover:bg-slate-900 cursor-pointer"
+            title="Replier / déplier le chat"
           >
-            <input
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              maxLength={140}
-              placeholder="Message… (Entrée)"
-              autoComplete="off"
-              className="flex-1 bg-transparent px-3 py-2 text-xs font-sans text-slate-100 outline-none"
-            />
-          </form>
+            <span>CHAT — {roomName}</span>
+            <span className="flex items-center gap-2">
+              {!chatPanel.open && chatPanel.unread > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-black text-[8px] font-bold">{chatPanel.unread}</span>
+              )}
+              <span aria-hidden>{chatPanel.open ? '▾' : '▸'}</span>
+            </span>
+          </button>
+          {chatPanel.open && (
+            <>
+              <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-1.5 text-xs font-sans min-h-24">
+                {notices.map((n, i) => (
+                  <div key={`n${i}`} className="text-amber-200/80 italic">— {n} —</div>
+                ))}
+                {chat.map((c) => (
+                  <div key={c.id}>
+                    <span className="font-bold" style={{ color: c.color }}>{c.username}</span>
+                    <span className="text-slate-200"> : {c.text}</span>
+                  </div>
+                ))}
+              </div>
+              <form
+                className="flex border-t border-slate-800"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const t = chatInput.trim();
+                  if (!t) return;
+                  sockRef.current?.sendChat(t);
+                  setChatInput('');
+                }}
+              >
+                <input
+                  ref={chatInputRef}
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  maxLength={140}
+                  placeholder="Message… (Entrée)"
+                  autoComplete="off"
+                  className="flex-1 bg-transparent px-3 py-2 text-xs font-sans text-slate-100 outline-none"
+                />
+              </form>
+            </>
+          )}
         </div>
       </div>
       <div className="px-4 py-2 text-center text-xs text-slate-400 font-sans">
-        ZQSD / flèches pour bouger · Maj pour courir · porte = changer de salle · E près d'une table = s'asseoir / se lever · E près de la borne = Command Arcade · E près d'un PNJ = discuter
+        ZQSD / flèches pour bouger · Maj pour courir · Entrée = écrire dans le chat · Échap = quitter la saisie · porte = changer de salle · E près d'une table = s'asseoir / se lever · E près de la borne = Command Arcade · E près d'un PNJ = discuter
       </div>
 
       {/* Lot B : borne arcade — mini-jeu chargé à l'ouverture, Échap rend les contrôles ici */}
