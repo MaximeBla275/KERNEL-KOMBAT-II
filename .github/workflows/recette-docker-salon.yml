@@ -66,6 +66,7 @@ jobs:
             await page.getByLabel('Mot de passe', { exact: true }).fill(password);
             await page.getByRole('button', { name: create ? 'Créer mon compte' : 'Se connecter', exact: true }).click();
             await required(page.getByRole('button', { name: 'Ma fiche', exact: true }));
+            await required(page.getByRole('button', { name: /CHAT — hall/ }));
           }
 
           try {
@@ -95,9 +96,9 @@ jobs:
               const chat = a.getByPlaceholder('Message… (Entrée)', { exact: true });
               await chat.fill('Test de synchronisation salon');
               await chat.press('Enter');
-              const message = b.getByText('Test de synchronisation salon', { exact: true });
+              const message = b.getByText(/:\s*Test de synchronisation salon$/);
               await required(message);
-              await required(b.getByText(title, { exact: true }));
+              await required(message.locator('..').getByText(title, { exact: true }));
               console.log('Deux navigateurs : inscription simple, fiche privée, avatar et nom confirmés, nom vu dans le chat.');
             }
           } finally {
