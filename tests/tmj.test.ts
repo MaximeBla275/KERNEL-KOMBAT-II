@@ -20,7 +20,20 @@ describe('parseTmj (cartes E1)', () => {
     expect(doors[0].properties.doorId).toBe('hall_south');
     expect(doors[0].properties.targetRoom).toBe('linux_lab');
     expect(map.objects.some((o) => o.type === 'spawn' && o.properties.spawnId === 'default')).toBe(true);
-    expect(map.tilesetSources[0].source).toBe('tilesets/prov.tsj');
+    // tileset hall raccordé (lot Vibe 1 da5c913) : hall.tmj référence hall.tsj, prov.tsj reste pour linux_lab
+    expect(map.tilesetSources[0].source).toBe('tilesets/hall.tsj');
+    const tsjRaw = JSON.parse(fs.readFileSync(path.join(MAPS, 'tilesets', 'hall.tsj'), 'utf-8'));
+    const tsj = parseTsj(tsjRaw);
+    expect(tsj.tilewidth).toBe(32);
+    expect(tsj.columns).toBe(8);
+    expect(tsj.image).toBe('hall.png');
+    expect(tsjRaw.tilecount).toBe(16);
+    // gid 4 = id local 3 = collision (collides=true conservé depuis prov.tsj)
+    expect(tsjRaw.tiles.some((t: { id: number; properties?: { name: string; value: unknown }[] }) =>
+      t.id === 3 && t.properties?.some((p) => p.name === 'collides' && p.value === true))).toBe(true);
+    // gid 8 = id local 7 = mur_marbre : mur, PAS un sol (aucune propriété collides, non utilisé dans hall.tmj)
+    const gids = new Set(map.layers.flatMap((l) => l.data).filter((g) => g > 0));
+    expect(gids.has(8)).toBe(false);
   });
 
   it('linux_lab.tmj : 2 tables avec sièges', () => {
