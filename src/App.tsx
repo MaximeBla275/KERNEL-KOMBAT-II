@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AuthScreen } from './components/AuthScreen';
+import { AuthScreen, type AuthMode } from './components/AuthScreen';
 import { CharacterSheetModal } from './components/CharacterSheetModal';
 import { HomeScreen } from './components/HomeScreen';
 import { LocalGame } from './components/LocalGame';
@@ -55,6 +55,7 @@ export default function App() {
     return 'home';
   });
   const [profile] = useState(() => loadProfile(window.localStorage));
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
@@ -267,9 +268,8 @@ export default function App() {
   if (screen === 'home') {
     return (
       <HomeScreen
-        profile={profile}
         onPlaySolo={() => setScreen('solo')}
-        onAccount={() => setScreen('auth-world')}
+        onAccount={(mode) => { setAuthMode(mode); setScreen('auth-world'); }}
       />
     );
   }
@@ -280,7 +280,7 @@ export default function App() {
 
   if (screen === 'auth-world' || screen === 'auth-net') {
     if (!token || !user) {
-      return <AuthScreen onAuthenticated={handleAuthenticated} />;
+      return <AuthScreen initialMode={authMode} onAuthenticated={handleAuthenticated} onBack={() => setScreen('home')} />;
     }
   }
 

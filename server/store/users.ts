@@ -2,12 +2,13 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import type { FighterId, ShellPack, StageId } from '../../src/types/game.ts';
-import type { UserProfile } from '../../src/types/multiplayer.ts';
+import type { RecentTableMatch, UserProfile } from '../../src/types/multiplayer.ts';
 import { SESSION_SECRET, USERS_FILE } from '../config.ts';
 
 export interface StoredUser extends UserProfile {
   passwordHash: string; // salt:scryptHex
   createdAt: number;
+  recentTableMatches?: RecentTableMatch[];
 }
 
 export const VALID_AVATARS = new Set<FighterId>([

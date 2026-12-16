@@ -317,17 +317,51 @@ export class TableManager {
       battle.rules.winnerSide = winner === 0 ? 'draw' : winner === 1 ? 'p1' : 'p2';
       battle.rules.banner = winner === 0 ? 'MATCH NUL !' : `VICTOIRE : ${winner === 1 ? 'P1' : 'P2'} !`;
     }
+    // Persiste le résultat et les commandes en un seul remplacement atomique,
+    // avant de publier le résultat. Les anciens compteurs restent en mémoire si l'écriture échoue.
+    const players = [1, 2] as const;
+    const state = battle.toV2State();
+    const users = getUsers();
+    const changes = new Map<number, (typeof users)[number]>();
+    for (const side of players) {
+      const fighter = battle.fighterInfo(side);
+      if (fighter.isBot) continue;
+      const i = users.findIndex((u) => u.id === fighter.userId);
+      const commandsRun = battle.commandsLanded(side);
+      if (i < 0) continue;
+      const u = users[i];
+      const history = u.recentTableMatches ?? [];
+      if (history.some((match) => match.id === battle.battleId)) continue;
+      const opponent = battle.fighterInfo(side === 1 ? 2 : 1);
+      const ours = side === 1 ? state.p1.rounds : state.p2.rounds;
+      const theirs = side === 1 ? state.p2.rounds : state.p1.rounds;
+      const outcome: 'draw' | 'win' | 'loss' = winner === 0 ? 'draw' : winner === side ? 'win' : 'loss';
+      changes.set(i, {
+        ...u,
+        wins: (u.wins ?? 0) + Number(winner === side),
+        losses: (u.losses ?? 0) + Number(winner !== 0 && winner !== side),
+        commandsRun: (u.commandsRun ?? 0) + commandsRun,
+        recentTableMatches: [{
+          id: battle.battleId, playedAt: now, opponent: opponent.name,
+          roundsFor: ours, roundsAgainst: theirs,
+          outcome, reason,
+        }, ...history].slice(0, 20),
+      });
+    }
+    const saved = changes.size === 0 || saveUsersToDisk(users.map((u, i) => changes.get(i) ?? u));
+    if (saved) {
+      for (const [i, updated] of changes) Object.assign(users[i], updated);
+    }
     this.sendBattle(rt, 'battle:state', battle.toV2State());
     this.sendBattle(rt, 'battle:end', { battleId: battle.battleId, winner, reason });
-    // stats de profil (comme la v1) — pas de classement dans ce lot
+    if (!saved) {
+      for (const side of players) {
+        this.emit.sendToUser(battle.fighterInfo(side).userId, 'world:notice', {
+          text: 'Le duel est terminé, mais ses statistiques n’ont pas pu être enregistrées.',
+        });
+      }
+    }
     if (winner !== 0) {
-      const wId = battle.fighterInfo(winner).userId;
-      const lId = battle.fighterInfo(winner === 1 ? 2 : 1).userId;
-      const wUser = getUsers().find((u) => u.id === wId);
-      const lUser = getUsers().find((u) => u.id === lId);
-      if (wUser) wUser.wins += 1;
-      if (lUser) lUser.losses += 1;
-      if (wUser || lUser) saveUsersToDisk();
       this.emit.broadcastRoom(this.roomOf(rt.tableId), 'world:notice', {
         text: `🏆 ${battle.fighterInfo(winner).name} remporte le duel contre ${battle.fighterInfo(winner === 1 ? 2 : 1).name} à la table ${rt.tableId} (${reason})`,
       });

@@ -16,6 +16,7 @@ import express from 'express';
 import { WebSocket } from 'ws';
 import crypto from 'crypto';
 
+const { registerAuthRoutes } = await import('../server/http/auth.ts');
 const { initUsers, getUsers, signToken, hashPassword } = await import('../server/store/users.ts');
 const { attachWebSocketServer } = await import('../server/net/ws.ts');
 const { resetWorldStateForTests } = await import('../server/net/worldWs.ts');
@@ -121,6 +122,7 @@ beforeAll(async () => {
   resetWorldStateForTests(TEST_OPTS);
   const app = express();
   app.use(express.json());
+  registerAuthRoutes(app);
   server = http.createServer(app);
   attachWebSocketServer(server);
   await new Promise<void>((res) => server.listen(0, '127.0.0.1', () => res()));
@@ -265,6 +267,42 @@ describe('D5/E5 lot 1 — table double v2 sur /ws (vrais clients)', () => {
     expect(free.d.phase).toBe('FREE');
     A.close();
     B.close();
+
+    // Relire le volume via la même initialisation qu'au démarrage.
+    initUsers();
+    for (const [name, id, commandsRun] of [
+      ['AliceD5', uA.id, 1], ['BobD5', uB.id, 0],
+    ] as const) {
+      const response = await fetch(`http://127.0.0.1:${port}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: name, password: 'motdepasse8' }),
+      });
+      expect(response.status).toBe(200);
+      const { user, token } = await response.json();
+      expect(user).toMatchObject({ id, wins: 1, losses: 1, commandsRun });
+      expect(user).not.toHaveProperty('passwordHash');
+      const profile = await fetch(`http://127.0.0.1:${port}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(profile.status).toBe(200);
+      const privateProfile = await profile.json();
+      expect(privateProfile.user).toEqual(user);
+      expect(user).not.toHaveProperty('recentTableMatches');
+      expect(privateProfile.recentTableMatches).toHaveLength(2);
+      expect(privateProfile.recentTableMatches[0]).toMatchObject({
+        id: start2.d.battleId,
+        reason: 'FORFEIT',
+        outcome: id === uA.id ? 'loss' : 'win',
+      });
+      expect(privateProfile.recentTableMatches[1]).toMatchObject({
+        id: startA.d.battleId,
+        reason: 'KO',
+        outcome: id === uA.id ? 'win' : 'loss',
+        roundsFor: id === uA.id ? 1 : 0,
+        roundsAgainst: id === uA.id ? 0 : 1,
+      });
+    }
   }, 45000);
 
   it('vrai match nul : personne ne frappe -> manche au chrono (TIME) -> battle:end winner 0', async () => {

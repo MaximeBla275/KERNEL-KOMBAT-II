@@ -107,6 +107,7 @@ export class TableBattle {
   private readonly firstTypeAt: Record<V2Side, number | null> = { 1: null, 2: null };
   /** Motif (KO/TIME) de la dernière manche terminée — mémorisé AU-DELÀ du tick de fin
    * de manche : l'événement 'match' arrive dans un tick ultérieur, sans événement 'round'. */
+  private readonly commandHits: Record<V2Side, number> = { 1: 0, 2: 0 };
   private lastRoundReason: 'KO' | 'TIME' | null = null;
 
   constructor(
@@ -208,6 +209,7 @@ export class TableBattle {
     const typingDurationMs = this.firstTypeAt[side] !== null ? now - this.firstTypeAt[side]! : undefined;
     this.firstTypeAt[side] = null;
     const res = applyExecute(this.rules, sideToRules(side), text, now, typingDurationMs);
+    if (res.events.some((event) => event.k === 'hit')) this.commandHits[side] += 1;
     return this.convert(res).events;
   }
 
@@ -219,6 +221,10 @@ export class TableBattle {
   tick(now: number): { events: V2BattleEvent[]; matchWinner: 1 | 2 | 0 | null; matchReason: 'KO' | 'TIME' | null } {
     const res = tickRules(this.rules, now);
     return this.convert(res);
+  }
+
+  commandsLanded(side: V2Side): number {
+    return this.commandHits[side];
   }
 
   get phase(): RulesState['phase'] {
