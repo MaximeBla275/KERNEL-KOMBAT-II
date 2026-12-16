@@ -165,7 +165,7 @@ Format de chaque tâche :
   **provisoire** (carrés de couleur 32 × 32), portes entre les deux, 2 tables dans `linux_lab`.
 - **Fini quand** : les 2 cartes s'ouvrent dans Tiled et passent le test de D3.
 
-> **Sol et briques du salon · 16/12** — candidat visuel pour le hall et le labo Linux, 48 tuiles de 32 px et trois planches de 24 éléments de décor à découper. Voir [sol et décors du salon](SALON-SOL-ET-DECORS-2026-12-16.md).
+> **Sol et briques du salon · 16/12** — candidat visuel pour le hall et le labo Linux, 48 tuiles de 32 px, trois planches sources de 24 éléments et 39 placements issus de 34 découpes. Voir [sol et décors du salon](SALON-SOL-ET-DECORS-2026-12-16.md).
 
 ### [x] E2 · Vue monde 2D : `WorldView` (commit ddab787, intégré dans `integration/demo-en-ligne` — vue canvas 2D à la place de Phaser)
 - **Dépend de** : E1

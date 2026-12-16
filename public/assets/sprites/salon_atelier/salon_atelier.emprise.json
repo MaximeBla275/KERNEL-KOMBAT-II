@@ -1,0 +1,121 @@
+{
+  "items": {
+    "etabli_vide": {
+      "tuiles": [
+        3,
+        1.75
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "oscilloscope": {
+      "tuiles": [
+        1.25,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "alimentation": {
+      "tuiles": [
+        1.25,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "station_soudure": {
+      "tuiles": [
+        1.25,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "panneau_outils": {
+      "tuiles": [
+        2,
+        1.75
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "devidoir": {
+      "tuiles": [
+        1.5,
+        1.5
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "coffret_fusibles": {
+      "tuiles": [
+        1.25,
+        1.25
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "panneau_brassage": {
+      "tuiles": [
+        1.75,
+        1.5
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "microscope": {
+      "tuiles": [
+        1,
+        1.25
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "casier_composants": {
+      "tuiles": [
+        1.25,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "rack_vide": {
+      "tuiles": [
+        1.5,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "onduleur": {
+      "tuiles": [
+        1,
+        1.5
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "imprimante_3d": {
+      "tuiles": [
+        1.75,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    }
+  }
+}

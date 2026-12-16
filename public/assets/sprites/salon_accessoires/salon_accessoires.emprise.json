@@ -1,0 +1,148 @@
+{
+  "items": {
+    "jardiniere_centre": {
+      "tuiles": [
+        2,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "jardiniere_bout_gauche": {
+      "tuiles": [
+        1.75,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "jardiniere_bout_droit": {
+      "tuiles": [
+        1.75,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "liane_murale": {
+      "tuiles": [
+        1.25,
+        1.75
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "plante_pot_terre": {
+      "tuiles": [
+        1,
+        1.25
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "plante_haute": {
+      "tuiles": [
+        1.5,
+        1.75
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "plaque_direction": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "vitrine_vide": {
+      "tuiles": [
+        2,
+        1.75
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "socle_trophee": {
+      "tuiles": [
+        1.25,
+        1.75
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "pouf_rouge": {
+      "tuiles": [
+        1.25,
+        1.25
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "meuble_jeux": {
+      "tuiles": [
+        2,
+        1.5
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "panier_manettes": {
+      "tuiles": [
+        1.25,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "changeur_monnaie": {
+      "tuiles": [
+        1.25,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "vitrine_lots": {
+      "tuiles": [
+        2,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "poubelle": {
+      "tuiles": [
+        1,
+        1.25
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "coffret_extincteur": {
+      "tuiles": [
+        1,
+        1.5
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    }
+  }
+}

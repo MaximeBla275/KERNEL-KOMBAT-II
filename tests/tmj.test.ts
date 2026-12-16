@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
+import { parseManifest } from '../src/shared/spritesManifest.ts';
 import { parseTmj, parseTsj, tileSrcRect } from '../src/shared/world/tmj.ts';
 
 const MAPS = path.resolve(__dirname, '..', 'public', 'assets', 'maps');
@@ -59,6 +60,36 @@ describe('parseTmj (cartes E1)', () => {
       }
     }
     expect(thresholds).toEqual([17, 19]);
+  });
+
+  it.each(['hall', 'linux_lab'])('%s : points de décor et images placés', (name) => {
+    const raw = JSON.parse(fs.readFileSync(path.join(MAPS, name + '.tmj'), 'utf-8'));
+    const map = parseTmj(raw);
+    const ids = raw.layers.find((layer: { name: string }) => layer.name === 'objects').objects
+      .map((object: { id: number }) => object.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(raw.nextobjectid).toBeGreaterThan(Math.max(...ids));
+
+    const collision = map.layers.find((layer) => layer.name === 'collision')!.data;
+    const decorations = map.objects.filter((object) =>
+      object.type === 'decor' && String(object.properties.sheet).startsWith('salon_'));
+    expect(decorations.length).toBeGreaterThan(0);
+    for (const object of decorations) {
+      const col = Math.floor(object.x / map.tileW);
+      const row = Math.floor(object.y / map.tileH);
+      expect(collision[row * map.width + col]).toBe(0);
+      const sheet = String(object.properties.sheet);
+      const tag = String(object.properties.tag);
+      const dir = path.join(MAPS, '..', 'sprites', sheet);
+      const manifest = parseManifest(JSON.parse(fs.readFileSync(path.join(dir, sheet + '.json'), 'utf-8')));
+      const emprise = JSON.parse(fs.readFileSync(path.join(dir, sheet + '.emprise.json'), 'utf-8'));
+      expect(manifest.tags[tag]).toBeDefined();
+      expect(emprise.items[tag]).toMatchObject({ fit: 'contain', ancre: 'bas-centre' });
+      expect(emprise.items[tag].tuiles.every((size: number) => size > 0)).toBe(true);
+      const png = fs.readFileSync(path.join(dir, manifest.image));
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)])
+        .toEqual([manifest.frameW * manifest.cols, manifest.frameH * manifest.rows]);
+    }
   });
 
   it('rejette un JSON invalide avec erreur claire', () => {

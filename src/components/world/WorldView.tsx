@@ -38,8 +38,14 @@ interface LoadedMap {
 }
 
 /** Lot visuels 16/12 : emprises (tuiles, z) des planches de décors, chargées à la volée. */
-type EmpriseMap = Map<string, Record<string, { tuiles: [number, number]; z: string }>>;
-const empriseCache = new Map<string, Record<string, { tuiles: [number, number]; z: string }>>();
+type Emprise = { tuiles: [number, number]; z: string; fit?: 'contain' };
+const empriseCache = new Map<string, Record<string, Emprise>>();
+
+function decorSheet(object: ClientMap['objects'][number]): string {
+  if (object.type === 'arcade') return 'borne_arcade';
+  if (object.type === 'decor') return String(object.properties.sheet ?? '');
+  return '';
+}
 /** PNJ du salon (lot C) : planche monde du fighter associé (Tux/Linus/Clippy). */
 const NPC_SHEETS: Record<string, string> = {
   tux: 'tux_mage_world',
@@ -47,12 +53,12 @@ const NPC_SHEETS: Record<string, string> = {
   clippy: 'clippy_world',
 };
 
-async function loadEmprise(sheet: string): Promise<Record<string, { tuiles: [number, number]; z: string }>> {
+async function loadEmprise(sheet: string): Promise<Record<string, Emprise>> {
   const hit = empriseCache.get(sheet);
   if (hit) return hit;
   const res = await fetch(`/assets/sprites/${sheet}/${sheet}.emprise.json`);
   if (!res.ok) throw new Error(`emprise introuvable: ${sheet}`);
-  const raw = (await res.json()) as { items?: Record<string, { tuiles: [number, number]; z: string }> };
+  const raw = (await res.json()) as { items?: Record<string, Emprise> };
   const items = raw.items ?? {};
   empriseCache.set(sheet, items);
   return items;
@@ -93,7 +99,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
   const sockRef = useRef<WorldSocket | null>(null);
   const mapsRef = useRef<Map<string, LoadedMap>>(new Map());
   const sheetsRef = useRef<Map<string, { manifest: import('../../shared/spritesManifest.ts').SpriteManifest; image: HTMLImageElement }>>(new Map());
-  const empriseRef = useRef<EmpriseMap>(empriseCache);
+  const pendingDecorRef = useRef(new Set<string>());
   const selfRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const keysRef = useRef<Set<string>>(new Set());
   const lastDirRef = useRef<'up' | 'down' | 'left' | 'right'>('down');
@@ -129,6 +135,19 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       });
       const loaded = { map, tsj, img };
       cache.set(roomId, loaded);
+
+      const decorSheets = new Set(map.objects.map(decorSheet).filter(Boolean));
+      for (const name of decorSheets) {
+        if (sheetsRef.current.has(name) || pendingDecorRef.current.has(name)) continue;
+        pendingDecorRef.current.add(name);
+        void Promise.all([
+          loadSpriteSheet(name),
+          loadEmprise(name).catch(() => { empriseCache.set(name, {}); }),
+        ])
+          .then(([sheet]) => { sheetsRef.current.set(name, sheet); })
+          .catch(() => {})
+          .finally(() => { pendingDecorRef.current.delete(name); });
+      }
       return loaded;
     } catch (e) {
       console.error('loadMap', roomId, e);
@@ -373,29 +392,23 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
 
       // Lot visuels 16/12 : avatar chibi pour tous les joueurs du salon (combattant d'arène inchangé)
       const PLAYER_SHEET = 'avatar_chibi';
-      // pré-chargement des planches du salon (chibi + décors + borne)
-      for (const sn of [PLAYER_SHEET, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS)]) {
+      // pré-chargement des avatars, indépendant du décor de la salle
+      for (const sn of [PLAYER_SHEET, ...Object.values(NPC_SHEETS)]) {
         if (!sheetsRef.current.has(sn)) {
           loadSpriteSheet(sn).then((sh) => { sheetsRef.current.set(sn, sh); setTick((t) => t + 1); }).catch(() => {});
         }
       }
 
       // décors : objets 'decor' (sheet+tag) et borne 'arcade' (planche borne_arcade, tag idle)
-      const emprises = empriseRef.current;
-      const decorList: { y: number; sheet: string; tag: string; x: number; o: (typeof map.objects)[number] }[] = [];
+      const decorList: { y: number; sheet: string; tag: string; x: number }[] = [];
       const solList: typeof decorList = [];
       for (const o of map.objects) {
-        if (o.type !== 'decor' && o.type !== 'arcade') continue;
-        const sheet = o.type === 'arcade' ? 'borne_arcade' : String(o.properties.sheet ?? '');
+        const sheet = decorSheet(o);
+        if (!sheet) continue;
         const tag = o.type === 'arcade' ? 'idle' : String(o.properties.tag ?? '');
-        if (!sheet || !tag) continue;
-        if (!emprises.has(sheet)) {
-          loadEmprise(sheet)
-            .then((e) => { emprises.set(sheet, e); setTick((t) => t + 1); })
-            .catch(() => { emprises.set(sheet, {}); });
-        }
-        const z = emprises.get(sheet)?.[tag]?.z ?? 'y-sort';
-        const item = { y: o.y, sheet, tag, x: o.x, o };
+        if (!tag) continue;
+        const z = empriseCache.get(sheet)?.[tag]?.z;
+        const item = { y: o.y, sheet, tag, x: o.x };
         (z === 'sol' ? solList : decorList).push(item);
       }
       const drawDecor = (d: (typeof decorList)[number]) => {
@@ -403,10 +416,18 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         if (!sheet) return;
         const t = sheet.manifest.tags[d.tag];
         if (!t) return;
-        const tw = (emprises.get(d.sheet)?.[d.tag]?.tuiles?.[0] ?? 1) * 32;
-        const dw = tw;
-        const dh = sheet.manifest.frameH * (tw / sheet.manifest.frameW);
-        drawSpriteFrame(ctx, sheet, t.from, Math.round(d.x - dw / 2), Math.round(d.y - dh), Math.round(dw), Math.round(dh));
+        const emprise = empriseCache.get(d.sheet)?.[d.tag];
+        const tw = (emprise?.tuiles[0] ?? 1) * map.tileW;
+        if (emprise?.fit === 'contain') {
+          const frame = sheet.manifest.frames[t.from];
+          const scale = Math.min(tw / frame.w, emprise.tuiles[1] * map.tileH / frame.h);
+          const dw = Math.round(frame.w * scale);
+          const dh = Math.round(frame.h * scale);
+          drawSpriteFrame(ctx, sheet, t.from, Math.round(d.x - dw / 2), Math.round(d.y - dh), dw, dh);
+        } else {
+          const dh = Math.round(sheet.manifest.frameH * (tw / sheet.manifest.frameW));
+          drawSpriteFrame(ctx, sheet, t.from, Math.round(d.x - tw / 2), Math.round(d.y - dh), Math.round(tw), dh);
+        }
       };
       // objets au sol d'abord (tapis, pouf), puis y-sort mélangé joueurs + décors
       for (const d of solList.sort((a, b) => a.y - b.y)) drawDecor(d);

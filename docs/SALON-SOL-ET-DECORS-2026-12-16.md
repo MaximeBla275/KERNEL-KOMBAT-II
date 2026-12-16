@@ -36,6 +36,13 @@ Les deux ouvertures de porte utilisent les deux cases praticables existantes. Le
 
 Les trois PNG sont dans `assets-src/planches-violettes/2026-12-16/`. Chaque planche mesure **1536 × 1024 px**, soit **6 × 4 cases de 256 × 256 px**. Chaque case contient une pièce isolée sur fond magenta pur. Le pied du dessin est calé sur la limite `y = 236` dans sa case et centré sur `x = 128`. Les coordonnées et noms des 72 pièces, ainsi que les SHA-256 des trois fichiers, sont dans `salon-decoupe.json`.
 
-Pour le futur export en jeu, appliquer le détourage magenta au stock de décor et définir les dimensions de chaque objet sur la grille du monde. Par exemple, une applique peut tenir sur une case, un établi occupe plusieurs tuiles et une liane murale est un élément suspendu. Les dimensions de découpe de 256 px ne déterminent pas l’emprise dans le monde.
+## Décors placés
 
-Les trois planches ont été dessinées avec ImageGen en prenant l’atelier de référence pour les matières et la planche sur fond magenta pour la présentation, puis recalées sur la grille. Leur intégration comme objets interactifs ou animés relève du placement ultérieur.
+Le hall sépare le coin arcade du coin détente. Les jardinières, les vitrines et les objets de jeu occupent les zones latérales. Les balises encadrent la sortie. Dans le labo, les deux tapis de duel ont chacun un établi, avec des instruments différents. Le long des murs restent le brassage réseau, l’outillage et l’imprimante 3D.
+
+Les 39 placements utilisent 34 dessins. `tools/make_salon_decor.py` produit les trois atlas transparents `salon_architecture`, `salon_atelier` et `salon_accessoires` depuis l’index source et vérifie les empreintes des planches. Les cases des sources font 256 px et les découpes sont empaquetées par cases de 96 px à partir de leurs pixels utiles. À l’écran, chaque sprite garde ses proportions et se cale au bas de son emprise sur la grille de 32 px. La caméra charge les atlas référencés par les objets de la salle.
+
+Les objets ajoutés sont décoratifs. Les accès, les sièges et les collisions utilisent les données d’origine. Les autres pièces restent disponibles dans les planches sources.
+
+- [Hall décoré en jeu](images/decor-salon-hall.png)
+- [Atelier Linux en jeu](images/decor-salon-linux.png)

@@ -1,0 +1,49 @@
+{
+  "items": {
+    "applique_verticale": {
+      "tuiles": [
+        1,
+        1.5
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "applique_horizontale": {
+      "tuiles": [
+        1.5,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "cuivre_horizontal": {
+      "tuiles": [
+        2,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "cuivre_coude": {
+      "tuiles": [
+        1.5,
+        1.5
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    },
+    "borne_lumineuse": {
+      "tuiles": [
+        1,
+        1.5
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort",
+      "fit": "contain"
+    }
+  }
+}
