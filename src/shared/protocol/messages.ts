@@ -11,6 +11,7 @@ export const RoomId = z.enum([
   // Monde « Parc » (docs/FORMAT-MONDE-PARC-2026-12-16.md) : parc + bâtiment central (salon/arène)
   // + temples Linux/Windows + leurs cathédrales.
   'park', 'central_hall', 'arena', 'temple_linux', 'temple_windows', 'cathedrale_linux', 'cathedrale_windows',
+  'aventure',
 ]);
 export const TableId = z.string().regex(/^[a-z_]+:\d+$/);
 export const BattleId = z.string().regex(/^b_\d+_[0-9a-f]{4}$/);

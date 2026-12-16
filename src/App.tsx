@@ -3,6 +3,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { CharacterSheetModal } from './components/CharacterSheetModal';
 import { HomeScreen } from './components/HomeScreen';
 import { LocalGame } from './components/LocalGame';
+import { AdventureScreen } from './components/AdventureScreen';
 import { MinimalBattleScreen } from './components/MinimalBattleScreen';
 import { RpgLobby } from './components/RpgLobby';
 import { WorldView } from './components/world/WorldView';
@@ -29,7 +30,7 @@ const EMPTY_SNAPSHOT: LobbySnapshot = {
 
 // home = accueil 4 entrées · solo = solo rapide (invité, sans profil) · auth = connexion/inscription
 // puis net (lobby/duel v1, ?mode=net) ou world (salon v2, ?mode=world, défaut après connexion)
-type Screen = 'home' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
+type Screen = 'home' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world' | 'aventure';
 
 export default function App() {
   // Keep auth Bearer token strictly in React memory (never persisted in Web Storage)
@@ -285,6 +286,7 @@ export default function App() {
           onPlaySolo={() => setScreen('solo')}
           onAccount={() => setScreen('auth-world')}
           onOpenSettings={() => setSettingsOpen(true)}
+          onPlayAdventure={() => setScreen('aventure')}
         />
         <SettingsModal
           open={settingsOpen}
@@ -298,6 +300,10 @@ export default function App() {
 
   if (screen === 'solo') {
     return <LocalGame profile={profile} onExitToHome={() => setScreen('home')} />;
+  }
+
+  if (screen === 'aventure') {
+    return <AdventureScreen onExit={() => setScreen('home')} />;
   }
 
   if (screen === 'auth-world' || screen === 'auth-net') {

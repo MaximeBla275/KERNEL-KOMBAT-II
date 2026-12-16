@@ -15,7 +15,7 @@ import argparse, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAPS = os.path.join(ROOT, 'public', 'assets', 'maps')
 
-KNOWN_TYPES = {'spawn', 'door', 'table', 'seat', 'table_screen', 'npc', 'arcade', 'board', 'sign', 'ambient', 'decor'}
+KNOWN_TYPES = {'spawn', 'door', 'table', 'seat', 'table_screen', 'npc', 'arcade', 'board', 'sign', 'ambient', 'decor', 'zone', 'trainer', 'boss', 'exit'}
 ZONES = {'outdoor', 'building', 'temple', 'cathedral'}
 
 
