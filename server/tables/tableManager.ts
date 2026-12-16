@@ -320,6 +320,7 @@ export class TableManager {
     // Persiste le résultat et les commandes en un seul remplacement atomique,
     // avant de publier le résultat. Les anciens compteurs restent en mémoire si l'écriture échoue.
     const players = [1, 2] as const;
+    const state = battle.toV2State();
     const users = getUsers();
     const changes = new Map<number, (typeof users)[number]>();
     for (const side of players) {
@@ -327,13 +328,23 @@ export class TableManager {
       if (fighter.isBot) continue;
       const i = users.findIndex((u) => u.id === fighter.userId);
       const commandsRun = battle.commandsLanded(side);
-      if (i < 0 || (winner === 0 && commandsRun === 0)) continue;
+      if (i < 0) continue;
       const u = users[i];
+      const history = u.recentTableMatches ?? [];
+      if (history.some((match) => match.id === battle.battleId)) continue;
+      const opponent = battle.fighterInfo(side === 1 ? 2 : 1);
+      const ours = side === 1 ? state.p1.rounds : state.p2.rounds;
+      const theirs = side === 1 ? state.p2.rounds : state.p1.rounds;
       changes.set(i, {
         ...u,
         wins: (u.wins ?? 0) + Number(winner === side),
         losses: (u.losses ?? 0) + Number(winner !== 0 && winner !== side),
         commandsRun: (u.commandsRun ?? 0) + commandsRun,
+        recentTableMatches: [{
+          id: battle.battleId, playedAt: now, opponent: opponent.name,
+          roundsFor: ours, roundsAgainst: theirs,
+          outcome: winner === 0 ? 'draw' : winner === side ? 'win' : 'loss', reason,
+        }, ...history].slice(0, 20),
       });
     }
     const saved = changes.size === 0 || saveUsersToDisk(users.map((u, i) => changes.get(i) ?? u));
