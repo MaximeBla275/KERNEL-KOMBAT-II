@@ -1,0 +1,9 @@
+{
+  "perso": "sana",
+  "sources": {
+    "marche": "Sana en marche, sprite sheet 16 bits-5.png",
+    "assise": "Sana, séquence assis-debout en pixel art-7.png",
+    "arcade": "Sana, joueuse d’arcade en pixel art-4.png"
+  },
+  "note": "fond magenta keyé, cases 256x352, pieds ancrés en bas de case"
+}

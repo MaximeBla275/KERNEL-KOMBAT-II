@@ -15,10 +15,33 @@ import {
   type TableManager,
   type TableManagerOptions,
 } from '../tables/tableManager.ts';
-import { getUsers, sanitizeText, toPublicProfile, verifyToken } from '../store/users.ts';
+import { getUsers, sanitizeText, toPublicProfile, verifyToken, type StoredUser } from '../store/users.ts';
+import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 import { getNpcService, npcIsNearby } from '../npc/npcService.ts';
 
 const MAX_MSG_PER_SEC = 30; // PROTOCOLE_V2.md § 1
+
+/**
+ * Propage un profil édité (nom du personnage / avatar de salon) vers le monde v2 :
+ * joueur connecté -> champs mis à jour + snapshot rediffusé à sa salle.
+ */
+export function refreshWorldUser(user: StoredUser): void {
+  const world = getWorld();
+  const p = world.getPlayer(user.id);
+  if (!p) return;
+  world.updateUser(user.id, {
+    name: user.username,
+    displayName: normalizeDisplayName(user.displayName, user.username),
+    playerAvatar: normalizePlayerAvatarId(user.playerAvatarId),
+    avatar: user.avatarId,
+    color: user.color,
+    title: user.title,
+  });
+  broadcastRoom(world, p.roomId, 'room:snapshot', world.snapshot(p.roomId));
+  broadcastRoom(world, p.roomId, 'world:notice', {
+    text: `${normalizeDisplayName(user.displayName, user.username)} a changé de nom ou d'avatar`,
+  });
+}
 const MAX_VIOLATIONS_10S = 3;
 const DELTA_HZ = 10;
 
@@ -132,7 +155,15 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     }
     const world = getWorld();
     const player = world.addPlayer(
-      { id: user.id, name: user.username, avatar: user.avatarId, color: user.color, title: user.title },
+      {
+        id: user.id,
+        name: user.username,
+        avatar: user.avatarId,
+        color: user.color,
+        title: user.title,
+        displayName: normalizeDisplayName(user.displayName, user.username),
+        playerAvatar: normalizePlayerAvatarId(user.playerAvatarId),
+      },
       'hall',
       now
     );
@@ -145,7 +176,9 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     });
     send(ws, 'room:snapshot', world.snapshot(player.roomId));
     broadcastRoom(world, player.roomId, 'room:enter', world.snapshot(player.roomId).players.find((p) => p.id === user.id));
-    broadcastRoom(world, player.roomId, 'world:notice', { text: `${user.username} a rejoint la salle` });
+    broadcastRoom(world, player.roomId, 'world:notice', {
+      text: `${normalizeDisplayName(user.displayName, user.username)} a rejoint la salle`,
+    });
     return true;
   }
 
@@ -208,6 +241,7 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
         id: `c-${now}-${Math.random().toString(36).slice(2, 8)}`,
         userId: session.userId,
         username: p.user.name,
+        displayName: p.user.displayName,
         color: p.user.color,
         text,
         timestamp: now,
@@ -335,7 +369,7 @@ export function handleV2Close(ws: WebSocket): boolean {
   if (removed) {
     broadcastRoom(world, removed.roomId, 'room:leave', { id: session.userId });
     broadcastRoom(world, removed.roomId, 'world:notice', {
-      text: `${leaving?.user.name ?? 'Un joueur'} s'est déconnecté de la salle`,
+      text: `${leaving?.user.displayName ?? 'Un joueur'} s'est déconnecté de la salle`,
     });
   }
   return true;

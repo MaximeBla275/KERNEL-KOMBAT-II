@@ -1,0 +1,188 @@
+[
+ [
+  "nino",
+  "fiche",
+  "Nino, avatar arcade en pixel art-1.png",
+  "9ddf503162aa11e318d493bdc39150505a495f04798bda02a32a7d7165b207b0"
+ ],
+ [
+  "nino",
+  "marche",
+  "Nino en marche, planche de sprites-2.png",
+  "c10dd891e62032d56ede80e020345d7e5b3bf18a4c537ba0fe665e9c6f2149eb"
+ ],
+ [
+  "nino",
+  "arcade",
+  "Nino en sprites d’arcade rétro-3.png",
+  "434c460a4f4179083cbbfb2e08f9cb850c41a4a3ea60f2e27989aaa64587fb32"
+ ],
+ [
+  "nino",
+  "idle",
+  "Planche de sprites 16 bits de Nino-4.png",
+  "80d5b0b6b88677fe9710edb9d7d71b77769f2a22d8bd062cd47877dfdffb9bb9"
+ ],
+ [
+  "nino",
+  "assise",
+  "Planche de sprites Nino, animation assise-5.png",
+  "ac6a124c3bb99ee6b5faca5af5e9eddef04da8d02c4f8449b7c130959a1cff1e"
+ ],
+ [
+  "nino",
+  "course",
+  "Planche de sprites Nino en course-6.png",
+  "1078cde9528e4a2953e92f5c96eefd39277037bd498dce5679ad7f523714bd23"
+ ],
+ [
+  "sana",
+  "fiche",
+  "Sana, fiche avatar en pixel art-1.png",
+  "0ce5c9567e889fd3a5e3cf3b94c541091c4b9f67a8545c278c2c055a827e714f"
+ ],
+ [
+  "sana",
+  "arcade2",
+  "Sana, joueuse d’arcade en pixel art-2.png",
+  "21d048515ec5ef238f9f45b8580c14465e43d1bb584c433ffe936170b640a63d"
+ ],
+ [
+  "sana",
+  "planche3",
+  "Sana, planche de sprites 16 bits-3.png",
+  "4e6ecb5acc82a95d2825e45bf572bc0b3d3ab5c36d484beb37645d8ee364814c"
+ ],
+ [
+  "sana",
+  "arcade",
+  "Sana, joueuse d’arcade en pixel art-4.png",
+  "cb430b6f4d94726edd7f1a08ce701471584e1751aaa6c88fc827a22c77c7403b"
+ ],
+ [
+  "sana",
+  "marche",
+  "Sana en marche, sprite sheet 16 bits-5.png",
+  "617fcb7936f6713e45074b2b44c4f5dd6c34299a6d85ce7379c1aba444b00859"
+ ],
+ [
+  "sana",
+  "course",
+  "Sana en course, sprites 16 bits-6.png",
+  "2b4a4d1d1d2fe16aaa48430104dcf318cc2c6fab92aa4d7e67e84de4f194d77b"
+ ],
+ [
+  "sana",
+  "assise",
+  "Sana, séquence assis-debout en pixel art-7.png",
+  "8245ceca462e11653a3bfbd1f6eb1235bd2cbf81cbc8629987c34e2dbb55e75a"
+ ],
+ [
+  "mika",
+  "fiche",
+  "Planche d’avatar pixel art de MIKA-1.png",
+  "0bf55543f0145e42cfd3626a7cf4c175feea497a3ddfdf6e5b8699eee6017661"
+ ],
+ [
+  "mika",
+  "assise",
+  "Planche de sprites Mika _ animation assise-2.png",
+  "8726d2ffbfed39841b3cb48d5884775c7c5a281c04d5fb50eca2a76ba91579bf"
+ ],
+ [
+  "mika",
+  "arcade",
+  "Mika en pleine partie d’arcade-3.png",
+  "162c1faac4760fd58bbe0aef02a9b4c2628990d125d84deee39be10269113c27"
+ ],
+ [
+  "mika",
+  "marche",
+  "Mika, sprites de marche en 16 bits-4.png",
+  "4a09eaf9e90dea6e3180315d77b9b11d718386ffa686db6d78d37f24ad87fc94"
+ ],
+ [
+  "mika",
+  "course",
+  "Mika en course, feuille de sprites 16-bit-5.png",
+  "89006db745b1c3c1dce806b91742ea752705aa1ce3c25bd4a7d6286bb6e4110b"
+ ],
+ [
+  "mika",
+  "idle",
+  "Sprites 16 bits de Mika-6.png",
+  "e6fbf0747f7d08c28a298863fd93a2c646dbe3220d6369bab9bc0ecd97e5995a"
+ ],
+ [
+  "enzo",
+  "fiche",
+  "Planche d’avatars 16-bit d’Enzo-1.png",
+  "cd3f7e3d6a2b73ce56de14666f64a7684b45822465cb7fb0d3abe276b24d1360"
+ ],
+ [
+  "enzo",
+  "assise",
+  "Planche de sprites 16 bits d’Enzo-2.png",
+  "687542a44308d02ca32f7bafd07a210c2af6f9bb1cb97b82b9f9a48531013a5f"
+ ],
+ [
+  "enzo",
+  "marche",
+  "Enzo marche en pixel art 16 bits-3.png",
+  "afb02fff87c00a935c67787dcaecc7e3d170bcad440d902900b27cd0dc1a8e5a"
+ ],
+ [
+  "enzo",
+  "arcade",
+  "Enzo, joueur d’arcade en pixel art 16-bit-4.png",
+  "27f1bff6ae0bca05d76f73710bc6cd265fc8489207d41af2b4cf5fe575066bb8"
+ ],
+ [
+  "enzo",
+  "course",
+  "Enzo, sprites de course en pixel art-5.png",
+  "17bec137c6db9099df0bbdb93aad0d7761c4740f44ce2282307a67ab76598b9f"
+ ],
+ [
+  "enzo",
+  "idle",
+  "Enzo, planche de sprites 16 bits-6.png",
+  "a1c1dcab167fe225681c1414f453183d1830a289a656bd90004a152107647e10"
+ ],
+ [
+  "yann_loic",
+  "fiche",
+  "Planche d’avatars pixel art de Yann-Loïc-1.png",
+  "f7788d25974186dc7b9b79174599380a381f2622ffe4dcace0286c6d69190f52"
+ ],
+ [
+  "arcade",
+  "marche",
+  "Sprites de marche d’un joueur d’arcade-2.png",
+  "969c0e02e8c448df682429e58ae9a1cafaedaa6824f1650bdd7fb62e95b9a795"
+ ],
+ [
+  "arcade",
+  "idle",
+  "Joueur d’arcade, sprites 16 bits-3.png",
+  "4ee355990b1c42d6906660e44cf538f46d9f73c05ccd15fffcee097ce02a3b12"
+ ],
+ [
+  "arcade",
+  "course",
+  "Planche de sprites rétro d’un joueur d’arcade-4.png",
+  "e9ea1dcedf961b489369b75e856f095a9aab3b5e29dcfb1984578e1fc1c7762e"
+ ],
+ [
+  "arcade",
+  "arcade",
+  "Joueur d’arcade en sprites pixel art-5.png",
+  "0428bc3c77661810d2347381f3229a5264b502032460f90fe24cadee81921109"
+ ],
+ [
+  "arcade",
+  "assise",
+  "Joueur d’arcade en sprites pixel art-6.png",
+  "2394c8ba3a579605e02858cc94f1d23dbb2d642a9c5c49a06e003604ce330be1"
+ ]
+]

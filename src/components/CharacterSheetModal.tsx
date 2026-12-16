@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Save, X } from 'lucide-react';
-import { FIGHTERS } from '../data/fightersAndStages';
 import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
-import { FighterId, ShellPack } from '../types/game';
+import { ShellPack } from '../types/game';
 import { CHAT_COLORS, UserProfile } from '../types/multiplayer';
-import { FighterPortrait } from './FighterPortrait';
+import { PlayerAvatarPicker, PlayerAvatarPortrait } from './PlayerAvatarPicker';
+import { DEFAULT_PLAYER_AVATAR_ID, DISPLAY_NAME_MAX, normalizeDisplayName } from '../shared/playerAvatars';
 
 interface CharacterSheetModalProps {
   open: boolean;
@@ -21,7 +21,8 @@ export function CharacterSheetModal({
   onUpdated,
   onClose,
 }: CharacterSheetModalProps) {
-  const [avatarId, setAvatarId] = useState<FighterId>(user.avatarId);
+  const [displayName, setDisplayName] = useState(user.displayName ?? user.username);
+  const [playerAvatarId, setPlayerAvatarId] = useState<string>(user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
   const [title, setTitle] = useState(user.title);
   const [bio, setBio] = useState(user.bio);
   const [color, setColor] = useState(user.color);
@@ -42,7 +43,15 @@ export function CharacterSheetModal({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ avatarId, title, bio, color, preferredShell }),
+        body: JSON.stringify({
+          avatarId: user.avatarId, // combattant d'arène : inchangé ici (choix en arène)
+          displayName,
+          playerAvatarId,
+          title,
+          bio,
+          color,
+          preferredShell,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -82,12 +91,13 @@ export function CharacterSheetModal({
           {/* Header summary & persistent stats */}
           <div className="flex flex-wrap items-center gap-4 bg-[#080c15] border border-slate-800 p-3.5">
             <div className="border-2 border-amber-400 p-0.5 bg-slate-950">
-              <FighterPortrait fighterId={avatarId} size={76} />
+              <PlayerAvatarPortrait avatarId={playerAvatarId} size={76} className="w-[76px] h-[76px]" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-arcade text-sm" style={{ color }}>
-                {user.username}
+                {normalizeDisplayName(displayName, user.username)}
               </div>
+              <div className="text-[10px] font-terminal text-slate-500">@{user.username}</div>
               <div className="text-xs font-terminal text-slate-400 mt-1">
                 {title} · {SHELL_PACK_META[preferredShell].shortLabel}
               </div>
@@ -99,52 +109,27 @@ export function CharacterSheetModal({
             </div>
           </div>
 
-          {/* 12 Avatar Picker — 2 Camps (Linux vs Windows) */}
-          <div className="space-y-2.5">
-            <div className="text-xs font-semibold text-slate-300">Camp & Avatar (2 Camps)</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(['linux', 'windows'] as const).map((camp) => {
-                const campFighters = FIGHTERS.filter((f) => f.faction === camp);
-                const isCampActive = getCampFromPack(preferredShell) === camp;
-                return (
-                  <div
-                    key={camp}
-                    className={`p-2.5 border bg-[#080c15] ${
-                      isCampActive
-                        ? camp === 'linux'
-                          ? 'border-emerald-400'
-                          : 'border-sky-400'
-                        : 'border-slate-800'
-                    }`}
-                  >
-                    <div
-                      className={`font-arcade text-[9px] mb-2 ${
-                        camp === 'linux' ? 'text-emerald-400' : 'text-sky-400'
-                      }`}
-                    >
-                      {camp === 'linux' ? 'CAMP LINUX' : 'CAMP WINDOWS'}
-                    </div>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {campFighters.map((f) => (
-                        <button
-                          key={f.id}
-                          type="button"
-                          onClick={() => {
-                            setAvatarId(f.id);
-                            setPreferredShell(makeShellPack(f.faction, isTurboPack(preferredShell)));
-                          }}
-                          className={`p-1 border-2 bg-[#080c15] text-center transition-transform hover:-translate-y-0.5 ${
-                            avatarId === f.id ? 'border-amber-400' : 'border-slate-800 hover:border-slate-600'
-                          }`}
-                        >
-                          <FighterPortrait fighterId={f.id} size={56} className="w-full h-auto aspect-square" />
-                          <div className="font-arcade text-[7px] text-slate-200 mt-1 truncate">{f.name}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
+          {/* Nom du personnage + avatar de salon (le combattant d'arène se choisit en arène) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">
+                Nom du personnage (salon & chat)
+              </label>
+              <input
+                type="text"
+                maxLength={DISPLAY_NAME_MAX}
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder={user.username}
+                className="w-full bg-[#080c15] border border-slate-700 px-3 py-2 text-xs font-terminal text-slate-100 focus:outline-none focus:border-amber-400"
+              />
+              <div className="text-[10px] font-terminal text-slate-500 mt-1">
+                Affiché dans le salon et le chat · le login « {user.username} » ne change pas.
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-slate-300 mb-1.5">Avatar de salon</div>
+              <PlayerAvatarPicker value={playerAvatarId} onChange={setPlayerAvatarId} />
             </div>
           </div>
 

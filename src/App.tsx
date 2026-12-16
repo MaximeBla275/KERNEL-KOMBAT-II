@@ -286,7 +286,18 @@ export default function App() {
 
   // Salon v2 : monde multi-salles + chat (?mode=world, défaut après connexion)
   if (screen === 'world' && token && user) {
-    return <WorldView token={token} user={user} onLogout={handleLogout} />;
+    return (
+      <>
+        <WorldView token={token} user={user} onLogout={handleLogout} onOpenSheet={() => setSheetOpen(true)} />
+        <CharacterSheetModal
+          open={sheetOpen}
+          token={token}
+          user={user}
+          onUpdated={(updated) => setUser(updated)}
+          onClose={() => setSheetOpen(false)}
+        />
+      </>
+    );
   }
 
   // Lobby/duel v1 (?mode=net) — conservé tant que la table double v2 n'a pas passé la recette

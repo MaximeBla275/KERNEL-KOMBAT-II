@@ -13,6 +13,7 @@ import {
 import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoader.ts';
 import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../../shared/world/tmj.ts';
 import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
+import { PLAYER_AVATARS, playerAvatarSheet } from '../../shared/playerAvatars.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
 import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
@@ -63,12 +64,12 @@ const RUN = 150;
 const SEND_HZ = 15;
 const AVATAR_H = 56; // hauteur d'affichage d'un avatar (px)
 
-export function WorldView({ token, user, onLogout }: { token: string; user: UserProfile; onLogout: () => void }) {
+export function WorldView({ token, user, onLogout, onOpenSheet }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [roomName, setRoomName] = useState('…');
   const [status, setStatus] = useState('connexion…');
   const [online, setOnline] = useState(1);
-  const [chat, setChat] = useState<Array<{ id: string; username: string; color: string; text: string }>>([]);
+  const [chat, setChat] = useState<Array<{ id: string; username: string; displayName?: string; color: string; text: string }>>([]);
   const [notices, setNotices] = useState<string[]>([]);
   const [chatInput, setChatInput] = useState('');
   // Chat repliable : état ouvert/fermé + non-lus + salle courante (logique pure testée)
@@ -157,13 +158,13 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         const me = players.find((p) => p.id === user.id);
         if (me) selfRef.current = { x: me.x, y: me.y };
         // chatLog est toujours fourni (par salle) : on remplace, jamais d'ajout
-        setChat((chatLog ?? []).map((c) => ({ id: c.id, username: c.username, color: c.color, text: c.text })));
+        setChat((chatLog ?? []).map((c) => ({ id: c.id, username: c.username, displayName: c.displayName, color: c.color, text: c.text })));
         sitRetriedTableRef.current = null; // assise réussie (ou snapshot reçu) : le retry repart à zéro
         loadMap(roomId).then(() => setTick((t) => t + 1));
         setOnline(players.length);
       },
       onChat: (entry) => {
-        setChat((prev) => [...prev.slice(-29), { id: entry.id, username: entry.username, color: entry.color, text: entry.text }]);
+        setChat((prev) => [...prev.slice(-29), { id: entry.id, username: entry.username, displayName: entry.displayName, color: entry.color, text: entry.text }]);
         setChatPanel((s) => onIncomingChat(s)); // non-lu uniquement si panneau fermé
       },
       onNotice: (text) => {
@@ -371,10 +372,10 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         }
       }
 
-      // Lot visuels 16/12 : avatar chibi pour tous les joueurs du salon (combattant d'arène inchangé)
+      // Avatars de salon : une planche par joueur (catalogue playerAvatars), repli chibi
       const PLAYER_SHEET = 'avatar_chibi';
-      // pré-chargement des planches du salon (chibi + décors + borne)
-      for (const sn of [PLAYER_SHEET, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS)]) {
+      // pré-chargement des planches du salon (avatars joueurs + décors + borne)
+      for (const sn of [PLAYER_SHEET, ...PLAYER_AVATARS.map((a) => a.sheet), 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS)]) {
         if (!sheetsRef.current.has(sn)) {
           loadSpriteSheet(sn).then((sh) => { sheetsRef.current.set(sn, sh); setTick((t) => t + 1); }).catch(() => {});
         }
@@ -460,7 +461,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
           continue;
         }
         const p = a.p;
-        const sheet = sheetsRef.current.get(PLAYER_SHEET);
+        const sheet = sheetsRef.current.get(playerAvatarSheet(p.playerAvatar)) ?? sheetsRef.current.get(PLAYER_SHEET);
         const seatObj = seatOf(p);
         const seated = !!(p.seat && seatObj);
         const px = seated ? seatObj!.x : p.x;
@@ -468,7 +469,8 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         if (sheet) {
           // H3 : assis = 1 pose fixe par orientation (sit_left/sit_right du chibi) ; debout = marche animée
           const facing = seated ? (String(seatObj!.properties.facing) === 'left' ? 'left' : 'right') : undefined;
-          const fi = worldAvatarFrame(sheet.manifest, { dir: p.dir, anim: p.anim, facing, now });
+          const anim = p.id === user.id && arcadeOpenRef.current ? 'type' : p.anim;
+          const fi = worldAvatarFrame(sheet.manifest, { dir: p.dir, anim, facing, now });
           const scale = AVATAR_H / sheet.manifest.frameH;
           if (seated) {
             // chaise séparée du sprite
@@ -491,7 +493,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         ctx.font = '10px monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = p.id === user.id ? '#fde68a' : '#e2e8f0';
-        ctx.fillText(p.name, px, py - (sheet ? AVATAR_H + 6 : 34));
+        ctx.fillText(p.displayName ?? p.name, px, py - (sheet ? AVATAR_H + 6 : 34));
       }
 
 
@@ -526,8 +528,8 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
                   ? '… en attente'
                   : 'libre'
           : '…';
-        const s1 = tv?.seats[0]?.name ?? '—';
-        const s2 = tv?.seats[1]?.name ?? '—';
+        const s1 = tv?.seats[0]?.displayName ?? tv?.seats[0]?.name ?? '—';
+        const s2 = tv?.seats[1]?.displayName ?? tv?.seats[1]?.name ?? '—';
         ctx.fillStyle = 'rgba(2,6,23,0.85)';
         ctx.fillRect(Math.round(o.x), Math.round(o.y), Math.round(o.width), Math.round(o.height));
         ctx.strokeStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : '#334155';
@@ -564,12 +566,22 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         <span className="font-['Press_Start_2P'] text-[10px] text-amber-400">
           KERNEL KOMBAT II — MONDE · {roomName} · {online} en ligne {status && `· ${status}`}
         </span>
-        <span className="hidden sm:inline text-[10px] font-sans text-slate-400" title="L'avatar chibi du salon est indépendant du combattant choisi pour l'arène">
-          salon : chibi · arène : {user.avatarId}
+        <span className="hidden sm:inline text-[10px] font-sans text-slate-400" title="L'avatar de salon est indépendant du combattant choisi pour l'arène">
+          salon : {user.displayName ?? user.username} · arène : {user.avatarId}
         </span>
-        <button onClick={onLogout} className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
-          QUITTER
-        </button>
+        <span className="flex items-center gap-2">
+          {onOpenSheet && (
+            <button
+              onClick={onOpenSheet}
+              className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700"
+            >
+              FICHE
+            </button>
+          )}
+          <button onClick={onLogout} className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
+            QUITTER
+          </button>
+        </span>
       </div>
       <div className="flex-1 flex items-stretch justify-center gap-3 p-4 min-h-0">
         <canvas ref={canvasRef} width={960} height={600} className="border border-slate-700 bg-black max-w-full max-h-full" style={{ imageRendering: 'pixelated' }} />
@@ -596,7 +608,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
                 ))}
                 {chat.map((c) => (
                   <div key={c.id}>
-                    <span className="font-bold" style={{ color: c.color }}>{c.username}</span>
+                    <span className="font-bold" style={{ color: c.color }}>{c.displayName ?? c.username}</span>
                     <span className="text-slate-200"> : {c.text}</span>
                   </div>
                 ))}

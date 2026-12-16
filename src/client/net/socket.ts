@@ -27,6 +27,7 @@ export type BattleEndMsg = {
 };
 
 export interface ChatEntryMsg {
+  displayName?: string;
   id: string;
   userId: string;
   username: string;

@@ -83,6 +83,12 @@ export function worldAvatarFrame(
     const t = m.tags[opts.facing === 'left' ? 'sit_left' : 'sit_right'];
     return t ? t.from : 0;
   }
+  // état borne arcade (type/cheer) : gestes de jeu si la planche les fournit, selon l'orientation
+  if (opts.anim === 'type' || opts.anim === 'cheer') {
+    const side = opts.dir === 'left' ? 'arcade_left' : 'arcade_right';
+    const ta = m.tags[side];
+    if (ta) return ta.from + (Math.floor(opts.now / 120) % Math.max(1, ta.to - ta.from + 1));
+  }
   const t = m.tags[opts.dir];
   const from = t?.from ?? 0;
   const n = t ? t.to - t.from + 1 : 1;
