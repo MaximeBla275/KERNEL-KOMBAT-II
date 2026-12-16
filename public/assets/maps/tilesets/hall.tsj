@@ -1,0 +1,25 @@
+{
+ "columns": 8,
+ "image": "hall.png",
+ "imagewidth": 256,
+ "imageheight": 64,
+ "margin": 0,
+ "name": "hall",
+ "spacing": 0,
+ "tilecount": 16,
+ "tileheight": 32,
+ "tilewidth": 32,
+ "type": "tileset",
+ "tiles": [
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  }
+ ]
+}
