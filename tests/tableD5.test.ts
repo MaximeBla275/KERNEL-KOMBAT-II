@@ -123,7 +123,6 @@ beforeAll(async () => {
   const app = express();
   app.use(express.json());
   registerAuthRoutes(app);
-  app.use(express.json());
   server = http.createServer(app);
   attachWebSocketServer(server);
   await new Promise<void>((res) => server.listen(0, '127.0.0.1', () => res()));
