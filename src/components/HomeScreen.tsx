@@ -1,20 +1,16 @@
 // Écran d'accueil : Créer un compte et jouer / Se connecter / Installer le jeu / Solo rapide.
 import React, { useEffect, useState } from 'react';
-import { FIGHTERS } from '../shared/fighters';
 import { SCREEN_IMAGES } from '../data/screens';
-import { FighterPortrait } from './FighterPortrait';
-import type { LocalProfile } from '../client/profile';
+import type { AuthMode } from './AuthScreen';
 import { installState, onInstallStateChange, promptInstall, type InstallState } from '../client/pwa';
 
 interface HomeScreenProps {
-  profile: LocalProfile | null;
   onPlaySolo: () => void;
   /** Connexion / inscription -> salon en ligne (?mode=world après auth). */
-  onAccount: () => void;
+  onAccount: (mode: AuthMode) => void;
 }
 
-export function HomeScreen({ profile, onPlaySolo, onAccount }: HomeScreenProps) {
-  const fighter = profile ? FIGHTERS.find((f) => f.id === profile.fighterId) : null;
+export function HomeScreen({ onPlaySolo, onAccount }: HomeScreenProps) {
   const [install, setInstall] = useState<InstallState>(installState());
   const [installMsg, setInstallMsg] = useState('');
 
@@ -44,27 +40,19 @@ export function HomeScreen({ profile, onPlaySolo, onAccount }: HomeScreenProps) 
           style={{ imageRendering: 'pixelated' }}
         />
         <p className="font-['Press_Start_2P'] text-[9px] text-slate-200">SYSADMIN EDITION</p>
-        {profile && fighter && (
-          <div className="flex items-center gap-3 border border-amber-400/50 bg-slate-950/70 px-4 py-2">
-            <FighterPortrait fighterId={profile.fighterId} size={40} />
-            <span className="font-['Press_Start_2P'] text-[10px] text-amber-300">
-              {profile.pseudo} · {fighter.name}
-            </span>
-          </div>
-        )}
       </div>
       <div className="relative flex flex-col gap-4 w-80 max-w-full">
         <button
-          onClick={onAccount}
+          onClick={() => onAccount('register')}
           className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-sky-500/15 border border-sky-400/60 text-sky-300 hover:bg-sky-500/30 transition-colors text-left"
         >
           CRÉER UN COMPTE ET JOUER
           <span className="block mt-3 text-[8px] text-slate-300 font-sans">
-            Inscription / connexion puis salon en ligne (chat, monde, duels)
+            Nouveau joueur ? Crée ton compte pour rejoindre le salon.
           </span>
         </button>
         <button
-          onClick={onAccount}
+          onClick={() => onAccount('login')}
           className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-sky-500/10 border border-sky-400/40 text-sky-200 hover:bg-sky-500/20 transition-colors text-left"
         >
           SE CONNECTER
@@ -78,14 +66,14 @@ export function HomeScreen({ profile, onPlaySolo, onAccount }: HomeScreenProps) 
         >
           SOLO RAPIDE
           <span className="block mt-3 text-[8px] text-slate-300 font-sans">
-            Combat contre l'IA, sans compte{profile ? ` — ${profile.pseudo}` : ''}
+            Combat contre l’IA, sans compte
           </span>
         </button>
         <button
           onClick={handleInstall}
           className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-emerald-500/15 border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/30 transition-colors text-left"
         >
-          {install.installed ? 'JEU INSTALLÉ' : install.canInstall ? 'INSTALLER LE JEU' : 'INSTALLER LE JEU'}
+          {install.installed ? 'JEU INSTALLÉ' : 'INSTALLER LE JEU'}
           <span className="block mt-3 text-[8px] text-slate-300 font-sans">
             {install.installed
               ? 'Déjà installé — retrouve-le sur l’écran d’accueil'
