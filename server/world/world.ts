@@ -25,6 +25,10 @@ export interface WorldUser {
   avatar: FighterId;
   color: string;
   title: string;
+  /** Nom du personnage affiché (salon/chat) — défaut = username. */
+  displayName?: string;
+  /** Avatar de salon (catalogue playerAvatars) — défaut = chibi. */
+  playerAvatar?: string;
 }
 
 export interface PlayerState {
@@ -42,6 +46,7 @@ export interface ChatEntry {
   id: string;
   userId: string;
   username: string;
+  displayName?: string;
   color: string;
   text: string;
   timestamp: number;
@@ -179,6 +184,14 @@ export class World {
     return null;
   }
 
+  /** Met à jour les champs d'identité d'un joueur connecté (profil édité) et marque la salle dirty. */
+  updateUser(userId: string, patch: Partial<WorldUser>): void {
+    const p = this.getPlayer(userId);
+    if (!p) return;
+    Object.assign(p.user, patch);
+    this.markDirty(p.roomId, userId);
+  }
+
   getPlayer(userId: string): PlayerState | null {
     for (const players of this.rooms.values()) {
       const p = players.get(userId);
@@ -272,6 +285,8 @@ export class World {
       id: p.user.id as WorldPlayerView['id'],
       name: p.user.name,
       avatar: p.user.avatar,
+      displayName: p.user.displayName ?? p.user.name,
+      playerAvatar: p.user.playerAvatar ?? 'chibi',
       color: p.user.color,
       title: p.user.title,
       x: p.x,
@@ -289,7 +304,9 @@ export class World {
       const seatView = (uid: string | null) => {
         if (!uid) return null;
         const p = this.getPlayer(uid);
-        return p ? { id: p.user.id as never, name: p.user.name, avatar: p.user.avatar } : null;
+        return p
+          ? { id: p.user.id as never, name: p.user.name, avatar: p.user.avatar, displayName: p.user.displayName ?? p.user.name, playerAvatar: p.user.playerAvatar ?? 'chibi' }
+          : null;
       };
       // D5 : phase/countdown/queue/spectators/score viennent du TableManager (provider) ;
       // les sièges restent calculés ici. Sans provider : comportement historique (FREE).

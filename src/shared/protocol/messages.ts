@@ -34,12 +34,17 @@ export const UserProfile = z.strictObject({
   wins: z.number().int().min(0),
   losses: z.number().int().min(0),
   commandsRun: z.number().int().min(0),
+  // Avatars de salon (optionnels : absents = compte d'avant la mission, fallback chibi/username)
+  displayName: z.string().min(1).max(24).optional(),
+  playerAvatarId: z.string().min(1).max(24).optional(),
 });
 
 export const WorldPlayer = z.strictObject({
   id: UserId,
   name: z.string(),
   avatar: FighterId,
+  displayName: z.string().min(1).max(24).optional(),
+  playerAvatar: z.string().min(1).max(24).optional(),
   color: z.string(),
   title: z.string(),
   x: z.number().int().min(0).max(4096),
@@ -53,6 +58,8 @@ export const SeatView = z.strictObject({
   id: UserId,
   name: z.string(),
   avatar: FighterId,
+  displayName: z.string().min(1).max(24).optional(),
+  playerAvatar: z.string().min(1).max(24).optional(),
 });
 
 export const TableView = z.strictObject({
@@ -70,6 +77,7 @@ export const ChatMessage = z.strictObject({
   id: z.string(),
   userId: z.string(),
   username: z.string(),
+  displayName: z.string().min(1).max(24).optional(),
   color: z.string(),
   text: z.string().min(1).max(140),
   timestamp: z.number().int().min(0),
