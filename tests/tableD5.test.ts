@@ -286,7 +286,22 @@ describe('D5/E5 lot 1 — table double v2 sur /ws (vrais clients)', () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       expect(profile.status).toBe(200);
-      expect((await profile.json()).user).toEqual(user);
+      const privateProfile = await profile.json();
+      expect(privateProfile.user).toEqual(user);
+      expect(user).not.toHaveProperty('recentTableMatches');
+      expect(privateProfile.recentTableMatches).toHaveLength(2);
+      expect(privateProfile.recentTableMatches[0]).toMatchObject({
+        id: start2.d.battleId,
+        reason: 'FORFEIT',
+        outcome: id === uA.id ? 'loss' : 'win',
+      });
+      expect(privateProfile.recentTableMatches[1]).toMatchObject({
+        id: startA.d.battleId,
+        reason: 'KO',
+        outcome: id === uA.id ? 'win' : 'loss',
+        roundsFor: id === uA.id ? 1 : 0,
+        roundsAgainst: id === uA.id ? 0 : 1,
+      });
     }
   }, 45000);
 
