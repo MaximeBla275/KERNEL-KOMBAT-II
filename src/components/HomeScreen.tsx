@@ -9,12 +9,11 @@ import { installState, onInstallStateChange, promptInstall, type InstallState } 
 interface HomeScreenProps {
   profile: LocalProfile | null;
   onPlaySolo: () => void;
-  onCreate: () => void;
   /** Connexion / inscription -> salon en ligne (?mode=world après auth). */
   onAccount: () => void;
 }
 
-export function HomeScreen({ profile, onPlaySolo, onCreate, onAccount }: HomeScreenProps) {
+export function HomeScreen({ profile, onPlaySolo, onAccount }: HomeScreenProps) {
   const fighter = profile ? FIGHTERS.find((f) => f.id === profile.fighterId) : null;
   const [install, setInstall] = useState<InstallState>(installState());
   const [installMsg, setInstallMsg] = useState('');
@@ -46,16 +45,12 @@ export function HomeScreen({ profile, onPlaySolo, onCreate, onAccount }: HomeScr
         />
         <p className="font-['Press_Start_2P'] text-[9px] text-slate-200">SYSADMIN EDITION</p>
         {profile && fighter && (
-          <button
-            onClick={onCreate}
-            className="flex items-center gap-3 border border-amber-400/50 bg-slate-950/70 px-4 py-2 hover:bg-slate-900"
-            title="Modifier mon combattant"
-          >
+          <div className="flex items-center gap-3 border border-amber-400/50 bg-slate-950/70 px-4 py-2">
             <FighterPortrait fighterId={profile.fighterId} size={40} />
             <span className="font-['Press_Start_2P'] text-[10px] text-amber-300">
               {profile.pseudo} · {fighter.name}
             </span>
-          </button>
+          </div>
         )}
       </div>
       <div className="relative flex flex-col gap-4 w-80 max-w-full">
@@ -102,18 +97,12 @@ export function HomeScreen({ profile, onPlaySolo, onCreate, onAccount }: HomeScr
             {installMsg}
           </p>
         )}
-        {!profile && (
-          <button
-            onClick={onCreate}
-            className="font-['Press_Start_2P'] text-[10px] px-6 py-4 bg-slate-800/60 border border-slate-600 text-slate-300 hover:bg-slate-700/60 transition-colors text-left"
-          >
-            CRÉER MON COMBATTANT
-            <span className="block mt-2 text-[8px] text-slate-400 font-sans">
-              Pseudo + perso sauvegardé localement pour le solo
-            </span>
-          </button>
-        )}
       </div>
+      <footer className="relative pb-4 text-sm text-slate-400">
+        <a href="/mentions-legales.html" className="underline underline-offset-4 hover:text-slate-100">
+          Mentions légales
+        </a>
+      </footer>
     </div>
   );
 }
