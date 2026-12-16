@@ -359,7 +359,9 @@ describe('lot 3 (16/12) — HUD / annonces / VFX prêts à brancher (non câblé
     }
     const logo = fs.readFileSync(path.join(SPRITES_DIR, '..', 'screens', 'logo_retro.png'));
     expect(logo.readUInt32BE(16)).toBeGreaterThan(1000); // largeur PNG
-    expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'decors', 'salle_ouverte_serveurs.jpg'))).toBe(true);
+    // décors de réserve NON embarqués dans public/ (source conservée dans assets-src)
+    expect(fs.existsSync(path.join(SPRITES_DIR, '..', '..', '..', 'assets-src', 'decors-reserve', 'salle_ouverte_serveurs.jpg'))).toBe(true);
+    expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'decors'))).toBe(false);
   });
 });
 
