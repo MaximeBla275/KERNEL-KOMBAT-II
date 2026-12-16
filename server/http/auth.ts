@@ -128,7 +128,8 @@ export function registerAuthRoutes(app: Express): void {
   app.get('/api/auth/me', (req, res) => {
     const user = getAuthUser(req);
     if (!user) return res.status(401).json({ error: 'Non authentifié' });
-    return res.json({ user: toPublicProfile(user) });
+    res.set('Cache-Control', 'no-store');
+    return res.json({ user: toPublicProfile(user), recentTableMatches: user.recentTableMatches ?? [] });
   });
 
   // Update Character Sheet & Avatar
