@@ -1,0 +1,9 @@
+{
+  "perso": "arcade",
+  "sources": {
+    "marche": "Sprites de marche d’un joueur d’arcade-2.png",
+    "assise": "Joueur d’arcade en sprites pixel art-6.png",
+    "arcade": "Joueur d’arcade en sprites pixel art-5.png"
+  },
+  "note": "fond magenta keyé, cases 256x352, pieds ancrés en bas de case"
+}

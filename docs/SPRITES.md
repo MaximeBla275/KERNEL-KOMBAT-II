@@ -482,3 +482,6 @@ toutes les tailles). Prompts : `PROMPTS.md` § 9.
 5. Nouveau composant `IntroSequence.tsx` affiché avant `ModeSelect` dans `App.tsx`
    (passable par une touche, mémorisée « déjà vue » pour ne pas la rejouer à chaque fois).
 6. Si un tag manque pour un perso, retomber sur `idle` / `attack` → on peut livrer perso par perso.
+
+### Avatars de salon des joueurs (16/12, branche `tache/avatars-joueurs-salon`)
+Catalogue `src/shared/playerAvatars.ts` : `chibi` (défaut, `avatar_chibi`), `nino`, `sana`, `mika`, `enzo`, `yann_loic`, `arcade` (joueur d'arcade générique). Feuilles monde `player_<id>` 6×7 @256×352 (down/up/left/right 6f, sit_left/sit_right 1f, arcade_left/right 6f) + portraits `player_<id>_portrait` (4×2 @384×512, tag `portrait`). Sources : `assets-src/planches-violettes/2026-12-16/joueurs/` (voir `tools/joueurs_16dec_sources.json`). Générateur : `tools/make_player_avatars_16dec.py`.

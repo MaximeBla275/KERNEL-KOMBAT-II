@@ -1,0 +1,9 @@
+{
+  "perso": "enzo",
+  "sources": {
+    "marche": "Enzo marche en pixel art 16 bits-3.png",
+    "assise": "Planche de sprites 16 bits d’Enzo-2.png",
+    "arcade": "Enzo, joueur d’arcade en pixel art 16-bit-4.png"
+  },
+  "note": "fond magenta keyé, cases 256x352, pieds ancrés en bas de case"
+}

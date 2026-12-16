@@ -1,13 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { PlayerAvatarPicker } from '../PlayerAvatarPicker';
+import { DEFAULT_PLAYER_AVATAR_ID, DISPLAY_NAME_MAX } from '../../shared/playerAvatars';
 import type { RecentTableMatch, UserProfile } from '../../types/multiplayer';
 
-export function PlayerSheet({ token, user, onClose }: {
+export function PlayerSheet({ token, user, onClose, onUpdated }: {
   token: string;
   user: UserProfile;
   onClose: () => void;
+  onUpdated?: (profile: UserProfile) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState(user);
+  const [displayName, setDisplayName] = useState(user.displayName ?? user.username);
+  const [avatar, setAvatar] = useState(user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [saved, setSaved] = useState(false);
   const [matches, setMatches] = useState<RecentTableMatch[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'unavailable'>('loading');
 
@@ -31,6 +39,8 @@ export function PlayerSheet({ token, user, onClose }: {
         if (data.user?.id !== user.id) throw new Error('Profil invalide');
         if (controller.signal.aborted) return;
         setProfile(data.user);
+        setDisplayName(data.user.displayName ?? data.user.username);
+        setAvatar(data.user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
         setMatches(Array.isArray(data.recentTableMatches) ? data.recentTableMatches : []);
         setState('ready');
       } catch {
@@ -41,23 +51,69 @@ export function PlayerSheet({ token, user, onClose }: {
     return () => controller.abort();
   }, [token, user.id]);
 
+  async function saveIdentity(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving || state === 'loading') return;
+    setSaving(true);
+    setSaveError('');
+    setSaved(false);
+    try {
+      const response = await fetch('/api/profile', {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ displayName: displayName.trim(), playerAvatarId: avatar }),
+      });
+      const data = await response.json() as { user?: UserProfile; error?: string };
+      if (!response.ok || data.user?.id !== user.id) throw new Error(data.error ?? 'Profil non enregistré.');
+      setProfile(data.user);
+      setDisplayName(data.user.displayName ?? data.user.username);
+      setAvatar(data.user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
+      onUpdated?.(data.user);
+      setSaved(true);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Profil non enregistré.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby="player-sheet-title"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-slate-600 bg-slate-950 p-5 text-slate-100 backdrop:bg-black/75"
+      className="m-auto w-[calc(100%-2rem)] max-h-[90vh] max-w-xl overflow-y-auto rounded-lg border border-slate-600 bg-slate-950 p-5 text-slate-100 backdrop:bg-black/75"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="player-sheet-title" className="text-xl font-semibold">Ma fiche</h2>
-          <p className="mt-1 break-all text-amber-300">{profile.username}</p>
+          <p className="mt-1 break-all text-amber-300">{profile.displayName ?? profile.username}</p>
           {profile.title && <p className="text-sm text-slate-300">{profile.title}</p>}
         </div>
         <button type="button" onClick={onClose} className="rounded border border-slate-500 px-3 py-1 text-sm">
           Fermer
         </button>
       </div>
+      <form className="mt-4" onSubmit={saveIdentity}>
+        <fieldset disabled={saving || state === 'loading'} className="min-w-0 space-y-3">
+          <div>
+            <label htmlFor="player-display-name" className="block text-sm font-semibold">Nom du personnage</label>
+            <input id="player-display-name" type="text" maxLength={DISPLAY_NAME_MAX} value={displayName}
+              onChange={(event) => { setDisplayName(event.target.value); setSaved(false); }}
+              className="mt-1 w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm" />
+            <p className="mt-1 text-xs text-slate-400">Ton identifiant de connexion ne change pas.</p>
+          </div>
+          <div aria-label="Avatar du salon" role="group">
+            <p className="mb-1 text-sm font-semibold">Avatar du salon</p>
+            <PlayerAvatarPicker value={avatar} onChange={(id) => { setAvatar(id); setSaved(false); }} />
+          </div>
+          <button type="submit" className="rounded bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">
+            {saving ? 'Enregistrement…' : 'Enregistrer mon personnage'}
+          </button>
+        </fieldset>
+        {saveError && <p className="mt-2 text-sm text-red-300" role="alert">{saveError}</p>}
+        {saved && <p className="mt-2 text-sm text-emerald-300" role="status">Personnage enregistré.</p>}
+      </form>
       {profile.bio && <p className="mt-4 whitespace-pre-wrap break-words text-sm text-slate-300">{profile.bio}</p>}
       <h3 className="mt-5 text-sm font-semibold">Performances en ligne</h3>
       <dl className="mt-2 grid grid-cols-3 gap-2 text-center">

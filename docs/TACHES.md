@@ -433,3 +433,13 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
  B1 → I4 → I5 → I6     D4 → I1 → I2 → I3
  A3 → J1 → J2 / J3 / J4     K1 → K2 → K3     (décision) → L1
 ```
+
+---
+
+## Mission avatars joueurs du salon — 16/12 (branche `tache/avatars-joueurs-salon`)
+
+- **Import** : 31 planches joueurs arrivées 16/12 12:03-12:51 à la racine de `Fond ecran/` (GAMMA), 0 doublon SHA-256 vs Git → `assets-src/planches-violettes/2026-12-16/joueurs/` (originaux intacts), empreintes dans `tools/joueurs_16dec_sources.json`. Persos : Nino (6), Sana (7), Mika (6), Enzo (6), Yann-Loïc (1), joueur d'arcade générique (5). 5 planches secrets (mage pingouin/archimage) vues à la racine : **hors lot**, non importées ici.
+- **Exports** (`tools/make_player_avatars_16dec.py`, fond magenta keyé, pieds ancrés en bas de case 256×352) : `player_nino/sana/mika/enzo/arcade` (monde 6×7 : down/up/left/right 6f, `sit_left`/`sit_right` 1f fixe, `arcade_left`/`arcade_right` 6f) + 6 portraits `player_*_portrait` (tag `portrait` 4 expressions). Captures clair/sombre dans `captures/joueurs16/`. Yann-Loïc et le joueur d'arcade partagent le même modèle (planches monde communes, portraits distincts).
+- **Code** : catalogue pur `src/shared/playerAvatars.ts` (7 avatars, `normalizeDisplayName` NFC/contrôles/24 car/fallback username, `normalizePlayerAvatarId` défaut chibi) ; champs optionnels `displayName`/`playerAvatar(Id)` dans `UserProfile`/`WorldPlayer`/`SeatView`/`ChatMessage` (rétro-compatible) ; serveur valide + persiste (register/PATCH) + fallback vieux comptes au load + broadcast salon via `refreshWorldUser` ; client : inscription et fiche sans combattants (avatar de salon + « Nom du personnage »), salon v2 rend la planche de chaque joueur + nom au-dessus du perso + dans le chat + écrans de table, état `type` à la borne → tags `arcade_*`.
+- **Recette** (build prod local :3100, 2 navigateurs) : 12/12 PASS — inscription avec nom libre (accents/tiret) + avatar, 2 joueurs se voient avec nom+avatar, chat par salle avec displayName, renommage + changement d'avatar propagés en direct, hall→labo, 2 sièges avec poses fixes, relève, reconnexion persistée, persistance après redémarrage serveur, solo rapide OK, compte sans champs → fallback username/chibi, avatar inconnu rejeté → chibi. `npm run check` vert (394 tests, dont `tests/playerAvatars.test.ts` 20).
+- **Non fait** : PNJ inchangés, pas de nouveau protocole (champs optionnels), combattant d'arène toujours choisi en arène (`avatarId` inchangé), secrets non sélectionnables, aucun déploiement.

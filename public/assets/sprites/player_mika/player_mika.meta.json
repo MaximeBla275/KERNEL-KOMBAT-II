@@ -1,0 +1,9 @@
+{
+  "perso": "mika",
+  "sources": {
+    "marche": "Mika, sprites de marche en 16 bits-4.png",
+    "assise": "Planche de sprites Mika _ animation assise-2.png",
+    "arcade": "Mika en pleine partie d’arcade-3.png"
+  },
+  "note": "fond magenta keyé, cases 256x352, pieds ancrés en bas de case"
+}

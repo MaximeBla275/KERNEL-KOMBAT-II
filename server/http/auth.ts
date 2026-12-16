@@ -19,6 +19,8 @@ import {
   verifyToken,
   type StoredUser,
 } from '../store/users.ts';
+import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
+import { refreshWorldUser } from '../net/worldWs.ts';
 
 export function getAuthUser(req: Request): StoredUser | null {
   const authHeader = req.headers.authorization || '';
@@ -74,6 +76,9 @@ export function registerAuthRoutes(app: Express): void {
         ? req.body.color
         : CHAT_COLORS[Math.floor(Math.random() * CHAT_COLORS.length)];
     const preferredShell: ShellPack = normalizeShellPack(req.body?.preferredShell, avatarId);
+    // Nom du personnage (affichage salon/chat, jamais pour l'auth) + avatar de salon
+    const displayName = normalizeDisplayName(req.body?.displayName, username);
+    const playerAvatarId = normalizePlayerAvatarId(req.body?.playerAvatarId);
 
     if (!/^[a-zA-Z0-9_-]{3,18}$/.test(username)) {
       return res.status(400).json({
@@ -102,6 +107,8 @@ export function registerAuthRoutes(app: Express): void {
       losses: 0,
       commandsRun: 0,
       createdAt: Date.now(),
+      displayName,
+      playerAvatarId,
     };
     if (!saveUsersToDisk([...getUsers(), newUser])) {
       return res.status(503).json({ error: 'Le compte n’a pas été enregistré. Réessaie plus tard.' });
@@ -139,6 +146,12 @@ export function registerAuthRoutes(app: Express): void {
 
     const updated = { ...user };
     if (VALID_AVATARS.has(req.body?.avatarId)) updated.avatarId = req.body.avatarId;
+    if (typeof req.body?.displayName === 'string') {
+      updated.displayName = normalizeDisplayName(req.body.displayName, user.username);
+    }
+    if (typeof req.body?.playerAvatarId === 'string') {
+      updated.playerAvatarId = normalizePlayerAvatarId(req.body.playerAvatarId);
+    }
     if (typeof req.body?.title === 'string') updated.title = sanitizeText(req.body.title, 28) || 'Sysadmin';
     if (typeof req.body?.bio === 'string') updated.bio = sanitizeText(req.body.bio, 100);
     if (typeof req.body?.color === 'string' && CHAT_COLORS.includes(req.body.color)) {
@@ -160,6 +173,8 @@ export function registerAuthRoutes(app: Express): void {
       live.preferredShell = user.preferredShell;
       broadcast('lobby:snapshot', getLobbySnapshot());
     }
+    // Propage nom du personnage + avatar de salon vers le salon v2 (monde) s'il est connecté
+    refreshWorldUser(user);
 
     return res.json({ user: toPublicProfile(user) });
   });

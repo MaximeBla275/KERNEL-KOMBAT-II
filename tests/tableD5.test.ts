@@ -201,6 +201,21 @@ describe('D5/E5 lot 1 — table double v2 sur /ws (vrais clients)', () => {
     expect(snap.d.tables.map((t: any) => t.id).sort()).toEqual(['linux_lab:1', 'linux_lab:2']);
     expect(snap.d.tables[0].phase).toBe('FREE');
 
+    // Le choix dans Ma fiche ne remplace ni l'identifiant ni le combattant d'arène.
+    const renamed = await fetch(`http://127.0.0.1:${port}/api/profile`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${uA.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: 'Alice Étoile', playerAvatarId: 'nino' }),
+    });
+    expect(renamed.status).toBe(200);
+    expect((await renamed.json()).user).toMatchObject({
+      username: 'AliceD5', displayName: 'Alice Étoile', playerAvatarId: 'nino', avatarId: 'linus',
+    });
+    await B.waitFor((m) => m.t === 'room:snapshot' && m.d.roomId === 'linux_lab'
+      && m.d.players.some((player: { id: string; displayName?: string; playerAvatar?: string }) =>
+        player.id === uA.id && player.displayName === 'Alice Étoile' && player.playerAvatar === 'nino'),
+    8000, 'le nom et l’avatar mis à jour arrivent chez B');
+
     // les deux s'assoient (sièges 1 et 2)
     placeAtSeat(uA.id, 'linux_lab:1', 1);
     placeAtSeat(uB.id, 'linux_lab:1', 2);
@@ -216,6 +231,8 @@ describe('D5/E5 lot 1 — table double v2 sur /ws (vrais clients)', () => {
     expect(startA.d.tableId).toBe('linux_lab:1');
     expect(startA.d.phase).toBe('FIGHT');
     expect(startA.d.p1.userId).toBe(uA.id);
+    expect(startA.d.p1.name).toBe('Alice Étoile');
+    expect(startA.d.p1.avatar).toBe('linus');
     expect(startA.d.p2.userId).toBe(uB.id);
     expect(startA.d.p1.hp).toBe(30);
     // la table passe en FIGHT (écran au-dessus de la table)
@@ -282,6 +299,7 @@ describe('D5/E5 lot 1 — table double v2 sur /ws (vrais clients)', () => {
       const { user, token } = await response.json();
       expect(user).toMatchObject({ id, wins: 1, losses: 1, commandsRun });
       expect(user).not.toHaveProperty('passwordHash');
+      if (id === uA.id) expect(user).toMatchObject({ username: name, displayName: 'Alice Étoile', playerAvatarId: 'nino' });
       const profile = await fetch(`http://127.0.0.1:${port}/api/auth/me`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -301,6 +319,7 @@ describe('D5/E5 lot 1 — table double v2 sur /ws (vrais clients)', () => {
         outcome: id === uA.id ? 'win' : 'loss',
         roundsFor: id === uA.id ? 1 : 0,
         roundsAgainst: id === uA.id ? 0 : 1,
+        opponent: id === uA.id ? 'BobD5' : 'Alice Étoile',
       });
     }
   }, 45000);

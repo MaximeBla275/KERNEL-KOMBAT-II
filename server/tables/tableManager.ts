@@ -286,7 +286,7 @@ export class TableManager {
       const u = getUsers().find((x) => x.id === userId);
       return {
         userId,
-        name: p?.user.name ?? u?.username ?? userId,
+        name: p?.user.displayName ?? u?.displayName ?? p?.user.name ?? u?.username ?? userId,
         avatar: p?.user.avatar ?? u?.avatarId ?? 'linus',
         shell: u?.preferredShell ?? 'linux',
         isBot: false,

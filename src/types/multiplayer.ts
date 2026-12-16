@@ -22,6 +22,10 @@ export interface UserProfile {
   wins: number;
   losses: number;
   commandsRun: number;
+  /** Nom du personnage affiché dans le salon/chat (libre, modifiable) — optionnel pour les vieux comptes. */
+  displayName?: string;
+  /** Avatar de salon (catalogue playerAvatars) — optionnel, défaut chibi. */
+  playerAvatarId?: string;
 }
 
 export interface LobbyPlayer {
@@ -44,6 +48,7 @@ export interface ChatMessage {
   id: string;
   userId: string;
   username: string;
+  displayName?: string;
   color: string;
   text: string;
   timestamp: number;
