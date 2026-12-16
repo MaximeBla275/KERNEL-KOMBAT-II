@@ -2,13 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
 import { CharacterSheetModal } from './components/CharacterSheetModal';
 import { HomeScreen } from './components/HomeScreen';
-import { CreatorScreen } from './components/CreatorScreen';
 import { LocalGame } from './components/LocalGame';
 import { MinimalBattleScreen } from './components/MinimalBattleScreen';
 import { RpgLobby } from './components/RpgLobby';
 import { WorldView } from './components/world/WorldView';
 import { soundEngine } from './engine/soundEngine';
-import { loadProfile, type LocalProfile } from './client/profile';
+import { loadProfile } from './client/profile';
 import {
   ChatMessage,
   LobbySnapshot,
@@ -27,7 +26,7 @@ const EMPTY_SNAPSHOT: LobbySnapshot = {
 
 // home = accueil 4 entrées · solo = solo rapide (invité, sans profil) · auth = connexion/inscription
 // puis net (lobby/duel v1, ?mode=net) ou world (salon v2, ?mode=world, défaut après connexion)
-type Screen = 'home' | 'creator' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
+type Screen = 'home' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
 
 export default function App() {
   // Keep auth Bearer token strictly in React memory (never persisted in Web Storage)
@@ -55,7 +54,7 @@ export default function App() {
     if (m === 'world') return 'auth-world';
     return 'home';
   });
-  const [profile, setProfile] = useState<LocalProfile | null>(() => loadProfile(window.localStorage));
+  const [profile] = useState(() => loadProfile(window.localStorage));
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
@@ -270,21 +269,7 @@ export default function App() {
       <HomeScreen
         profile={profile}
         onPlaySolo={() => setScreen('solo')}
-        onCreate={() => setScreen('creator')}
         onAccount={() => setScreen('auth-world')}
-      />
-    );
-  }
-
-  if (screen === 'creator') {
-    return (
-      <CreatorScreen
-        initial={profile}
-        onSave={(p) => {
-          setProfile(p);
-          setScreen('solo');
-        }}
-        onBack={() => setScreen('home')}
       />
     );
   }

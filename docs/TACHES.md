@@ -366,6 +366,7 @@ Format de chaque tâche :
 ## Bloc M — Intégration démo en ligne (branche `integration/demo-en-ligne`)
 
 ### [x] M1 · Accueil 4 entrées (Créer un compte et jouer / Se connecter / Installer le jeu / Solo rapide sans compte) + créateur de combattant local — commits f87e65b, branche `integration/demo-en-ligne`
+- **Ajustement du 16/12** : retrait du créateur local de l'accueil. Les quatre entrées restent ; le solo garde sa sélection, l'inscription son choix d'avatar, et les anciens profils locaux restent lus. Le pied de page donne accès aux mentions légales de démo ; confirmer l’entité d’hébergement du contrat, les informations légales requises selon le statut de l’éditeur et le canal confidentiel pour les données personnelles avant ouverture. Ne publier aucune coordonnée personnelle issue d’une conversation.
 - Recette navigateur : 4 boutons présents, solo invité → combat complet → revanche OK (captures 50-55).
 - **Fix fin de match solo** (branche `integration/demo-en-ligne`) : `useBattleLoop` restait bloqué en `ROUND_END` après un K.O. (tickRules n'était plus appelé) → le match ne se terminait jamais. Corrigé : tick dans la branche ROUND_END → nouvelle manche ou MATCH_OVER. Recette : match solo terminé en 19s (2 K.O., écran « MATCH TERMINÉ » + REVANCHE qui relance) — captures 60-61.
 
