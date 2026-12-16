@@ -131,3 +131,19 @@ Courts (< 1 s), en « charabia » ou onomatopées pour rester dans la caricature
 
 Ordre conseillé : bruitages de combat (le jeu « sonne » tout de suite) → voix d'annonce →
 musiques titre/combat → monde → cris des persos.
+
+## Pistes MP3 du 16/12 (branche `tache/musiques-volume-16dec`)
+
+4 musiques livrées par GAMMA, servies dans `public/assets/audio/` (empreintes SHA-256 dans `tools/audio_16dec_sources.json` ; les variantes « (1) » sont des ré-encodages, non importées) :
+
+| Fichier servi | Piste (`MP3_TRACKS` dans `src/engine/soundEngine.ts`) | Écran |
+|---|---|---|
+| `cyberpunk_pulse.mp3` | `select` | accueil / menus / lobby v1 |
+| `warm_retro_pads.mp3` | `lounge` | salon en ligne (monde v2) |
+| `arcade_assault.mp3` | `battle`, `turbo_battle` | combat |
+| `boss_theme_drop.mp3` | `boss` | boss |
+
+Lecture via `HTMLAudioElement` (boucle, volume = `musicVolume`), repli sur le séquenceur synth 16-bit si la piste est absente. Son coupé (`?mute=1` ou toggle) -> `src` vidée, aucun téléchargement. Volume musique/SFX réglable par sliders dans RÉGLAGES (accueil + salon + solo), persisté dans `kk2.settings.v1`. SW : les MP3 passent en cache runtime sous `/assets/` (public), le shell précaché est inchangé. Tests : `tests/audioTracks.test.ts`. Recette navigateur 5/5 PASS + salon (warm_retro_pads chargé, bouton RÉGLAGES présent).
+
+### Variantes A/B (16/12, même branche)
+Chaque morceau existe en version A (`*.mp3`) et B (`*_b.mp3`, les « (1) » de GAMMA). Réglage « Version des pistes MP3 » dans RÉGLAGES : **A**, **B**, ou **alternée** (défaut : change de version à chaque morceau). Persisté dans `kk2.settings.v1` (`musicVariant`).

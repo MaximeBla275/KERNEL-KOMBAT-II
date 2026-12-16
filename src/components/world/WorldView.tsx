@@ -64,7 +64,7 @@ const RUN = 150;
 const SEND_HZ = 15;
 const AVATAR_H = 56; // hauteur d'affichage d'un avatar (px)
 
-export function WorldView({ token, user, onLogout, onOpenSheet }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void }) {
+export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenSettings?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [roomName, setRoomName] = useState('…');
   const [status, setStatus] = useState('connexion…');
@@ -582,6 +582,14 @@ export function WorldView({ token, user, onLogout, onOpenSheet }: { token: strin
             QUITTER
           </button>
         </span>
+          {onOpenSettings && (
+            <button
+              onClick={onOpenSettings}
+              className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700"
+            >
+              RÉGLAGES
+            </button>
+          )}
       </div>
       <div className="flex-1 flex items-stretch justify-center gap-3 p-4 min-h-0">
         <canvas ref={canvasRef} width={960} height={600} className="border border-slate-700 bg-black max-w-full max-h-full" style={{ imageRendering: 'pixelated' }} />

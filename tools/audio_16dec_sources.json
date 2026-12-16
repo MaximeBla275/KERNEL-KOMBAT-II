@@ -1,0 +1,46 @@
+[
+  {
+    "original": "Cyberpunk Pulse.mp3",
+    "fichier": "public/assets/audio/cyberpunk_pulse.mp3",
+    "sha256": "9e0366bf8a32a17a27a3a6de1ee60af5ee8d10809172a6ab3bc6c2722054909c",
+    "taille": 1776635,
+    "variante_b": {
+      "fichier": "public/assets/audio/cyberpunk_pulse_b.mp3",
+      "sha256": "428bd0c54d5719834df460e9a5884d820925af698bd347049c7c46fcb59aebc0",
+      "taille": 1528782
+    }
+  },
+  {
+    "original": "Arcade Assault.mp3",
+    "fichier": "public/assets/audio/arcade_assault.mp3",
+    "sha256": "84aea92e1307cc71f264eedb30eee2bd589e6739dd84f73d99afe1aadd5db40d",
+    "taille": 2656058,
+    "variante_b": {
+      "fichier": "public/assets/audio/arcade_assault_b.mp3",
+      "sha256": "215db8fc2449e781f8777c92e69f6f18510a02c6f9a65c00405e18cd51524cb2",
+      "taille": 2464037
+    }
+  },
+  {
+    "original": "Boss Theme Drop.mp3",
+    "fichier": "public/assets/audio/boss_theme_drop.mp3",
+    "sha256": "b8d26e324e6d89f2862afbeb83f66fddf527efa94d561e5467f6525f6596362c",
+    "taille": 3665252,
+    "variante_b": {
+      "fichier": "public/assets/audio/boss_theme_drop_b.mp3",
+      "sha256": "93d5aeea10bf09963b61344d9b140e3bb1091a75b8b95562cd49d5cff240876d",
+      "taille": 3246642
+    }
+  },
+  {
+    "original": "Warm Retro Pads.mp3",
+    "fichier": "public/assets/audio/warm_retro_pads.mp3",
+    "sha256": "bbc21210f56209a56c84c52977ff60ca635a75db10ed60a865b99eb87450d349",
+    "taille": 3013983,
+    "variante_b": {
+      "fichier": "public/assets/audio/warm_retro_pads_b.mp3",
+      "sha256": "3a3c23ed183ae2a26da81f490f3af7baf440a657a905dddb49d7e500813c9c78",
+      "taille": 3302511
+    }
+  }
+]

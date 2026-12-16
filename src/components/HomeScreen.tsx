@@ -11,9 +11,11 @@ interface HomeScreenProps {
   onPlaySolo: () => void;
   /** Connexion / inscription -> salon en ligne (?mode=world après auth). */
   onAccount: () => void;
+  /** Ouvre les réglages (volume musique/SFX, etc.). */
+  onOpenSettings?: () => void;
 }
 
-export function HomeScreen({ profile, onPlaySolo, onAccount }: HomeScreenProps) {
+export function HomeScreen({ profile, onPlaySolo, onAccount, onOpenSettings }: HomeScreenProps) {
   const fighter = profile ? FIGHTERS.find((f) => f.id === profile.fighterId) : null;
   const [install, setInstall] = useState<InstallState>(installState());
   const [installMsg, setInstallMsg] = useState('');
@@ -98,7 +100,16 @@ export function HomeScreen({ profile, onPlaySolo, onAccount }: HomeScreenProps) 
           </p>
         )}
       </div>
-      <footer className="relative pb-4 text-sm text-slate-400">
+      <footer className="relative pb-4 text-sm text-slate-400 flex items-center gap-4">
+        {onOpenSettings && (
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="font-['Press_Start_2P'] text-[8px] px-3 py-2 bg-slate-800/80 border border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+          >
+            RÉGLAGES
+          </button>
+        )}
         <a href="/mentions-legales.html" className="underline underline-offset-4 hover:text-slate-100">
           Mentions légales
         </a>
