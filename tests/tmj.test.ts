@@ -20,7 +20,31 @@ describe('parseTmj (cartes E1)', () => {
     expect(doors[0].properties.doorId).toBe('hall_south');
     expect(doors[0].properties.targetRoom).toBe('linux_lab');
     expect(map.objects.some((o) => o.type === 'spawn' && o.properties.spawnId === 'default')).toBe(true);
-    expect(map.tilesetSources[0].source).toBe('tilesets/prov.tsj');
+    expect(map.tilesetSources).toHaveLength(1);
+    const { source, firstgid } = map.tilesetSources[0];
+    const tsjPath = path.join(MAPS, source);
+    const raw = JSON.parse(fs.readFileSync(tsjPath, 'utf-8'));
+    const tsj = parseTsj(raw);
+    expect([tsj.tilewidth, tsj.tileheight]).toEqual([map.tileW, map.tileH]);
+
+    const png = fs.readFileSync(path.join(path.dirname(tsjPath), tsj.image));
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(png.toString('ascii', 12, 16)).toBe('IHDR');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([tsj.imagewidth, tsj.imageheight]);
+
+    for (const gid of new Set(map.layers.flatMap((layer) => layer.data))) {
+      if (gid === 0) continue;
+      const rect = tileSrcRect(tsj, firstgid, gid);
+      expect(rect, `GID ${gid} absent du tileset ${source}`).not.toBeNull();
+      if (!rect) throw new Error(`GID ${gid} invalide`);
+      expect(rect.sx + rect.sw, `GID ${gid} hors largeur de ${source}`).toBeLessThanOrEqual(tsj.imagewidth);
+      expect(rect.sy + rect.sh, `GID ${gid} hors hauteur de ${source}`).toBeLessThanOrEqual(tsj.imageheight);
+    }
+
+    const collides = raw.tiles.flatMap((tile: { id: number; properties?: { name: string; value: unknown }[] }) =>
+      tile.properties?.some((p) => p.name === 'collides' && p.value === true) ? [firstgid + tile.id] : [],
+    );
+    expect(collides).toEqual([4]);
   });
 
   it('linux_lab.tmj : 2 tables avec sièges', () => {
