@@ -1,8 +1,11 @@
-# KERNEL KOMBAT II — Règles pour les IA de code
+# KERNEL KOMBAT II — Référence technique pour les agents
 
-Jeu de combat 16 bits où chaque commande shell tapée est une attaque, avec un monde en ligne vu de
+Commencer par [AGENTS.md](AGENTS.md) : démarrage, branches et règles de livraison.
+La procédure de déploiement est dans [COOLIFY.md](COOLIFY.md).
+
+Jeu de combat 16 bits où chaque commande de jeu tapée est une attaque (aucun shell exécuté), avec un monde en ligne vu de
 dessus (salles, tables de combat) et un mode solo. Déployé en un seul service Coolify sur
-`https://kernel-kombat-ii.duckdns.org`.
+`https://www.kernel-kombat-ii.duckdns.org`.
 
 ## À lire avant de coder
 1. `docs/VISION.md` — ce qu'on construit (fait foi en cas de doute).
@@ -16,7 +19,7 @@ dessus (salles, tables de combat) et un mode solo. Déployé en un seul service 
 ## Commandes
 | Commande | Rôle |
 |---|---|
-| `npm install` | dépendances |
+| `npm ci` | dépendances depuis le lockfile |
 | `npm run dev` | serveur + client (Vite en middleware) sur http://localhost:3000 |
 | `npm run lint` | vérification TypeScript (`tsc --noEmit`) |
 | `npm test` | tests Vitest (à partir de la tâche A3) |
@@ -52,5 +55,5 @@ dessus (salles, tables de combat) et un mode solo. Déployé en un seul service 
 ## Pièges connus
 - `.gitignore` : écrire `/data/` (racine), pas `data/` qui masque aussi `src/data/`.
 - Derrière Coolify (Traefik), `req.ip` exige `app.set('trust proxy', 1)`.
-- `SESSION_SECRET` absent = tout le monde déconnecté à chaque redémarrage.
+- `SESSION_SECRET` est obligatoire en production : le serveur s'arrête s'il manque. Une rotation invalide les sessions signées avec l'ancienne valeur.
 - Les personnages parodient des personnes réelles : rester dans la caricature affectueuse, pas de logos officiels.
