@@ -6,12 +6,12 @@
  ],
  [
   "pnj_salon",
-  "2026-12-15_Employ�s_du_datacenter_en_sprites_pixel_art-2_f3c542ec.png",
+  "2026-12-15_Employés_du_datacenter_en_sprites_pixel_art-2_f3c542ec.png",
   "b4e3731bc53fba70284cd95bb0ab4ee894808a33559a9789033bb2e2e3cfc0ba"
  ],
  [
   "objets_arcade",
-  "2026-12-15_Inventaire_pixel_art_d�arcade_r�tro-6_e6195c9f.png",
+  "2026-12-15_Inventaire_pixel_art_d’arcade_rétro-6_e6195c9f.png",
   "1c681270e980347bc7209ff878b582f988b56caea3b650057b2706529541cddc"
  ],
  [
@@ -21,7 +21,7 @@
  ],
  [
   "borne_arcade",
-  "2026-12-15_Inventaire_pixel_art_d�arcade_r�tro-6_e6195c9f.png",
+  "2026-12-15_Inventaire_pixel_art_d’arcade_rétro-6_e6195c9f.png",
   "1c681270e980347bc7209ff878b582f988b56caea3b650057b2706529541cddc"
  ],
  [
@@ -31,7 +31,7 @@
  ],
  [
   "pnj_campus",
-  "2026-12-15_Spritesheet_r�tro_de_PNJ_universitaires-6_fde74723.png",
+  "2026-12-15_Spritesheet_rétro_de_PNJ_universitaires-6_fde74723.png",
   "9f99c476b472e2167cf09865437808c37719d053107682f6feec0a81d970d3c7"
  ],
  [
@@ -41,7 +41,67 @@
  ],
  [
   "machines_salon",
-  "2026-12-15_Planche_de_sprites_r�tro___portes_et_machines-4_a1f728f4.png",
+  "2026-12-15_Planche_de_sprites_rétro___portes_et_machines-4_a1f728f4.png",
   "0030c205bbcca25ae4d2698cfde5d7e00be80e9a514fa5eda9fe567f83d566f0"
+ ],
+ [
+  "2026-12-15_Annonces_de_combat_rétro_en_pixel_art-2_6a9aae3b.png",
+  "2026-12-15_Annonces_de_combat_rétro_en_pixel_art-2_6a9aae3b.png",
+  "bc1ad3ce9f0818d7a7e7048e61b8cf6099bfceece5e142e7bc87e6f795eefa3e"
+ ],
+ [
+  "2026-12-15_Annonces_de_match_16-bit_en_pixel_art-1_a3035602.png",
+  "2026-12-15_Annonces_de_match_16-bit_en_pixel_art-1_a3035602.png",
+  "1908be6c9ab8f1125b077dd2f4834ba0acf17cf88d76469ff300eef2f34c818c"
+ ],
+ [
+  "2026-12-15_Effets_de_flammes_pixel_art_en_grille-13_bd12396e.png",
+  "2026-12-15_Effets_de_flammes_pixel_art_en_grille-13_bd12396e.png",
+  "02239f3b72712a484966d084f414d277921a9d8f6ebb684ba4b3b8a8d7c33d55"
+ ],
+ [
+  "2026-12-15_Planche_de_sprites_de_projectiles_16_bits-2_a9f7c5da.png",
+  "2026-12-15_Planche_de_sprites_de_projectiles_16_bits-2_a9f7c5da.png",
+  "7db5d4e0f03c5918cf6a9621ce3058d2a10d1c8fd9768fcb9c5a9382a4db9e11"
+ ],
+ [
+  "2026-12-15_Effets_météo_arcade___pluie,_éclairs_et_confettis-2_54810c5f.png",
+  "2026-12-15_Effets_météo_arcade___pluie,_éclairs_et_confettis-2_54810c5f.png",
+  "88c9036b3c77f6b8c48a5b0bfb3202505924a7aa222fa11dc524d4e01543daf1"
+ ],
+ [
+  "2026-12-15_Runes,_rayons_et_boucliers_dorés_en_pixel-art-12_5949ef88.png",
+  "2026-12-15_Runes,_rayons_et_boucliers_dorés_en_pixel-art-12_5949ef88.png",
+  "19c81d7a4b5f14710e52caae4ec1c42e7957ccd9d4d111148937d0267956f66a"
+ ],
+ [
+  "2026-12-15_Planche_de_sprites_d’éclairs_cyan_16_bits-7_ceee3793.png",
+  "2026-12-15_Planche_de_sprites_d’éclairs_cyan_16_bits-7_ceee3793.png",
+  "3e8aa0f776f8af9ef9814ae467f1eb1f4ca86405ee9bb059a23e99e14b4327e5"
+ ],
+ [
+  "2026-12-15_Planche_de_sprites_glitch_cyber_rétro-5_fcee90be.png",
+  "2026-12-15_Planche_de_sprites_glitch_cyber_rétro-5_fcee90be.png",
+  "9a35881a12323b5e74aa5e96d3b89e2e49f2284f3c3e67f72e7d445635f8d4ae"
+ ],
+ [
+  "2026-12-15_Animations_d’annonces_de_combat_pixel_art-5_335408c8.png",
+  "2026-12-15_Animations_d’annonces_de_combat_pixel_art-5_335408c8.png",
+  "28e724fe2b462f6349dc890e1362397d30cbc2c3a2d5b5ae17aab2eea65a5ac4"
+ ],
+ [
+  "2026-12-15_Chiffres_rétro_en_pixel_art-4_f702306c.png",
+  "2026-12-15_Chiffres_rétro_en_pixel_art-4_f702306c.png",
+  "0101dd713d00519dedde33ecfac42f9aa4e429e2d8563cea55e58b31bcfdb65b"
+ ],
+ [
+  "2026-12-15_Éclairs_électriques_et_VS_rétro-6_d23dd2b7.png",
+  "2026-12-15_Éclairs_électriques_et_VS_rétro-6_d23dd2b7.png",
+  "36009db34a80660c84a2574dd80ae3b1f5f41d736d8f4416cc6bf7f2d5b9f0bc"
+ ],
+ [
+  "2026-12-15_Planche_HUD_rétro_KERNEL_KOMBAT_II-3_0520f388.png",
+  "2026-12-15_Planche_HUD_rétro_KERNEL_KOMBAT_II-3_0520f388.png",
+  "c8f0902359a71da073ee58c66a371f818cb5262093d3eb923c04da90e5db2e07"
  ]
 ]
