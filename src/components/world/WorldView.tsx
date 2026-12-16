@@ -1,7 +1,7 @@
 // Vue du monde v2 (E2/E3-lite) : canvas 2D, carte .tmj du serveur, avatars issus des
 // planches découpées (spritesManifest), mouvements clavier -> room:move (15 Hz),
 // portes -> room:door, autres joueurs interpolés depuis room:delta.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   WorldSocket,
   worldWsUrl,
@@ -16,6 +16,11 @@ import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
 import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
+
+// Lot B : borne arcade du hall — chargée à l'ouverture uniquement.
+const CommandArcadeGame = lazy(() =>
+  import('../arcade/CommandArcadeGame.tsx').then((m) => ({ default: m.CommandArcadeGame }))
+);
 
 interface LoadedMap {
   map: ClientMap;
@@ -72,6 +77,10 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
   const keysRef = useRef<Set<string>>(new Set());
   const lastDirRef = useRef<'up' | 'down' | 'left' | 'right'>('down');
   const doorCooldownRef = useRef(0);
+  // Lot B : borne arcade (une seule borne pilote dans le hall)
+  const [arcadeOpen, setArcadeOpen] = useState(false);
+  const arcadeOpenRef = useRef(false);
+  arcadeOpenRef.current = arcadeOpen;
   const [, setTick] = useState(0);
   const versionRef = useRef(0);
 
@@ -165,6 +174,8 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
     (window as unknown as { __kk2world?: typeof dbg }).__kk2world = dbg;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      // Lot B : borne arcade ouverte -> aucun déplacement, aucun chat, aucune table (Échap géré par le jeu)
+      if (arcadeOpenRef.current) return;
       const tag = (document.activeElement as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return; // saisie chat
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -172,7 +183,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       // E près d'une table : s'asseoir / se lever (siège arbitré par le serveur)
       if (e.code === 'KeyE') {
         const sockNow = sockRef.current;
-        if (!sockNow) return;
+        if (!sockNow || battleRef.current) return;
         const loaded = mapsRef.current.get(sockNow.roomId);
         const me = sockNow.players.get(user.id);
         if (loaded && me) {
@@ -192,6 +203,17 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
               );
               const side = side1Taken ? 2 : 1;
               sockNow.sendSit(tableId, side);
+            } else {
+              // Lot B : E près de la borne arcade -> ouvrir Command Arcade
+              const cab = loaded.map.objects.find((o) => {
+                if (o.type !== 'arcade') return false;
+                const cx = o.x + o.width / 2, cy = o.y + o.height / 2;
+                return Math.hypot(me.x - cx, me.y - cy) < 96;
+              });
+              if (cab) {
+                keysRef.current.clear(); // on ne bouge pas sous l'overlay
+                setArcadeOpen(true);
+              }
             }
           }
         }
@@ -331,6 +353,22 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         ctx.fillText(p.name, px, py - (sheet ? AVATAR_H + 6 : 34));
       }
 
+      // Lot B : dessiner la borne arcade (une seule, dans le hall)
+      for (const o of map.objects) {
+        if (o.type !== 'arcade') continue;
+        const x = Math.round(o.x), y = Math.round(o.y), w = Math.round(o.width), h = Math.round(o.height);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(x + 5, y + 5, w - 10, Math.max(8, h / 2 - 6));
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 7px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('ARCADE', x + w / 2, y + h - 7);
+      }
+
       // D5/E5 : écran au-dessus de chaque table (état serveur : phase, compte à rebours, sièges)
       for (const o of map.objects) {
         if (o.type !== 'table_screen') continue;
@@ -427,8 +465,15 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         </div>
       </div>
       <div className="px-4 py-2 text-center text-xs text-slate-400 font-sans">
-        ZQSD / flèches pour bouger · Maj pour courir · porte = changer de salle · E près d'une table = s'asseoir / se lever
+        ZQSD / flèches pour bouger · Maj pour courir · porte = changer de salle · E près d'une table = s'asseoir / se lever · E près de la borne = Command Arcade
       </div>
+
+      {/* Lot B : borne arcade — mini-jeu chargé à l'ouverture, Échap rend les contrôles ici */}
+      {arcadeOpen && (
+        <Suspense fallback={<div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 text-amber-300 font-arcade text-xs">CHARGEMENT DE LA BORNE…</div>}>
+          <CommandArcadeGame onExit={() => setArcadeOpen(false)} />
+        </Suspense>
+      )}
 
       {/* D5/E5 : compte à rebours au-dessus du monde quand ma table décompte */}
       {(() => {
