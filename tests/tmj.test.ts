@@ -20,20 +20,6 @@ describe('parseTmj (cartes E1)', () => {
     expect(doors[0].properties.doorId).toBe('hall_south');
     expect(doors[0].properties.targetRoom).toBe('linux_lab');
     expect(map.objects.some((o) => o.type === 'spawn' && o.properties.spawnId === 'default')).toBe(true);
-    // tileset hall raccordé (lot Vibe 1 da5c913) : hall.tmj référence hall.tsj, prov.tsj reste pour linux_lab
-    expect(map.tilesetSources[0].source).toBe('tilesets/hall.tsj');
-    const tsjRaw = JSON.parse(fs.readFileSync(path.join(MAPS, 'tilesets', 'hall.tsj'), 'utf-8'));
-    const tsj = parseTsj(tsjRaw);
-    expect(tsj.tilewidth).toBe(32);
-    expect(tsj.columns).toBe(8);
-    expect(tsj.image).toBe('hall.png');
-    expect(tsjRaw.tilecount).toBe(16);
-    // gid 4 = id local 3 = collision (collides=true conservé depuis prov.tsj)
-    expect(tsjRaw.tiles.some((t: { id: number; properties?: { name: string; value: unknown }[] }) =>
-      t.id === 3 && t.properties?.some((p) => p.name === 'collides' && p.value === true))).toBe(true);
-    // gid 8 = id local 7 = mur_marbre : mur, PAS un sol (aucune propriété collides, non utilisé dans hall.tmj)
-    const gids = new Set(map.layers.flatMap((l) => l.data).filter((g) => g > 0));
-    expect(gids.has(8)).toBe(false);
   });
 
   it('linux_lab.tmj : 2 tables avec sièges', () => {
@@ -43,6 +29,36 @@ describe('parseTmj (cartes E1)', () => {
     expect(tables.map((t) => t.properties.tableId)).toEqual(['linux_lab:1', 'linux_lab:2']);
     expect(map.objects.filter((o) => o.type === 'seat')).toHaveLength(4);
     expect(map.objects.some((o) => o.type === 'door' && o.properties.targetRoom === 'hall')).toBe(true);
+  });
+
+  it.each(['hall', 'linux_lab'])('%s : sol continu et seuil sur les cases ouvertes', (name) => {
+    const map = parseTmj(JSON.parse(fs.readFileSync(path.join(MAPS, name + '.tmj'), 'utf-8')));
+    expect(map.tilesetSources).toEqual([{ firstgid: 1, source: 'tilesets/salon.tsj' }]);
+    const raw = JSON.parse(fs.readFileSync(path.join(MAPS, 'tilesets', 'salon.tsj'), 'utf-8'));
+    const tileset = parseTsj(raw);
+    expect([tileset.tilewidth, tileset.tileheight, tileset.columns, raw.tilecount]).toEqual([32, 32, 8, 48]);
+    const image = fs.readFileSync(path.join(MAPS, 'tilesets', tileset.image));
+    expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([256, 192]);
+    expect(raw.tiles).toEqual([{ id: 3, properties: [{ name: 'collides', type: 'bool', value: true }] }]);
+    const ground = map.layers.find((layer) => layer.name === 'ground')!.data;
+    const walls = map.layers.find((layer) => layer.name === 'walls')!.data;
+    const collision = map.layers.find((layer) => layer.name === 'collision')!.data;
+    const door = map.objects.find((object) => object.type === 'door')!;
+    const thresholdRow = Math.floor(door.y / map.tileH);
+    const thresholds = [];
+    for (let i = 0; i < ground.length; i++) {
+      const gid = ground[i] || walls[i];
+      expect(gid).toBeGreaterThan(0);
+      expect(gid).toBeLessThanOrEqual(raw.tilecount);
+      expect(gid).not.toBe(4);
+      expect(Boolean(walls[i])).toBe(Boolean(collision[i]));
+      if (ground[i] === 17 || ground[i] === 19) {
+        expect(collision[i]).toBe(0);
+        expect(Math.floor(i / map.width)).toBe(thresholdRow);
+        thresholds.push(ground[i]);
+      }
+    }
+    expect(thresholds).toEqual([17, 19]);
   });
 
   it('rejette un JSON invalide avec erreur claire', () => {
