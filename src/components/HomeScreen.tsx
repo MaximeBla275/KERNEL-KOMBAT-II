@@ -11,9 +11,11 @@ interface HomeScreenProps {
   onPlaySolo: () => void;
   /** Connexion / inscription -> salon en ligne (?mode=world après auth). */
   onAccount: () => void;
+  /** Aventure solo (RPG simple sur la Route 01). */
+  onPlayAdventure?: () => void;
 }
 
-export function HomeScreen({ profile, onPlaySolo, onAccount }: HomeScreenProps) {
+export function HomeScreen({ profile, onPlaySolo, onAccount, onPlayAdventure }: HomeScreenProps) {
   const fighter = profile ? FIGHTERS.find((f) => f.id === profile.fighterId) : null;
   const [install, setInstall] = useState<InstallState>(installState());
   const [installMsg, setInstallMsg] = useState('');
@@ -81,6 +83,17 @@ export function HomeScreen({ profile, onPlaySolo, onAccount }: HomeScreenProps) 
             Combat contre l'IA, sans compte{profile ? ` — ${profile.pseudo}` : ''}
           </span>
         </button>
+        {onPlayAdventure && (
+          <button
+            onClick={onPlayAdventure}
+            className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-violet-500/15 border border-violet-400/60 text-violet-300 hover:bg-violet-500/30 transition-colors text-left"
+          >
+            AVENTURE (RPG)
+            <span className="block mt-3 text-[8px] text-slate-300 font-sans">
+              Route 01 : combats sauvages, dresseurs, puis le boss — sans compte
+            </span>
+          </button>
+        )}
         <button
           onClick={handleInstall}
           className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-emerald-500/15 border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/30 transition-colors text-left"

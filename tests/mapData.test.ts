@@ -63,7 +63,7 @@ describe('cartes de démo (E1)', () => {
 
   it('validation des 2 cartes : aucune erreur', () => {
     const maps = loadAllMaps(MAPS_DIR);
-    expect(maps.size).toBe(2);
+    expect(maps.size).toBe(3);
     expect(validateMaps(maps)).toEqual([]);
   });
 });
