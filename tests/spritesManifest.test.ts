@@ -361,6 +361,36 @@ describe('lot 3 (16/12) — HUD / annonces / VFX prêts à brancher (non câblé
     expect(logo.readUInt32BE(16)).toBeGreaterThan(1000); // largeur PNG
     expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'decors', 'salle_ouverte_serveurs.jpg'))).toBe(true);
   });
+
+  it('lot salon++ 16/12 : 5 planches objets 6x4 (24 tags r{r}c{c}), 3 portraits 4x3 (12 expr), boutons/bordures', () => {
+    for (const name of ['hall_trophees', 'machines_industrielles', 'station_gaming', 'ecrans_borne_arcade', 'ambiance_tech']) {
+      const m = load(name);
+      expect(m.cols).toBe(6);
+      expect(m.rows).toBe(4);
+      expect(Object.keys(m.tags).length).toBe(24);
+    }
+    for (const name of ['portrait_gnu', 'portrait_zen', 'portrait_espion']) {
+      const m = load(name);
+      expect(m.cols).toBe(4);
+      expect(m.rows).toBe(3);
+      expect(Object.keys(m.tags).length).toBe(12);
+      expect(tagFrames(m, 'expr_01').length).toBe(1);
+      expect(tagFrames(m, 'expr_12').length).toBe(1);
+    }
+    for (const [name, n] of [['boutons_arcade', 20], ['bordures_disquette', 16]] as const) {
+      const m = load(name);
+      expect(Object.keys(m.tags).length).toBe(n);
+    }
+    for (const f of ['arcade_cyber_1.jpg', 'arcade_cyber_2.jpg', 'arcade_cyber_3.jpg', 'arcade_cyber_4.jpg',
+                     'bureau_ville_couchant.jpg']) {
+      expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'decors', f))).toBe(true);
+    }
+    expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'decors', 'hall_campus_matchs.png'))).toBe(true);
+    for (const f of ['stage_cathedrale_cyber.jpg', 'stage_apres_defaite.jpg']) {
+      expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'stages', f))).toBe(true);
+    }
+    expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'screens', 'ecran_victoire_cyber_retro.jpg'))).toBe(true);
+  });
 });
 
 describe('H2/H3 persos secrets (casting) — assets prêts, NON câblés (pas de fighterId)', () => {
