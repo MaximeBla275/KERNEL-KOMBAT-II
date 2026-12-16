@@ -36,34 +36,51 @@ export function getUsers(): StoredUser[] {
 }
 
 function loadUsersFromDisk(): StoredUser[] {
+  let raw: string;
   try {
-    if (fs.existsSync(USERS_FILE)) {
-      const raw = fs.readFileSync(USERS_FILE, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return parsed.map((u) => ({
-          ...u,
-          preferredShell: normalizeShellPack(u?.preferredShell, u?.avatarId),
-        }));
-      }
-    }
-  } catch {
-    // start fresh if file corrupted
+    raw = fs.readFileSync(USERS_FILE, 'utf-8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw new Error('Stockage des comptes illisible : démarrage arrêté pour préserver users.json.');
   }
-  return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.some((row) =>
+      !row || typeof row.id !== 'string' || typeof row.username !== 'string' ||
+      typeof row.passwordHash !== 'string',
+    )) throw new Error('Format invalide');
+    return parsed.map((u) => ({
+      ...u,
+      preferredShell: normalizeShellPack(u.preferredShell, u.avatarId),
+    }));
+  } catch {
+    // Ne jamais prendre un fichier existant et illisible pour une base vide.
+    throw new Error('Fichier des comptes invalide : démarrage arrêté pour préserver users.json.');
+  }
 }
 
 export function initUsers(): void {
   usersCache = loadUsersFromDisk();
 }
 
-export function saveUsersToDisk() {
+export function saveUsersToDisk(users: readonly StoredUser[] = usersCache): boolean {
+  let scratch: string | undefined;
   try {
-    const tmp = `${USERS_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(usersCache, null, 2), 'utf-8');
+    // Temporaire privé sur le même volume pour que le remplacement soit atomique.
+    scratch = fs.mkdtempSync(USERS_FILE + '.tmp-');
+    const tmp = scratch + '/users.json';
+    fs.writeFileSync(tmp, JSON.stringify(users, null, 2), {
+      encoding: 'utf-8', mode: 0o600, flag: 'wx', flush: true,
+    });
     fs.renameSync(tmp, USERS_FILE);
-  } catch (err) {
-    console.error('Failed to persist users:', err);
+    return true;
+  } catch {
+    console.error('Échec de sauvegarde des comptes.');
+    return false;
+  } finally {
+    if (scratch) {
+      try { fs.rmSync(scratch, { recursive: true, force: true }); } catch { /* ne pas annuler une sauvegarde réussie */ }
+    }
   }
 }
 

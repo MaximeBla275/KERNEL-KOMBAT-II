@@ -103,8 +103,10 @@ export function registerAuthRoutes(app: Express): void {
       commandsRun: 0,
       createdAt: Date.now(),
     };
+    if (!saveUsersToDisk([...getUsers(), newUser])) {
+      return res.status(503).json({ error: 'Le compte n’a pas été enregistré. Réessaie plus tard.' });
+    }
     getUsers().push(newUser);
-    saveUsersToDisk();
 
     const token = signToken(newUser.id);
     return res.status(201).json({ token, user: toPublicProfile(newUser) });
@@ -134,15 +136,19 @@ export function registerAuthRoutes(app: Express): void {
     const user = getAuthUser(req);
     if (!user) return res.status(401).json({ error: 'Non authentifié' });
 
-    if (VALID_AVATARS.has(req.body?.avatarId)) user.avatarId = req.body.avatarId;
-    if (typeof req.body?.title === 'string') user.title = sanitizeText(req.body.title, 28) || 'Sysadmin';
-    if (typeof req.body?.bio === 'string') user.bio = sanitizeText(req.body.bio, 100);
+    const updated = { ...user };
+    if (VALID_AVATARS.has(req.body?.avatarId)) updated.avatarId = req.body.avatarId;
+    if (typeof req.body?.title === 'string') updated.title = sanitizeText(req.body.title, 28) || 'Sysadmin';
+    if (typeof req.body?.bio === 'string') updated.bio = sanitizeText(req.body.bio, 100);
     if (typeof req.body?.color === 'string' && CHAT_COLORS.includes(req.body.color)) {
-      user.color = req.body.color;
+      updated.color = req.body.color;
     }
-    if (VALID_SHELLS.has(req.body?.preferredShell)) user.preferredShell = req.body.preferredShell;
+    if (VALID_SHELLS.has(req.body?.preferredShell)) updated.preferredShell = req.body.preferredShell;
 
-    saveUsersToDisk();
+    if (!saveUsersToDisk(getUsers().map((entry) => entry === user ? updated : entry))) {
+      return res.status(503).json({ error: 'Le profil n’a pas été enregistré. Réessaie plus tard.' });
+    }
+    Object.assign(user, updated);
 
     // Update live lobby sprite immediately!
     const live = lobbyPlayers.get(user.id);
