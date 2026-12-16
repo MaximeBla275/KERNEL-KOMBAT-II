@@ -335,6 +335,32 @@ describe('lot 3 (16/12) — HUD / annonces / VFX prêts à brancher (non câblé
       for (const t of tags) expect(tagFrames(m, t).length).toBe(6);
     }
   });
+
+  it('lot UI 16/12 : 4 planches d icônes 6x4 avec 24 tags nommés chacune', () => {
+    for (const name of ['icons_combat', 'icons_arcade', 'icons_progression', 'icons_sociales']) {
+      const m = load(name);
+      expect(m.cols).toBe(6);
+      expect(m.rows).toBe(4);
+      expect(Object.keys(m.tags).length).toBe(24);
+      for (const t of Object.values(m.tags)) expect(t.from).toBe(t.to);
+    }
+    const c = load('icons_combat');
+    for (const t of ['mail', 'flamme', 'radar', 'terminal', 'etoile_3', 'bouclier_plein', 'barre_rouge', 'badge_linux', 'cpu']) {
+      expect(tagFrames(c, t).length).toBe(1);
+    }
+  });
+
+  it('lot UI 16/12 : kits UI par composantes (ui_01.. 1 frame chacun) + logo + scène', () => {
+    for (const [name, n] of [['kit_ui_cyber', 17], ['kit_ui_terminal', 14]] as const) {
+      const m = load(name);
+      expect(Object.keys(m.tags).length).toBe(n);
+      const meta = JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.meta.json`), 'utf-8'));
+      expect(meta.positions.length).toBe(n);
+    }
+    const logo = fs.readFileSync(path.join(SPRITES_DIR, '..', 'screens', 'logo_retro.png'));
+    expect(logo.readUInt32BE(16)).toBeGreaterThan(1000); // largeur PNG
+    expect(fs.existsSync(path.join(SPRITES_DIR, '..', 'decors', 'salle_ouverte_serveurs.jpg'))).toBe(true);
+  });
 });
 
 describe('H2/H3 persos secrets (casting) — assets prêts, NON câblés (pas de fighterId)', () => {
