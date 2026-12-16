@@ -10,7 +10,83 @@ import {
 } from '../types/game';
 import { STAGE_IMAGES } from '../data/screens';
 import { getManifestAnimFrame, getSpriteSheetFrame, initAttachedSpritesheets, SheetAnimKey } from './spriteSheetLoader';
-import { drawSpriteFrame } from './spriteManifestLoader.ts';
+import { drawSpriteFrame, loadSpriteSheet } from './spriteManifestLoader.ts';
+import { tagFrames, type SpriteManifest } from '../shared/spritesManifest.ts';
+
+// --- Lot VFX 16/12 : UN effet image par événement de combat (visuel uniquement) ---
+// attaque/jab -> vfx_flammes/poing_feu au poing de l'attaquant ; impact (pose hit) ->
+// vfx_combat/explosion sur le touché ; victoire (banner) -> vfx_combat/anneau_etoiles.
+// Aucun changement de règles : on ne fait que dessiner par-dessus la scène existante.
+interface ActiveVfx {
+  sheet: string;
+  tag: string;
+  x: number;
+  y: number;
+  start: number;
+  dur: number;
+  size: number;
+}
+const activeVfx: ActiveVfx[] = [];
+const lastPose = new WeakMap<object, string>();
+const lastBanner: { v: string | null } = { v: null };
+const vfxSheets: Record<string, { manifest: SpriteManifest; image: HTMLImageElement } | null | undefined> = {};
+let vfxPreloadStarted = false;
+
+function preloadVfxSheets(): void {
+  if (vfxPreloadStarted) return;
+  vfxPreloadStarted = true;
+  for (const n of ['vfx_flammes', 'vfx_combat']) {
+    loadSpriteSheet(n)
+      .then((s) => { vfxSheets[n] = s; })
+      .catch(() => { vfxSheets[n] = null; });
+  }
+}
+
+function pushVfx(v: ActiveVfx): void {
+  activeVfx.push(v);
+  if (activeVfx.length > 8) activeVfx.shift();
+}
+
+function updateCombatEventVfx(scene: RenderSceneState, nowMs: number): void {
+  preloadVfxSheets();
+  for (const f of [scene.p1, scene.p2]) {
+    const prev = lastPose.get(f);
+    if (prev !== f.pose) {
+      if (f.pose === 'jab' || f.pose.startsWith('attack')) {
+        pushVfx({ sheet: 'vfx_flammes', tag: 'poing_feu', x: f.x + f.facing * 26, y: GROUND_Y - 58, start: nowMs, dur: 420, size: 60 });
+      } else if (f.pose === 'hit') {
+        pushVfx({ sheet: 'vfx_combat', tag: 'explosion', x: f.x, y: GROUND_Y - 46, start: nowMs, dur: 520, size: 76 });
+      }
+      if (f.pose === 'victory') {
+        pushVfx({ sheet: 'vfx_combat', tag: 'anneau_etoiles', x: f.x, y: GROUND_Y - 70, start: nowMs, dur: 900, size: 110 });
+      }
+      lastPose.set(f, f.pose);
+    }
+  }
+  if (scene.bannerText !== lastBanner.v) {
+    if (scene.bannerText && /WIN|VICTOIRE/i.test(scene.bannerText)) {
+      pushVfx({ sheet: 'vfx_combat', tag: 'anneau_etoiles', x: CANVAS_W / 2, y: 92, start: nowMs, dur: 900, size: 110 });
+    }
+    lastBanner.v = scene.bannerText;
+  }
+}
+
+function drawCombatEventVfx(ctx: CanvasRenderingContext2D, nowMs: number): void {
+  for (let i = activeVfx.length - 1; i >= 0; i--) {
+    const v = activeVfx[i];
+    const t = nowMs - v.start;
+    if (t > v.dur) {
+      activeVfx.splice(i, 1);
+      continue;
+    }
+    const sheet = vfxSheets[v.sheet];
+    if (!sheet) continue;
+    const frames = tagFrames(sheet.manifest, v.tag);
+    if (frames.length === 0) continue;
+    const f = frames[Math.floor((t / 70) % frames.length)];
+    drawSpriteFrame(ctx, sheet, f.i, Math.round(v.x - v.size / 2), Math.round(v.y - v.size / 2), v.size, v.size);
+  }
+}
 
 export const CANVAS_W = 480;
 export const CANVAS_H = 240;
@@ -1637,6 +1713,10 @@ export function renderBattleScene(ctx: CanvasRenderingContext2D, scene: RenderSc
   drawProjectiles(ctx, scene.projectiles, scene.time);
   drawParticles(ctx, scene.particles);
   drawFloatingTexts(ctx, scene.floatingTexts);
+
+  // 5b. VFX sprite par événement de combat (lot 16/12, un effet max par événement)
+  updateCombatEventVfx(scene, nowMs);
+  drawCombatEventVfx(ctx, nowMs);
 
   // 6. Live Arcade Hit Combo Counters
   if (scene.p1.comboHits >= 2 && scene.p1.comboResetAt > nowMs) {

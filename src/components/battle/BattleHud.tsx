@@ -5,6 +5,8 @@ import { SHELL_PACK_META } from '../../shared/combat/commands/multiOsCommands';
 import { CANVAS_H, CANVAS_W } from '../../engine/pixelArtRenderer';
 import type { FighterId, FighterProfile, GameMode, GameSettings, ParsedCommandResult, StageProfile } from '../../types/game';
 import { FighterPortrait } from '../FighterPortrait';
+import { HudBar, HudSuperBar, HudDigits, HudAnnonce } from './HudSprites';
+import type { BattleSim } from './sim';
 import { TokenStrip } from './BattleTerminals';
 import type { HudSnapshot } from './sim';
 
@@ -34,6 +36,7 @@ export interface BattleHudProps {
   p1OverheatLeft: number;
   p2OverheatLeft: number;
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  simRef?: React.RefObject<BattleSim | null>;
   p1InputRef: React.RefObject<HTMLInputElement | null>;
   p2InputRef: React.RefObject<HTMLInputElement | null>;
   p1Input: string;
@@ -53,10 +56,22 @@ export function BattleHud(props: BattleHudProps) {
   const {
     p1Id, p2Id, p1Name, p1Profile, p2Profile, stageProfile, mode, settings, isBonusRack, hud, paused,
     setPaused, onOpenSettings, onExitToSelect, callTagAssist, p1AssistReady, p1Partner,
-    p1HpPct, p1TrailPct, p2HpPct, p2TrailPct, p1OverheatLeft, p2OverheatLeft, canvasRef,
+    p1HpPct, p2HpPct, p1OverheatLeft, p2OverheatLeft, canvasRef, simRef,
     p1InputRef, p2InputRef, p1Input, p2Input, p1Error, p2Error, p1Preview, p2Preview,
     handleP1Change, handleP1Submit, handleP1KeyDown, handleP2Change, handleP2Submit,
   } = props;
+
+  // Lot HUD 16/12 : annonces image (annonces_*) suivant le banner du sim
+  const [banner, setBanner] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!simRef) return;
+    const iv = window.setInterval(() => {
+      const b = simRef.current?.bannerText ?? null;
+      setBanner((prev) => (prev === b ? prev : b));
+    }, 120);
+    return () => window.clearInterval(iv);
+  }, [simRef]);
+
   const p1DisplayName = p1Name ?? p1Profile.name;
   const strip = (preview: ParsedCommandResult | null, err: string | null) => (
     <TokenStrip preview={preview} err={err} />
@@ -148,33 +163,13 @@ export function BattleHud(props: BattleHudProps) {
                 </div>
               </div>
 
-              {/* DYNAMIC MULTI-LAYERED HEALTH BAR P1 */}
+              {/* HEALTH BAR P1 — planche hud_elements 16/12 (cadre + vide + remplissage) */}
               <div
-                className={`relative h-5 bg-[#450a0a] border-2 overflow-hidden transition-transform ${
-                  hud.p1HitFlash
-                    ? 'border-white scale-[1.01]'
-                    : hud.p1HealFlash
-                      ? 'border-emerald-400'
-                      : p1HpPct < 25
-                        ? 'border-red-500 animate-pulse'
-                        : 'border-slate-200'
+                className={`relative transition-transform ${
+                  hud.p1HitFlash ? 'scale-[1.01]' : hud.p1HealFlash ? 'brightness-125' : ''
                 }`}
               >
-                {/* Trailing damage drain layer */}
-                <div
-                  className="absolute inset-y-0 left-0 bg-red-600 transition-all duration-150"
-                  style={{ width: `${p1TrailPct}%` }}
-                />
-                {/* Actual HP bar */}
-                <div
-                  className={`absolute inset-y-0 left-0 transition-all duration-75 ${
-                    p1HpPct < 25
-                      ? 'bg-gradient-to-r from-red-500 to-orange-400'
-                      : 'bg-gradient-to-r from-emerald-400 via-yellow-300 to-amber-400'
-                  }`}
-                  style={{ width: `${p1HpPct}%` }}
-                />
-                {/* Active Shield Shimmer */}
+                <HudBar pct={p1HpPct} side="left" />
                 {hud.p1.shieldCharges > 0 && (
                   <div className="absolute inset-0 border-2 border-purple-400/80 bg-purple-400/15 pointer-events-none" />
                 )}
@@ -186,11 +181,8 @@ export function BattleHud(props: BattleHudProps) {
                   <span className={hud.p1.superMeter >= 100 ? 'text-amber-300 font-bold' : 'text-sky-400'}>
                     SUPER {hud.p1.superMeter}%
                   </span>
-                  <div className="flex-1 h-1.5 bg-slate-900 border border-slate-700 overflow-hidden max-w-[110px]">
-                    <div
-                      className={`h-full ${hud.p1.superMeter >= 100 ? 'bg-amber-400' : 'bg-sky-400'}`}
-                      style={{ width: `${hud.p1.superMeter}%` }}
-                    />
+                  <div className="flex-1 h-[14px] max-w-[110px]">
+                    <HudSuperBar pct={hud.p1.superMeter} width={220} height={40} />
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -286,8 +278,12 @@ export function BattleHud(props: BattleHudProps) {
 
         {/* CENTER: SF2 GOLDEN TIMER & ROUND */}
         <div className="lg:col-span-2 flex lg:flex-col items-center justify-center gap-2 py-1">
-          <div className="font-arcade text-2xl sm:text-3xl text-amber-400 leading-none tabular-nums">
-            {settings.roundTimeSec === 0 && !isBonusRack ? '∞' : String(Math.min(99, hud.timer)).padStart(2, '0')}
+          <div className="leading-none tabular-nums flex items-center justify-center min-h-[44px]">
+            {settings.roundTimeSec === 0 && !isBonusRack ? (
+              <span className="font-arcade text-2xl sm:text-3xl text-amber-400">∞</span>
+            ) : (
+              <HudDigits value={String(Math.min(99, hud.timer)).padStart(2, '0')} red={hud.timer < 10 && settings.roundTimeSec !== 0} height={44} />
+            )}
           </div>
           <div className="font-arcade text-[10px] text-slate-300">
             {isBonusRack ? 'BONUS 45S' : `ROUND ${hud.round}`}
@@ -334,32 +330,9 @@ export function BattleHud(props: BattleHudProps) {
                 </div>
               </div>
 
-              {/* DYNAMIC MULTI-LAYERED HEALTH BAR P2 (RIGHT-ALIGNED LIKE SF2!) */}
-              <div
-                className={`relative h-5 bg-[#450a0a] border-2 overflow-hidden transition-transform ${
-                  hud.p2HitFlash
-                    ? 'border-white scale-[1.01]'
-                    : hud.p2HealFlash
-                      ? 'border-emerald-400'
-                      : p2HpPct < 25
-                        ? 'border-red-500 animate-pulse'
-                        : 'border-slate-200'
-                }`}
-              >
-                <div
-                  className="absolute inset-y-0 right-0 bg-red-600 transition-all duration-150"
-                  style={{ width: `${p2TrailPct}%` }}
-                />
-                <div
-                  className={`absolute inset-y-0 right-0 transition-all duration-75 ${
-                    isBonusRack && p2HpPct <= 55
-                      ? 'bg-gradient-to-l from-blue-500 to-sky-300'
-                      : p2HpPct < 25
-                        ? 'bg-gradient-to-l from-red-500 to-orange-400'
-                        : 'bg-gradient-to-l from-sky-400 via-yellow-300 to-amber-400'
-                  }`}
-                  style={{ width: `${p2HpPct}%` }}
-                />
+              {/* HEALTH BAR P2 — planche hud_elements 16/12, ancrée à droite comme SF2 (orange pour le rack) */}
+              <div className={`relative transition-transform ${hud.p2HitFlash ? 'scale-[1.01]' : hud.p2HealFlash ? 'brightness-125' : ''}`}>
+                <HudBar pct={p2HpPct} side="right" variant={isBonusRack ? 'rack' : 'hp'} />
                 {!isBonusRack && hud.p2.shieldCharges > 0 && (
                   <div className="absolute inset-0 border-2 border-purple-400/80 bg-purple-400/15 pointer-events-none" />
                 )}
@@ -503,6 +476,33 @@ export function BattleHud(props: BattleHudProps) {
           height={CANVAS_H}
           className="pixel-canvas block w-full h-auto aspect-[2/1]"
         />
+        {banner && (() => {
+          let sheet: 'annonces_round' | 'annonces_combat' | 'annonces_match' | null = null;
+          let tag = '';
+          const m = /^ROUND (\d+)/.exec(banner);
+          if (m) {
+            sheet = 'annonces_round';
+            tag = Number(m[1]) >= 3 ? 'final' : `round${Math.min(2, Number(m[1]))}`;
+          } else if (banner === 'FIGHT!') {
+            sheet = 'annonces_round';
+            tag = 'fight';
+          } else if (/K\.?\s?O/i.test(banner)) {
+            sheet = 'annonces_combat';
+            tag = 'ko';
+          } else if (/TIME/i.test(banner)) {
+            sheet = 'annonces_combat';
+            tag = 'time_over';
+          } else if (/DETRUIT|VICTOIRE|GAGN/i.test(banner)) {
+            sheet = 'annonces_match';
+            tag = 'you_win';
+          }
+          if (!sheet) return null;
+          return (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+              <HudAnnonce sheet={sheet} tag={tag} width={Math.round(CANVAS_W * 0.9)} height={Math.round(CANVAS_H * 0.9)} />
+            </div>
+          );
+        })()}
         {settings.crtScanlines && (
           <div className="crt-scanlines absolute inset-0 pointer-events-none" />
         )}
