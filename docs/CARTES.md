@@ -83,3 +83,9 @@ Règles vérifiées automatiquement (tâche D3) :
 | `combat_table` | table de combat (6 × 3 tuiles), sièges gamer, écran de table |
 
 Tuiles animées (LED, écrans, néons) : utiliser l'éditeur d'animation de tuiles de Tiled ; Phaser les lit.
+
+---
+
+## 8. Monde étendu « Parc » (16/12)
+
+Voir **`docs/FORMAT-MONDE-PARC-2026-12-16.md`** : parc extérieur, bâtiment central (salon `central_hall` + arène `arena`), temple Linux / temple Windows et leurs cathédrales. 7 nouveaux `roomId` ajoutés à l'enum `RoomId` (protocole) ; salles = simples fichiers `.tmj` + tilesets 32 px (`collides=true` préféré au calque collision). Outils : `tools/make_tileset.py` (planche → PNG+TSJ+revue), `tools/validate_world.py` (graphe des salles), `tools/import_planches.py` (import GAMMA par SHA-256 → `assets-src/`). Tests : `tests/worldFormat.test.ts`.
