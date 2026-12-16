@@ -1,6 +1,19 @@
 import { CommandDomain } from '../types/game';
 
-export type MusicTrack = 'none' | 'select' | 'battle' | 'turbo_battle' | 'boss';
+export type MusicTrack = 'none' | 'select' | 'battle' | 'turbo_battle' | 'boss' | 'lounge';
+
+/**
+ * Pistes MP3 livrées le 16/12 (public/assets/audio/, sources GAMMA consignées dans
+ * tools/audio_16dec_sources.json). Si une piste n'a pas de MP3, le séquenceur synth
+ * 16-bit existant fait repli.
+ */
+export const MP3_TRACKS: Partial<Record<MusicTrack, string>> = {
+  select: '/assets/audio/cyberpunk_pulse.mp3', // accueil / menus
+  lounge: '/assets/audio/warm_retro_pads.mp3', // salon en ligne (monde v2)
+  battle: '/assets/audio/arcade_assault.mp3', // combat
+  turbo_battle: '/assets/audio/arcade_assault.mp3', // combat turbo
+  boss: '/assets/audio/boss_theme_drop.mp3', // boss
+};
 
 /**
  * Moteur Audio Arcade 16-bit Web Audio API (CPS-1 / Street Fighter II)
@@ -17,6 +30,7 @@ class ArcadeSoundEngine {
   private currentTrack: MusicTrack = 'none';
   private musicTimer: number | null = null;
   private step = 0;
+  private mp3El: HTMLAudioElement | null = null; // piste MP3 en cours (une seule à la fois)
 
   private ensureContext(): AudioContext | null {
     if (!this.ctx && typeof window !== 'undefined') {
@@ -35,6 +49,7 @@ class ArcadeSoundEngine {
 
   public unlock() {
     this.ensureContext();
+    this.applyMp3State();
   }
 
   public configure(opts: {
@@ -47,20 +62,51 @@ class ArcadeSoundEngine {
     this.sfxEnabled = opts.sfxEnabled;
     this.musicVolume = opts.musicVolume;
     this.sfxVolume = opts.sfxVolume;
+    this.applyMp3State();
     if (!this.musicEnabled) {
       this.stopMusicLoop();
-    } else if (this.currentTrack !== 'none' && this.musicTimer === null) {
+    } else if (this.currentTrack !== 'none' && !MP3_TRACKS[this.currentTrack] && this.musicTimer === null) {
       this.startMusicLoop();
     }
   }
 
   public setMusicTrack(track: MusicTrack) {
     if (this.currentTrack === track && this.musicTimer !== null) return;
+    if (this.currentTrack === track && this.mp3El) return;
     this.currentTrack = track;
     this.step = 0;
     this.stopMusicLoop();
-    if (track !== 'none' && this.musicEnabled) {
+    this.applyMp3State();
+    if (track !== 'none' && this.musicEnabled && !MP3_TRACKS[track]) {
       this.startMusicLoop();
+    }
+  }
+
+  /** Joue/arrête la piste MP3 associée au morceau courant (repli synth si absente).
+   *  Son coupé -> src vidée : aucun téléchargement tant que le volume/mute est off. */
+  private applyMp3State() {
+    const src = MP3_TRACKS[this.currentTrack];
+    const want = !!src && this.musicEnabled && this.currentTrack !== 'none' && typeof window !== 'undefined';
+    if (!want) {
+      this.stopMp3();
+      return;
+    }
+    if (!this.mp3El) {
+      this.mp3El = new Audio();
+      this.mp3El.loop = true;
+      this.mp3El.preload = 'auto';
+    }
+    if (this.mp3El.src !== new URL(src, window.location.origin).href) {
+      this.mp3El.src = src;
+    }
+    this.mp3El.volume = Math.max(0, Math.min(1, this.musicVolume));
+    this.mp3El.play().catch(() => { /* autoplay bloqué : reprise au prochain unlock() */ });
+  }
+
+  private stopMp3() {
+    if (this.mp3El) {
+      this.mp3El.pause();
+      this.mp3El.src = '';
     }
   }
 
@@ -79,6 +125,7 @@ class ArcadeSoundEngine {
       battle: 152,
       turbo_battle: 174,
       boss: 164,
+      lounge: 118, // repli synth si le MP3 n'est pas dispo
     };
     const bpm = bpmMap[this.currentTrack];
     const stepMs = Math.round((60000 / bpm) / 4); // 16th notes

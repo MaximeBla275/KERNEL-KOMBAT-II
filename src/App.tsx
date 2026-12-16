@@ -8,6 +8,9 @@ import { RpgLobby } from './components/RpgLobby';
 import { WorldView } from './components/world/WorldView';
 import { soundEngine } from './engine/soundEngine';
 import { loadProfile } from './client/profile';
+import { loadGameSettings, saveGameSettings } from './client/settingsStorage';
+import { SettingsModal } from './components/SettingsModal';
+import type { GameSettings } from './types/game';
 import {
   ChatMessage,
   LobbySnapshot,
@@ -41,6 +44,9 @@ export default function App() {
   const [attackEventSeq, setAttackEventSeq] = useState(0);
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // Réglages persistés (dont volumes musique/SFX) — partagés avec le solo (même clé kk2.settings.v1).
+  const [settings, setSettings] = useState<GameSettings>(() => loadGameSettings());
   // ?mute=1 dans l'URL coupe le son au démarrage (pratique en local / accessibilité).
   const [audioEnabled, setAudioEnabled] = useState(
     () => !new URLSearchParams(window.location.search).has('mute')
@@ -82,15 +88,21 @@ export default function App() {
     }
   }, []);
 
-  // Configure sound engine when audio toggle changes
+  // Persiste les réglages et configure le moteur audio (bouton muet global + sliders de volume)
   useEffect(() => {
+    saveGameSettings(settings);
     soundEngine.configure({
-      musicEnabled: audioEnabled,
-      sfxEnabled: audioEnabled,
-      musicVolume: 0.4,
-      sfxVolume: 0.75,
+      musicEnabled: audioEnabled && settings.musicEnabled,
+      sfxEnabled: audioEnabled && settings.sfxEnabled,
+      musicVolume: settings.musicVolume,
+      sfxVolume: settings.sfxVolume,
     });
-  }, [audioEnabled]);
+  }, [audioEnabled, settings]);
+
+  // Piste par écran : MP3 du 16/12 (voir MP3_TRACKS dans soundEngine)
+  useEffect(() => {
+    soundEngine.setMusicTrack(screen === 'world' ? 'lounge' : 'select');
+  }, [screen]);
 
   // Connect & auto-reconnect WebSocket v1 (lobby/duel) once authenticated
   useEffect(() => {
@@ -266,11 +278,20 @@ export default function App() {
 
   if (screen === 'home') {
     return (
-      <HomeScreen
-        profile={profile}
-        onPlaySolo={() => setScreen('solo')}
-        onAccount={() => setScreen('auth-world')}
-      />
+      <>
+        <HomeScreen
+          profile={profile}
+          onPlaySolo={() => setScreen('solo')}
+          onAccount={() => setScreen('auth-world')}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        <SettingsModal
+          open={settingsOpen}
+          settings={settings}
+          onChange={setSettings}
+          onClose={() => setSettingsOpen(false)}
+        />
+      </>
     );
   }
 
@@ -286,7 +307,22 @@ export default function App() {
 
   // Salon v2 : monde multi-salles + chat (?mode=world, défaut après connexion)
   if (screen === 'world' && token && user) {
-    return <WorldView token={token} user={user} onLogout={handleLogout} />;
+    return (
+      <>
+        <WorldView
+          token={token}
+          user={user}
+          onLogout={handleLogout}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        <SettingsModal
+          open={settingsOpen}
+          settings={settings}
+          onChange={setSettings}
+          onClose={() => setSettingsOpen(false)}
+        />
+      </>
+    );
   }
 
   // Lobby/duel v1 (?mode=net) — conservé tant que la table double v2 n'a pas passé la recette
