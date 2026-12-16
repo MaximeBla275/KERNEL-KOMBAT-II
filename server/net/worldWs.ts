@@ -16,7 +16,7 @@ import {
   type TableManagerOptions,
 } from '../tables/tableManager.ts';
 import { getUsers, sanitizeText, toPublicProfile, verifyToken } from '../store/users.ts';
-import { getNpcService } from '../npc/npcService.ts';
+import { getNpcService, npcIsNearby } from '../npc/npcService.ts';
 
 const MAX_MSG_PER_SEC = 30; // PROTOCOLE_V2.md § 1
 const MAX_VIOLATIONS_10S = 3;
@@ -287,9 +287,16 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     case 'npc:talk': {
       // Lot C : texte adressé volontairement au PNJ -> réponse (LLM désactivé par défaut, sinon réplique locale)
       const d = msg.d as { npcId: string; text: string };
+      const player = world.getPlayer(session.userId);
+      if (!player || !npcIsNearby(player, world.mapOf(player.roomId).npcs, d.npcId)) {
+        sendError(ws, 'DENIED', 'Approche-toi de ce personnage pour lui parler.', msg.s);
+        return true;
+      }
+      const roomId = player.roomId;
       void getNpcService()
         .talk(session.userId, d.npcId, d.text, now)
         .then((reply) => {
+          if (sessions.get(ws) !== session || world.getPlayer(session.userId)?.roomId !== roomId) return;
           if (!reply.ok) {
             const msg2 =
               reply.error === 'RATE'
@@ -301,6 +308,9 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
             return;
           }
           send(ws, 'npc:say', { npcId: d.npcId, text: reply.text, generated: reply.generated });
+        })
+        .catch(() => {
+          if (sessions.get(ws) === session) sendError(ws, 'DENIED', 'Le personnage ne peut pas répondre pour le moment.', msg.s);
         });
       return true;
     }

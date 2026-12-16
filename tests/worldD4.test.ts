@@ -9,6 +9,7 @@ import http from 'http';
 // DATA_DIR isolé AVANT d'importer la config du serveur
 process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), 'kk2-d4-'));
 process.env.SESSION_SECRET = 'test-secret-d4';
+process.env.NPC_LLM_ENABLED = 'false';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import express from 'express';
@@ -217,4 +218,32 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
     expect(['PROTOCOL', 'AUTH']).toContain(err.d.code);
     bad.close();
   });
+  it('un PNJ du salon répond en privé à proximité, sans API externe', async () => {
+    const uA = makeUser('NpcRecetteA');
+    const uB = makeUser('NpcRecetteB');
+    const A = new TestClient(port);
+    const B = new TestClient(port);
+    try {
+      await Promise.all([A.open(), B.open()]);
+      A.hello(uA.token);
+      B.hello(uB.token);
+      await Promise.all([A.waitFor((m) => m.t === 'welcome'), B.waitFor((m) => m.t === 'welcome')]);
+      A.send('npc:talk', { npcId: 'tux', text: 'Où est la borne ?' });
+      await A.waitFor((m) => m.t === 'error' && m.d.code === 'DENIED');
+      const world = getWorld();
+      const p = world.getPlayer(uA.id)!;
+      const tux = world.mapOf(p.roomId).npcs.find((npc) => npc.npcId === 'tux')!;
+      p.x = tux.x + 10;
+      p.y = tux.y;
+      A.send('npc:talk', { npcId: 'tux', text: 'Où est la borne ?' });
+      const reply = await A.waitFor((m) => m.t === 'npc:say');
+      expect(reply.d).toMatchObject({ npcId: 'tux', generated: false });
+      expect(reply.d.text).toMatch(/borne/i);
+      expect(B.msgs.some((m) => m.t === 'npc:say')).toBe(false);
+    } finally {
+      A.close();
+      B.close();
+    }
+  });
+
 });

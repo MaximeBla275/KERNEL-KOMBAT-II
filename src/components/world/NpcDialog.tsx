@@ -61,6 +61,7 @@ export function NpcDialog({ name, messages, onSend, onClose }: Props) {
         ))}
       </div>
       <form
+        aria-describedby="npc-privacy-note"
         className="flex gap-2 px-3 py-2 border-t border-sky-400/40"
         onSubmit={(e) => {
           e.preventDefault();
@@ -83,6 +84,9 @@ export function NpcDialog({ name, messages, onSend, onClose }: Props) {
           ENVOYER
         </button>
       </form>
+      <p id="npc-privacy-note" className="px-3 pb-2 text-[10px] text-slate-400">
+        Si le dialogue IA est activé, ce message est envoyé à Mistral. N’envoyez aucune donnée personnelle ni secret.
+      </p>
     </div>
   );
 }

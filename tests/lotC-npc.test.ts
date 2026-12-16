@@ -1,13 +1,12 @@
 // Lot C — PNJ : fiches versionnées, sécurité (pas de clé dans les logs/prompt), rate limit, quota, fallback.
 import { describe, expect, it } from 'vitest';
 import { PERSONAS, buildLlmMessages, getPersona, localReply } from '../src/shared/world/personas/index';
-import { NpcService, loadNpcConfig, type NpcConfig } from '../server/npc/npcService';
+import { NpcService, loadNpcConfig, npcIsNearby, type NpcConfig } from '../server/npc/npcService';
 
 const baseCfg: NpcConfig = {
   llmEnabled: false,
   apiKey: null,
   model: 'ministral-3b-2512',
-  endpoint: 'https://api.mistral.ai/v1/chat/completions',
   minIntervalMs: 5000,
   maxPerHour: 3,
   dailyQuota: 2,
@@ -106,7 +105,7 @@ describe('lot C — NpcService (sans appel payant)', () => {
     expect(seen!.url).toBe('https://api.mistral.ai/v1/chat/completions');
     expect(seen!.headers.Authorization).toBe('Bearer sk-test-secret-123');
     expect(JSON.parse(seen!.body).model).toBe('ministral-3b-2512');
-    expect(seen!.body).not.toMatch(/sk-test-secret-123.*sk-test-secret-123/); // la clé n'est que dans le header
+    expect(seen!.body).not.toContain('sk-test-secret-123'); // la clé n'est que dans le header
     // quota global atteint -> fallback local, plus d'appel
     const svc2 = new NpcService({ ...baseCfg, llmEnabled: true, apiKey: 'sk-test-secret-123', dailyQuota: 1 }, fakeFetch);
     await svc2.talk('u1', 'tux', 'a', 1000);
@@ -122,5 +121,66 @@ describe('lot C — NpcService (sans appel payant)', () => {
     const r = await svc.talk('u1', 'tux', 'salut', 1000);
     expect(r.ok && r.generated).toBe(false);
     expect(r.ok && r.text.length).toBeGreaterThan(5);
+  });
+});
+
+describe('protections Mistral', () => {
+  const key = 'key-test-not-a-real-secret';
+  const cfg = { ...baseCfg, apiKey: key, llmEnabled: true, dailyQuota: 1 };
+
+  it('impose le modèle, valide les limites et autorise un plafond à zéro', () => {
+    const actual = loadNpcConfig({
+      NPC_MODEL: 'autre-modele', NPC_MIN_INTERVAL_MS: '-1', NPC_MAX_PER_HOUR: 'NaN',
+      NPC_DAILY_QUOTA: '0', NPC_MAX_REPLY_CHARS: 'Infinity',
+    });
+    expect(actual.model).toBe('ministral-3b-2512');
+    expect(actual.minIntervalMs).toBe(5000);
+    expect(actual.maxPerHour).toBe(12);
+    expect(actual.dailyQuota).toBe(0);
+    expect(actual.maxReplyChars).toBe(240);
+  });
+
+  it('réserve le quota avant une requête concurrente et compte les échecs', async () => {
+    let calls = 0;
+    let finish!: (response: Response) => void;
+    const fakeFetch: typeof fetch = (url, init) => {
+      calls++;
+      expect(String(url)).toBe('https://api.mistral.ai/v1/chat/completions');
+      expect(init?.redirect).toBe('error');
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      return new Promise((resolve) => { finish = resolve; });
+    };
+    const svc = new NpcService(cfg, fakeFetch);
+    const first = svc.talk('u1', 'tux', 'Où est la borne ?', 1000);
+    expect(await svc.talk('u2', 'linus', 'Bonjour', 1000)).toMatchObject({ ok: true, generated: false });
+    expect(calls).toBe(1);
+    finish(new Response('', { status: 503 }));
+    expect(await first).toMatchObject({ ok: true, generated: false });
+    expect(await svc.talk('u3', 'clippy', 'Bonjour', 2000)).toMatchObject({ ok: true, generated: false });
+    expect(calls).toBe(1);
+  });
+
+  it('ne transmet ni ne renvoie une clé reflétée', async () => {
+    let calls = 0;
+    const svc = new NpcService(cfg, async (_url, init) => {
+      calls++;
+      expect(String(init?.body)).not.toContain(key);
+      return Response.json({ choices: [{ message: { content: key } }] });
+    });
+    const direct = await svc.talk('u1', 'linus', key, 1000);
+    expect(JSON.stringify(direct)).not.toContain(key);
+    expect(calls).toBe(0);
+    const reflected = await svc.talk('u2', 'tux', 'Où est la borne ?', 2000);
+    expect(reflected).toMatchObject({ ok: true, generated: false });
+    expect(JSON.stringify(reflected)).not.toContain(key);
+    expect(calls).toBe(1);
+  });
+
+  it('refuse un PNJ absent de la carte courante, inconnu ou hors de portée', () => {
+    const npcs = [{ npcId: 'tux', x: 100, y: 120 }, { npcId: 'toString', x: 100, y: 120 }];
+    expect(npcIsNearby({ x: 160, y: 120 }, npcs, 'tux')).toBe(true);
+    expect(npcIsNearby({ x: 190, y: 120 }, npcs, 'tux')).toBe(false);
+    expect(npcIsNearby({ x: 100, y: 120 }, [], 'tux')).toBe(false);
+    expect(npcIsNearby({ x: 100, y: 120 }, npcs, 'toString')).toBe(false);
   });
 });

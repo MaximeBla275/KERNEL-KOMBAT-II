@@ -13,23 +13,40 @@ export interface NpcConfig {
   llmEnabled: boolean;
   apiKey: string | null;
   model: string;
-  endpoint: string;
   minIntervalMs: number; // anti-spam par joueur
   maxPerHour: number; // limite par joueur
   dailyQuota: number; // quota global de appels LLM/jour
   maxReplyChars: number;
 }
 
+const MISTRAL_CHAT_URL = 'https://api.mistral.ai/v1/chat/completions';
+const REQUEST_TIMEOUT_MS = 4000;
+
+function envInt(value: string | undefined, fallback: number, min: number, max: number): number {
+  const n = value?.trim() ? Number(value) : NaN;
+  return Number.isSafeInteger(n) && n >= min && n <= max ? n : fallback;
+}
+
+export function npcIsNearby(
+  player: { x: number; y: number },
+  npcs: ReadonlyArray<{ npcId: string; x: number; y: number }>,
+  npcId: string,
+): boolean {
+  return getPersona(npcId) !== null && npcs.some(
+    (npc) => npc.npcId === npcId && Math.hypot(player.x - npc.x, player.y - npc.y) < 90,
+  );
+}
+
 export function loadNpcConfig(env: NodeJS.ProcessEnv = process.env): NpcConfig {
+  const apiKey = env.MISTRAL_API_KEY?.trim() ?? '';
   return {
     llmEnabled: env.NPC_LLM_ENABLED === 'true', // défaut OFF : pas d'appel payant sans GO
-    apiKey: env.MISTRAL_API_KEY && env.MISTRAL_API_KEY.length > 10 ? env.MISTRAL_API_KEY : null,
-    model: env.NPC_MODEL || 'ministral-3b-2512',
-    endpoint: env.NPC_ENDPOINT || 'https://api.mistral.ai/v1/chat/completions',
-    minIntervalMs: Number(env.NPC_MIN_INTERVAL_MS || 5000),
-    maxPerHour: Number(env.NPC_MAX_PER_HOUR || 12),
-    dailyQuota: Number(env.NPC_DAILY_QUOTA || 100),
-    maxReplyChars: Number(env.NPC_MAX_REPLY_CHARS || 240),
+    apiKey: apiKey.length > 10 ? apiKey : null,
+    model: 'ministral-3b-2512',
+    minIntervalMs: envInt(env.NPC_MIN_INTERVAL_MS, 5000, 1000, 60_000),
+    maxPerHour: envInt(env.NPC_MAX_PER_HOUR, 12, 1, 60),
+    dailyQuota: envInt(env.NPC_DAILY_QUOTA, 100, 0, 1000),
+    maxReplyChars: envInt(env.NPC_MAX_REPLY_CHARS, 240, 32, 400),
   };
 }
 
@@ -66,19 +83,24 @@ export class NpcService {
 
   /** Appel LLM réel (Mistral). Ne logue JAMAIS la clé. Retourne null en cas d'échec quelconque. */
   private async callLlm(persona: NpcPersona, text: string, now: number): Promise<string | null> {
-    if (!this.cfg.llmEnabled || !this.cfg.apiKey) return null;
+    const apiKey = this.cfg.apiKey;
+    if (!this.cfg.llmEnabled || !apiKey) return null;
     const today = new Date(now).toISOString().slice(0, 10);
     if (this.quotaDay !== today) {
       this.quotaDay = today;
       this.quotaUsed = 0;
     }
     if (this.quotaUsed >= this.cfg.dailyQuota) return null;
+    // Réserver avant le réseau : le plafond compte chaque tentative, même lente ou en échec.
+    this.quotaUsed += 1;
     try {
-      const res = await this.fetchImpl(this.cfg.endpoint, {
+      const res = await this.fetchImpl(MISTRAL_CHAT_URL, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${this.cfg.apiKey}`,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model: this.cfg.model,
@@ -90,8 +112,7 @@ export class NpcService {
       if (!res.ok) return null;
       const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
       const content = data.choices?.[0]?.message?.content?.trim();
-      if (!content) return null;
-      this.quotaUsed += 1;
+      if (!content || content.includes(apiKey)) return null;
       return content.slice(0, this.cfg.maxReplyChars);
     } catch {
       return null; // panne réseau/API -> fallback local
@@ -101,6 +122,9 @@ export class NpcService {
   async talk(userId: string, npcId: string, rawText: string, now: number = Date.now()): Promise<NpcReply> {
     const persona = getPersona(npcId);
     if (!persona) return { ok: false, error: 'UNKNOWN_NPC' };
+    if (this.cfg.apiKey && rawText.includes(this.cfg.apiKey)) {
+      return { ok: true, text: localReply(persona, '').slice(0, this.cfg.maxReplyChars), generated: false };
+    }
     const text = rawText.trim().slice(0, 200);
     if (!text) return { ok: false, error: 'EMPTY' };
 
