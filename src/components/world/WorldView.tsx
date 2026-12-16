@@ -2,6 +2,7 @@
 // planches découpées (spritesManifest), mouvements clavier -> room:move (15 Hz),
 // portes -> room:door, autres joueurs interpolés depuis room:delta.
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { PlayerSheet } from './PlayerSheet.tsx';
 import {
   WorldSocket,
   worldWsUrl,
@@ -68,6 +69,9 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
   const [roomName, setRoomName] = useState('…');
   const [status, setStatus] = useState('connexion…');
   const [online, setOnline] = useState(1);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileOpenRef = useRef(false);
+  profileOpenRef.current = profileOpen;
   const [chat, setChat] = useState<Array<{ id: string; username: string; color: string; text: string }>>([]);
   const [notices, setNotices] = useState<string[]>([]);
   const [chatInput, setChatInput] = useState('');
@@ -189,7 +193,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       onClose: () => setStatus('déconnecté — reconnexion…'),
       // D5/E5 : tables + combat v2
       onTableUpdate: () => { versionRef.current++; setTick((t) => t + 1); },
-      onBattleStart: (b) => { setResult(null); setMyRematch(false); setBattle(b); },
+      onBattleStart: (b) => { setProfileOpen(false); setResult(null); setMyRematch(false); setBattle(b); },
       onBattleState: (b) => setBattle(b),
       onBattleEvent: (e) => { setLastEvent(e); setEventSeq((n) => n + 1); },
       // D5 finitions : on capture noms des 2 joueurs + id de table AVANT de vider le combat
@@ -213,6 +217,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
     (window as unknown as { __kk2world?: typeof dbg }).__kk2world = dbg;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (profileOpenRef.current) return;
       const ae = document.activeElement as HTMLElement | null;
       const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
       // Échap pendant la saisie chat : on rend le focus (et donc les contrôles), sans rien envoyer
@@ -301,6 +306,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
 
       // --- mouvement local (prédiction) + envoi 15 Hz ---
       const keys = keysRef.current;
+      if (profileOpenRef.current) keys.clear();
       const meNow = sockRef.current?.players.get(user.id);
       const seatedNow = !!meNow?.seat; // assis : le serveur ignore les déplacements
       let dx = 0, dy = 0;
@@ -567,10 +573,18 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         <span className="hidden sm:inline text-[10px] font-sans text-slate-400" title="L'avatar chibi du salon est indépendant du combattant choisi pour l'arène">
           salon : chibi · arène : {user.avatarId}
         </span>
-        <button onClick={onLogout} className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
-          QUITTER
-        </button>
+        <div className="flex items-center gap-2">
+          <button type="button" disabled={Boolean(battle)} aria-haspopup="dialog"
+            onClick={() => { keysRef.current.clear(); setProfileOpen(true); }}
+            className="rounded border border-amber-500/60 px-3 py-2 text-xs font-semibold text-amber-300 disabled:opacity-50">
+            Ma fiche
+          </button>
+          <button onClick={onLogout} className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
+            QUITTER
+          </button>
+        </div>
       </div>
+      {profileOpen && !battle && <PlayerSheet token={token} user={user} onClose={() => { keysRef.current.clear(); setProfileOpen(false); }} />}
       <div className="flex-1 flex items-stretch justify-center gap-3 p-4 min-h-0">
         <canvas ref={canvasRef} width={960} height={600} className="border border-slate-700 bg-black max-w-full max-h-full" style={{ imageRendering: 'pixelated' }} />
         <div className={`hidden md:flex flex-col w-72 border border-slate-700 bg-slate-950/80 ${chatPanel.open ? 'min-h-0' : 'shrink-0'}`}>
