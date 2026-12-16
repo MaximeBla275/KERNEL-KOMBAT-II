@@ -189,6 +189,13 @@ Format de chaque tâche :
   Bornes d'arcade qui lancent le solo, tableau des scores (D7), PNJ astuces.
 - **Fini quand** : le plan de `VISION.md` § 3 est entièrement parcourable.
 
+### [ ] E6b · Deux cathédrales de part et d’autre du centre de jeux
+- **Statut** : dessins à faire ; extension du salon, non bloquante pour la démo.
+- **Plan** : côté gauche, cathédrale Linux ; côté droit, cathédrale Windows ; le centre de jeux reste au milieu. Deux passages lisibles vers le centre, sans impasse.
+- **À dessiner en premier** : deux façades vues de dessus/¾, dans la même perspective pixel art que le salon, avec raccord de sol et portes lisibles. Piste Linux : pierre sombre, vitraux ambre/vert et terminaux. Piste Windows : architecture plus claire, vitraux bleu/cyan et écrans rétro. Les silhouettes doivent se distinguer même sans couleur. Prévoir des calques de premier plan si une arcade doit passer devant l’avatar.
+- **Ensuite** : deux intérieurs jouables, à dessiner et brancher séparément après validation des façades. L’arène de combat « Redmond Cathedral » existante n’est pas une carte du salon : ne pas la compter comme livrée pour cette tâche.
+- **Fini quand** : sources et exports rangés, façades visibles des deux côtés, trajet centre → chaque entrée → retour validé avec deux joueurs et sans régression de la borne ni des tables.
+
 ## Bloc F — Solo
 
 ### [~] F1 · Menu solo et modes (branche `integration/demo-en-ligne` : accueil 4 entrées + créateur local + solo invité vs IA OK ; mode Arcade pas encore)
