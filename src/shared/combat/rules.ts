@@ -160,6 +160,25 @@ export function applyTyping(state: BattleState, side: Side, text: string, now: n
 }
 
 /**
+ * Lot A — frappe en direct (duel local 2P, groupes de touches) : un coup de poing simple,
+ * même rules que le jab de saisie (chip dégâts, jamais K.O., bloqué par la surchauffe).
+ */
+export function applyDirectHit(state: BattleState, side: Side, now: number): RulesResult {
+  const events: BattleEvent[] = [];
+  if (state.phase !== 'FIGHT') return { state, events };
+
+  const actor = state[side];
+  const defender = state[other(side)];
+  if (actor.overheatUntil <= now) {
+    const chip = actor.fighterId === 'ballmer' ? BATTLE.JAB_DMG_BALLMER : BATTLE.JAB_DMG;
+    defender.hp = Math.max(BATTLE.JAB_MIN_HP, defender.hp - chip);
+    events.push({ k: 'jab', side, dmg: chip, tokens: 0, domain: 'system', os: actor.shell === 'windows' || actor.shell === 'windows_turbo' ? 'windows' : 'linux' });
+  }
+
+  return { state, events };
+}
+
+/**
  * Exécution (Entrée) : la commande est parsée puis les dégâts sont appliqués.
  * `typingDurationMs` est mesuré par l'appelant qui fait autorité
  * (serveur en ligne, navigateur en solo) — jamais par le client adverse.

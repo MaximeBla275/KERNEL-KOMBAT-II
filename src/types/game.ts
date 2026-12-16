@@ -98,6 +98,8 @@ export interface GameSettings {
   sfxVolume: number; // 0..1
   crtScanlines: boolean;
   autoAssist: boolean;
+  /** Lot A — duel local 2P : groupes de touches simultanés (défaut lettres / flèches+pavé). */
+  localKeymap?: { p1: string[]; p2: string[] };
 }
 
 export type CommandTokenType = 'bin' | 'priv' | 'flag' | 'pipe' | 'target' | 'expr' | 'redir' | 'arg' | 'unknown';

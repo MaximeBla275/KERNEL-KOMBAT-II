@@ -6,11 +6,13 @@ import { getFighterById, getStageById } from '../../data/fightersAndStages';
 import { previewCommand } from '../../shared/combat/commandParser';
 import { createCpu } from '../../shared/combat/cpu';
 import {
+  applyDirectHit,
   applyExecute,
   applyTyping,
   createBattle,
   tick as tickRules,
 } from '../../shared/combat/rules';
+import { DEFAULT_LOCAL_KEYMAP, keyToSide, loadLocalKeymap, type LocalKeymap } from '../../shared/controls/localKeymap';
 import { CANVAS_W, CANVAS_H, getDomainColor, GROUND_Y, renderBattleScene } from '../../engine/pixelArtRenderer';
 import { soundEngine } from '../../engine/soundEngine';
 import type {
@@ -613,6 +615,51 @@ export function useBattleLoop({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [callTagAssist, mode]);
 
+  // Lot A — duel local 2P : frappes en direct simultanées via deux groupes de touches.
+  // directHit(side) délègue au moteur pur (applyDirectHit) : mêmes règles que le jab de saisie.
+  const directHit = useCallback(
+    (side: 'p1' | 'p2') => {
+      const rules = rulesRef.current;
+      const res = applyDirectHit(rules, side, Date.now());
+      for (const ev of res.events) {
+        if (ev.k === 'jab') triggerLiveTypingClash(side, ev.domain, ev.os);
+      }
+      mirrorRules();
+    },
+    [triggerLiveTypingClash, mirrorRules]
+  );
+
+  // Groupe de touches actif en mode 'versus' (reconfigurable, persisté côté keymap/settings).
+  const keymapRef = useRef<LocalKeymap>(settings.localKeymap ? { p1: [...settings.localKeymap.p1], p2: [...settings.localKeymap.p2] } : loadLocalKeymap(window.localStorage));
+  useEffect(() => {
+    if (settings.localKeymap) keymapRef.current = { p1: [...settings.localKeymap.p1], p2: [...settings.localKeymap.p2] };
+  }, [settings.localKeymap]);
+
+  useEffect(() => {
+    if (mode !== 'versus') return;
+    const pressed = new Set<string>();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return; // raccourcis navigateur/OS
+      const typingInP1 = document.activeElement === p1InputRef.current;
+      const side = keyToSide(e.code, keymapRef.current, typingInP1);
+      if (!side) return;
+      if (side === 'p2') e.preventDefault(); // flèches/pavé ne doivent pas polluer le terminal
+      if (e.repeat || pressed.has(e.code)) return; // frappes discrètes : on ignore les maintiens
+      pressed.add(e.code);
+      directHit(side);
+    };
+    const onKeyUp = (e: KeyboardEvent) => { pressed.delete(e.code); };
+    const onBlur = () => { pressed.clear(); }; // perte de focus : aucune touche maintenue fantôme
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [mode, directHit]);
+
   // MAIN 60FPS GAME & RENDER LOOP
   useEffect(() => {
     let rafId = 0;
@@ -1024,6 +1071,7 @@ export function useBattleLoop({
     p2Preview,
     executeCommand,
     applyTypingFor,
+    directHit,
     callTagAssist,
     mirrorRules,
     isBonusRack,

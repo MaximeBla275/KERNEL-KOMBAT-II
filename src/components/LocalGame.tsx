@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { DEFAULT_SETTINGS, getFighterById, getStageById } from '../data/fightersAndStages';
+import { getFighterById, getStageById } from '../data/fightersAndStages';
+import { loadGameSettings, saveGameSettings } from '../client/settingsStorage';
 import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, GameMode, GameSettings, StageId } from '../types/game';
@@ -37,7 +38,8 @@ export function LocalGame({
   const [p2Id, setP2Id] = useState<FighterId>('ballmer');
   const [stageId, setStageId] = useState<StageId>('datacenter');
   const [mode, setMode] = useState<GameMode>('arcade');
-  const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<GameSettings>(() => loadGameSettings());
+  useEffect(() => { saveGameSettings(settings); }, [settings]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [summary, setSummary] = useState<MatchSummaryData | null>(null);
 
