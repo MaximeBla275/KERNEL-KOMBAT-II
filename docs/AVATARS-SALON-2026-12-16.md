@@ -1,0 +1,35 @@
+# KERNEL KOMBAT II — Avatars joueurs & visuels du salon — 16 décembre 2026 (Vibe 1)
+
+Branche `tache/avatars-salon-16dec`, base `tache/visuels-finitions-16dec @ 15074d1`.
+**Périmètre assets + manifestes + doc uniquement.** Rien n'est câblé dans `src/` : Vibe 2 branche le profil, le salon, la borne et les dialogues. Le rendu en jeu de ces exports n'a donc **pas** été vérifié en navigateur (seuls les manifestes, les tests et les captures de contrôle clair/sombre le sont — voir §4).
+
+## 1. Exports livrés (tous sous `public/assets/sprites/<id>/` : `sheet.png` + `<id>.json`, sidecar `<id>.meta.json` quand besoin)
+
+| id proposé | source (recup 15/12, SHA-256 dans `tools/salon_16dec_sources.json`) | cases | contenu | ordre / ancre |
+|---|---|---|---|---|
+| `avatar_chibi` | `2026-12-15_Sprite_chibi_pixel_art,_36_poses-11_d796afdc.png` (a173d446…) | 224×256, grille 6×6 | avatar chibi générique distinct du combattant d’arène : tags `down`/`up`/`left`/`right` (6 frames chacun) + `sit_left` (frame 24, r4c0 face gauche) + `sit_right` (frame 30, r5c0 face droite, pose assise réelle, aucune animation, aucune chaise intégrée) | même convention que les feuilles `*_world` (tags from/to), ancre bas-centre, pieds alignés (recut par composantes, `tools/recut_sheet.py --key-magenta`) |
+| `pnj_salon` | `2026-12-15_Employés_du_datacenter_en_sprites_pixel_art-2_f3c542ec.png` (b4e3731b…) | 256×256, 6×4 | 4 PNJ face, 6 frames idle : `pnj_dev` (0-5), `pnj_employe` (6-11), `pnj_tech` (12-17), `pnj_barista` (18-23) | 1 tag = 1 rangée, ancre bas-centre |
+| `objets_arcade` | `2026-12-15_Inventaire_pixel_art_d’arcade_rétro-6_e6195c9f.png` (1c681270…) | 256×256, 6×4 | 24 objets isolés tagués : 6 bornes (`borne_alien/fleches/tetris/command/coeur/espace`), 3 flippers, `console_tele`, `rack_serveur`, `machine_griffes`, `tabouret`, `manette`, `poste_tv`, `cadre_etoile`, `cadre_puce`, `distributeur`, `pouf`, `canape`, `reception`, `etagere_trophees`, `borne_murale`, `tapis` | 1 tag = 1 case, ancre bas-centre |
+| `mobilier_salon` | `2026-12-15_Kit_de_mobilier_de_bureau_pixel_art-2_baa6ab21.png` (d874df56…) | 256×256, 6×4 | 24 meubles tagués : fenêtres, pilier, porte, bannière, bureau, écrans, laptop, caisson, chaises, poste de travail, canapé, fauteuil, table basse, plante, fontaine, table de réunion, tableau blanc, écran stats, lampe, imprimante, tapis | 1 tag = 1 case, ancre bas-centre |
+| `borne_arcade` | case r0c3 de `Inventaire…arcade_rétro-6` (1c681270…) | 256×256, 1 case | **borne « Command Arcade »** violette, écran allumé, sprite isolé transparent | emprise (sidecar) : **1×1 tuile de 32 px**, ancre **bas-centre** (bbox case ~0,6×0,9 → tient dans 1 tuile) |
+
+PNJ de récupération : les feuilles `*_world` de Tux, Linus, Clippy (et des 9 autres) restent réutilisables telles quelles comme PNJ — aucun deuxième atlas nécessaire.
+
+## 2. Inventaire avant midi (tri)
+
+- **Visible en jeu** : 12 avatars salon (4 dir + assise fixe), tileset salon réel, 4 arènes, écrans title/lobby/select/vs/résultats, logo + bannières.
+- **Prêt à brancher (ce lot)** : `avatar_chibi`, `pnj_salon`, `objets_arcade`, `mobilier_salon`, `borne_arcade` + HUD/annonces/portraits/VFX/PNJ supplémentaires listés dans `docs/FINITIONS-2026-12-16.md` §3 (planches 15/12 déjà dans Git).
+- **Dessin manquant** (à récupérer dans la Bibliothèque, absents de GAMMA au scan 16/12 07h45 — SHA-256 vs Git, 0 fichier frais depuis 15/12 21h) : Root Archmage — attaques magiques (36), marche RPG (24), réactions RPG (24), portraits (12), effets magiques (24) ; Root Tux secret — pose K.O. allongé. Aucun redessin. `Douze pingouins chibi en pixel art-17.png` existe mais est de l'identité Root Tux secret : réservé, non livré comme avatar générique.
+
+## 3. Écarts visibles repérés (accueil / HUD / arènes)
+
+- Accueil : fond `title.jpg` (Hall campus) visible mais assombri à 70 % derrière le panneau AuthScreen — à gouverner côté Vibe 2 (opacité), pas de dessin manquant.
+- HUD : 100 % HTML/CSS (`BattleHud.tsx`) ; `Planche_HUD_rétro_KERNEL_KOMBAT_II-3` dispo pour un habillage image (code visuel Vibe 2).
+- Arènes : 4 stages servis, tous joués ; 7 autres scènes d’arène dispo en réserve.
+- Salon monde : tileset réel OK ; mobilier/bornes/PNJ prêts (ce lot) pour habiller `hall`/`linux_lab` (placement = Vibe 2, les object layers des `.tmj` ne changent pas ici).
+
+## 4. Contrôles effectués
+
+- `npm run check` : **237 tests OK** (nouveau bloc « salon 16/12 » : manifestes valides, tags, assise fixe avatar_chibi, emprise borne via sidecar).
+- Captures de contrôle clair/sombre : `C:\Users\azoth\captures/exp_{avatar_chibi,pnj_salon,objets_arcade,mobilier_salon,borne_arcade}_{clair,sombre}.jpg` — fond transparent vérifié, aucun résidu magenta, violet des sujets préservé.
+- **Non vérifié : le rendu en jeu** (branchement salon = lot Vibe 2). Aucun carré de secours n'est livré comme avatar fini.

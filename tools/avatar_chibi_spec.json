@@ -1,0 +1,171 @@
+{
+ "name": "avatar_chibi",
+ "frameW": 224,
+ "frameH": 256,
+ "cols": 6,
+ "rows": 6,
+ "tags": [
+  {
+   "tag": "down",
+   "cells": [
+    {
+     "sheet": "av_chibi",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 0,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "up",
+   "cells": [
+    {
+     "sheet": "av_chibi",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 1,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "left",
+   "cells": [
+    {
+     "sheet": "av_chibi",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 2,
+     "col": 2
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 2,
+     "col": 3
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 2,
+     "col": 4
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 2,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "right",
+   "cells": [
+    {
+     "sheet": "av_chibi",
+     "row": 3,
+     "col": 0
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 3,
+     "col": 1
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "av_chibi",
+     "row": 3,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "sit_left",
+   "cells": [
+    {
+     "sheet": "av_chibi",
+     "row": 4,
+     "col": 0,
+     "mirror": false
+    }
+   ]
+  },
+  {
+   "tag": "sit_right",
+   "cells": [
+    {
+     "sheet": "av_chibi",
+     "row": 5,
+     "col": 0,
+     "mirror": false
+    }
+   ]
+  }
+ ]
+}

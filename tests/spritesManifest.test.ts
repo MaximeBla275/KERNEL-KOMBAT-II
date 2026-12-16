@@ -221,6 +221,38 @@ describe('H2/H3 redhat (casting, planches violettes 15/12)', () => {
 
 
 
+
+describe('salon 16/12 — exports prêts à brancher (non câblés)', () => {
+  it('avatar_chibi : 4 directions + assise fixe par côté', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'avatar_chibi', 'avatar_chibi.json'), 'utf-8')));
+    const dirs = ['down', 'up', 'left', 'right'] as const;
+    expect(new Set(dirs.map((d) => m.tags[d].from + '-' + m.tags[d].to)).size).toBe(4);
+    expect(m.tags.sit_left.from).toBe(m.tags.sit_left.to);
+    expect(m.tags.sit_right.from).toBe(m.tags.sit_right.to);
+    expect(m.tags.sit_left.from).not.toBe(m.tags.sit_right.from);
+    for (const facing of ['left', 'right'] as const) {
+      expect(new Set([0, 120, 1000, 999999].map((now) => worldAvatarFrame(m, { dir: 'down', anim: 'idle', facing, now }))).size).toBe(1);
+    }
+  });
+  it('pnj_salon : 4 PNJ x 6 frames', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'pnj_salon', 'pnj_salon.json'), 'utf-8')));
+    for (const t of ['pnj_dev', 'pnj_employe', 'pnj_tech', 'pnj_barista']) expect(tagFrames(m, t).length).toBe(6);
+  });
+  it('objets_arcade + mobilier_salon : tags nommés 1 objet/case', () => {
+    for (const name of ['objets_arcade', 'mobilier_salon']) {
+      const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, name + '.json'), 'utf-8')));
+      expect(Object.keys(m.tags).length).toBe(24);
+      for (const t of Object.values(m.tags)) expect(t.from).toBe(t.to);
+    }
+    const b = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'borne_arcade', 'borne_arcade.json'), 'utf-8')));
+    expect(b.tags.idle.from).toBe(0);
+    const meta = JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'borne_arcade', 'borne_arcade.meta.json'), 'utf-8'));
+    expect(meta.emprise.ancre).toBe('bas-centre');
+    expect(meta.emprise.largeur_tuiles).toBe(1);
+    expect(meta.emprise.hauteur_tuiles).toBe(1);
+  });
+});
+
 describe('H2/H3 persos secrets (casting) — assets prêts, NON câblés (pas de fighterId)', () => {
   for (const [atlas, world] of [['root_tux_atlas', 'root_tux_world'], ['root_archmage_atlas', 'root_archmage_world']] as const) {
     it(`${atlas} : atlas 128 px + 7 poses`, () => {
@@ -424,7 +456,8 @@ describe('manifestes générés sur disque (tools/cut_sprites.py)', () => {
     const dir = path.join(SPRITES_DIR, name);
     const manifest = parseManifest(JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf-8')));
     expect(manifest.frames.length).toBe(manifest.cols * manifest.rows);
-    expect(Object.keys(manifest.tags).length).toBe(manifest.rows);
+    // feuilles monde : 1 tag/rangée ; planches d'objets (mobilier/arcade) : 1 tag par case
+    expect(Object.keys(manifest.tags).length).toBeGreaterThanOrEqual(manifest.rows);
     const img = pngSize(path.join(dir, manifest.image));
     expect(img.w).toBeGreaterThanOrEqual(manifest.frameW * manifest.cols);
     expect(img.h).toBeGreaterThanOrEqual(manifest.frameH * manifest.rows);
