@@ -6,7 +6,11 @@ import { PROTOCOL_VERSION } from './version.ts';
 /* ---------- types de base ---------- */
 
 export const UserId = z.string().regex(/^usr_[0-9a-f]{16}$/);
-export const RoomId = z.enum(['hall', 'linux_lab', 'redmond_office', 'noc', 'arcade', 'cafeteria', 'trophies']);
+export const RoomId = z.enum([
+  'hall', 'linux_lab', 'redmond_office', 'noc', 'arcade', 'cafeteria', 'trophies',
+  // Monde « Parc » (docs/FORMAT-MONDE-PARC-2026-12-16.md)
+  'park', 'central_hall', 'arena', 'temple_linux', 'temple_windows', 'cathedrale_linux', 'cathedrale_windows',
+]);
 export const TableId = z.string().regex(/^[a-z_]+:\d+$/);
 export const BattleId = z.string().regex(/^b_\d+_[0-9a-f]{4}$/);
 export const Side = z.union([z.literal(1), z.literal(2)]);

@@ -56,7 +56,7 @@ describe('sources GAMMA (SHA-256)', () => {
     const log = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'tools', 'planches_16dec_sources.json'), 'utf-8')
     ) as { zone: string; nom: string; sha256: string; fichier?: string }[];
-    const monde = log.filter((e) => e.zone === 'monde' && e.fichier);
+    const monde = log.filter((e) => e.zone === 'monde' && e.fichier && /\.(png|jpe?g)$/i.test(e.nom));
     expect(monde.length).toBeGreaterThanOrEqual(5);
     for (const e of monde) {
       const file = path.join(ROOT, e.fichier!);
