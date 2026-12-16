@@ -172,6 +172,7 @@ export function BattleArena({
       p1OverheatLeft={p1OverheatLeft}
       p2OverheatLeft={p2OverheatLeft}
       canvasRef={loop.canvasRef}
+      simRef={loop.simRef}
       p1InputRef={p1InputRef}
       p2InputRef={p2InputRef}
       p1Input={p1Input}
