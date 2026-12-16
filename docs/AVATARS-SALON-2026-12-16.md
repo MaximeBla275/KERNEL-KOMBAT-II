@@ -33,6 +33,11 @@ PNJ de récupération : les feuilles `*_world` de Tux, Linus, Clippy (et des 9 a
 - Arènes : 4 stages servis, tous joués ; 7 autres scènes d’arène dispo en réserve.
 - Salon monde : tileset réel OK ; mobilier/bornes/PNJ prêts (ce lot) pour habiller `hall`/`linux_lab` (placement = Vibe 2, les object layers des `.tmj` ne changent pas ici).
 
+## 3bis. Dossier source GAMMA trié + audit d'utilisation (16/12 07h58)
+
+- Le dossier du jeu sur GAMMA est renommé **`Fond ecran/KERNEL-KOMBAT-II`** (ex `krnel combat`) et trié : `personnages/<identite>/` (14 identités + chibi-avatars + pnj-spectateurs), `decors-salles/`, `arenes/`, `objets-mobilier/`, `interface-HUD/`, `effets-VFX/`, `a-trier/` (exec-* et doublons de racine). Index : `KERNEL-KOMBAT-II/INDEX-TRI-2026-12-16.md`. Sous-dossiers historiques (`aistudio/ chars/ maps/ screens/ sprites/ stages/`) conservés ; papiers peints et fichiers Mother laissés hors du dossier jeu. **Aucun original supprimé** — copies versionnées dans le dépôt (`public/assets/recup/` + `assets-src/`), originaux rangés localement.
+- **Audit d'utilisation du stock 15/12** : 12 combattants = atlas arène + feuille salon **câblés et joués** ; 2 secrets = assets prêts non câblés ; lot décors = 5 swaps **en jeu** ; ce lot salon = 9 exports prêts à brancher ; le reste (HUD, annonces, portraits 12, VFX ×8, salles ×~11) est listé « prêt à brancher » dans `docs/FINITIONS-2026-12-16.md` §3. Aucun dessin redessiné.
+
 ## 4. Contrôles effectués
 
 - `npm run check` : **244 tests OK** (nouveau bloc « salon 16/12 » : manifestes valides, tags, assise fixe avatar_chibi, emprise borne via sidecar).
