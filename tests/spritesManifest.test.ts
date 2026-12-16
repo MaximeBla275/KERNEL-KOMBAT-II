@@ -323,6 +323,12 @@ describe('lot 3 (16/12) — HUD / annonces / VFX prêts à brancher (non câblé
       ['vfx_eclairs', ['eclair_cyan', 'flash_etoile']],
       ['vfx_glitch', ['glitch', 'visee']],
       ['vfx_eclair_vs', ['eclair_hero', 'vs']],
+      ['vfx_combat', ['etincelle', 'explosion', 'orbe_glace', 'anneau_etoiles']],
+      ['vfx_magie_doree', ['taureau_charge', 'eclair_dore', 'portail_dore', 'baton_magie']],
+      ['vfx_emeraude', ['sceau_vert', 'laser_vert', 'bouclier_vert', 'vortex_vert']],
+      ['vfx_arcade', ['feu_follet', 'eclair_rampant', 'nuage_fumee', 'feu_sol']],
+      ['vfx_cyan', ['sceau_cyan', 'slash_cyan', 'fleche_cyan', 'triangle_glace']],
+      ['vfx_shadow', ['vortex_rouge', 'faux_rouge', 'dash_ombre', 'bouclier_cadenas']],
     ];
     for (const [name, tags] of specs) {
       const m = load(name);
