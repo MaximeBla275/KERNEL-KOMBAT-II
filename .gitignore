@@ -8,3 +8,4 @@ coverage/
 !.env.example
 /data/
 __pycache__/
+.data-recette/

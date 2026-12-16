@@ -16,9 +16,10 @@ describe('parseTmj (cartes E1)', () => {
     expect(map.layers.map((l) => l.name)).toEqual(['ground', 'walls', 'collision']);
     for (const l of map.layers) expect(l.data.length).toBe(36 * 24);
     const doors = map.objects.filter((o) => o.type === 'door');
-    expect(doors).toHaveLength(1);
+    expect(doors).toHaveLength(2);
     expect(doors[0].properties.doorId).toBe('hall_south');
     expect(doors[0].properties.targetRoom).toBe('linux_lab');
+    expect(doors.some((d) => d.properties.doorId === 'hall_east' && d.properties.targetRoom === 'park')).toBe(true);
     expect(map.objects.some((o) => o.type === 'spawn' && o.properties.spawnId === 'default')).toBe(true);
     // tileset hall raccordé (lot Vibe 1 da5c913) : hall.tmj référence hall.tsj, prov.tsj reste pour linux_lab
     expect(map.tilesetSources[0].source).toBe('tilesets/hall.tsj');
