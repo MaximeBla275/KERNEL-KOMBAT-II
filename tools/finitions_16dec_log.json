@@ -1,0 +1,95 @@
+[
+ {
+  "lot": "décors",
+  "cible": "public/assets/maps/tilesets/prov.png",
+  "source": "2026-12-15_Planche_de_tuiles_architecturales_en_pixel_art-1_e28b99b0.png",
+  "sha256": "68f841ec9caa1626e0334d370bc3578181dff0ed8d04ca0f727006675af727b0",
+  "note": "4 tuiles 32x32, ids gid inchangés"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\screens\\title.jpg",
+  "source": "2026-12-15_Hall_pixelisé,_matchs_au_cœur_du_campus-1_685dc552.png",
+  "sha256": "d2b8cfa2f9ec65ac00b410fba3bbdce9ee276c9936f395206486e44e0ce90da0"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\screens\\lobby.jpg",
+  "source": "2026-12-15_Salon_d’entreprise_bleu_à_Redmond-l4_550fcb70.png",
+  "sha256": "2ff378416ca2fa3f1e81974fc1d08831b275b1c0a16b6b999bddd7bd2e737603"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\stages\\openspace.jpg",
+  "source": "2026-12-15_Arène_néon_du_laboratoire_réseau-1_32cd2a2f.png",
+  "sha256": "4de8f6b0c4f7cb025faf98c083e3f19159e10bb5906766797fd6bce56b9dae88"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\stages\\windows_rack.jpg",
+  "source": "2026-12-15_Arène_néon_du_serveur_géant-3_bed00db5.png",
+  "sha256": "7396cba9f2df69146987f8c6b2b136766d109c14d549a675adb245675a0a6904"
+ },
+ {
+  "lot": "décors",
+  "cible": "public/assets/maps/tilesets/prov.png",
+  "source": "2026-12-15_Planche_de_tuiles_architecturales_en_pixel_art-1_e28b99b0.png",
+  "sha256": "68f841ec9caa1626e0334d370bc3578181dff0ed8d04ca0f727006675af727b0",
+  "note": "4 tuiles 32x32, ids gid inchangés"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\screens\\title.jpg",
+  "source": "2026-12-15_Hall_pixelisé,_matchs_au_cœur_du_campus-1_685dc552.png",
+  "sha256": "d2b8cfa2f9ec65ac00b410fba3bbdce9ee276c9936f395206486e44e0ce90da0"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\screens\\lobby.jpg",
+  "source": "2026-12-15_Salon_d’entreprise_bleu_à_Redmond-l4_550fcb70.png",
+  "sha256": "2ff378416ca2fa3f1e81974fc1d08831b275b1c0a16b6b999bddd7bd2e737603"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\stages\\openspace.jpg",
+  "source": "2026-12-15_Arène_néon_du_laboratoire_réseau-1_32cd2a2f.png",
+  "sha256": "4de8f6b0c4f7cb025faf98c083e3f19159e10bb5906766797fd6bce56b9dae88"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\stages\\windows_rack.jpg",
+  "source": "2026-12-15_Arène_néon_du_serveur_géant-3_bed00db5.png",
+  "sha256": "7396cba9f2df69146987f8c6b2b136766d109c14d549a675adb245675a0a6904"
+ },
+ {
+  "lot": "décors",
+  "cible": "public/assets/maps/tilesets/prov.png",
+  "source": "2026-12-15_Planche_de_tuiles_architecturales_en_pixel_art-1_e28b99b0.png",
+  "sha256": "68f841ec9caa1626e0334d370bc3578181dff0ed8d04ca0f727006675af727b0",
+  "note": "4 tuiles 32x32, ids gid inchangés"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\screens\\title.jpg",
+  "source": "2026-12-15_Hall_pixelisé,_matchs_au_cœur_du_campus-1_685dc552.png",
+  "sha256": "d2b8cfa2f9ec65ac00b410fba3bbdce9ee276c9936f395206486e44e0ce90da0"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\screens\\lobby.jpg",
+  "source": "2026-12-15_Salon_d’entreprise_bleu_à_Redmond-l4_550fcb70.png",
+  "sha256": "2ff378416ca2fa3f1e81974fc1d08831b275b1c0a16b6b999bddd7bd2e737603"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\stages\\openspace.jpg",
+  "source": "2026-12-15_Arène_néon_du_laboratoire_réseau-1_32cd2a2f.png",
+  "sha256": "4de8f6b0c4f7cb025faf98c083e3f19159e10bb5906766797fd6bce56b9dae88"
+ },
+ {
+  "lot": "décors",
+  "cible": "public\\assets\\stages\\windows_rack.jpg",
+  "source": "2026-12-15_Arène_néon_du_serveur_géant-3_bed00db5.png",
+  "sha256": "7396cba9f2df69146987f8c6b2b136766d109c14d549a675adb245675a0a6904"
+ }
+]
