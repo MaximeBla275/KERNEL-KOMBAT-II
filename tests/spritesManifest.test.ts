@@ -238,6 +238,21 @@ describe('salon 16/12 — exports prêts à brancher (non câblés)', () => {
     const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'pnj_salon', 'pnj_salon.json'), 'utf-8')));
     for (const t of ['pnj_dev', 'pnj_employe', 'pnj_tech', 'pnj_barista']) expect(tagFrames(m, t).length).toBe(6);
   });
+  it('pnj_campus / spectateurs_salon : 4 persos x 6 frames', () => {
+    for (const [name, tags] of [['pnj_campus', ['pnj_etudiante', 'pnj_savant', 'pnj_hacker', 'pnj_robot']], ['spectateurs_salon', ['spec_vert', 'spec_orange', 'spec_bleu', 'spec_violet']]] as const) {
+      const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, name + '.json'), 'utf-8')));
+      for (const t of tags) expect(tagFrames(m, t).length).toBe(6);
+    }
+  });
+  it('avatar_chibi_emotes : 30 tags 1 frame', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'avatar_chibi_emotes', 'avatar_chibi_emotes.json'), 'utf-8')));
+    expect(Object.keys(m.tags).length).toBe(30);
+    for (const t of Object.values(m.tags)) expect(t.from).toBe(t.to);
+  });
+  it('machines_salon : 24 tags nommés', () => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'machines_salon', 'machines_salon.json'), 'utf-8')));
+    expect(Object.keys(m.tags).length).toBe(24);
+  });
   it('objets_arcade + mobilier_salon : tags nommés 1 objet/case', () => {
     for (const name of ['objets_arcade', 'mobilier_salon']) {
       const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, name + '.json'), 'utf-8')));

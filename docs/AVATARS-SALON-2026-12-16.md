@@ -13,6 +13,11 @@ Branche `tache/avatars-salon-16dec`, base `tache/visuels-finitions-16dec @ 15074
 | `mobilier_salon` | `2026-12-15_Kit_de_mobilier_de_bureau_pixel_art-2_baa6ab21.png` (d874df56…) | 256×256, 6×4 | 24 meubles tagués : fenêtres, pilier, porte, bannière, bureau, écrans, laptop, caisson, chaises, poste de travail, canapé, fauteuil, table basse, plante, fontaine, table de réunion, tableau blanc, écran stats, lampe, imprimante, tapis | 1 tag = 1 case, ancre bas-centre |
 | `borne_arcade` | case r0c3 de `Inventaire…arcade_rétro-6` (1c681270…) | 256×256, 1 case | **borne « Command Arcade »** violette, écran allumé, sprite isolé transparent | emprise (sidecar) : **1×1 tuile de 32 px**, ancre **bas-centre** (bbox case ~0,6×0,9 → tient dans 1 tuile) |
 
+| `avatar_chibi_emotes` | `2026-12-15_Avatar_chibi_en_six_animations-14_10a3412a.png` | 256×204, 6×5 | 30 émotes du **même chibi** que `avatar_chibi` (salut, applaudit, cri, fête, colère, assis…) : tags `emote_r_c` | 1 tag = 1 case |
+| `pnj_campus` | `2026-12-15_Spritesheet_rétro_de_PNJ_universitaires-6_fde74723.png` | 256×256, 6×4 | 4 PNJ campus face × 6 frames : `pnj_etudiante`, `pnj_savant`, `pnj_hacker`, `pnj_robot` | 1 tag = 1 rangée |
+| `spectateurs_salon` | `2026-12-15_Sprites_pixel_art_de_spectateurs_en_liesse-1_05c1b50f.png` | 256×256, 6×4 | 4 spectateurs en liesse × 6 frames : `spec_vert/orange/bleu/violet` (foule arène/salon) | 1 tag = 1 rangée |
+| `machines_salon` | `2026-12-15_Planche_de_sprites_rétro___portes_et_machines-4_a1f728f4.png` | 256×256, 6×4 | 24 machines taguées : 2 rangées de portes d’ascenseur (6 phases d’ouverture), 6 distributeurs, 6 machines à café | 1 tag = 1 case |
+
 PNJ de récupération : les feuilles `*_world` de Tux, Linus, Clippy (et des 9 autres) restent réutilisables telles quelles comme PNJ — aucun deuxième atlas nécessaire.
 
 ## 2. Inventaire avant midi (tri)
@@ -30,6 +35,6 @@ PNJ de récupération : les feuilles `*_world` de Tux, Linus, Clippy (et des 9 a
 
 ## 4. Contrôles effectués
 
-- `npm run check` : **237 tests OK** (nouveau bloc « salon 16/12 » : manifestes valides, tags, assise fixe avatar_chibi, emprise borne via sidecar).
+- `npm run check` : **244 tests OK** (nouveau bloc « salon 16/12 » : manifestes valides, tags, assise fixe avatar_chibi, emprise borne via sidecar).
 - Captures de contrôle clair/sombre : `C:\Users\azoth\captures/exp_{avatar_chibi,pnj_salon,objets_arcade,mobilier_salon,borne_arcade}_{clair,sombre}.jpg` — fond transparent vérifié, aucun résidu magenta, violet des sujets préservé.
 - **Non vérifié : le rendu en jeu** (branchement salon = lot Vibe 2). Aucun carré de secours n'est livré comme avatar fini.
