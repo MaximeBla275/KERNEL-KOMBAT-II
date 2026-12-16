@@ -145,6 +145,8 @@ const C2S = {
   'battle:exec': z.strictObject({ text: z.string().min(1).max(160) }),
   'battle:forfeit': z.strictObject({}),
   'battle:rematch': z.strictObject({ want: z.boolean() }),
+  // Lot C : parler à un PNJ (texte adressé volontairement au PNJ uniquement)
+  'npc:talk': z.strictObject({ npcId: z.string().min(1).max(32), text: z.string().min(1).max(200) }),
 } as const;
 
 /* ---------- § 5 : serveur -> client ---------- */
@@ -186,6 +188,12 @@ const S2C = {
     reason: z.enum(['KO', 'TIME', 'FORFEIT', 'DISCONNECT']),
     stats: z.record(z.string(), z.number()).optional(),
   }),
+  // Lot C : réponse d'un PNJ (generated = produite par le LLM ; sinon réplique locale)
+  'npc:say': z.strictObject({
+    npcId: z.string().min(1).max(32),
+    text: z.string().max(400),
+    generated: z.boolean(),
+  }),
 } as const;
 
 /* ---------- enveloppe ---------- */
@@ -210,6 +218,7 @@ export const ClientMessage = z.discriminatedUnion('t', [
   envelope('battle:exec', C2S['battle:exec']),
   envelope('battle:forfeit', C2S['battle:forfeit']),
   envelope('battle:rematch', C2S['battle:rematch']),
+  envelope('npc:talk', C2S['npc:talk']),
 ]);
 
 export const ServerMessage = z.discriminatedUnion('t', [
@@ -228,6 +237,7 @@ export const ServerMessage = z.discriminatedUnion('t', [
   envelope('battle:state', S2C['battle:state']),
   envelope('battle:event', S2C['battle:event']),
   envelope('battle:end', S2C['battle:end']),
+  envelope('npc:say', S2C['npc:say']),
 ]);
 
 export type ClientMessage = z.infer<typeof ClientMessage>;

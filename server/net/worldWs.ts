@@ -16,6 +16,7 @@ import {
   type TableManagerOptions,
 } from '../tables/tableManager.ts';
 import { getUsers, sanitizeText, toPublicProfile, verifyToken } from '../store/users.ts';
+import { getNpcService } from '../npc/npcService.ts';
 
 const MAX_MSG_PER_SEC = 30; // PROTOCOLE_V2.md § 1
 const MAX_VIOLATIONS_10S = 3;
@@ -281,6 +282,26 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
       const d = msg.d as { want: boolean };
       const r = getTables().rematch(session.userId, Boolean(d.want), now);
       if (!r.ok) sendError(ws, 'DENIED', r.reason ?? 'Revanche indisponible', msg.s);
+      return true;
+    }
+    case 'npc:talk': {
+      // Lot C : texte adressé volontairement au PNJ -> réponse (LLM désactivé par défaut, sinon réplique locale)
+      const d = msg.d as { npcId: string; text: string };
+      void getNpcService()
+        .talk(session.userId, d.npcId, d.text, now)
+        .then((reply) => {
+          if (!reply.ok) {
+            const msg2 =
+              reply.error === 'RATE'
+                ? 'Le PNJ a besoin de souffler 5 s entre deux répliques.'
+                : reply.error === 'QUOTA'
+                  ? 'Quota de discussion atteint pour l’instant — réessaie plus tard.'
+                  : 'PNJ inconnu.';
+            sendError(ws, reply.error === 'RATE' ? 'RATE' : 'DENIED', msg2, msg.s);
+            return;
+          }
+          send(ws, 'npc:say', { npcId: d.npcId, text: reply.text, generated: reply.generated });
+        });
       return true;
     }
     default:

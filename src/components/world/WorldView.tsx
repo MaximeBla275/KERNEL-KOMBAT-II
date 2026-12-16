@@ -16,6 +16,8 @@ import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
 import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
+import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
+import { getPersona } from '../../shared/world/personas/index.ts';
 
 // Lot B : borne arcade du hall — chargée à l'ouverture uniquement.
 const CommandArcadeGame = lazy(() =>
@@ -81,6 +83,11 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
   const [arcadeOpen, setArcadeOpen] = useState(false);
   const arcadeOpenRef = useRef(false);
   arcadeOpenRef.current = arcadeOpen;
+  // Lot C : dialogue PNJ
+  const [npcDialog, setNpcDialog] = useState<{ npcId: string; name: string } | null>(null);
+  const npcDialogRef = useRef(false);
+  npcDialogRef.current = npcDialog !== null;
+  const [npcMessages, setNpcMessages] = useState<NpcDialogMessage[]>([]);
   const [, setTick] = useState(0);
   const versionRef = useRef(0);
 
@@ -159,6 +166,10 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       onBattleEvent: (e) => { setLastEvent(e); setEventSeq((n) => n + 1); },
       // D5 finitions : on capture noms des 2 joueurs + id de table AVANT de vider le combat
       onBattleEnd: (d) => { setResult(captureBattleEnd(d, battleRef.current)); setBattle(null); },
+      onNpcSay: (npcId, text, generated) => {
+        // Lot C : réponse du PNJ -> append dans le dialogue ouvert (nom en-tête)
+        setNpcMessages((prev) => [...prev, { from: npcId.charAt(0).toUpperCase() + npcId.slice(1), text, generated }]);
+      },
     });
     sockRef.current = sock;
     sock.connect();
@@ -174,8 +185,8 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
     (window as unknown as { __kk2world?: typeof dbg }).__kk2world = dbg;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      // Lot B : borne arcade ouverte -> aucun déplacement, aucun chat, aucune table (Échap géré par le jeu)
-      if (arcadeOpenRef.current) return;
+      // Lot B/C : borne arcade ou dialogue PNJ ouvert -> aucun déplacement, aucun chat, aucune table
+      if (arcadeOpenRef.current || npcDialogRef.current) return;
       const tag = (document.activeElement as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return; // saisie chat
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -213,6 +224,20 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
               if (cab) {
                 keysRef.current.clear(); // on ne bouge pas sous l'overlay
                 setArcadeOpen(true);
+                return;
+              }
+              // Lot C : E près d'un PNJ -> dialogue
+              const npc = loaded.map.objects.find((o) => {
+                if (o.type !== 'npc') return false;
+                const npcId = String(o.properties.npcId ?? '');
+                if (!['tux', 'linus', 'clippy'].includes(npcId)) return false;
+                return Math.hypot(me.x - o.x, me.y - o.y) < 90;
+              });
+              if (npc) {
+                const npcId = String(npc.properties.npcId);
+                keysRef.current.clear();
+                setNpcMessages([]);
+                setNpcDialog({ npcId, name: npcId.charAt(0).toUpperCase() + npcId.slice(1) });
               }
             }
           }
@@ -353,6 +378,33 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         ctx.fillText(p.name, px, py - (sheet ? AVATAR_H + 6 : 34));
       }
 
+      // Lot C : PNJ du salon (fiches versionnées) — sprite monde du fighter associé + nom
+      for (const o of map.objects) {
+        if (o.type !== 'npc') continue;
+        const npcId = String(o.properties.npcId ?? '');
+        if (npcId === 'guide') continue; // borne d'info historique, non adressable
+        const persona = getPersona(npcId);
+        if (!persona) continue;
+        const sheetName = AVATAR_SHEETS[persona.fighterId];
+        const sheet = sheetName ? sheetsRef.current.get(sheetName) : undefined;
+        if (sheetName && !sheet) {
+          loadSpriteSheet(sheetName).then((s) => { sheetsRef.current.set(sheetName, s); setTick((t) => t + 1); }).catch(() => {});
+        }
+        const px = Math.round(o.x), py = Math.round(o.y);
+        if (sheet) {
+          const fi = worldAvatarFrame(sheet.manifest, { dir: 'down', anim: 'idle', facing: undefined, now });
+          const scale = AVATAR_H / sheet.manifest.frameH;
+          drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
+        } else {
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(px - 10, py - 24, 20, 24);
+        }
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(persona.name, px, py - (sheet ? AVATAR_H + 6 : 30));
+      }
+
       // Lot B : dessiner la borne arcade (une seule, dans le hall)
       for (const o of map.objects) {
         if (o.type !== 'arcade') continue;
@@ -465,7 +517,7 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         </div>
       </div>
       <div className="px-4 py-2 text-center text-xs text-slate-400 font-sans">
-        ZQSD / flèches pour bouger · Maj pour courir · porte = changer de salle · E près d'une table = s'asseoir / se lever · E près de la borne = Command Arcade
+        ZQSD / flèches pour bouger · Maj pour courir · porte = changer de salle · E près d'une table = s'asseoir / se lever · E près de la borne = Command Arcade · E près d'un PNJ = discuter
       </div>
 
       {/* Lot B : borne arcade — mini-jeu chargé à l'ouverture, Échap rend les contrôles ici */}
@@ -473,6 +525,19 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
         <Suspense fallback={<div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 text-amber-300 font-arcade text-xs">CHARGEMENT DE LA BORNE…</div>}>
           <CommandArcadeGame onExit={() => setArcadeOpen(false)} />
         </Suspense>
+      )}
+
+      {/* Lot C : dialogue PNJ (E près d'un PNJ), Échap ferme et rend les contrôles */}
+      {npcDialog && (
+        <NpcDialog
+          name={npcDialog.name}
+          messages={npcMessages}
+          onSend={(text) => {
+            setNpcMessages((prev) => [...prev, { from: 'moi', text }]);
+            sockRef.current?.sendNpcTalk(npcDialog.npcId, text);
+          }}
+          onClose={() => { keysRef.current.clear(); setNpcDialog(null); }}
+        />
       )}
 
       {/* D5/E5 : compte à rebours au-dessus du monde quand ma table décompte */}

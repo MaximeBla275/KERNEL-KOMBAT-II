@@ -52,6 +52,8 @@ export interface WorldSocketHandlers {
   onBattleState?: (b: BattleStateMsg) => void;
   onBattleEvent?: (e: BattleEventMsg) => void;
   onBattleEnd?: (d: BattleEndMsg) => void;
+  // Lot C : réponse d'un PNJ
+  onNpcSay?: (npcId: string, text: string, generated: boolean) => void;
 }
 
 export class WorldSocket {
@@ -143,6 +145,11 @@ export class WorldSocket {
         this.handlers.onNotice?.((m.d as { text: string }).text);
         break;
       }
+      case 'npc:say': {
+        const d = m.d as { npcId: string; text: string; generated: boolean };
+        this.handlers.onNpcSay?.(d.npcId, d.text, d.generated);
+        break;
+      }
       case 'room:enter': {
         const p = m.d as WorldPlayerMsg;
         this.players.set(p.id, p);
@@ -218,6 +225,10 @@ export class WorldSocket {
 
   sendBattleRematch(want: boolean): void {
     this.send('battle:rematch', { want });
+  }
+
+  sendNpcTalk(npcId: string, text: string): void {
+    this.send('npc:talk', { npcId, text });
   }
 
   close(): void {
