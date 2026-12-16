@@ -25,7 +25,7 @@ Périmètre : visuels uniquement — aucune règle, aucun réseau, aucun siège,
 
 - **HUD** : `Planche_HUD_rétro_KERNEL_KOMBAT_II-3` (HUD actuel = HTML/CSS dans `BattleHud.tsx` — intégration = code visuel uniquement).
 - **Annonces de combat** : `Annonces_de_combat_rétro_en_pixel_art-2`, `Annonces_de_match_16-bit`, `Animations_d'annonces_de_combat_pixel_art-5`, `Chiffres_rétro_en_pixel_art-4`.
-- **Portraits 12 persos** : `Planche_de_12_portraits_pixel_art-10` (remplacerait la grille extraite de `select.jpg` ; nécessite de recalculer `ROSTER_PORTRAIT_BOXES`).
+- **Portraits** : `Planche_de_12_portraits_pixel_art-10` = **12 expressions d’un seul personnage** ( chauve à sweat ), PAS un roster — ne pas l’utiliser comme grille de sélection. Les portraits par perso (`chars/*.jpg`, feuilles GNU Prophet-10 / zen Debian-13 / espion-12) restent la source ; `ROSTER_PORTRAIT_BOXES` inchangé.
 - **Effets VFX** (8 planches) : flammes en grille, météo (pluie/éclairs/confettis), projectiles 16 bits, éclairs cyan, runes/boucliers dorés, effets de combat rétro, effets rétro arcade, 24 phases de magie dorée — à brancher dans le rendu d’effets de `pixelArtRenderer.ts` (code visuel, zéro gameplay).
 - **PNJ / spectateurs / mobilier** (12 planches) : employés du datacenter, réactions de spectateurs, PNJ universitaires, kit mobilier de bureau, machines industrielles, sprites du hall des trophées, portes et machines, bordures/disquette, écrans et borne d’arcade, station gaming.
 - **Inventaires de salles** (6) : labo Linux rétro, café, duel néon, arcade rétro, centre réseau, équipement informatique.
