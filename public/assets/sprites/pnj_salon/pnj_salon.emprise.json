@@ -1,0 +1,37 @@
+{
+ "note": "emprise proposée en tuiles de 32 px, ancre bas-centre ; z: sol = rendu avant tout, y-sort = trié avec les avatars par y d’ancre",
+ "items": {
+  "pnj_dev": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "pnj_employe": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "pnj_tech": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "pnj_barista": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  }
+ }
+}

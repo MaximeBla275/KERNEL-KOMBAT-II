@@ -1,0 +1,197 @@
+{
+ "note": "emprise proposée en tuiles de 32 px, ancre bas-centre ; z: sol = rendu avant tout, y-sort = trié avec les avatars par y d’ancre",
+ "items": {
+  "porte_ascenseur_1": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "porte_ascenseur_2": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "porte_ascenseur_3": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "porte_ascenseur_4": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "porte_ascenseur_5": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "porte_ascenseur_6": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "ascenseur_1": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "ascenseur_2": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "ascenseur_3": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "ascenseur_4": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "ascenseur_5": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "ascenseur_6": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "distributeur_1": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "distributeur_2": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "distributeur_3": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "distributeur_4": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "distributeur_5": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "distributeur_6": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "machine_cafe_1": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "machine_cafe_2": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "machine_cafe_3": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "machine_cafe_4": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "machine_cafe_5": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "machine_cafe_6": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  }
+ }
+}

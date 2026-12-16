@@ -1,0 +1,197 @@
+{
+ "note": "emprise proposée en tuiles de 32 px, ancre bas-centre ; z: sol = rendu avant tout, y-sort = trié avec les avatars par y d’ancre",
+ "items": {
+  "borne_alien": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "borne_fleches": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "borne_tetris": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "borne_command": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "borne_coeur": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "borne_espace": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "flipper_1": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "flipper_2": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "flipper_3": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "console_tele": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "rack_serveur": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "machine_griffes": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "tabouret": {
+   "tuiles": [
+    1,
+    2
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "manette": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "poste_tv": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "cadre_etoile": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "cadre_puce": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "distributeur": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "pouf": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "sol"
+  },
+  "canape": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "reception": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "etagere_trophees": {
+   "tuiles": [
+    2,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "borne_murale": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "y-sort"
+  },
+  "tapis": {
+   "tuiles": [
+    1,
+    1
+   ],
+   "ancre": "bas-centre",
+   "z": "sol"
+  }
+ }
+}
