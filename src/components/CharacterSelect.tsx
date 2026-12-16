@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SlidersHorizontal, Swords, Zap } from 'lucide-react';
 import { FIGHTERS, getFighterById, STAGES } from '../data/fightersAndStages';
+import { SCREEN_IMAGES } from '../data/screens';
 import { SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, GameMode, GameSettings, ShellPack, StageId } from '../types/game';
@@ -226,6 +227,9 @@ export function CharacterSelect({
 
         {/* CENTER: 4x3 ICONIC 12-FIGHTER GRID */}
         <div className="lg:col-span-6 bg-[#101626] border border-slate-800 p-4 flex flex-col justify-between">
+          <div className="flex justify-center mb-2">
+            <img src={SCREEN_IMAGES.logoRetro} alt="KERNEL KOMBAT II" className="h-12 w-auto" style={{ imageRendering: 'pixelated' }} />
+          </div>
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs text-slate-400">
               Cliquez un combattant pour{' '}
