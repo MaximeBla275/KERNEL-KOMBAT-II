@@ -1,0 +1,171 @@
+{
+ "name": "root_archmage_world",
+ "frameW": 256,
+ "frameH": 256,
+ "cols": 6,
+ "rows": 6,
+ "tags": [
+  {
+   "tag": "down",
+   "cells": [
+    {
+     "sheet": "rm_w",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "rm_w",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "rm_w",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "rm_w",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "sheet": "rm_w",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "sheet": "rm_w",
+     "row": 0,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "up",
+   "cells": [
+    {
+     "sheet": "rm_w",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "sheet": "rm_w",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "sheet": "rm_w",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "sheet": "rm_w",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "rm_w",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "sheet": "rm_w",
+     "row": 1,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "left",
+   "cells": [
+    {
+     "sheet": "rm_w",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "sheet": "rm_w",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "sheet": "rm_w",
+     "row": 2,
+     "col": 2
+    },
+    {
+     "sheet": "rm_w",
+     "row": 2,
+     "col": 3
+    },
+    {
+     "sheet": "rm_w",
+     "row": 2,
+     "col": 4
+    },
+    {
+     "sheet": "rm_w",
+     "row": 2,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "right",
+   "cells": [
+    {
+     "sheet": "rm_w",
+     "row": 3,
+     "col": 0
+    },
+    {
+     "sheet": "rm_w",
+     "row": 3,
+     "col": 1
+    },
+    {
+     "sheet": "rm_w",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "sheet": "rm_w",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "rm_w",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "rm_w",
+     "row": 3,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "sit_left",
+   "cells": [
+    {
+     "sheet": "rm_w",
+     "row": 4,
+     "col": 0,
+     "mirror": false
+    }
+   ]
+  },
+  {
+   "tag": "sit_right",
+   "cells": [
+    {
+     "sheet": "rm_w",
+     "row": 5,
+     "col": 0,
+     "mirror": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+{
+ "name": "gates_atlas",
+ "frame": 128,
+ "feetY": 120,
+ "centerX": 64,
+ "anims": [
+  {
+   "tag": "idle",
+   "cells": [
+    {
+     "sheet": "ga_b7",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "ga_hov",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 0,
+     "col": 0
+    }
+   ]
+  },
+  {
+   "tag": "jab",
+   "cells": [
+    {
+     "sheet": "ga_hov",
+     "row": 5,
+     "col": 1
+    },
+    {
+     "sheet": "ga_hov",
+     "row": 5,
+     "col": 2
+    },
+    {
+     "sheet": "ga_hov",
+     "row": 5,
+     "col": 3
+    },
+    {
+     "sheet": "ga_hov",
+     "row": 5,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "attack",
+   "cells": [
+    {
+     "sheet": "ga_b7",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 2,
+     "col": 2
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 2,
+     "col": 3
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 2,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "shield",
+   "cells": [
+    {
+     "sheet": "ga_hov",
+     "row": 4,
+     "col": 1
+    },
+    {
+     "sheet": "ga_hov",
+     "row": 4,
+     "col": 2
+    },
+    {
+     "sheet": "ga_hov",
+     "row": 4,
+     "col": 3
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 0,
+     "col": 2
+    }
+   ]
+  },
+  {
+   "tag": "hit",
+   "cells": [
+    {
+     "sheet": "ga_b7",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 3,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "ko",
+   "cells": [
+    {
+     "sheet": "ga_b7",
+     "row": 3,
+     "col": 5
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 4,
+     "col": 0
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 4,
+     "col": 1
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 4,
+     "col": 2
+    },
+    {
+     "sheet": "ga_def",
+     "row": 3,
+     "col": 3
+    }
+   ]
+  },
+  {
+   "tag": "victory",
+   "cells": [
+    {
+     "sheet": "ga_def",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "ga_def",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "ga_def",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "ga_b7",
+     "row": 1,
+     "col": 0
+    }
+   ]
+  }
+ ]
+}

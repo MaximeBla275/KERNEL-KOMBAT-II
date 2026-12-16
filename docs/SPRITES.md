@@ -173,7 +173,23 @@ Trois animations par perso qui ne se ressemblent pas d'un perso à l'autre :
 | **arch** | tombe du plafond en position ninja, pancarte « btw » | **PACMAN -SYU SLASH!** : traversée éclair avec traînée de Pac-Man jaunes | rengaine son sabre, texte « I use Arch, btw » |
 | **debian** | en lévitation, méditation, la spirale rouge tourne derrière | **APT ZEN SPIRAL!** : la spirale grandit et aspire l'adversaire | méditation, se soigne (petits « +HP ») |
 | **ballmer** | court depuis le bord de l'écran en criant, en sueur | **DEVELOPERS ROAR!** : saute, rugit, onde de choc sonore avec lettres « DEVELOPERS » | danse de la chaise, sueur qui gicle |
-| **clippy** | sort d'une page de document qui se déchire, yeux qui clignent | **PAPERCLIP SHRED!** : se déplie en mécha à lames, tourbillon de trombones | bulle « Il semble que vous ayez gagné ! » |
+| **clippy** | sort d'une page de document qui se déchire, yeux qui clignent |
+
+### Stallman — GNU Prophet (branche `tache/H2H3-stallman`)
+- Sources (recup 2026-12-15, fond violet) : `Sprites chibi GNU en pixel art 6×6-11` (stallman_world : 4 directions + 2 rangées assis), `Planche de sprites 16-bit du prophète GNU-5` (stall_b : idle/hit), `Spritesheet du mage GNU en action-2` (stall_c : attaques/runes/shout), `Mage GNU en spritesheet pixel art-4` (stall_d : bouclier disque/impact/KO), `Fiche modèle du sage GNU-1` + `Planche de sprites chibi de Stallman-14` + `Avatar GNU chibi` + `Douze portraits GNU Prophet` (comparaison). `chars/stallman.jpg` + `sprites/stallman.png` = secours.
+- Intégré : `stallman_atlas` 128 px (7 poses) + `stallman_world` (4 directions + assise fixe par côté). Vérifié clair/sombre.
+- Rien de manquant côté poses pour Stallman.
+
+### Linus — Kernel Rage (branche `tache/H2H3-linus`)
+- Sources (recup 2026-12-15, fond violet, identifiées par nom/empreinte) : `Planche_arcade_6×6_d’un_combattant_rageur-7` (linus_a), `Planche_de_sprites_chibi_24_poses_pixel_art-12` (linus_c, 4 directions), `Planche_sprite_chibi_de_Linus,_24_poses-9` (linus_d, assis/victoire), `Planche_de_sprites_Linus,_six_attaques_rétro-3` (linus_e), `Planche_modèle_de_Kernel_Rage-1` (référence), `Linus,_spritesheet_d’arcade_16_bits-5`, `Planche_du_combattant_rétro_au_clavier_flottant-2` (comparaison). Portrait `chars/linus.jpg` + ancien `sprites/linus.png` = secours uniquement.
+- Intégré : atlas arène 128 px `linus_atlas` + monde `linus_world` (4 directions réelles + assise fixe par côté). Vérifié sur fond clair et sombre.
+- Dessin restant : aucune pose manquante bloquante pour Linus (repli utilisé : assis = pose accroupie chibi).
+
+### Clippy (pilote H2/H3, branche `tache/H2H3-clippy`)
+- Sources : planche 6×6 `2026-12-15_exec-f147229d…` (= `clippy_anim`), planche 24 poses `2026-12-15_exec-933a7bd6…` (grille irrégulière, non découpée), portrait `chars/clippy.jpg`.
+- Intégré : atlas arène 128 px `clippy_atlas` (idle r0, jab/attack r2-r3, shield r4c0-c1, hit r4c4, ko r4c2-c3, victory r4c5) + monde `clippy_world` (4 directions = r0, assis = r4c2/r4c3).
+- **Fait (planches violettes du 15/12)** : vraies poses 4 directions salon (clippy_b r0-r3) et assise fixe par côté (clippy_d r3c3/r3c4, enroulé). - **Dessin encore souhaité** : pose assise « sur chaise » dédiée par côté (le repli actuel = trombone enroulé au sol). Planche 24 poses `exec-933a7bd6` à redécouper proprement (garde bras croisés r3c0, pointé avec étincelle r2c2, recul r4, victoire poings levés) si on veut les réutiliser en arène.
+ **PAPERCLIP SHRED!** : se déplie en mécha à lames, tourbillon de trombones | bulle « Il semble que vous ayez gagné ! » |
 | **bsod** | l'écran entier devient bleu, il se « recompose » pixel par pixel | **CRITICAL CRASH!** : l'arène devient écran bleu, code d'erreur géant qui écrase | smiley `:(` devient `:)` |
 | **explorer** | apparaît en chargement lent : sablier, barre bloquée à 99 % | **HOURGLASS STUN!** : sablier géant qui fige l'adversaire, puis coup de bouclier « e » | brandit le bouclier, popup « Page chargée » |
 | **cortana** | hologramme qui se matérialise depuis un anneau de lumière | **TELEMETRY LASER!** : drones de données qui scannent puis tirent un rayon plasma | anneau qui pulse, « Analyse terminée » |

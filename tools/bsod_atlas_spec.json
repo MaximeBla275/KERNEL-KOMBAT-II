@@ -1,0 +1,53 @@
+{
+  "name": "bsod_atlas",
+  "frame": 128,
+  "feetY": 120,
+  "centerX": 64,
+  "anims": [
+    { "tag": "idle", "cells": [
+      {"sheet": "bs_n11", "row": 1, "col": 0},
+      {"sheet": "bs_n11", "row": 1, "col": 1},
+      {"sheet": "bs_crash", "row": 1, "col": 0},
+      {"sheet": "bs_n11", "row": 1, "col": 0}
+    ]},
+    { "tag": "jab", "cells": [
+      {"sheet": "bs_n14", "row": 5, "col": 1},
+      {"sheet": "bs_n14", "row": 5, "col": 2},
+      {"sheet": "bs_n14", "row": 5, "col": 3},
+      {"sheet": "bs_n14", "row": 5, "col": 4}
+    ]},
+    { "tag": "attack", "cells": [
+      {"sheet": "bs_n14", "row": 4, "col": 3},
+      {"sheet": "bs_n14", "row": 4, "col": 4},
+      {"sheet": "bs_n14", "row": 4, "col": 5},
+      {"sheet": "bs_crash", "row": 4, "col": 2},
+      {"sheet": "bs_crash", "row": 4, "col": 3},
+      {"sheet": "bs_crash", "row": 4, "col": 4}
+    ]},
+    { "tag": "shield", "cells": [
+      {"sheet": "bs_def", "row": 1, "col": 0},
+      {"sheet": "bs_def", "row": 1, "col": 3},
+      {"sheet": "bs_def", "row": 2, "col": 0},
+      {"sheet": "bs_def", "row": 2, "col": 3}
+    ]},
+    { "tag": "hit", "cells": [
+      {"sheet": "bs_def", "row": 4, "col": 2},
+      {"sheet": "bs_def", "row": 4, "col": 3},
+      {"sheet": "bs_def", "row": 4, "col": 4},
+      {"sheet": "bs_n14", "row": 2, "col": 3}
+    ]},
+    { "tag": "ko", "cells": [
+      {"sheet": "bs_crash", "row": 0, "col": 3},
+      {"sheet": "bs_crash", "row": 0, "col": 2},
+      {"sheet": "bs_crash", "row": 0, "col": 1},
+      {"sheet": "bs_crash", "row": 0, "col": 0},
+      {"sheet": "bs_n14", "row": 3, "col": 5}
+    ]},
+    { "tag": "victory", "cells": [
+      {"sheet": "bs_n11", "row": 1, "col": 4},
+      {"sheet": "bs_n11", "row": 1, "col": 5},
+      {"sheet": "bs_n11", "row": 1, "col": 4},
+      {"sheet": "bs_n11", "row": 1, "col": 5}
+    ]}
+  ]
+}

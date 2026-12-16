@@ -1,0 +1,52 @@
+{
+  "name": "clippy_atlas",
+  "frame": 128,
+  "feetY": 120,
+  "centerX": 64,
+  "anims": [
+    { "tag": "idle", "cells": [
+      {"sheet": "clippy_a", "row": 0, "col": 0},
+      {"sheet": "clippy_a", "row": 0, "col": 1},
+      {"sheet": "clippy_a", "row": 0, "col": 2},
+      {"sheet": "clippy_a", "row": 0, "col": 3},
+      {"sheet": "clippy_a", "row": 0, "col": 4},
+      {"sheet": "clippy_a", "row": 0, "col": 5}
+    ]},
+    { "tag": "jab", "cells": [
+      {"sheet": "clippy_a", "row": 5, "col": 1},
+      {"sheet": "clippy_a", "row": 5, "col": 2},
+      {"sheet": "clippy_a", "row": 5, "col": 3},
+      {"sheet": "clippy_a", "row": 5, "col": 4}
+    ]},
+    { "tag": "attack", "cells": [
+      {"sheet": "clippy_a", "row": 2, "col": 0},
+      {"sheet": "clippy_a", "row": 2, "col": 2},
+      {"sheet": "clippy_a", "row": 2, "col": 4},
+      {"sheet": "clippy_a", "row": 3, "col": 1},
+      {"sheet": "clippy_a", "row": 3, "col": 3},
+      {"sheet": "clippy_d", "row": 4, "col": 3},
+      {"sheet": "clippy_d", "row": 4, "col": 4}
+    ]},
+    { "tag": "shield", "cells": [
+      {"sheet": "clippy_d", "row": 5, "col": 2},
+      {"sheet": "clippy_d", "row": 5, "col": 3}
+    ]},
+    { "tag": "hit", "cells": [
+      {"sheet": "clippy_c", "row": 2, "col": 3},
+      {"sheet": "clippy_c", "row": 2, "col": 4},
+      {"sheet": "clippy_c", "row": 2, "col": 5}
+    ]},
+    { "tag": "ko", "cells": [
+      {"sheet": "clippy_c", "row": 3, "col": 4},
+      {"sheet": "clippy_c", "row": 3, "col": 5},
+      {"sheet": "clippy_c", "row": 4, "col": 0},
+      {"sheet": "clippy_c", "row": 4, "col": 1},
+      {"sheet": "clippy_c", "row": 4, "col": 2}
+    ]},
+    { "tag": "victory", "cells": [
+      {"sheet": "clippy_d", "row": 0, "col": 3},
+      {"sheet": "clippy_d", "row": 0, "col": 4},
+      {"sheet": "clippy_e", "row": 2, "col": 1}
+    ]}
+  ]
+}

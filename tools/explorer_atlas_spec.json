@@ -1,0 +1,198 @@
+{
+ "name": "explorer_atlas",
+ "frame": 128,
+ "feetY": 120,
+ "centerX": 64,
+ "anims": [
+  {
+   "tag": "idle",
+   "cells": [
+    {
+     "sheet": "ex_f2",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "ex_f2",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "ex_f2",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "sheet": "ex_f2",
+     "row": 0,
+     "col": 0
+    }
+   ]
+  },
+  {
+   "tag": "jab",
+   "cells": [
+    {
+     "sheet": "ex_def",
+     "row": 5,
+     "col": 1
+    },
+    {
+     "sheet": "ex_def",
+     "row": 5,
+     "col": 2
+    },
+    {
+     "sheet": "ex_def",
+     "row": 5,
+     "col": 3
+    },
+    {
+     "sheet": "ex_def",
+     "row": 5,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "attack",
+   "cells": [
+    {
+     "sheet": "ex_atk",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "sheet": "ex_atk",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "ex_atk",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "ex_atk",
+     "row": 4,
+     "col": 3
+    },
+    {
+     "sheet": "ex_atk",
+     "row": 4,
+     "col": 4
+    },
+    {
+     "sheet": "ex_atk",
+     "row": 4,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "shield",
+   "cells": [
+    {
+     "sheet": "ex_def",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "ex_def",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "ex_def",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "sheet": "ex_def",
+     "row": 1,
+     "col": 3
+    }
+   ]
+  },
+  {
+   "tag": "hit",
+   "cells": [
+    {
+     "sheet": "ex_cbt",
+     "row": 2,
+     "col": 3
+    },
+    {
+     "sheet": "ex_cbt",
+     "row": 2,
+     "col": 4
+    },
+    {
+     "sheet": "ex_def",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "ex_def",
+     "row": 3,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "ko",
+   "cells": [
+    {
+     "sheet": "ex_cbt",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "ex_cbt",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "ex_cbt",
+     "row": 3,
+     "col": 5
+    },
+    {
+     "sheet": "ex_cbt",
+     "row": 4,
+     "col": 0
+    },
+    {
+     "sheet": "ex_cbt",
+     "row": 4,
+     "col": 1
+    }
+   ]
+  },
+  {
+   "tag": "victory",
+   "cells": [
+    {
+     "sheet": "ex_vic",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "sheet": "ex_vic",
+     "row": 0,
+     "col": 5
+    },
+    {
+     "sheet": "ex_vic",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "sheet": "ex_vic",
+     "row": 0,
+     "col": 4
+    }
+   ]
+  }
+ ]
+}

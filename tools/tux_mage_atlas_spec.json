@@ -1,0 +1,65 @@
+{
+  "name": "tux_mage",
+  "frame": 128,
+  "feetY": 120,
+  "centerX": 64,
+  "anims": [
+    { "tag": "idle", "cells": [
+      {"sheet": "tux_mage_a", "row": 0, "col": 0},
+      {"sheet": "tux_mage_a", "row": 1, "col": 0},
+      {"sheet": "tux_mage_a", "row": 1, "col": 1},
+      {"sheet": "tux_mage_a", "row": 4, "col": 0}
+    ]},
+    { "tag": "jab", "cells": [
+      {"sheet": "tux_mage_a", "row": 0, "col": 4},
+      {"sheet": "tux_mage_a", "row": 5, "col": 2},
+      {"sheet": "tux_mage_a", "row": 5, "col": 3},
+      {"sheet": "tux_mage_a", "row": 0, "col": 1}
+    ]},
+    { "tag": "attack", "cells": [
+      {"sheet": "tux_mage_a", "row": 0, "col": 2},
+      {"sheet": "tux_mage_a", "row": 0, "col": 3},
+      {"sheet": "tux_mage_a", "row": 0, "col": 5},
+      {"sheet": "tux_mage_e", "row": 1, "col": 3},
+      {"sheet": "tux_mage_e", "row": 1, "col": 4},
+      {"sheet": "tux_mage_e", "row": 2, "col": 4},
+      {"sheet": "tux_mage_e", "row": 2, "col": 5}
+    ]},
+    { "tag": "shield", "cells": [
+      {"sheet": "tux_mage_a", "row": 1, "col": 3},
+      {"sheet": "tux_mage_a", "row": 1, "col": 4},
+      {"sheet": "tux_mage_a", "row": 1, "col": 5},
+      {"sheet": "tux_mage_a", "row": 2, "col": 0},
+      {"sheet": "tux_mage_a", "row": 2, "col": 1},
+      {"sheet": "tux_mage_a", "row": 2, "col": 2},
+      {"sheet": "tux_mage_a", "row": 2, "col": 3}
+    ]},
+    { "tag": "hit", "cells": [
+      {"sheet": "tux_mage_a", "row": 4, "col": 1},
+      {"sheet": "tux_mage_a", "row": 4, "col": 2},
+      {"sheet": "tux_mage_a", "row": 4, "col": 3},
+      {"sheet": "tux_mage_b", "row": 0, "col": 1},
+      {"sheet": "tux_mage_b", "row": 0, "col": 2},
+      {"sheet": "tux_mage_b", "row": 0, "col": 3},
+      {"sheet": "tux_mage_b", "row": 0, "col": 4}
+    ]},
+    { "tag": "ko", "cells": [
+      {"sheet": "tux_mage_b", "row": 3, "col": 1},
+      {"sheet": "tux_mage_b", "row": 3, "col": 2},
+      {"sheet": "tux_mage_b", "row": 3, "col": 3},
+      {"sheet": "tux_mage_b", "row": 3, "col": 4},
+      {"sheet": "tux_mage_b", "row": 3, "col": 5},
+      {"sheet": "tux_mage_b", "row": 4, "col": 0},
+      {"sheet": "tux_mage_b", "row": 4, "col": 3}
+    ]},
+    { "tag": "victory", "cells": [
+      {"sheet": "tux_mage_e", "row": 4, "col": 1},
+      {"sheet": "tux_mage_e", "row": 4, "col": 2},
+      {"sheet": "tux_mage_e", "row": 4, "col": 3},
+      {"sheet": "tux_mage_e", "row": 4, "col": 4},
+      {"sheet": "tux_mage_e", "row": 5, "col": 1},
+      {"sheet": "tux_mage_e", "row": 5, "col": 2},
+      {"sheet": "tux_mage_e", "row": 5, "col": 3}
+    ]}
+  ]
+}

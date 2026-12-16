@@ -1,0 +1,188 @@
+{
+ "name": "root_tux_atlas",
+ "frame": 128,
+ "feetY": 120,
+ "centerX": 64,
+ "anims": [
+  {
+   "tag": "idle",
+   "cells": [
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "rt_w",
+     "row": 0,
+     "col": 0
+    }
+   ]
+  },
+  {
+   "tag": "jab",
+   "cells": [
+    {
+     "sheet": "rt_cbt",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 0,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "attack",
+   "cells": [
+    {
+     "sheet": "rt_cbt",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 3,
+     "col": 5
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 2,
+     "col": 2
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 2,
+     "col": 3
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 2,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "shield",
+   "cells": [
+    {
+     "sheet": "rt_cbt",
+     "row": 4,
+     "col": 2
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 4,
+     "col": 3
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 4,
+     "col": 4
+    },
+    {
+     "sheet": "rt_cbt",
+     "row": 4,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "hit",
+   "cells": [
+    {
+     "sheet": "rt_em",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "sheet": "rt_em",
+     "row": 3,
+     "col": 3
+    },
+    {
+     "sheet": "rt_em",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "rt_em",
+     "row": 2,
+     "col": 2
+    }
+   ]
+  },
+  {
+   "tag": "ko",
+   "cells": [
+    {
+     "sheet": "rt_em",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "rt_em",
+     "row": 5,
+     "col": 0
+    },
+    {
+     "sheet": "rt_em",
+     "row": 5,
+     "col": 1
+    }
+   ]
+  },
+  {
+   "tag": "victory",
+   "cells": [
+    {
+     "sheet": "rt_em",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "rt_em",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "sheet": "rt_em",
+     "row": 1,
+     "col": 5
+    },
+    {
+     "sheet": "rt_em",
+     "row": 4,
+     "col": 4
+    }
+   ]
+  }
+ ]
+}

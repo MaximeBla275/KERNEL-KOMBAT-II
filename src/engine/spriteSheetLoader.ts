@@ -1,5 +1,7 @@
 import { FIGHTER_SPRITE_CONFIG } from '../data/fighterSprites';
 import { FighterId } from '../types/game';
+import { loadSpriteSheet } from './spriteManifestLoader.ts';
+import { tagFrames, type SpriteManifest } from '../shared/spritesManifest.ts';
 
 /**
  * Chargeur des dessins fournis (trame graphique "16-bit arcade") :
@@ -66,9 +68,51 @@ function loadAtlasFor(fighterId: FighterId, url: string, frames: Record<string, 
   img.src = url;
 }
 
+// H2 pilote : atlas 128 px pilotés par manifeste (tools/build_fighter_atlas.py), un perso à la fois.
+// L'atlas 96 px (FIGHTER_SPRITE_CONFIG) reste le secours si le manifeste n'est pas chargé.
+export const FIGHTER_MANIFEST_SHEET: Partial<Record<FighterId, string>> = {
+  tux: 'tux_mage',
+  clippy: 'clippy_atlas',
+  linus: 'linus_atlas',
+  stallman: 'stallman_atlas',
+  redhat: 'redhat_atlas',
+  arch: 'arch_atlas',
+  debian: 'debian_atlas',
+  ballmer: 'ballmer_atlas',
+  bsod: 'bsod_atlas',
+  explorer: 'explorer_atlas',
+  cortana: 'cortana_atlas',
+  gates: 'gates_atlas',
+};
+
+const manifestSheets = new Map<FighterId, { manifest: SpriteManifest; image: HTMLImageElement }>();
+
+/** Frame d'animation d'un atlas manifeste (128 px) pour un combattant, ou null si absent. */
+export function getManifestAnimFrame(
+  fighterId: FighterId,
+  anim: SheetAnimKey,
+  time: number
+): { sheet: { manifest: SpriteManifest; image: HTMLImageElement }; i: number } | null {
+  const sheet = manifestSheets.get(fighterId);
+  if (!sheet) return null;
+  const frames = tagFrames(sheet.manifest, anim);
+  if (frames.length === 0) return null;
+  const fps = anim === 'attack' || anim === 'jab' ? 10 : 6;
+  let idx = Math.floor((Number.isFinite(time) ? time : 0) * fps) % frames.length;
+  if (idx < 0) idx = 0; // time négatif ou NaN (première frame) -> frame 0
+  return { sheet, i: frames[idx].i };
+}
+
 export function initAttachedSpritesheets() {
   if (initStarted || typeof window === 'undefined') return;
   initStarted = true;
+
+  // Atlas manifestes (H2) : chargement async, le 96 px reste dispo en attendant.
+  for (const [fid, sheetName] of Object.entries(FIGHTER_MANIFEST_SHEET)) {
+    loadSpriteSheet(sheetName)
+      .then((s) => manifestSheets.set(fid as FighterId, s))
+      .catch(() => {});
+  }
 
   // Grille SELECT YOUR FIGHTER : portraits des 12 combattants
   rosterImg = new Image();
