@@ -617,3 +617,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Dédup SHA-256** vs toutes les branches Git + doublons internes : **343 fichiers nouveaux (744 Mo)** identifiés (avatars 69, **combattants 190 / 467 Mo**, mobilier 27, tilesets 1, interface 14, VFX 20, à-vérifier 11, PNJ 5 + docs). Exclus : 30 zips partiels internes (redondants), `09-references` (hors assets moteur).
 - **Stockage** : la bibliothèque (2,0 Go) reste sur GAMMA (`Desktop/BIBLIOTHEQUE-PROPRE-V2`, bien rangée) — le push Git de 744 Mo bloque au-delà de 25 min. Le dépôt garde l'**index des empreintes** `tools/import_bibliotheque_v2.json` + `docs/BIBLIOTHEQUE-PROPRE-V2.md` (inventaire par catégorie) + `.gitignore` de `assets-src/bibliotheque-propre-v2/`. Remise dans Git plus tard via LFS ou push ciblé.
 - Base propre pour les prochains découpages : on préfère ces PNG déjà détourés aux planches magenta de `assets-src/planches-violettes/` (comparaison par SHA-256 / INVENTAIRE-COMPLET.csv). Aucun fichier `public/` touché.
+
+---
+
+## Nettoyage des mauvaises images (remplacées) — 17/12 nuit (direct sur deploy/coolify)
+
+- Croisement `INVENTAIRE-COMPLET.csv` de BIBLIOTHEQUE-PROPRE-V2 (sha256_source → version propre) avec les 610 fichiers `assets-src/` suivis par Git : **223 fichiers (524 Mo) supprimés** du dépôt car remplacés par une version propre (sauvegarde Drive + copie GAMMA intactes).
+- Mapping conservé : `tools/suppressions_bibliotheque_v2.json` (fichier supprimé → remplaçant propre).
+- Test `tilesetsMonde` adapté : les chemins des logs 16dec (backslash Windows) sont normalisés et les suppressions volontaires ignorées ; seuil ajusté. `npm run check` : **468 tests verts** + build.
+- Rien dans `public/` supprimé (seuls les exports utilisés y vivent). La bibliothèque propre V2 reste la base de travail sur GAMMA (`Desktop/BIBLIOTHEQUE-PROPRE-V2`).

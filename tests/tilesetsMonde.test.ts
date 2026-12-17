@@ -56,8 +56,17 @@ describe('sources GAMMA (SHA-256)', () => {
     const log = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'tools', 'planches_16dec_sources.json'), 'utf-8')
     ) as { zone: string; nom: string; sha256: string; fichier?: string }[];
-    const monde = log.filter((e) => e.zone === 'monde' && e.fichier && /\.(png|jpe?g)$/i.test(e.nom));
-    expect(monde.length).toBeGreaterThanOrEqual(5);
+    // suppressions volontaires : remplacées par une version propre de BIBLIOTHEQUE-PROPRE-V2
+    // (sauvegarde Drive + copie GAMMA) — listées dans tools/suppressions_bibliotheque_v2.json
+    const suppPath = path.join(ROOT, 'tools', 'suppressions_bibliotheque_v2.json');
+    const supp = new Set(
+      fs.existsSync(suppPath)
+        ? (JSON.parse(fs.readFileSync(suppPath, 'utf-8')) as { fichiers: { fichier: string }[] }).fichiers.map((f) => f.fichier)
+        : []
+    );
+        const BS = String.fromCharCode(92); // backslash (chemins Windows dans les logs)
+    const monde = log.filter((e) => e.zone === 'monde' && e.fichier && /\.(png|jpe?g)$/i.test(e.nom) && !supp.has(e.fichier!.split(BS).join('/')));
+    expect(monde.length).toBeGreaterThanOrEqual(1); // la plupart des sources 16dec ont été remplacées par BIBLIOTHEQUE-PROPRE-V2
     for (const e of monde) {
       const file = path.join(ROOT, e.fichier!);
       const sha = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');

@@ -1,0 +1,1121 @@
+{
+ "date": "2026-12-17",
+ "motif": "suppression des sources remplacées par une version propre dans BIBLIOTHEQUE-PROPRE-V2 (sauvegarde Drive + copie GAMMA)",
+ "fichiers": [
+  {
+   "fichier": "assets-src/aistudio/Gemini_Generated_Image_15vjc515vjc515vj_a902ab8f.jpeg",
+   "remplace_par": "09-references/planches-concept/concept-246.jpeg",
+   "taille": 2476057
+  },
+  {
+   "fichier": "assets-src/aistudio/Gemini_Generated_Image_1zgqyp1zgqyp1zgq_7ef0cf10.jpeg",
+   "remplace_par": "09-references/planches-concept/concept-250.jpeg",
+   "taille": 2395793
+  },
+  {
+   "fichier": "assets-src/aistudio/Gemini_Generated_Image_7c9gmt7c9gmt7c9g__1__48773f2f.jpeg",
+   "remplace_par": "09-references/planches-concept/concept-251.jpeg",
+   "taille": 2391446
+  },
+  {
+   "fichier": "assets-src/aistudio/Gemini_Generated_Image_7c9gmt7c9gmt7c9g_d2237abd.jpeg",
+   "remplace_par": "09-references/fiches-modele/linus.jpg",
+   "taille": 2276966
+  },
+  {
+   "fichier": "assets-src/aistudio/Gemini_Generated_Image_lue2velue2velue2_a75e5213.jpeg",
+   "remplace_par": "09-references/fiches-modele/tux.jpg",
+   "taille": 2286487
+  },
+  {
+   "fichier": "assets-src/aistudio/Gemini_Generated_Image_xunx7oxunx7oxunx_21840adc.jpeg",
+   "remplace_par": "09-references/maquettes/concept-247.jpeg",
+   "taille": 3031009
+  },
+  {
+   "fichier": "assets-src/aistudio/Gemini_Generated_Image_xunx7oxunx7oxunx__1__21840adc.jpeg",
+   "remplace_par": "09-references/maquettes/concept-247.jpeg",
+   "taille": 3031009
+  },
+  {
+   "fichier": "assets-src/chars/arch.jpg",
+   "remplace_par": "09-references/fiches-modele/arch.jpg",
+   "taille": 2275574
+  },
+  {
+   "fichier": "assets-src/chars/ballmer.jpg",
+   "remplace_par": "09-references/fiches-modele/ballmer.jpg",
+   "taille": 2565997
+  },
+  {
+   "fichier": "assets-src/chars/bsod.jpg",
+   "remplace_par": "09-references/fiches-modele/bsod.jpg",
+   "taille": 2702314
+  },
+  {
+   "fichier": "assets-src/chars/clippy.jpg",
+   "remplace_par": "09-references/fiches-modele/clippy.jpg",
+   "taille": 2466175
+  },
+  {
+   "fichier": "assets-src/chars/cortana.jpg",
+   "remplace_par": "09-references/fiches-modele/cortana.jpg",
+   "taille": 2512445
+  },
+  {
+   "fichier": "assets-src/chars/debian.jpg",
+   "remplace_par": "09-references/fiches-modele/debian.jpg",
+   "taille": 2410430
+  },
+  {
+   "fichier": "assets-src/chars/explorer.jpg",
+   "remplace_par": "09-references/fiches-modele/explorer.jpg",
+   "taille": 2721732
+  },
+  {
+   "fichier": "assets-src/chars/gates.jpg",
+   "remplace_par": "09-references/fiches-modele/gates.jpg",
+   "taille": 2499786
+  },
+  {
+   "fichier": "assets-src/chars/linus.jpg",
+   "remplace_par": "09-references/fiches-modele/linus.jpg",
+   "taille": 2276966
+  },
+  {
+   "fichier": "assets-src/chars/redhat.jpg",
+   "remplace_par": "09-references/fiches-modele/redhat.jpg",
+   "taille": 2419872
+  },
+  {
+   "fichier": "assets-src/chars/stallman.jpg",
+   "remplace_par": "09-references/fiches-modele/stallman.jpg",
+   "taille": 2547401
+  },
+  {
+   "fichier": "assets-src/chars/tux.jpg",
+   "remplace_par": "09-references/fiches-modele/tux.jpg",
+   "taille": 2286487
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/generiques/Sprites nets sur fond transparent-8.png",
+   "remplace_par": "01-avatars-joueurs/pauline/pauline-arcade.png",
+   "taille": 2136812
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/generiques/Sprites pixel art sur fond transparent-7.png",
+   "remplace_par": "01-avatars-joueurs/pauline/pauline-marche.png",
+   "taille": 2102944
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Jordy _ huit sprites pixel art-8.png",
+   "remplace_par": "01-avatars-joueurs/jordy/jordy-fiche-avatar.png",
+   "taille": 1411894
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Jordy en course, planche de sprites-2.png",
+   "remplace_par": "01-avatars-joueurs/jordy/jordy-course.png",
+   "taille": 1856597
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Jordy, huit sprites en pixel art-7.png",
+   "remplace_par": "01-avatars-joueurs/jordy/jordy-fiche-avatar-v02.png",
+   "taille": 1456422
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Planche de sprites 16 bits de Jordy-1.png",
+   "remplace_par": "01-avatars-joueurs/jordy/jordy-fiche-avatar-v03.png",
+   "taille": 1445345
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Planche de sprites 16-bit de Jordy-3.png",
+   "remplace_par": "01-avatars-joueurs/jordy/jordy-assis-debout.png",
+   "taille": 1606769
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Planche de sprites 16-bit de Jordy-5.png",
+   "remplace_par": "01-avatars-joueurs/jordy/jordy-idle.png",
+   "taille": 1489637
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Planche de sprites pixel art de Jordy-4.png",
+   "remplace_par": "01-avatars-joueurs/jordy/jordy-marche.png",
+   "taille": 1768554
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/julien/Julien en course, planche de sprites-6.png",
+   "remplace_par": "01-avatars-joueurs/julien/julien-course.png",
+   "taille": 1848877
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/julien/Julien en sprites 16 bits-3.png",
+   "remplace_par": "01-avatars-joueurs/julien/julien-marche.png",
+   "taille": 1743465
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/julien/Planche de sprites 16 bits de Julien-4.png",
+   "remplace_par": "01-avatars-joueurs/julien/julien-assis-debout.png",
+   "taille": 1617353
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/julien/Sprites 16 bits de Julien-2.png",
+   "remplace_par": "01-avatars-joueurs/julien/julien-idle.png",
+   "taille": 1477796
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Pauline en course, spritesheet 16 bits-6.png",
+   "remplace_par": "01-avatars-joueurs/pauline/pauline-course.png",
+   "taille": 2165458
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Pauline, avatar pixel art en 8 poses-1.png",
+   "remplace_par": "01-avatars-joueurs/pauline/pauline-fiche-avatar.png",
+   "taille": 1713584
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Planche de sprites 16-bit de Pauline-4.png",
+   "remplace_par": "01-avatars-joueurs/pauline/pauline-idle.png",
+   "taille": 1654275
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Sprites de marche de Pauline-3.png",
+   "remplace_par": "01-avatars-joueurs/pauline/pauline-marche-v02.png",
+   "taille": 1998869
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/touria/Sprites de Touria en pixel art-4.png",
+   "remplace_par": "01-avatars-joueurs/touria/touria-marche.png",
+   "taille": 1947801
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria en course, sprites 16-bit-5.png",
+   "remplace_par": "01-avatars-joueurs/touria/touria-course.png",
+   "taille": 2062383
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria en pixel art, huit poses-1.png",
+   "remplace_par": "01-avatars-joueurs/touria/touria-fiche-avatar-v02.png",
+   "taille": 1715555
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria, animations pixel art 16 bits-6.png",
+   "remplace_par": "01-avatars-joueurs/touria/touria-assis-debout.png",
+   "taille": 1843248
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria, avatar pixel art en huit poses-2.png",
+   "remplace_par": "01-avatars-joueurs/touria/touria-fiche-avatar.png",
+   "taille": 1721177
+  },
+  {
+   "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria, planche de sprites 16-bit-7.png",
+   "remplace_par": "01-avatars-joueurs/touria/touria-idle-v02.png",
+   "taille": 1676869
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-15/2026-12-15_Planche_de_tuiles_architecturales_en_pixel_art-1_e28b99b0.png",
+   "remplace_par": "04-tilesets-et-cartes/arcade/tuiles-architecturales.png",
+   "taille": 1736540
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Enzo marche en pixel art 16 bits-3.png",
+   "remplace_par": "01-avatars-joueurs/enzo/enzo-marche.png",
+   "taille": 1832797
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Enzo, planche de sprites 16 bits-6.png",
+   "remplace_par": "01-avatars-joueurs/enzo/enzo-idle.png",
+   "taille": 1645869
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Enzo, sprites de course en pixel art-5.png",
+   "remplace_par": "01-avatars-joueurs/enzo/enzo-course.png",
+   "taille": 2006063
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Mika en course, feuille de sprites 16-bit-5.png",
+   "remplace_par": "01-avatars-joueurs/mika/mika-course.png",
+   "taille": 1829893
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Mika, sprites de marche en 16 bits-4.png",
+   "remplace_par": "01-avatars-joueurs/mika/mika-marche.png",
+   "taille": 1803171
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Nino en marche, planche de sprites-2.png",
+   "remplace_par": "01-avatars-joueurs/nino/nino-marche.png",
+   "taille": 1844754
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Nino, avatar arcade en pixel art-1.png",
+   "remplace_par": "01-avatars-joueurs/nino/nino-fiche-avatar.png",
+   "taille": 1741469
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Planche de sprites 16 bits de Nino-4.png",
+   "remplace_par": "01-avatars-joueurs/nino/nino-idle.png",
+   "taille": 1699769
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Planche de sprites Mika _ animation assise-2.png",
+   "remplace_par": "01-avatars-joueurs/mika/mika-assis-debout.png",
+   "taille": 1678998
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Planche de sprites Nino en course-6.png",
+   "remplace_par": "01-avatars-joueurs/nino/nino-course.png",
+   "taille": 1971109
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Planche de sprites Nino, animation assise-5.png",
+   "remplace_par": "01-avatars-joueurs/nino/nino-assis-debout.png",
+   "taille": 1668766
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Sana en course, sprites 16 bits-6.png",
+   "remplace_par": "01-avatars-joueurs/sana/sana-course.png",
+   "taille": 1932377
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Sana en marche, sprite sheet 16 bits-5.png",
+   "remplace_par": "01-avatars-joueurs/sana/sana-marche.png",
+   "taille": 1815923
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Sana, fiche avatar en pixel art-1.png",
+   "remplace_par": "01-avatars-joueurs/sana/sana-fiche-avatar-v02.png",
+   "taille": 1708925
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Sana, planche de sprites 16 bits-3.png",
+   "remplace_par": "01-avatars-joueurs/sana/sana-idle.png",
+   "taille": 1610002
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/joueurs/Sprites 16 bits de Mika-6.png",
+   "remplace_par": "01-avatars-joueurs/mika/mika-idle.png",
+   "taille": 1614375
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_18f26934dad9f3cd.png",
+   "remplace_par": "03-objets-et-mobilier/monde/monuments-et-objets.png",
+   "taille": 3804537
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_4b2b133481822606 (1).jpeg",
+   "remplace_par": "04-tilesets-et-cartes/parc/parc-tileset-et-accessoires.jpeg",
+   "taille": 1229911
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_4b2b133481822606.jpeg",
+   "remplace_par": "04-tilesets-et-cartes/arcade/arcade-tileset.jpeg",
+   "taille": 1109264
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_6196e4db7350e148.png",
+   "remplace_par": "04-tilesets-et-cartes/cathedrale/cathedrale-architecture.png",
+   "taille": 4028322
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_656022cc3f4c9023.png",
+   "remplace_par": "04-tilesets-et-cartes/cathedrale/cathedrale-et-parc.png",
+   "taille": 4173210
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_f9e0966895c8737e.png",
+   "remplace_par": "04-tilesets-et-cartes/eau-quai/eau-et-quai.png",
+   "taille": 4026930
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Mage Racine, planche de sprites-5.png",
+   "remplace_par": "02-combattants/root-archmage/mage-racine-animations.png",
+   "taille": 2504814
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Mage pingouin en pixel art-1.png",
+   "remplace_par": "07-effets-vfx/root-archmage/magie-doree.png",
+   "taille": 1640878
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche de 24 sprites industriels-2.png",
+   "remplace_par": "03-objets-et-mobilier/industrie/industrie-accessoires.png",
+   "taille": 1376077
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche de sprites du pingouin mage-2.png",
+   "remplace_par": "02-combattants/root-archmage/mage-attaques.png",
+   "taille": 2598979
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche de sprites du salon familial-3.png",
+   "remplace_par": "03-objets-et-mobilier/salon/salon-familial.png",
+   "taille": 1749801
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche pixel art du pingouin archimage-4.png",
+   "remplace_par": "02-combattants/root-archmage/archimage-portraits.png",
+   "taille": 2277700
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/boss/Gemini_Generated_Image_62fa55e9474d0a79.png",
+   "remplace_par": "fiches-modele/bestiaire-rpg-six-ennemis.png",
+   "taille": 3590808
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/carte-monde/Gemini_Generated_Image_31586b7c19f270fe.png",
+   "remplace_par": "09-references/maquettes/carte-monde-kernel-kombat.png",
+   "taille": 3887728
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/interieurs-cathedrale/Gemini_Generated_Image_7a891bf403dce617 (1).png",
+   "remplace_par": "03-objets-et-mobilier/cathedrale/mobilier-cathedrale-claire-hd.png",
+   "taille": 8616597
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/interieurs-cathedrale/Gemini_Generated_Image_7a891bf403dce617.png",
+   "remplace_par": "03-objets-et-mobilier/cathedrale/mobilier-cathedrale-sombre-hd.png",
+   "taille": 8006416
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/interieurs-cathedrale/Gemini_Generated_Image_be416430594fa970 (1).png",
+   "remplace_par": "04-tilesets-et-cartes/cathedrale/cathedrale-claire-kit.png",
+   "taille": 4015905
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/interieurs-cathedrale/Gemini_Generated_Image_be416430594fa970.png",
+   "remplace_par": "04-tilesets-et-cartes/cathedrale/cathedrale-sombre-kit.png",
+   "taille": 3872371
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Nora en course, sprite sheet pixel art.png",
+   "remplace_par": "01-avatars-joueurs/nora/nora-course.png",
+   "taille": 2108349
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Nora en marche, sprite 16 bits.png",
+   "remplace_par": "01-avatars-joueurs/nora/nora-marche.png",
+   "taille": 2371917
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Nora, planche de sprites pixel art.png",
+   "remplace_par": "01-avatars-joueurs/nora/nora-fiche-avatar.png",
+   "taille": 1611028
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Planche de sprites 16-bit de Nora-2.png",
+   "remplace_par": "01-avatars-joueurs/nora/nora-assis-debout-v02.png",
+   "taille": 1909470
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Planche de sprites de Nora.png",
+   "remplace_par": "01-avatars-joueurs/nora/nora-assis-debout.png",
+   "taille": 2031993
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Planche de sprites pixel art de Nora-1.png",
+   "remplace_par": "01-avatars-joueurs/nora/nora-marche-v02.png",
+   "taille": 1954814
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/24 sprites de mines transparents-3.png",
+   "remplace_par": "03-objets-et-mobilier/mine/accessoires-mine.png",
+   "taille": 2256441
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Planche de sprites RPG bleu argent-13.png",
+   "remplace_par": "03-objets-et-mobilier/sanctuaires/sanctuaire-bleu-argent.png",
+   "taille": 2023751
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Planche de sprites pixel art du parc-1.png",
+   "remplace_par": "03-objets-et-mobilier/parc/parc-accessoires.png",
+   "taille": 2284049
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Sanctuaire Linux _ planche de sprites-11.png",
+   "remplace_par": "03-objets-et-mobilier/sanctuaires/sanctuaire-linux.png",
+   "taille": 2224820
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/root-tux-secret/Animation KO du pingouin pixel art-2.png",
+   "remplace_par": "02-combattants/root-archmage/ko.png",
+   "taille": 1640363
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_53ca91fbb277b19a.jpeg",
+   "remplace_par": "09-references/maquettes/maquette-combat-rpg.jpeg",
+   "taille": 971321
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_6a5635f5c7a43e30 (1).png",
+   "remplace_par": "04-tilesets-et-cartes/cathedrale/cathedrale-claire-kit-hd.png",
+   "taille": 8901507
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_6a5635f5c7a43e30.png",
+   "remplace_par": "04-tilesets-et-cartes/cathedrale/cathedrale-sombre-kit-hd.png",
+   "taille": 8143663
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_fd7c0b055d53bc86 (1).jpeg",
+   "remplace_par": "03-objets-et-mobilier/parc/parc-mobilier-hd.png",
+   "taille": 2419240
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_fd7c0b055d53bc86 (2).jpeg",
+   "remplace_par": "04-tilesets-et-cartes/industrie/industrie-tileset-hd.jpeg",
+   "taille": 2970846
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_fd7c0b055d53bc86 (3).jpeg",
+   "remplace_par": "03-objets-et-mobilier/arcade/machines-et-mobilier-hd.png",
+   "taille": 2204598
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_fd7c0b055d53bc86.jpeg",
+   "remplace_par": "04-tilesets-et-cartes/parc/parc-tileset-hd.jpeg",
+   "taille": 2852496
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_33da697bc62782cf (1).png",
+   "remplace_par": "04-tilesets-et-cartes/monde/tileset-interieurs-monde.png",
+   "taille": 4181659
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_33da697bc62782cf (2).png",
+   "remplace_par": "06-interface/hud/interface-rpg-panneaux-badges.png",
+   "taille": 3310838
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_33da697bc62782cf.png",
+   "remplace_par": "04-tilesets-et-cartes/monde/tileset-batiments-et-toitures.png",
+   "taille": 3792612
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_354235c272936379.png",
+   "remplace_par": "06-interface/hud/cadres-et-fenetres-rpg.png",
+   "taille": 3521895
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7 (1).png",
+   "remplace_par": "04-tilesets-et-cartes/industrie/tileset-industrie-architecture-v02.png",
+   "taille": 4032801
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7 (2).png",
+   "remplace_par": "04-tilesets-et-cartes/cathedrale/cathedrale-sombre-architecture-v02.png",
+   "taille": 4065138
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7 (3).png",
+   "remplace_par": "04-tilesets-et-cartes/cathedrale/cathedrale-claire-architecture-v02.png",
+   "taille": 4099968
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7 (4).png",
+   "remplace_par": "04-tilesets-et-cartes/sanctuaires/tileset-sanctuaire-cyber.png",
+   "taille": 3620984
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7.png",
+   "remplace_par": "04-tilesets-et-cartes/parc/tileset-parc-nature-v02.png",
+   "taille": 3941031
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/ui-combat/Gemini_Generated_Image_9cec9e1a6b48e9e1.jpeg",
+   "remplace_par": "maquettes/combat-rpg-dark-root-contre-tux.jpeg",
+   "taille": 1018351
+  },
+  {
+   "fichier": "assets-src/planches-violettes/2026-12-17/ui-combat/Gemini_Generated_Image_9cec9e1a6b48e9e1.png",
+   "remplace_par": "fiches-modele/bestiaire-rpg-six-boss.png",
+   "taille": 3517732
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_15vjc515vjc515vj_4dd360e3.jpg",
+   "remplace_par": "09-references/planches-concept/concept-246.jpeg",
+   "taille": 2476057
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_1zgqyp1zgqyp1zgq_ed60e25c.jpg",
+   "remplace_par": "09-references/planches-concept/concept-250.jpeg",
+   "taille": 2395793
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_4kffhb4kffhb4kff_6d9a2f9b.jpg",
+   "remplace_par": "09-references/fiches-modele/redhat.jpg",
+   "taille": 2419872
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_4kffhb4kffhb4kff_e3dcdb0f.jpg",
+   "remplace_par": "09-references/planches-concept/concept-299.jpeg",
+   "taille": 2308864
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_4n2pin4n2pin4n2p_a6ab6d68.jpg",
+   "remplace_par": "09-references/maquettes/concept-266.jpeg",
+   "taille": 2983856
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_7c9gmt7c9gmt7c9g_3f0900db.jpg",
+   "remplace_par": "09-references/planches-concept/concept-251.jpeg",
+   "taille": 2391446
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_7c9gmt7c9gmt7c9g_d3c0c2e8.jpg",
+   "remplace_par": "09-references/fiches-modele/linus.jpg",
+   "taille": 2276966
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_8i6y6p8i6y6p8i6y_f2f5e1ae.jpg",
+   "remplace_par": "09-references/planches-concept/concept-261.jpeg",
+   "taille": 2494117
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_8wxc8u8wxc8u8wxc_39fe4d0a.jpg",
+   "remplace_par": "09-references/maquettes/concept-272.jpeg",
+   "taille": 2593174
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_c4vgunc4vgunc4vg_51d8321d.jpg",
+   "remplace_par": "09-references/fiches-modele/cortana.jpg",
+   "taille": 2512445
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_c4vgunc4vgunc4vg_e371cade.jpg",
+   "remplace_par": "09-references/planches-concept/concept-285.jpeg",
+   "taille": 2277018
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_cqlg0ncqlg0ncqlg_ecbaf8ca.jpg",
+   "remplace_par": "09-references/maquettes/concept-265.jpeg",
+   "taille": 3024829
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_cxpexucxpexucxpe_3593dcd5.jpg",
+   "remplace_par": "09-references/fiches-modele/bsod.jpg",
+   "taille": 2702314
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_cxpexucxpexucxpe_db94bd18.jpg",
+   "remplace_par": "09-references/planches-concept/concept-283.jpeg",
+   "taille": 2431583
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_f4rhrsf4rhrsf4rh_252c1c3f.jpg",
+   "remplace_par": "09-references/fiches-modele/explorer.jpg",
+   "taille": 2721732
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_f4rhrsf4rhrsf4rh_7e724a33.jpg",
+   "remplace_par": "09-references/planches-concept/concept-281.jpeg",
+   "taille": 2497647
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_g6azd4g6azd4g6az_3f00a28f.jpg",
+   "remplace_par": "09-references/maquettes/concept-314.jpeg",
+   "taille": 3279793
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_jmwjg2jmwjg2jmwj_72a005f8.jpg",
+   "remplace_par": "09-references/maquettes/concept-264.jpeg",
+   "taille": 2737627
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_l4tethl4tethl4te_cb6fbab7.jpg",
+   "remplace_par": "09-references/maquettes/concept-274.jpeg",
+   "taille": 2914863
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_lue2velue2velue2_bd36db30.jpg",
+   "remplace_par": "09-references/fiches-modele/tux.jpg",
+   "taille": 2286487
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_nls96onls96onls9_a1865451.jpg",
+   "remplace_par": "09-references/fiches-modele/clippy.jpg",
+   "taille": 2466175
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_nls96onls96onls9_b3d3d355.jpg",
+   "remplace_par": "09-references/planches-concept/concept-288.jpeg",
+   "taille": 2304332
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_nn4lsznn4lsznn4l_480d14e2.jpg",
+   "remplace_par": "09-references/fiches-modele/stallman.jpg",
+   "taille": 2547401
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_nn4lsznn4lsznn4l_ae6103b7.jpg",
+   "remplace_par": "09-references/planches-concept/concept-304.jpeg",
+   "taille": 2434933
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_ohrjmeohrjmeohrj_2015bfae.jpg",
+   "remplace_par": "09-references/fiches-modele/gates.jpg",
+   "taille": 2499786
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_ohrjmeohrjmeohrj_5fb2fa1d.jpg",
+   "remplace_par": "09-references/planches-concept/concept-305.jpeg",
+   "taille": 2801263
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_owkph5owkph5owkp_875810bb.jpg",
+   "remplace_par": "09-references/maquettes/concept-311.jpeg",
+   "taille": 3134650
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_qiut95qiut95qiut_f4e21831.jpg",
+   "remplace_par": "09-references/maquettes/concept-271.jpeg",
+   "taille": 3246961
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_qnnz4bqnnz4bqnnz_1374f6f3.jpg",
+   "remplace_par": "09-references/maquettes/concept-270.jpeg",
+   "taille": 3117921
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_qnnz4bqnnz4bqnnz_b1764333.jpg",
+   "remplace_par": "09-references/maquettes/concept-269.jpeg",
+   "taille": 3250857
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_rd7is4rd7is4rd7i_4ab0cc68.jpg",
+   "remplace_par": "09-references/fiches-modele/debian.jpg",
+   "taille": 2410430
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_rd7is4rd7is4rd7i_a0d45cd5.jpg",
+   "remplace_par": "09-references/planches-concept/concept-296.jpeg",
+   "taille": 2339917
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_rkk9jsrkk9jsrkk9_59a55764.jpg",
+   "remplace_par": "09-references/fiches-modele/ballmer.jpg",
+   "taille": 2565997
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_rkk9jsrkk9jsrkk9_f493ee6a.jpg",
+   "remplace_par": "09-references/planches-concept/concept-290.jpeg",
+   "taille": 2311548
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_rl7bjlrl7bjlrl7b_c522f9a9.jpg",
+   "remplace_par": "09-references/maquettes/concept-273.jpeg",
+   "taille": 2420110
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_twadwctwadwctwad_7010fa5e.jpg",
+   "remplace_par": "09-references/fiches-modele/arch.jpg",
+   "taille": 2275574
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_twadwctwadwctwad_fe6d7eda.jpg",
+   "remplace_par": "09-references/planches-concept/concept-297.jpeg",
+   "taille": 2475118
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_ue8ce3ue8ce3ue8c_d2971e39.jpg",
+   "remplace_par": "09-references/maquettes/concept-267.jpeg",
+   "taille": 2801731
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_vw4a1uvw4a1uvw4a_a5bad13a.jpg",
+   "remplace_par": "09-references/planches-concept/concept-262.jpeg",
+   "taille": 2785735
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_vw4a1uvw4a1uvw4a_ae938d8d.jpg",
+   "remplace_par": "09-references/planches-concept/concept-263.jpeg",
+   "taille": 2844840
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_w1nczqw1nczqw1nc_0a2e463e.jpg",
+   "remplace_par": "09-references/planches-concept/concept-278.jpeg",
+   "taille": 2492329
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_w1nczqw1nczqw1nc_163c1a9d.jpg",
+   "remplace_par": "09-references/planches-concept/concept-279.jpeg",
+   "taille": 2393545
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_xa3h5nxa3h5nxa3h_774afb9b.jpg",
+   "remplace_par": "09-references/planches-concept/concept-294.jpeg",
+   "taille": 2345331
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_xa3h5nxa3h5nxa3h_7c0184cf.jpg",
+   "remplace_par": "09-references/planches-concept/concept-293.jpeg",
+   "taille": 2438391
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_xtvn4bxtvn4bxtvn_f64bf235.jpg",
+   "remplace_par": "09-references/maquettes/concept-268.jpeg",
+   "taille": 3259001
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_xunx7oxunx7oxunx_fc15c4e5.jpg",
+   "remplace_par": "09-references/maquettes/concept-247.jpeg",
+   "taille": 3031009
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_ytvbiqytvbiqytvb_34d4c94e.jpg",
+   "remplace_par": "09-references/planches-concept/concept-292.jpeg",
+   "taille": 2484455
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-14_Gemini_Generated_Image_ytvbiqytvbiqytvb_d3f91bd7.jpg",
+   "remplace_par": "09-references/planches-concept/concept-291.jpeg",
+   "taille": 2514046
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Annonces_de_match_16-bit_en_pixel_art-1_a3035602.png",
+   "remplace_par": "06-interface/hud/annonces-de-match-16-bit-en-pixel-art-1.png",
+   "taille": 1654596
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Arcade_cyber_en_quatre_cartes_pixel-6_757bb1eb.png",
+   "remplace_par": "09-references/maquettes/quatre-cartes-arcade.png",
+   "taille": 1835007
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Avatar GNU chibi en pixel art-12.png",
+   "remplace_par": "02-combattants/stallman/avatar-gnu-chibi-en-pixel-art-12.png",
+   "taille": 2502877
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Avatar_chibi_en_six_animations-14_10a3412a.png",
+   "remplace_par": "08-a-verifier/avatars/avatar-chibi-en-six-animations-14.png",
+   "taille": 1900939
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Douze pingouins chibi en pixel art-17.png",
+   "remplace_par": "02-combattants/pingouins-divers/douze-pingouins-chibi-en-pixel-art-17.png",
+   "taille": 1749190
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Douze portraits pixel art du GNU Prophet-10.png",
+   "remplace_par": "02-combattants/stallman/douze-portraits-pixel-art-du-gnu-prophet-10.png",
+   "taille": 2429231
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Effets_de_flammes_pixel_art_en_grille-13_bd12396e.png",
+   "remplace_par": "07-effets-vfx/generiques/effets-de-flammes-pixel-art-en-grille-13.png",
+   "taille": 1657209
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Fiche du pingouin combattant secret-1.png",
+   "remplace_par": "02-combattants/root-tux-secret/fiche-du-pingouin-combattant-secret-1.png",
+   "taille": 1792975
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Grande_salle_de_jeu_est-l5_c32a8479.png",
+   "remplace_par": "05-arenes-et-decors/salles/grande-salle-de-jeu-est-l5.png",
+   "taille": 2416527
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Kit_de_mobilier_de_bureau_pixel_art-2_baa6ab21.png",
+   "remplace_par": "03-objets-et-mobilier/kit-de-mobilier-de-bureau-pixel-art-2.png",
+   "taille": 1756546
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Mage GNU en pixel art-6.png",
+   "remplace_par": "02-combattants/stallman/mage-gnu-en-pixel-art-6.png",
+   "taille": 2438625
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Mage GNU en spritesheet pixel art-4.png",
+   "remplace_par": "02-combattants/stallman/mage-gnu-en-spritesheet-pixel-art-4.png",
+   "taille": 2413675
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Marcheur_chibi_en_pixel_art,_24_poses-8_66c0b2d5.png",
+   "remplace_par": "08-a-verifier/combattants/marcheur-chibi.png",
+   "taille": 1826909
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Moine zen Debian, sprites de marche-7.png",
+   "remplace_par": "02-combattants/debian/marche-rpg.png",
+   "taille": 1594547
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Ombre au chapeau rouge-2.png",
+   "remplace_par": "02-combattants/redhat/ombre-au-chapeau-rouge-2.png",
+   "taille": 1914620
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Pingouin barbu, sprites de combat-3.png",
+   "remplace_par": "02-combattants/pingouin-barbu/pingouin-barbu-sprites-de-combat-3.png",
+   "taille": 2250850
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche 16-bit du pingouin barbu-9.png",
+   "remplace_par": "02-combattants/pingouin-barbu/planche-16-bit-du-pingouin-barbu-9.png",
+   "taille": 2395331
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de poses du pingouin Root Tux-8.png",
+   "remplace_par": "02-combattants/root-tux-secret/planche-de-poses-du-pingouin-root-tux-8.png",
+   "taille": 2215286
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites _ garde au bouclier rouge-8.png",
+   "remplace_par": "08-a-verifier/combattants/garde-bouclier-rouge.png",
+   "taille": 1918951
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites chibi de Stallman-14.png",
+   "remplace_par": "02-combattants/stallman/planche-de-sprites-chibi-de-stallman-14.png",
+   "taille": 2463771
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites des effets Shadow Strike-11.png",
+   "remplace_par": "07-effets-vfx/generiques/planche-de-sprites-des-effets-shadow-strike-11.png",
+   "taille": 1496449
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du Tux mystique-12.png",
+   "remplace_par": "02-combattants/tux/planche-de-sprites-du-tux-mystique-12.png",
+   "taille": 2110499
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du cyber ninja-12.png",
+   "remplace_par": "02-combattants/arch/planche-de-sprites-du-cyber-ninja-12.png",
+   "taille": 1822859
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du cyber-ninja-5.png",
+   "remplace_par": "02-combattants/arch/planche-de-sprites-du-cyber-ninja-5.png",
+   "taille": 2015995
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du mage GNU-7.png",
+   "remplace_par": "02-combattants/stallman/planche-de-sprites-du-mage-gnu-7.png",
+   "taille": 2325268
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du mage GNU-9.png",
+   "remplace_par": "02-combattants/stallman/planche-de-sprites-du-mage-gnu-9.png",
+   "taille": 2367010
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du moine zen RPG-12.png",
+   "remplace_par": "02-combattants/debian/planche-de-sprites-du-moine-zen-rpg-12.png",
+   "taille": 1742156
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du moine zen combattant-5.png",
+   "remplace_par": "02-combattants/debian/planche-de-sprites-du-moine-zen-combattant-5.png",
+   "taille": 1986935
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du moine zen-10.png",
+   "remplace_par": "02-combattants/debian/planche-de-sprites-du-moine-zen-10.png",
+   "taille": 1737354
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du moine zen-14.png",
+   "remplace_par": "02-combattants/debian/planche-de-sprites-du-moine-zen-14.png",
+   "taille": 1631957
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du moine zen-9.png",
+   "remplace_par": "02-combattants/debian/planche-de-sprites-du-moine-zen-9.png",
+   "taille": 1969895
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du pingouin ROOT TUX-13.png",
+   "remplace_par": "02-combattants/root-tux-secret/planche-de-sprites-du-pingouin-root-tux-13.png",
+   "taille": 2237732
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du pingouin ROOT TUX-2.png",
+   "remplace_par": "02-combattants/root-tux-secret/planche-de-sprites-du-pingouin-root-tux-2.png",
+   "taille": 2245866
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du pingouin barbu-6.png",
+   "remplace_par": "02-combattants/pingouin-barbu/planche-de-sprites-du-pingouin-barbu-6.png",
+   "taille": 2193106
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites du vortex zen-8.png",
+   "remplace_par": "07-effets-vfx/debian/vortex-zen.png",
+   "taille": 1596556
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche de sprites, spy au chapeau rouge-6.png",
+   "remplace_par": "02-combattants/redhat/planche-de-sprites-spy-au-chapeau-rouge-6.png",
+   "taille": 1842650
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche pixel art du pingouin Tux-7.png",
+   "remplace_par": "02-combattants/pingouins-divers/planche-pixel-art-du-pingouin-tux-7.png",
+   "taille": 2114396
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_de_12_portraits_pixel_art-10_ef789190.png",
+   "remplace_par": "02-combattants/linus/portraits.png",
+   "taille": 1965386
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_de_sprites_chibi_24_poses_pixel_art-12_9f14fcd7.png",
+   "remplace_par": "08-a-verifier/avatars/planche-de-sprites-chibi-24-poses-pixel-art-12.png",
+   "taille": 1841147
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_de_sprites_de_projectiles_16_bits-2_a9f7c5da.png",
+   "remplace_par": "07-effets-vfx/generiques/planche-de-sprites-de-projectiles-16-bits-2.png",
+   "taille": 1423770
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_de_sprites_du_combattant_16-bit-6_e4ae9dd4.png",
+   "remplace_par": "08-a-verifier/combattants/animations-combat.png",
+   "taille": 1969642
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_de_sprites_du_pingouin_mage-10_86ebc0be.png",
+   "remplace_par": "02-combattants/root-archmage/planche-de-sprites-du-pingouin-mage-10.png",
+   "taille": 2172128
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_de_sprites_du_pingouin_sorcier-14_ab40f2e0.png",
+   "remplace_par": "02-combattants/tux-sorcier/planche-de-sprites-du-pingouin-sorcier-14.png",
+   "taille": 2155952
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_de_sprites_du_pingouin_sorcier-6_65f4f566.png",
+   "remplace_par": "02-combattants/tux-sorcier/planche-de-sprites-du-pingouin-sorcier-6.png",
+   "taille": 2189317
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_de_tuiles_architecturales_en_pixel_art-1_e28b99b0.png",
+   "remplace_par": "04-tilesets-et-cartes/arcade/tuiles-architecturales.png",
+   "taille": 1736540
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Planche_sprite_chibi_de_Linus,_24_poses-9_829a6b40.png",
+   "remplace_par": "02-combattants/linus/planche-sprite-chibi-de-linus-24-poses-9.png",
+   "taille": 1908883
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Sprite sheet du moine zen-4.png",
+   "remplace_par": "02-combattants/debian/sprite-sheet-du-moine-zen-4.png",
+   "taille": 2120293
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Sprite_chibi_pixel_art,_36_poses-11_d796afdc.png",
+   "remplace_par": "08-a-verifier/avatars/sprite-chibi-pixel-art-36-poses-11.png",
+   "taille": 1914884
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Sprites de course RPG au chapeau rouge-9.png",
+   "remplace_par": "02-combattants/redhat/sprites-de-course-rpg-au-chapeau-rouge-9.png",
+   "taille": 1516181
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Sprites du pingouin Root Tux-11.png",
+   "remplace_par": "02-combattants/root-tux-secret/sprites-du-pingouin-root-tux-11.png",
+   "taille": 1999525
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Sprites_pixel_art_de_spectateurs_en_liesse-1_05c1b50f.png",
+   "remplace_par": "12-pnj-spectateurs/sprites-pixel-art-de-spectateurs-en-liesse-1.png",
+   "taille": 1894580
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Spritesheet du mage GNU en action-2.png",
+   "remplace_par": "02-combattants/stallman/spritesheet-du-mage-gnu-en-action-2.png",
+   "taille": 2363200
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Spy au chapeau rouge _ planche de sprites-7.png",
+   "remplace_par": "02-combattants/redhat/spy-au-chapeau-rouge-planche-de-sprites-7.png",
+   "taille": 1912964
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Tux_le_mage_en_action-3_545ec667.png",
+   "remplace_par": "02-combattants/tux/tux-le-mage-en-action-3.png",
+   "taille": 2303273
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Tux_le_sorcier_en_pixel_art-1_105dfec3.png",
+   "remplace_par": "02-combattants/tux-sorcier/tux-le-sorcier-en-pixel-art-1.png",
+   "taille": 1863541
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_Tux_magicien,_sprite_RPG_en_24_poses-9_d47eca96.png",
+   "remplace_par": "02-combattants/tux/tux-magicien-sprite-rpg-en-24-poses-9.png",
+   "taille": 2034319
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-10f149ef-a91c-4c17-84a8-1ca1e88c6f96_d77c6f37.png",
+   "remplace_par": "02-combattants/linus/six-poses.png",
+   "taille": 1609832
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-33c0de50-a3e8-483a-8fa4-154c6fd29217_c4950e7c.png",
+   "remplace_par": "02-combattants/linus/attaques.png",
+   "taille": 802679
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-4ff4350c-8c73-4525-becb-17f8422bcdc8_b523e4cc.png",
+   "remplace_par": "02-combattants/linus/animations.png",
+   "taille": 1237089
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-515aa1b0-1ef3-43ff-aa28-4d0b1d7a1926_53a759eb.png",
+   "remplace_par": "07-effets-vfx/clippy/projectiles-et-icones.png",
+   "taille": 1331289
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-7b8022f3-9509-43fa-b8fd-98b67d18dd53_b12ad0c8.png",
+   "remplace_par": "02-combattants/root-archmage/animations.png",
+   "taille": 2042012
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-835035e6-1219-4f9e-ba68-97f22a1fb27e_4d55af3c.png",
+   "remplace_par": "02-combattants/root-archmage/attaques-v02.png",
+   "taille": 934919
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-933a7bd6-7d24-4a84-8cd2-41076d86a8b3_4f680d5e.png",
+   "remplace_par": "02-combattants/clippy/animations.png",
+   "taille": 898439
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-9646c4dd-b886-400d-9820-e9e422cde5af_98ffc9cf.png",
+   "remplace_par": "07-effets-vfx/generiques/impacts-flammes.png",
+   "taille": 499649
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-9924a0e0-ce36-460d-995c-410e07d9ff76_ffdb8c8d.png",
+   "remplace_par": "02-combattants/root-archmage/six-poses.png",
+   "taille": 2051944
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-a4d9b60d-3571-43c1-81c3-9a90aac731b0_d2328ad0.png",
+   "remplace_par": "02-combattants/clippy/six-poses.png",
+   "taille": 1682651
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-de1d09e2-eac3-47bf-ae48-88a61c002c0a_7dd0ca6e.png",
+   "remplace_par": "07-effets-vfx/root-archmage/magie-doree-v02.png",
+   "taille": 618629
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-dfd9eadc-d457-44b0-a6da-ef669efbcb29_f8ebcd36.png",
+   "remplace_par": "02-combattants/root-archmage/trois-poses.png",
+   "taille": 599247
+  },
+  {
+   "fichier": "assets-src/recup/2026-12-15_exec-f147229d-e88d-4a0f-b2a5-84b25f0f539e_df96aa8a.png",
+   "remplace_par": "02-combattants/clippy/sprites.png",
+   "taille": 1952614
+  }
+ ]
+}
