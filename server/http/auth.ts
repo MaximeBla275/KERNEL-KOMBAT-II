@@ -1,3 +1,6 @@
+import { DEX_CARDS } from '../../src/shared/commandDexCatalog.ts';
+import { buildDexMessages, isDexIntent, localDexReply } from '../../src/shared/dexTutor.ts';
+import { getNpcService } from '../npc/npcService.ts';
 import { isTrainingSystem, normalizeTrainingSystems } from '../../src/shared/trainingAffinities.ts';
 // Routes HTTP d'authentification et de profil (v1) + limiteur de débit par IP.
 import crypto from 'crypto';
@@ -133,6 +136,19 @@ export function registerAuthRoutes(app: Express): void {
     if (!user) return res.status(401).json({ error: 'Non authentifié' });
     res.set('Cache-Control', 'no-store');
     return res.json({ user: toAuthenticatedProfile(user), recentTableMatches: user.recentTableMatches ?? [] });
+  });
+
+  app.post('/api/commande-dex/expliquer', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const user = getAuthUser(req);
+    if (!user) return res.status(401).json({ error: 'Non authentifié' });
+    const { cardId, intent } = req.body ?? {};
+    const card = typeof cardId === 'string' && DEX_CARDS.find(entry => entry.id === cardId);
+    if (!card || !isDexIntent(intent) || Object.keys(req.body ?? {}).length !== 2) {
+      return res.status(400).json({ error: 'Fiche ou question inconnue.' });
+    }
+    const answer = await getNpcService().explainDex(user.id, buildDexMessages(card, intent));
+    return res.json({ text: answer ?? localDexReply(card, intent), generated: Boolean(answer) });
   });
 
   // Update Character Sheet & Avatar

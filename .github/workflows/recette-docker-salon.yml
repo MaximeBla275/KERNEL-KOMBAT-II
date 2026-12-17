@@ -104,7 +104,31 @@ jobs:
               await a.getByLabel('Système', { exact: true }).selectOption('omarchy');
               await a.getByRole('button', { name: 'Voir la correction', exact: true }).click();
               await required(a.getByText('id', { exact: true }));
-              console.log('Atelier invité : filtre système et niveau, erreurs, réponse macOS et correction Omarchy.');
+              await a.getByLabel('Ta commande', { exact: true }).fill('id');
+              await a.getByRole('button', { name: 'Valider', exact: true }).click();
+              await a.getByRole('button', { name: 'Ouvrir le Commande-Dex', exact: true }).click();
+              const dex = a.getByRole('region', { name: 'Commande-Dex', exact: true });
+              await required(dex.getByRole('button', { name: /sw_vers -productVersion/ }));
+              assert.equal(await dex.getByText('id', { exact: true }).count(), 0);
+              await dex.getByRole('button', { name: 'Un exemple', exact: true }).click();
+              await required(dex.getByRole('log').getByText(/^Fiche locale : Exemple de la fiche/));
+              console.log('Atelier invité et Commande-Dex : exercice macOS acquis, correction Omarchy non comptée.');
+              await a.goto(base + '/?mute=1', { waitUntil: 'domcontentloaded' });
+              await a.getByRole('button', { name: /SOLO RAPIDE/i }).click();
+              await a.getByRole('button', { name: 'LANCER LE COMBAT', exact: true }).click();
+              const prompt = a.getByPlaceholder(/^ex: grep/);
+              await required(prompt);
+              for (let attempt = 0; attempt < 8; attempt++) {
+                if (await a.evaluate(() => (localStorage.getItem('kk2-commande-dex-v1') ?? '').includes('combat:linux:ls'))) break;
+                await a.waitForTimeout(500);
+                await prompt.fill('ls');
+                await prompt.press('Enter');
+              }
+              await a.goto(base + '/?mute=1', { waitUntil: 'domcontentloaded' });
+              await a.getByRole('button', { name: /Atelier de commandes/i }).click();
+              await a.getByRole('button', { name: 'Ouvrir le Commande-Dex', exact: true }).click();
+              await required(a.getByRole('region', { name: 'Commande-Dex', exact: true }).getByRole('button', { name: 'ls Combat local' }));
+              console.log('Une commande validée en vrai combat solo reste visible dans le Commande-Dex après navigation.');
               await enter(a, 'RecetteDockerA', true);
               await enter(b, 'RecetteDockerB', true);
               await required(a.locator('canvas').first());

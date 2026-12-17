@@ -91,7 +91,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
       onCancel={(event) => { event.preventDefault(); if (showTraining) setShowTraining(false); else onClose(); }}
       className="m-auto w-[calc(100%-2rem)] max-h-[90vh] max-w-2xl overflow-y-auto rounded-lg border border-slate-600 bg-slate-950 p-5 text-slate-100 backdrop:bg-black/75"
     >
-      {showTraining ? <TrainingScreen embedded affinities={affinities} onClose={() => setShowTraining(false)} /> : <>
+      {showTraining ? <TrainingScreen embedded token={token} affinities={affinities} onClose={() => setShowTraining(false)} /> : <>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="player-sheet-title" className="text-xl font-semibold">Ma fiche</h2>

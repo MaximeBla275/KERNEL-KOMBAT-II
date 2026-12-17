@@ -1,3 +1,4 @@
+import { recordCombatDiscovery } from '../../client/commandDex';
 // Boucle de jeu 60 fps + VFX + délégation du combat au moteur pur rules.ts.
 // Toute la logique (PV, dégâts, super, surchauffe, bouclier, chrono, rounds,
 // K.O., égalité) vient de src/shared/combat/rules.ts — identique au serveur.
@@ -430,7 +431,10 @@ export function useBattleLoop({
           soundEngine.overheatAlarm();
           spawnFloatingText(actor.x, GROUND_Y - 106, 'OVERHEAT!', '#fca5a5', 0.85, `${((ev.until - now) / 1000).toFixed(1)}s`);
         } else if (ev.k === 'hit') {
-          if (side === 'p1') sim.totalP1Commands += 1;
+          if (side === 'p1') {
+            sim.totalP1Commands += 1;
+            recordCombatDiscovery(ev.os, ev.cmd);
+          }
           actor.pose =
             ev.domain === 'monitoring'
               ? 'shield'

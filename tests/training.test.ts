@@ -29,3 +29,19 @@ it('normalise les affinités des anciens profils et élimine les doublons', () =
   expect(normalizeTrainingSystems('macos')).toEqual([]);
   expect(normalizeTrainingSystems(['omarchy', 'macos', 'macos', 'inconnu'])).toEqual(['macos', 'omarchy']);
 });
+
+it('ne conserve que les identifiants découverts, sans saisie brute ni doublons', async () => {
+  const { recordTrainingDiscovery, recordCombatDiscovery, readCommandDex } = await import('../src/client/commandDex');
+  const data = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => { data.set(key, value); },
+  };
+  recordTrainingDiscovery('macos-version', storage);
+  recordTrainingDiscovery('macos-version', storage);
+  recordTrainingDiscovery('inconnue', storage);
+  recordCombatDiscovery('linux', 'ls -la fichier-confidentiel', storage);
+  recordCombatDiscovery('linux', 'ls', storage);
+  expect(readCommandDex(storage)).toEqual(['atelier:macos-version', 'combat:linux:ls']);
+  expect([...data.values()].join('')).not.toContain('fichier-confidentiel');
+});

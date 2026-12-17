@@ -1,3 +1,5 @@
+import { recordTrainingDiscovery } from '../client/commandDex';
+import { CommandDex } from './CommandDex';
 import { useState } from 'react';
 import { matchesTrainingAnswer, TRAINING_CARDS, TRAINING_LEVELS, type TrainingLevel, type TrainingMode } from '../data/training';
 import { TRAINING_SYSTEMS, type TrainingSystem } from '../shared/trainingAffinities';
@@ -6,16 +8,19 @@ const control = 'rounded-md border border-slate-600 bg-slate-900 px-3 py-2 text-
 const action = 'rounded-md border border-amber-400/50 px-3 py-2 text-sm text-amber-200 hover:bg-amber-400/10';
 type Filter = 'all' | 'affinities' | TrainingSystem;
 
-export function TrainingScreen({ affinities = [], onClose, embedded = false }: {
+export function TrainingScreen({ affinities = [], onClose, embedded = false, token }: {
   affinities?: readonly TrainingSystem[];
   onClose: () => void;
   embedded?: boolean;
+  token?: string;
 }) {
+  const [showDex, setShowDex] = useState(false);
   const [mode, setMode] = useState<TrainingMode>('tssr');
   const [system, setSystem] = useState<Filter>(affinities.length ? 'affinities' : 'all');
   const [level, setLevel] = useState<TrainingLevel | 'all'>('all');
   const [pos, setPos] = useState(0);
   const [answer, setAnswer] = useState('');
+  const [hintUsed, setHintUsed] = useState(false);
   const [feedback, setFeedback] = useState<'idle' | 'correct' | 'incorrect' | 'revealed'>('idle');
   const [passed, setPassed] = useState<ReadonlySet<string>>(() => new Set());
   const deck = TRAINING_CARDS.filter(card =>
@@ -27,6 +32,7 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false }: {
   function reset(next = 0) {
     setPos(next);
     setAnswer('');
+    setHintUsed(false);
     setFeedback('idle');
   }
 
@@ -40,6 +46,10 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false }: {
           </div>
           <button type="button" className={action} onClick={onClose}>{embedded ? 'Retour à ma fiche' : 'Retour à l’accueil'}</button>
         </header>
+        <button type="button" className={action} aria-pressed={showDex} onClick={() => setShowDex(current => !current)}>
+          {showDex ? 'Retour aux exercices' : 'Ouvrir le Commande-Dex'}
+        </button>
+        {showDex ? <CommandDex token={token} /> : <>
         <p className="text-sm text-slate-400">Tape la commande attendue. C’est une simulation : rien n’est exécuté sur ta machine ni sur un autre système.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="grid gap-1 text-sm">Parcours
@@ -67,7 +77,10 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false }: {
             e.preventDefault();
             if (!answer.trim() || feedback === 'correct' || feedback === 'revealed') return;
             if (matchesTrainingAnswer(card, answer)) {
-              setPassed(current => new Set([...current, card.id]));
+              if (!hintUsed) {
+                recordTrainingDiscovery(card.id);
+                setPassed(current => new Set([...current, card.id]));
+              }
               setFeedback('correct');
             } else setFeedback('incorrect');
           }}>
@@ -91,11 +104,12 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false }: {
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="submit" className={action}>Valider</button>
-              <button type="button" className={action} onClick={() => setFeedback('revealed')}>Voir la correction</button>
+              <button type="button" className={action} onClick={() => { setHintUsed(true); setFeedback('revealed'); }}>Voir la correction</button>
               <button type="button" className={action} onClick={() => reset(pos + 1)}>Exercice suivant</button>
             </div>
           </form>
         ) : <p role="status" className="rounded border border-slate-700 p-4">Aucun exercice ne correspond à ces filtres. Change de système ou de niveau.</p>}
+        </>}
       </div>
     </section>
   );

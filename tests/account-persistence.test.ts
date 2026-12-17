@@ -68,6 +68,12 @@ it('inscrit sur disque, refuse si le disque échoue, et reprend le profil après
     const created = await json('/api/auth/register', 'POST', player);
     expect(created.status).toBe(201);
     const { user, token } = await created.json();
+    const guided = { cardId: 'atelier:macos-version', intent: 'example' };
+    expect((await json('/api/commande-dex/expliquer', 'POST', guided)).status).toBe(401);
+    expect((await json('/api/commande-dex/expliquer', 'POST', { ...guided, raw: 'texte non accepté' }, token)).status).toBe(400);
+    const localGuide = await json('/api/commande-dex/expliquer', 'POST', guided, token);
+    expect(localGuide.status).toBe(200);
+    expect(await localGuide.json()).toMatchObject({ generated: false, text: expect.stringContaining('sw_vers -productVersion') });
     expect(user.avatarId).toBe('tux');
     expect(user.trainingSystems).toEqual([]);
     expect(user).not.toHaveProperty('passwordHash');
