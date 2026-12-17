@@ -1,0 +1,608 @@
+{
+  "sheets": [
+    {
+      "path": "maps/batiment-central/batiment-central-tuiles.png",
+      "sha256": "df07de8614b90036ce5e36b521b67091f256718413f18757da4e4dda91db9a3d",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        48,
+        32
+      ],
+      "cellPx": [
+        32,
+        32
+      ],
+      "alpha": false,
+      "occupied": 1536,
+      "tileset": "maps/batiment-central/batiment-central-tuiles.tsj"
+    },
+    {
+      "path": "maps/cathedrale-linux-interieur/cathedrale-linux-interieur-tuiles.png",
+      "sha256": "8a52e1399ac5096aee813eaa6c0ea9b1ff71065a3c76c39042d8c25e61fe7851",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        48,
+        32
+      ],
+      "cellPx": [
+        32,
+        32
+      ],
+      "alpha": false,
+      "occupied": 1536,
+      "tileset": "maps/cathedrale-linux-interieur/cathedrale-linux-interieur-tuiles.tsj"
+    },
+    {
+      "path": "maps/cathedrale-windows-interieur/cathedrale-windows-interieur-tuiles.png",
+      "sha256": "62ea6318034fafb04084650b2a5ebbda25dbe0e96a8924851b1c600e2825dfdc",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        48,
+        32
+      ],
+      "cellPx": [
+        32,
+        32
+      ],
+      "alpha": false,
+      "occupied": 1536,
+      "tileset": "maps/cathedrale-windows-interieur/cathedrale-windows-interieur-tuiles.tsj"
+    },
+    {
+      "path": "maps/parc/parc-tuiles.png",
+      "sha256": "daf06b10f863c8ded82d7c07f81b235cc5e13491bd35dd32c98457970b1b661d",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        48,
+        32
+      ],
+      "cellPx": [
+        32,
+        32
+      ],
+      "alpha": false,
+      "occupied": 1536,
+      "tileset": "maps/parc/parc-tuiles.tsj"
+    },
+    {
+      "path": "maps/temple-linux/temple-linux-tuiles.png",
+      "sha256": "019056d05ed52fdb514519afce2e0f65fa04a3e763ede61130c6c3e9610296b7",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        48,
+        32
+      ],
+      "cellPx": [
+        32,
+        32
+      ],
+      "alpha": false,
+      "occupied": 1536,
+      "tileset": "maps/temple-linux/temple-linux-tuiles.tsj"
+    },
+    {
+      "path": "maps/temple-windows/temple-windows-tuiles.png",
+      "sha256": "a478c917987f349715ce0baedff26a8a9c447ee1999d761837407c67e3d21ce0",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        48,
+        32
+      ],
+      "cellPx": [
+        32,
+        32
+      ],
+      "alpha": false,
+      "occupied": 1536,
+      "tileset": "maps/temple-windows/temple-windows-tuiles.tsj"
+    },
+    {
+      "path": "personnages/root-archmage/root-archmage-attaques.png",
+      "sha256": "a0bfa32ace9a86d68730b3b5ed238b904bcf5218fd01f7e7cfd12df79a19c3a2",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        6
+      ],
+      "cellPx": [
+        128,
+        128
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 36,
+      "alpha": true,
+      "anchorPx": [
+        64,
+        120
+      ],
+      "orientation": "right",
+      "rows": [
+        "poussee_feu",
+        "rune_tranchante",
+        "arc",
+        "grimoire",
+        "pilier",
+        "rayon"
+      ]
+    },
+    {
+      "path": "personnages/root-archmage/root-archmage-effets.png",
+      "sha256": "730bf9f3a824205c302a80eaa7ef5182c47d28819ae7072d84c799fd3af4f66d",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        128,
+        128
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        64,
+        64
+      ],
+      "rows": [
+        "rune",
+        "cercle",
+        "arc",
+        "orbe"
+      ]
+    },
+    {
+      "path": "personnages/root-archmage/root-archmage-marche-rpg.png",
+      "sha256": "8e8f703aab593c71fec2fb545ac7ff0594677195311b29c00a696041a071fb18",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ],
+      "rows": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "path": "personnages/root-archmage/root-archmage-portraits.png",
+      "sha256": "96b1e07d716f9a2c19a8f4fbb13c0836a7178c5bf08214f226f624094aa79e1a",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        4,
+        3
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 12,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ],
+      "rows": [
+        "portraits_01_04",
+        "portraits_05_08",
+        "portraits_09_12"
+      ]
+    },
+    {
+      "path": "personnages/root-archmage/root-archmage-reactions-rpg.png",
+      "sha256": "f62483571391c0bad197c3a58b0863693e556fb3d13fabdc64868e6a8d550b2a",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ],
+      "rows": [
+        "salut",
+        "rire",
+        "surprise",
+        "agacement"
+      ]
+    },
+    {
+      "path": "personnages/root-tux/root-tux-ko-allonge.png",
+      "sha256": "950cc071b1af50057f7db41ebfa83195dd1f6287ed8ce827972ad1ede159371a",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        2
+      ],
+      "cellPx": [
+        128,
+        128
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 12,
+      "alpha": true,
+      "anchorPx": [
+        64,
+        120
+      ],
+      "orientation": "right",
+      "rows": [
+        "chute",
+        "ko_allonge"
+      ]
+    },
+    {
+      "path": "sprites/batiment-central/batiment-central-props.png",
+      "sha256": "f99b82b4739c6970c05a1e733244aadb77c5edf0062c7ecb5a10d60962f27468",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ],
+      "tags": [
+        "table_duel",
+        "estrade",
+        "bord_estrade_gauche",
+        "bord_estrade_droit",
+        "nez_de_marche",
+        "escalier",
+        "gradin_gauche",
+        "gradin_centre",
+        "gradin_droit",
+        "rambarde",
+        "applique",
+        "plafonnier",
+        "accueil",
+        "panneau_annonce",
+        "panneau_score",
+        "haut_parleur",
+        "enceintes",
+        "rampe_lumieres",
+        "banc",
+        "divan",
+        "tapis",
+        "balise",
+        "pilier_ambre",
+        "pilier_violet"
+      ],
+      "emprisesTuiles": {
+        "table_duel": [
+          6,
+          3
+        ],
+        "estrade": [
+          8,
+          5
+        ]
+      }
+    },
+    {
+      "path": "sprites/cathedrale-linux-interieur/cathedrale-linux-interieur-props.png",
+      "sha256": "2a992371cdb8551125eeb350c10ccca12fd06d47b9803ad26f77cec4b1f9c0f5",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ]
+    },
+    {
+      "path": "sprites/cathedrale-windows-interieur/cathedrale-windows-interieur-props.png",
+      "sha256": "1a39ffa4d3820c6f253fd88f1a96b37ab396094e2df000e545a0dd0af6fac4bc",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ]
+    },
+    {
+      "path": "sprites/exterieur/mobilier-exterieur-props.png",
+      "sha256": "8ea6482f09b11593cf35706c7fca43e5382d6566e6510236734e433d1a8b73e2",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ]
+    },
+    {
+      "path": "sprites/foret/foret-props.png",
+      "sha256": "7e1e53aebd90be2015f0157ab01d9928fe84fdc4eb659adcdd8d416b12a82673",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ]
+    },
+    {
+      "path": "sprites/mine/mine-props-detoures.png",
+      "sha256": "680007023f5131d76d2a08e4a011d8217f661200833442e80d966b9345c2b579",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ],
+      "source": "Détourage de la planche de mine sélectionnée par l’utilisateur."
+    },
+    {
+      "path": "sprites/parc/parc-props.png",
+      "sha256": "01c927e64da72f2a891f0ff93db34d298956c7038833ea344e400db6815771cb",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ],
+      "tags": [
+        "arbre_chene",
+        "cerisier",
+        "conifere",
+        "saule",
+        "cedre",
+        "arbre_taille",
+        "fontaine",
+        "bassin",
+        "portail_arche",
+        "portail_fer",
+        "pilier_lierre",
+        "banc",
+        "statue_gardien",
+        "statue_erudit",
+        "socle",
+        "lampadaire",
+        "table_pique_nique",
+        "pot",
+        "haie_milieu",
+        "haie_gauche",
+        "haie_droite",
+        "poubelle",
+        "panneau",
+        "bain_oiseaux"
+      ]
+    },
+    {
+      "path": "sprites/temple-linux/temple-linux-props.png",
+      "sha256": "40695d14f5cc91a90d4c45125e487302e688766e08d3cd16c65cd4dcb46d9562",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ]
+    },
+    {
+      "path": "sprites/temple-windows/temple-windows-props.png",
+      "sha256": "6fe2d36bd80d888d9af225be98a2d1244557955e725f5414aa2e3a8d930aca43",
+      "imagePx": [
+        1536,
+        1024
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cellPx": [
+        256,
+        256
+      ],
+      "originPx": [
+        0,
+        0
+      ],
+      "occupied": 24,
+      "alpha": true,
+      "anchorPx": [
+        128,
+        236
+      ]
+    }
+  ]
+}
