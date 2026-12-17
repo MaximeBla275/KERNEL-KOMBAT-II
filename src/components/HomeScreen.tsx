@@ -9,11 +9,12 @@ interface HomeScreenProps {
   onPlaySolo: () => void;
   /** Connexion / inscription -> salon en ligne (?mode=world après auth). */
   onAccount: () => void;
+  onTraining?: () => void;
   /** Ouvre les réglages (volume musique/SFX, etc.). */
   onOpenSettings?: () => void;
 }
 
-export function HomeScreen({ profile, onPlaySolo, onAccount, onOpenSettings }: HomeScreenProps) {
+export function HomeScreen({ profile, onPlaySolo, onAccount, onTraining, onOpenSettings }: HomeScreenProps) {
   const [install, setInstall] = useState<InstallState>(installState());
   const [installMsg, setInstallMsg] = useState('');
 
@@ -63,6 +64,12 @@ export function HomeScreen({ profile, onPlaySolo, onAccount, onOpenSettings }: H
             Créer un compte ou se connecter — arrivée au Root Café, bornes de duel à deux
           </span>
         </button>
+        {onTraining && (
+          <button type="button" onClick={onTraining} className="border border-violet-400/60 bg-violet-500/15 px-6 py-3 text-left text-sm text-violet-200 hover:bg-violet-500/25">
+            Atelier de commandes
+            <span className="mt-1 block text-xs text-slate-300">TSSR et sécurité défensive, sans compte</span>
+          </button>
+        )}
         <button
           onClick={handleInstall}
           className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-emerald-500/15 border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/30 transition-colors text-left"

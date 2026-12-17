@@ -1,3 +1,5 @@
+import { TrainingScreen } from '../TrainingScreen';
+import { TRAINING_SYSTEMS, normalizeTrainingSystems } from '../../shared/trainingAffinities';
 import React, { useEffect, useRef, useState } from 'react';
 import { PlayerAvatarPicker } from '../PlayerAvatarPicker';
 import { DEFAULT_PLAYER_AVATAR_ID, DISPLAY_NAME_MAX } from '../../shared/playerAvatars';
@@ -13,6 +15,8 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
   const [profile, setProfile] = useState(user);
   const [displayName, setDisplayName] = useState(user.displayName ?? user.username);
   const [avatar, setAvatar] = useState(user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
+  const [affinities, setAffinities] = useState(() => normalizeTrainingSystems(user.trainingSystems));
+  const [showTraining, setShowTraining] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -41,6 +45,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
         setProfile(data.user);
         setDisplayName(data.user.displayName ?? data.user.username);
         setAvatar(data.user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
+        setAffinities(normalizeTrainingSystems(data.user.trainingSystems));
         setMatches(Array.isArray(data.recentTableMatches) ? data.recentTableMatches : []);
         setState('ready');
       } catch {
@@ -61,13 +66,14 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
       const response = await fetch('/api/profile', {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ displayName: displayName.trim(), playerAvatarId: avatar }),
+        body: JSON.stringify({ displayName: displayName.trim(), playerAvatarId: avatar, trainingSystems: affinities }),
       });
       const data = await response.json() as { user?: UserProfile; error?: string };
       if (!response.ok || data.user?.id !== user.id) throw new Error(data.error ?? 'Profil non enregistré.');
       setProfile(data.user);
       setDisplayName(data.user.displayName ?? data.user.username);
       setAvatar(data.user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
+      setAffinities(normalizeTrainingSystems(data.user.trainingSystems));
       onUpdated?.(data.user);
       setSaved(true);
     } catch (error) {
@@ -80,10 +86,12 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="player-sheet-title"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      aria-label={showTraining ? "Atelier de commandes" : undefined}
+      aria-labelledby={showTraining ? undefined : "player-sheet-title"}
+      onCancel={(event) => { event.preventDefault(); if (showTraining) setShowTraining(false); else onClose(); }}
       className="m-auto w-[calc(100%-2rem)] max-h-[90vh] max-w-2xl overflow-y-auto rounded-lg border border-slate-600 bg-slate-950 p-5 text-slate-100 backdrop:bg-black/75"
     >
+      {showTraining ? <TrainingScreen embedded affinities={affinities} onClose={() => setShowTraining(false)} /> : <>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="player-sheet-title" className="text-xl font-semibold">Ma fiche</h2>
@@ -107,6 +115,22 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
             <p className="mb-1 text-sm font-semibold">Avatar du salon</p>
             <PlayerAvatarPicker value={avatar} onChange={(id) => { setAvatar(id); setSaved(false); }} />
           </div>
+          <div role="group" aria-labelledby="training-preferences">
+            <p id="training-preferences" className="text-sm font-semibold">Affinités système</p>
+            <p className="my-1 text-xs text-slate-400">Plusieurs choix possibles. Elles filtrent les exercices, pas les commandes en duel.</p>
+            <div className="flex flex-wrap gap-2">
+              {TRAINING_SYSTEMS.map(({ id, label }) => (
+                <label key={id} className="flex items-center gap-2 rounded border border-slate-700 px-2 py-1 text-sm">
+                  <input type="checkbox" checked={affinities.includes(id)} onChange={(e) => {
+                    const checked = e.currentTarget.checked;
+                    setAffinities(current => checked ? [...current, id] : current.filter(value => value !== id));
+                    setSaved(false);
+                  }} />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </div>
           <button type="submit" className="rounded bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">
             {saving ? 'Enregistrement…' : 'Enregistrer mon personnage'}
           </button>
@@ -114,6 +138,9 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
         {saveError && <p className="mt-2 text-sm text-red-300" role="alert">{saveError}</p>}
         {saved && <p className="mt-2 text-sm text-emerald-300" role="status">Personnage enregistré.</p>}
       </form>
+      <button type="button" disabled={saving || state === 'loading'} className="mt-3 rounded border border-violet-400/60 px-3 py-2 text-sm text-violet-200 disabled:opacity-50" onClick={() => setShowTraining(true)}>
+        Ouvrir l’atelier de commandes
+      </button>
       {profile.bio && <p className="mt-4 whitespace-pre-wrap break-words text-sm text-slate-300">{profile.bio}</p>}
       <h3 className="mt-5 text-sm font-semibold">Performances en ligne</h3>
       <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
@@ -148,6 +175,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
       )}
       {state === 'loading' && <p role="status" className="mt-3 text-xs text-slate-400">Actualisation des scores…</p>}
       {state === 'unavailable' && <p role="status" className="mt-3 text-xs text-amber-300">Actualisation impossible : dernières valeurs connues.</p>}
+      </>}
     </dialog>
   );
 }

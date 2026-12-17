@@ -1,3 +1,4 @@
+import { normalizeTrainingSystems } from '../../src/shared/trainingAffinities.ts';
 // Comptes utilisateurs : stockage JSON persistant (DATA_DIR), hash scrypt, jetons HMAC signés.
 import crypto from 'crypto';
 import fs from 'fs';
@@ -57,6 +58,7 @@ function loadUsersFromDisk(): StoredUser[] {
       // comptes d'avant la mission avatars : fallback displayName=username, avatar=chibi
       displayName: normalizeDisplayName(u.displayName, u.username),
       playerAvatarId: normalizePlayerAvatarId(u.playerAvatarId),
+      trainingSystems: normalizeTrainingSystems(u.trainingSystems),
     }));
   } catch {
     // Ne jamais prendre un fichier existant et illisible pour une base vide.

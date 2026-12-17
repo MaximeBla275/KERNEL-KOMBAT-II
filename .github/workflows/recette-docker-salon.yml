@@ -2,7 +2,7 @@ name: Recette Docker salon
 
 on:
   push:
-    branches: [tache/consolidation-17dec, tache/portraits-fiche]
+    branches: [tache/consolidation-17dec, tache/portraits-fiche, tache/atelier-commandes]
   workflow_dispatch:
 
 permissions:
@@ -79,10 +79,32 @@ jobs:
               const sheet = a.getByRole('dialog', { name: 'Ma fiche' });
               await required(sheet.getByText('Aucun duel enregistré dans le salon.', { exact: true }));
               assert.equal(await sheet.getByLabel('Nom du personnage').inputValue(), title);
+              assert.equal(await sheet.getByRole('checkbox', { name: 'macOS', exact: true }).isChecked(), true);
+              assert.equal(await sheet.getByRole('checkbox', { name: 'Omarchy', exact: true }).isChecked(), true);
+              await sheet.getByRole('button', { name: 'Ouvrir l’atelier de commandes' }).click();
+              const workshop = a.getByRole('dialog', { name: 'Atelier de commandes', exact: true });
+              assert.equal(await workshop.getByLabel('Système', { exact: true }).inputValue(), 'affinities');
+              await workshop.getByRole('button', { name: 'Retour à ma fiche' }).click();
+              console.log('Affinités macOS + Omarchy conservées après recréation de l’instance.');
               assert.equal(await sheet.getByRole('button', { name: 'Nino', exact: true }).getAttribute('aria-pressed'), 'true');
               console.log('Reconnexion en navigateur : nom et avatar lus après recréation du conteneur.');
             } else {
               const b = await (await browser.newContext()).newPage();
+              await a.goto(base + '/?mute=1', { waitUntil: 'domcontentloaded' });
+              await a.getByRole('button', { name: /Atelier de commandes/i }).click();
+              await a.getByLabel('Système', { exact: true }).selectOption('macos');
+              await a.getByLabel('Niveau', { exact: true }).selectOption('Débutant');
+              await a.getByLabel('Ta commande', { exact: true }).fill('sw_vers');
+              await a.getByRole('button', { name: 'Valider', exact: true }).click();
+              await required(a.getByText(/^Pas encore/));
+              await a.getByLabel('Ta commande', { exact: true }).fill('sw_vers -productVersion');
+              await a.getByRole('button', { name: 'Valider', exact: true }).click();
+              await required(a.getByText('Correct.', { exact: true }));
+              await a.getByLabel('Parcours', { exact: true }).selectOption('defense');
+              await a.getByLabel('Système', { exact: true }).selectOption('omarchy');
+              await a.getByRole('button', { name: 'Voir la correction', exact: true }).click();
+              await required(a.getByText('id', { exact: true }));
+              console.log('Atelier invité : filtre système et niveau, erreurs, réponse macOS et correction Omarchy.');
               await enter(a, 'RecetteDockerA', true);
               await enter(b, 'RecetteDockerB', true);
               await required(a.locator('canvas').first());
@@ -107,6 +129,8 @@ jobs:
               const visible = await featured.evaluate(canvas => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v, i) => i % 4 === 3 && v > 200));
               assert.equal(visible, true);
               console.log('Galerie horizontale vérifiée à 400 et 1280 px ; portrait détouré visible.');
+              await sheet.getByRole('checkbox', { name: 'macOS', exact: true }).check();
+              await sheet.getByRole('checkbox', { name: 'Omarchy', exact: true }).check();
               await sheet.getByRole('button', { name: 'Enregistrer mon personnage', exact: true }).click();
               await required(sheet.getByText('Personnage enregistré.', { exact: true }));
               await required(sheet.getByText('Commandes réussies', { exact: true }));

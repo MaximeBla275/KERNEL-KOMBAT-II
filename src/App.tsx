@@ -1,3 +1,4 @@
+import { TrainingScreen } from './components/TrainingScreen';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
 import { PlayerSheet } from './components/world/PlayerSheet';
@@ -30,7 +31,7 @@ const EMPTY_SNAPSHOT: LobbySnapshot = {
 
 // home = accueil 4 entrées · solo = solo rapide (invité, sans profil) · auth = connexion/inscription
 // puis net (lobby/duel v1, ?mode=net) ou world (salon v2, ?mode=world, défaut après connexion)
-type Screen = 'home' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
+type Screen = 'home' | 'training' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
 
 // Session persistée : si un compte existe déjà, on reconnaît le joueur au rechargement
 // (token stocké en localStorage, jamais le mot de passe ; validé via /api/auth/me).
@@ -352,6 +353,7 @@ export default function App() {
         <HomeScreen
           profile={profile}
           onPlaySolo={() => setScreen('solo')}
+          onTraining={() => setScreen('training')}
           onAccount={() => setScreen('auth-world')}
           onOpenSettings={() => setSettingsOpen(true)}
         />
@@ -363,6 +365,10 @@ export default function App() {
         />
       </>
     );
+  }
+
+  if (screen === 'training') {
+    return <TrainingScreen onClose={() => setScreen('home')} />;
   }
 
   if (screen === 'solo') {
