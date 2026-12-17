@@ -583,3 +583,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **`park.tmj` reconstruit** (`tools/build_overworld_park_17dec.py`) : herbe partout + fleurs, route pavée ouest→centre→nord (Root Café) + embranchements vers les deux ponts des temples, **rivière horizontale avec 2 ponts de 3 tuiles** (traversables, testés). Collision recalculée (eau bloquante sauf ponts). 2 décors déplacés hors route.
 - **Méchants postés sur les routes** : feuille `mechants_route` (30 monstres nommés : buffer_overflow, rootkit_stealth, fork_bomb, boss_botnet, malware_spyware, cron_demon) depuis la planche boss 17/12 — **colonne d'étiquettes baked-in excluse** (grille réelle 6×6 @256×170, labels en colonne 0). 4 postes dans le parc + pancartes « ⚠ méchants ». Visuel uniquement (le combat sauvage reste au lot aventure).
 - `validate_world.py` : 12 salles OK. `npm run check` : **460 tests verts** + build. Recette navigateur 3/3 PASS (`captures/recette-park-ow17/`) : entrée dans le parc, rivière bloque (y max 661), pont traversable (y 741), rendu confirmé en jeu.
+
+---
+
+## Salon (Root Café) agrandi 36×24 → 48×32 + fix portes du parc — 17/12 PM (direct sur deploy/coolify)
+
+- `central_hall.tmj` agrandi (`tools/enlarge_central_hall_17dec.py`) : sol rempli, couronne de collision recalculée, **porte sud déplacée au nouveau bord sud**, **3e table de duel `central_hall:3`** (2 sièges + écran VS) dans la zone est, +14 décors (canapé, fauteuils, plantes, tapis, table basse, banc, jardinière, flipper, rack serveur, poste TV, distributeur, machine à café) + pancarte.
+- **Bug trouvé et corrigé** : la reconstruction overworld du parc avait fermé les cases des portes dans la bordure de collision (portes inatteignables). Cases des 4 portes rouvertes + **régression ajoutée dans `tools/validate_world.py`** : « porte entourée de murs = erreur ».
+- `validate_world.py` : 12 salles OK (avec la nouvelle règle). `npm run check` : **460 tests verts** + build.
+- Recette navigateur 6/6 PASS (`captures/recette-salon-grand17/`, `recette-park-ow17/`) : entrée Root Café agrandi, assise à la table 3 OK, porte sud -> park OK, parc : rivière bloque / pont traverse.

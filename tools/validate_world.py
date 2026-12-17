@@ -111,6 +111,11 @@ def main():
                     errors.append(f'{room_id}: spawn {p.get("spawnId")!r} sur case bloquee')
             elif t == 'door':
                 doors.append((p.get('doorId'), p.get('targetRoom'), p.get('targetSpawn')))
+                # régression : une porte doit avoir au moins une case voisine non bloquée
+                dx, dy = o.get('x', 0), o.get('y', 0)
+                voisins = [(dx + 32, dy), (dx - 32, dy), (dx, dy + 32), (dx, dy - 32)]
+                if not any(not is_blocked(vx, vy) for vx, vy in voisins):
+                    errors.append(f'{room_id}: porte {p.get("doorId")!r} entouree de murs (inatteignable)')
             elif t == 'table':
                 tid = p.get('tableId', '')
                 tables[tid] = {'kind': p.get('kind', 'free'), 'seats': 0, 'screen': False, 'room': room_id}
