@@ -19,6 +19,8 @@ import crypto from 'crypto';
 const { initUsers, getUsers, signToken, hashPassword } = await import('../server/store/users.ts');
 const { attachWebSocketServer } = await import('../server/net/ws.ts');
 const { resetWorldStateForTests } = await import('../server/net/worldWs.ts');
+const { World } = await import('../server/world/world.ts');
+const { loadAllMaps } = await import('../server/world/mapData.ts');
 const { getWorld } = await import('../server/world/world.ts');
 const { PROTOCOL_VERSION } = await import('../src/shared/protocol/version.ts');
 const { isBlockedPx } = await import('../server/world/mapData.ts');
@@ -246,4 +248,30 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
     }
   });
 
+});
+
+describe('sweepIdle — anti marche dans le vide', () => {
+  it('passe un joueur walk à idle après 1,5 s sans mouvement, pas un joueur assis', () => {
+    const w = new World(loadAllMaps());
+    const u = { id: 'usr_test1', name: 't', avatar: 'linus' as const, color: '#fff', title: '' };
+    w.addPlayer(u, 'hall', 1000);
+    const sp = w.spawnPoint('hall', 'default');
+    w.movePlayer(u.id, sp.x + 10, sp.y, 'right', false, 1100); // dt=0,1s -> anim walk, lastMoveAt=1100
+    expect(w.getPlayer(u.id)?.anim).toBe('walk');
+    w.sweepIdle(2100); // 1000 ms écoulées -> encore walk
+    expect(w.getPlayer(u.id)?.anim).toBe('walk');
+    w.sweepIdle(2601); // > 1500 ms -> idle
+    expect(w.getPlayer(u.id)?.anim).toBe('idle');
+    // assis : jamais touché par le sweep, même avec anim=walk résiduel
+    w.sitPlayer(u.id, 'central_hall:1', 1);
+    const seated = w.getPlayer(u.id)!;
+    seated.anim = 'walk';
+    w.sweepIdle(99000);
+    expect(w.getPlayer(u.id)?.anim).toBe('walk');
+    expect(w.getPlayer(u.id)?.seat).toEqual({ tableId: 'central_hall:1', side: 1 });
+    // debout : le sweep repasse à idle
+    w.standPlayer(u.id);
+    w.sweepIdle(100000);
+    expect(w.getPlayer(u.id)?.anim).toBe('idle');
+  });
 });

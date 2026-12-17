@@ -287,9 +287,22 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
         }
       }
     };
-    const onKeyUp = (e: KeyboardEvent) => keysRef.current.delete(e.code);
+    const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.code);
+      // plus aucune touche de mouvement : on envoie la position courante -> anim "idle" côté serveur
+      if (MOVE_KEYS.includes(e.code) && !MOVE_KEYS.some((k) => keysRef.current.has(k))) {
+        const sock = sockRef.current;
+        if (sock) sock.sendMove(Math.round(selfRef.current.x), Math.round(selfRef.current.y), lastDirRef.current, false);
+      }
+    };
+    // si la fenêtre perd le focus, on ne reçoit plus les keyup : stoppe tout mouvement
+    const onBlur = () => keysRef.current.clear();
+    const onVis = () => { if (document.hidden) keysRef.current.clear(); };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVis);
 
     let raf = 0;
     let last = performance.now();
@@ -558,6 +571,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVis);
       sock.close();
       sockRef.current = null;
     };

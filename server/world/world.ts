@@ -208,6 +208,18 @@ export class World {
    * Valide un déplacement client : vitesse (marche 90 / course 150 px/s, +20 %), collision,
    * limites de la carte. Retourne 'corrected' (avec la dernière position valide) si refusé.
    */
+  /** Passe à 'idle' les joueurs qui n'ont plus envoyé de mouvement depuis > staleMs (anti "marche dans le vide"). */
+  sweepIdle(now: number, staleMs = 1500): void {
+    for (const room of this.rooms.values()) {
+      for (const p of room.values()) {
+        if ((p.anim === 'walk' || p.anim === 'run') && !p.seat && now - p.lastMoveAt > staleMs) {
+          p.anim = 'idle';
+          this.markDirty(p.roomId, p.user.id);
+        }
+      }
+    }
+  }
+
   movePlayer(userId: string, x: number, y: number, dir: Dir, run: boolean, now: number): MoveResult {
     const p = this.getPlayer(userId);
     if (!p) return { status: 'ignored' };

@@ -387,6 +387,8 @@ export function startWorldDeltaLoop(): void {
         p: players.map((p) => [p.id, p.x, p.y, p.dir, p.anim] as [string, number, number, string, string]),
       });
     }
+    // anti "marche dans le vide" : un joueur sans mouvement depuis 1,5 s passe en idle
+    world.sweepIdle(Date.now());
     // D5 : fait avancer les tables (compte à rebours, chrono de combat, fenêtre de résultat)
     getTables().tick(Date.now());
   }, 1000 / DELTA_HZ);

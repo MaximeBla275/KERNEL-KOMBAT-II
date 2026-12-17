@@ -125,11 +125,17 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
       }
     };
     const up = (e: KeyboardEvent) => keysRef.current.delete(e.code);
+    const onBlur = () => keysRef.current.clear();
+    const onVis = () => { if (document.hidden) keysRef.current.clear(); };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVis);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVis);
     };
   }, [onExit]);
 

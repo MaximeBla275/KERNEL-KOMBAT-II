@@ -501,3 +501,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Aucun combattant d'arène** dans la page de création (test `tests/auth-screen.test.ts` : aucun nom de fighter, onglets Connexion/Créer un compte présents).
 - Onglets Connexion et Créer un compte bien visibles ; avatar choisi propagé dans le salon.
 - npm run check : 440 tests verts + build ; recette navigateur 7/7 PASS (`captures/recette-auth17/`).
+
+---
+
+## Fix « marche dans le vide » (arrêt au relâchement / perte de focus) — 17/12 (direct sur deploy/coolify)
+
+- **Client** (`WorldView.tsx`, `AdventureScreen.tsx`) : au `keyup` de la dernière touche de mouvement, un `move` final avec la position courante est envoyé (le serveur repasse à `idle`) ; `blur` + `visibilitychange` vident les touches maintenues → arrêt immédiat même si le keyup a été manqué.
+- **Serveur** (`world.ts` `sweepIdle(now, staleMs=1500)`, appelé par la boucle delta 10 Hz de `worldWs.ts`) : tout joueur `walk`/`run` non assis sans mouvement depuis > 1,5 s repasse à `idle` (anti prédiction divergente / onglet en arrière-plan). Les joueurs assis ne sont jamais touchés.
+- Test `tests/worldD4.test.ts` (`sweepIdle — anti marche dans le vide`) : walk → reste walk à 1,0 s → idle à > 1,5 s ; assis avec anim résiduel `walk` inchangé ; debout → idle. Tables réelles utilisées : `central_hall:1`.
+- npm run check : **441 tests verts** + build. Recette navigateur 4/4 PASS (marche, arrêt au relâchement avec position stable, anim `idle` côté serveur, perte de focus pendant la marche). Captures `captures/recette-stop17/`.
