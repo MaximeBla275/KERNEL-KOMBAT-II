@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { LogIn, UserPlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogIn, UserPlus } from 'lucide-react';
 import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import { UserProfile } from '../types/multiplayer';
-import { PlayerAvatarPicker, PlayerAvatarPortrait } from './PlayerAvatarPicker';
-import { DEFAULT_PLAYER_AVATAR_ID, DISPLAY_NAME_MAX } from '../shared/playerAvatars';
+import { PlayerAvatarPortrait } from './PlayerAvatarPicker';
+import { DEFAULT_PLAYER_AVATAR_ID, DISPLAY_NAME_MAX, PLAYER_AVATARS, getPlayerAvatar } from '../shared/playerAvatars';
 
 interface AuthScreenProps {
   onAuthenticated: (token: string, user: UserProfile) => void;
@@ -70,8 +70,35 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           </div>
 
           <div className="bg-[#080c15] border border-slate-800 p-4 flex flex-col items-center gap-3">
-            <div className="border-2 border-amber-400 bg-slate-950 p-1">
-              <PlayerAvatarPortrait avatarId={playerAvatarId} size={108} className="w-[108px] h-[108px]" />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Avatar précédent"
+                onClick={() => {
+                  const i = PLAYER_AVATARS.findIndex((a) => a.id === playerAvatarId);
+                  setPlayerAvatarId(PLAYER_AVATARS[(i - 1 + PLAYER_AVATARS.length) % PLAYER_AVATARS.length].id);
+                }}
+                className="shrink-0 w-9 h-9 flex items-center justify-center bg-[#0a0f1d] border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <div className="border-2 border-amber-400 bg-slate-950 p-1">
+                <PlayerAvatarPortrait avatarId={playerAvatarId} size={108} className="w-[108px] h-[108px]" />
+              </div>
+              <button
+                type="button"
+                aria-label="Avatar suivant"
+                onClick={() => {
+                  const i = PLAYER_AVATARS.findIndex((a) => a.id === playerAvatarId);
+                  setPlayerAvatarId(PLAYER_AVATARS[(i + 1) % PLAYER_AVATARS.length].id);
+                }}
+                className="shrink-0 w-9 h-9 flex items-center justify-center bg-[#0a0f1d] border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="font-terminal text-[10px] text-slate-500">
+              Avatar de salon : {getPlayerAvatar(playerAvatarId).name} ({PLAYER_AVATARS.findIndex((a) => a.id === playerAvatarId) + 1}/{PLAYER_AVATARS.length}) — flèches pour changer
             </div>
             <div className="text-center">
               <div className="font-arcade text-xs text-amber-300">
@@ -180,7 +207,12 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
                       Avatar de salon
                     </label>
-                    <PlayerAvatarPicker value={playerAvatarId} onChange={setPlayerAvatarId} />
+                    <div className="bg-[#080c15] border border-slate-700 px-3 py-2 text-xs font-terminal text-slate-300">
+                      {getPlayerAvatar(playerAvatarId).name} — se change avec les flèches ◀ ▶ à côté du portrait
+                    </div>
+                    <div className="text-[10px] font-terminal text-slate-500 mt-1">
+                      Avatar de salon uniquement (jamais un combattant d'arène).
+                    </div>
                   </div>
                 </div>
 

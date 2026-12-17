@@ -492,3 +492,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Session stockée en localStorage (`kk2.session.v1`, **token uniquement, jamais le mot de passe**) à la connexion/inscription ; au rechargement, validation via `GET /api/auth/me` → entrée **directe au salon** sans ressaisir le mot de passe. Token invalide/expiré → session nettoyée, accueil. Déconnexion (QUITTER) → session supprimée.
 - Helpers purs testés (`tests/session.test.ts`) : load/save/clear + contenu corrompu.
 - npm run check : 439 tests verts + build. Recette navigateur 7/7 PASS (création → rechargement reconnu → déconnexion → plus reconnu → session invalide nettoyée). Captures `captures/recette-session17/`.
+
+---
+
+## Page de création de compte : portrait + flèches, zéro combattant — 17/12 (direct sur deploy/coolify)
+
+- Grille « avatar de salon » supprimée du formulaire → **un seul portrait de profil avec ◀ ▶ de chaque côté** pour défiler les 7 avatars de salon (chibi, nino, sana, mika, enzo, yann_loic, arcade) + compteur n/7.
+- **Aucun combattant d'arène** dans la page de création (test `tests/auth-screen.test.ts` : aucun nom de fighter, onglets Connexion/Créer un compte présents).
+- Onglets Connexion et Créer un compte bien visibles ; avatar choisi propagé dans le salon.
+- npm run check : 440 tests verts + build ; recette navigateur 7/7 PASS (`captures/recette-auth17/`).
