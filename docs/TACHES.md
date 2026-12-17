@@ -538,3 +538,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Fix** (`WorldView.tsx`) : `openSocket()` avec backoff 1 s → 10 s max (reset au `welcome`) ; un seul socket actif et un seul timer de retry à la fois ; les `onClose` des sockets fantômes (double fire onerror+onclose) sont ignorés ; pas de retry après logout/démontage. Au welcome, le serveur renvoie le snapshot complet → monde repeuplé.
 - npm run check : **457 tests verts** + build. Recette 8/8 PASS (`captures/recette-reco-ws/`, `recette_reco_ws.mjs`) : kill SIGKILL du serveur → statut « reconnexion… » → redémarrage (même DATA_DIR/SESSION_SECRET, comme un redeploy) → **reconnexion auto sans recharger la page**, statut effacé, déplacement fonctionnelle (576→528), compte conservé.
 - Diag prod (17/12, après mise en ligne opérateur) : register/login/`/api/auth/me` OK, reco auto (rechargement + 2e onglet) OK sur `www.kernel-kombat-ii.duckdns.org`. Si un ancien compte ne passe plus : soit le token a été invalidé (SESSION_SECRET changé au redeploy → ressaisir le mot de passe une fois), soit le volume `/data` n'était pas conservé (compte supprimé) — à vérifier côté Coolify, non vérifiable depuis GAMMA.
+
+---
+
+## Fix sols manquants (moitié noire) — hall + linux_lab — 17/12 (direct sur deploy/coolify)
+
+- Diagnostic : seules `hall.tmj` (740/864 cases à 0) et `linux_lab.tmj` (515/600) avaient une couche `ground` presque vide ; gid 0 = transparent = fond noir. Les 10 autres salles étaient complètes.
+- Fix données uniquement : remplissage des cases 0 de `ground` avec les variantes de sol existantes du tileset (hall : gid 1/3/5/13, linux_lab : gid 1 avec 1/8 de gid 3), choix déterministe par hash(x,y). Couches `walls` et `collision` inchangées.
+- `tools/validate_world.py` : 12 salles OK. `npm run check` : 457 tests verts + build.
+- Recette navigateur 4/4 PASS (`captures/recette-sol17/`) : hall à **0,0 % de pixels noirs** (était ~86 %), passage de porte hall → linux_lab OK, linux_lab à 0,1 % (bordures/HUD uniquement).
