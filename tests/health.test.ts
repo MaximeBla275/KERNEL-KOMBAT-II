@@ -3,6 +3,8 @@ import express from 'express';
 import { expect, it, vi } from 'vitest';
 import { registerHealthRoute } from '../server/http/health.ts';
 
+import { registerAuthRoutes } from '../server/http/auth.ts';
+
 const sha = '0123456789abcdef0123456789abcdef01234567';
 
 it.each([
@@ -17,6 +19,8 @@ it.each([
   vi.stubEnv('SOURCE_COMMIT', source);
   let onlinePlayers = 2;
   const app = express();
+  // Même ordre que server/index.ts : une ancienne route ne doit pas masquer le SHA.
+  registerAuthRoutes(app);
   registerHealthRoute(app, () => ({ onlinePlayers, matchActive: true }));
   const server = http.createServer(app);
   try {

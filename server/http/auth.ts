@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import type { Express, NextFunction, Request, Response } from 'express';
 import { CHAT_COLORS } from '../../src/types/multiplayer.ts';
 import type { FighterId, ShellPack } from '../../src/types/game.ts';
-import { getActiveBattleRuntime, getLobbySnapshot } from '../net/battle.ts';
+import { getLobbySnapshot } from '../net/battle.ts';
 import { broadcast, lobbyPlayers } from '../net/state.ts';
 import {
   getUsers,
@@ -54,15 +54,6 @@ export function registerAuthRoutes(app: Express): void {
     rec.count += 1;
     return next();
   };
-
-  // Healthcheck for Coolify
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      onlinePlayers: lobbyPlayers.size,
-      matchActive: Boolean(getActiveBattleRuntime()),
-    });
-  });
 
   // Register account (Username + Password + Character Sheet)
   app.post('/api/auth/register', authRateLimit, (req, res) => {
