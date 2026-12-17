@@ -574,3 +574,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Poster carte du monde** (`carte_monde`, 8×6 tuiles, z=sol) affiché au mur est du Root Café ; pancartes « Pont de la compilation / Pont du runtime » ajoutées dans le parc ; spawn `default` ajouté au parc.
 - Spawn par défaut volontairement inchangé (`hall` = accueil avec le PNJ guide) — à basculer sur le parc si tu veux coller strictement au « DÉPART » de la carte.
 - `validate_world.py` : 12 salles OK. `npm run check` : **459 tests verts** + build. Recette navigateur (`captures/recette-carte17/`, `recette-echelle17/`) : noms de salles corrects dans le HUD/chat, poster visible au mur du Root Café, navigation hall → parc → Root Café OK.
+
+---
+
+## Parc extérieur en vraies tuiles overworld + méchants des routes — 17/12 PM (direct sur deploy/coolify)
+
+- **Nouveau tileset `overworld.tsj/png`** (32 px, 384 tuiles) découpé depuis la planche 17/12 `4a2adbfccd4825f7.png` (grille 24×16 @64 → 32 px) : herbe, fleurs, pavés, terre, eau, rives, ponts bois, haies, escaliers, clôtures.
+- **`park.tmj` reconstruit** (`tools/build_overworld_park_17dec.py`) : herbe partout + fleurs, route pavée ouest→centre→nord (Root Café) + embranchements vers les deux ponts des temples, **rivière horizontale avec 2 ponts de 3 tuiles** (traversables, testés). Collision recalculée (eau bloquante sauf ponts). 2 décors déplacés hors route.
+- **Méchants postés sur les routes** : feuille `mechants_route` (30 monstres nommés : buffer_overflow, rootkit_stealth, fork_bomb, boss_botnet, malware_spyware, cron_demon) depuis la planche boss 17/12 — **colonne d'étiquettes baked-in excluse** (grille réelle 6×6 @256×170, labels en colonne 0). 4 postes dans le parc + pancartes « ⚠ méchants ». Visuel uniquement (le combat sauvage reste au lot aventure).
+- `validate_world.py` : 12 salles OK. `npm run check` : **460 tests verts** + build. Recette navigateur 3/3 PASS (`captures/recette-park-ow17/`) : entrée dans le parc, rivière bloque (y max 661), pont traversable (y 741), rendu confirmé en jeu.
