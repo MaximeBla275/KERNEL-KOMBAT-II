@@ -138,8 +138,18 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
   };
 
   useEffect(() => {
-    const sock = new WorldSocket(worldWsUrl(), token, {
+    let disposed = false;
+    let retryTimer: number | null = null;
+    let retryDelay = 1000;
+    const openSocket = () => {
+      if (disposed) return;
+      // un seul socket actif : on remplace l'éventuel précédent (son onClose sera ignoré)
+      const prev = sockRef.current;
+      sockRef.current = null;
+      prev?.close();
+      const sock = new WorldSocket(worldWsUrl(), token, {
       onWelcome: (roomId, serverTime, welcomeBattle) => {
+        retryDelay = 1000; // reconnexion réussie : le backoff repart à zéro
         setRoomName(roomId);
         setStatus('');
         serverOffsetRef.current = serverTime - Date.now();
@@ -171,8 +181,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
         setNotices((prev) => [...prev.slice(-3), text]);
         setTick((t) => t + 1);
       },
-      onEnter: () => { setOnline(sock.players.size); versionRef.current++; setTick((t) => t + 1); },
-      onLeave: () => { setOnline(sock.players.size); versionRef.current++; setTick((t) => t + 1); },
+      onEnter: () => { setOnline(sockRef.current?.players.size ?? 0); versionRef.current++; setTick((t) => t + 1); },
+      onLeave: () => { setOnline(sockRef.current?.players.size ?? 0); versionRef.current++; setTick((t) => t + 1); },
       onDelta: () => { versionRef.current++; },
       onCorrect: (x, y) => { selfRef.current = { x, y }; },
       onError: (code, msg) => {
@@ -187,7 +197,19 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
           s.sendSit(ls.tableId, other);
         }
       },
-      onClose: () => setStatus('déconnecté — reconnexion…'),
+      onClose: () => {
+        if (disposed) return;
+        if (sockRef.current !== sock) return; // socket fantôme remplacé : on ignore
+        // Reconnexion auto avec backoff (redémarrage serveur, coupure réseau, Deploy) :
+        // au welcome suivant, le serveur renvoie snapshot complet -> le monde se repeuple.
+        setStatus('déconnecté — reconnexion…');
+        if (retryTimer !== null) return; // un retry est déjà programmé
+        retryTimer = window.setTimeout(() => {
+          retryTimer = null;
+          retryDelay = Math.min(retryDelay * 2, 10000);
+          openSocket();
+        }, retryDelay);
+      },
       // D5/E5 : tables + combat v2
       onTableUpdate: () => { versionRef.current++; setTick((t) => t + 1); },
       onBattleStart: (b) => { setResult(null); setMyRematch(false); setBattle(b); },
@@ -200,13 +222,15 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
         setNpcMessages((prev) => [...prev, { from: npcId.charAt(0).toUpperCase() + npcId.slice(1), text, generated }]);
       },
     });
-    sockRef.current = sock;
-    sock.connect();
+      sockRef.current = sock;
+      sock.connect();
+    };
+    openSocket();
     // hook de debug/recette : JAMAIS le socket (il contient le jeton) — uniquement des données publiques
     const dbg = {
-      get roomId() { return sock.roomId; },
-      get players() { return sock.players; },
-      get tables() { return sock.tables; },
+      get roomId() { return sockRef.current?.roomId ?? 'hall'; },
+      get players() { return sockRef.current?.players ?? new Map(); },
+      get tables() { return sockRef.current?.tables ?? new Map(); },
       get meId() { return user.id; },
       get battle() { return battleRef.current; },
       get result() { return resultRef.current; },
@@ -333,7 +357,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
         selfRef.current.y += dy * speed * dt;
         if (now - lastSend > 1000 / SEND_HZ) {
           lastSend = now;
-          sock.sendMove(Math.round(selfRef.current.x), Math.round(selfRef.current.y), dir, run);
+          sockRef.current?.sendMove(Math.round(selfRef.current.x), Math.round(selfRef.current.y), dir, run);
         }
       }
 
@@ -573,7 +597,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVis);
-      sock.close();
+      disposed = true; // pas de reconnexion après démontage/logout
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      sockRef.current?.close();
       sockRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

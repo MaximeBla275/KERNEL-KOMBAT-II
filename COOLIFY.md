@@ -6,7 +6,7 @@
 |---|---|
 | Dépôt / branche officielle | `propann/KERNEL-KOMBAT-II` / `deploy/coolify` |
 | Commit SHA | SHA **complet** du candidat qualifié, pas `HEAD` pour une mise en ligne |
-| **Candidat courant (17/12)** | `66f19cbd2f1c10840b92e84c5af3b47ce5177921` sur `deploy/coolify` — voir « État vérifié » ci-dessous |
+| **Candidat courant (17/12)** | tête `deploy/coolify` (fix reconnexion WS + 4 avatars de salon, 457 tests) — épingler le SHA complet du dernier commit poussé |
 | Build Pack / Base Directory / Dockerfile | Dockerfile / `/` / `/Dockerfile` |
 | Port interne / mappage public | `3000` / aucun ; le proxy sert HTTPS |
 | Domaine | `https://www.kernel-kombat-ii.duckdns.org` |

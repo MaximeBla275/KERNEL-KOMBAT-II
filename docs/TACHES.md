@@ -529,3 +529,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Découpe (`tools/make_player_avatars_17dec.py`) : `player_<id>` monde 6×7 @256×352 (down/up/left/right 6f depuis la planche marche 6×4, sit_left/sit_right = case assise fixe des planches assis-debout 6×2 réduites ½, arcade_left/right 6f depuis les planches borne 6×2 réduites ½) + `player_<id>_portrait` 4×2 @384×512 (fiche : 4 directions + 4 expressions). Pieds ancrés en bas de case. Captures clair/sombre `captures/joueurs17/`.
 - Catalogue : 4 avatars ajoutés à `PLAYER_AVATARS` (11 avatars de salon au total), tests manifestes étendus. Les 2 planches "génériques transparentes" sont des doublons de Pauline : non utilisées.
 - npm run check : **457 tests verts** + build. Recette navigateur 8/8 PASS (`captures/recette-avatars17/`) : carousel 11 avatars, création A=Touria / B=Jordy, B voit A dans le salon, marche 4 directions vue par B (walk/right), arrêt → idle des deux côtés, rechargement session auto → avatar conservé.
+
+---
+
+## Fix reconnexion auto WebSocket (salon v2) — 17/12 (direct sur deploy/coolify)
+
+- **Bug** : après un Deploy/redémarrage serveur, la WS du salon se fermait et le client affichait « déconnecté — reconnexion… » sans jamais reconnecter (salon figé). Le lobby v1 (?mode=net) avait déjà un retry ; le monde v2 non.
+- **Fix** (`WorldView.tsx`) : `openSocket()` avec backoff 1 s → 10 s max (reset au `welcome`) ; un seul socket actif et un seul timer de retry à la fois ; les `onClose` des sockets fantômes (double fire onerror+onclose) sont ignorés ; pas de retry après logout/démontage. Au welcome, le serveur renvoie le snapshot complet → monde repeuplé.
+- npm run check : **457 tests verts** + build. Recette 8/8 PASS (`captures/recette-reco-ws/`, `recette_reco_ws.mjs`) : kill SIGKILL du serveur → statut « reconnexion… » → redémarrage (même DATA_DIR/SESSION_SECRET, comme un redeploy) → **reconnexion auto sans recharger la page**, statut effacé, déplacement fonctionnelle (576→528), compte conservé.
+- Diag prod (17/12, après mise en ligne opérateur) : register/login/`/api/auth/me` OK, reco auto (rechargement + 2e onglet) OK sur `www.kernel-kombat-ii.duckdns.org`. Si un ancien compte ne passe plus : soit le token a été invalidé (SESSION_SECRET changé au redeploy → ressaisir le mot de passe une fois), soit le volume `/data` n'était pas conservé (compte supprimé) — à vérifier côté Coolify, non vérifiable depuis GAMMA.
