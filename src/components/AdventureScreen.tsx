@@ -10,6 +10,7 @@ import { IconSprite } from './IconSprite';
 import { loadSpriteSheet, drawSpriteFrame } from '../engine/spriteManifestLoader';
 import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../shared/world/tmj';
 import { worldAvatarFrame } from '../shared/spritesManifest';
+import { FIGHTER_MANIFEST_SHEET } from '../engine/spriteSheetLoader';
 import { loadGameSettings } from '../client/settingsStorage';
 import { loadProfile } from '../client/profile';
 import { getFighterById } from '../data/fightersAndStages';
@@ -51,6 +52,7 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mapRef = useRef<{ map: ClientMap; tsj: ReturnType<typeof parseTsj>; img: HTMLImageElement } | null>(null);
   const sheetRef = useRef<Awaited<ReturnType<typeof loadSpriteSheet>> | null>(null);
+  const opponentsRef = useRef(new Map<string, NonNullable<typeof sheetRef.current>>());
   const posRef = useRef({ x: 2 * 32, y: 10 * 32, dir: 'down' as 'up' | 'down' | 'left' | 'right', moving: false });
   const keysRef = useRef(new Set<string>());
   const lastEncounterRef = useRef(0);
@@ -63,7 +65,7 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
   const defeatedRef = useRef(new Set<string>(save.defeated)); // ids d'objets trainer/boss déjà battus
   const [battle, setBattle] = useState<BattleState | null>(null);
   const [victory, setVictory] = useState(false);
-  const [msg, setMsg] = useState('Route 01 — avance dans les hautes herbes ! Boss à l’est.');
+  const [msg, setMsg] = useState('Suis les chemins. Les zones de hautes herbes abritent des créatures.');
   const [, setTick] = useState(0);
   const battleRef = useRef<BattleState | null>(null);
   battleRef.current = battle;
@@ -88,6 +90,16 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
         im.src = `/assets/maps/${tsRef.source.replace(/[^/]+$/, tsj.image)}`;
       });
       const sh = await loadSpriteSheet('avatar_chibi');
+      for (const o of map.objects) {
+        if (o.type !== 'trainer' && o.type !== 'boss') continue;
+        const fighterId = String(o.properties.fighterId);
+        const name = FIGHTER_MANIFEST_SHEET[fighterId as FighterId];
+        if (name && !opponentsRef.current.has(fighterId)) {
+          void loadSpriteSheet(name).then(sprite => {
+            if (alive) opponentsRef.current.set(fighterId, sprite);
+          }).catch(() => { /* Le repère reste visible si la planche ne peut pas charger. */ });
+        }
+      }
       if (!alive) return;
       mapRef.current = { map, tsj, img };
       sheetRef.current = sh;
@@ -226,28 +238,62 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
       if (!ctx) return;
       ctx.fillStyle = '#0b0e17';
       ctx.fillRect(0, 0, CW, CH);
+      ctx.imageSmoothingEnabled = false;
+      const shift = (size: number, view: number, player: number) => size <= view
+        ? Math.round((view - size) / 2)
+        : -Math.round(Math.max(0, Math.min(size - view, player - view / 2)));
+      const offsetX = shift(m.map.width * m.map.tileW, CW, p.x);
+      const offsetY = shift(m.map.height * m.map.tileH, CH, p.y);
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
       for (const layer of m.map.layers) {
         if (layer.name === 'collision') continue;
         for (let i = 0; i < layer.data.length; i++) {
           const gid = layer.data[i];
           if (!gid) continue;
-          const r = tileSrcRect(m.tsj, 1, gid);
+          const x = (i % layer.width) * m.map.tileW;
+          const y = Math.floor(i / layer.width) * m.map.tileH;
+          if (x + offsetX >= CW || y + offsetY >= CH || x + offsetX + m.map.tileW <= 0 || y + offsetY + m.map.tileH <= 0) continue;
+          const r = tileSrcRect(m.tsj, m.map.tilesetSources[0].firstgid, gid);
           if (!r) continue;
-          ctx.drawImage(m.img, r.sx, r.sy, r.sw, r.sh, (i % layer.width) * m.map.tileW, Math.floor(i / layer.width) * m.map.tileH, m.map.tileW, m.map.tileH);
+          ctx.drawImage(m.img, r.sx, r.sy, r.sw, r.sh, x, y, m.map.tileW, m.map.tileH);
         }
       }
-      // zones de hautes herbes en surimpression
+      // Terrain extérieur : les hautes herbes sont de vraies tuiles. Dans le temple,
+      // la teinte indique encore les zones dangereuses sur la pierre.
       for (const o of m.map.objects) {
-        if (o.type === 'zone') {
+        if (o.type === 'zone' && m.map.roomId === 'aventure_temple') {
           ctx.fillStyle = 'rgba(74, 222, 128, 0.18)';
           ctx.fillRect(o.x, o.y, o.width, o.height);
-        } else if (o.type === 'trainer') {
-          ctx.fillStyle = defeatedRef.current.has(`trainer:${o.properties.fighterId}`) ? 'rgba(148,163,184,0.25)' : 'rgba(251, 191, 36, 0.35)';
-          ctx.fillRect(o.x, o.y, o.width, o.height);
-        } else if (o.type === 'boss') {
-          ctx.fillStyle = defeatedRef.current.has(`boss:${o.properties.fighterId}`) ? 'rgba(148,163,184,0.25)' : 'rgba(248, 113, 113, 0.35)';
-          ctx.fillRect(o.x, o.y, o.width, o.height);
+        } else if (o.type === 'trainer' || o.type === 'boss') {
+          const fighterId = String(o.properties.fighterId);
+          const defeated = defeatedRef.current.has(`${o.type}:${fighterId}`);
+          const sprite = opponentsRef.current.get(fighterId);
+          const idle = sprite?.manifest.tags.idle;
+          if (sprite && idle) {
+            const h = o.type === 'boss' ? 64 : 48;
+            const w = Math.round(h * sprite.manifest.frameW / sprite.manifest.frameH);
+            ctx.globalAlpha = defeated ? .55 : 1;
+            drawSpriteFrame(ctx, sprite, idle.from, Math.round(o.x + (o.width - w) / 2), Math.round(o.y + o.height - h), w, h);
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.fillStyle = defeated ? 'rgba(148,163,184,0.25)' : 'rgba(251,191,36,0.35)';
+            ctx.fillRect(o.x, o.y, o.width, o.height);
+          }
         }
+      }
+      for (const o of m.map.objects) {
+        if (o.type !== 'exit' || typeof o.properties.label !== 'string') continue;
+        const x = Math.max(54, Math.min(m.map.width * m.map.tileW - 54, o.x + o.width / 2));
+        const y = Math.max(16, Math.min(m.map.height * m.map.tileH - 16, o.y + o.height / 2));
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const width = Math.ceil(ctx.measureText(o.properties.label).width) + 12;
+        ctx.fillStyle = '#0b1325';
+        ctx.fillRect(x - width / 2, y - 10, width, 20);
+        ctx.fillStyle = '#fcd34d';
+        ctx.fillText(o.properties.label, x, y);
       }
       // joueur (avatar chibi du salon)
       const sh = sheetRef.current;
@@ -259,6 +305,7 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
         ctx.fillStyle = '#fbbf24';
         ctx.fillRect(p.x - 10, p.y - 24, 20, 24);
       }
+      ctx.restore();
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
@@ -412,7 +459,7 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
         {msg}
       </p>
       <p className="text-[10px] font-terminal text-slate-500">
-        ZQSD / flèches = bouger · marcher sur une sortie fléchée = changer de carte · E près de SORTIE = quitter · hautes herbes vertes = combats · doré = dresseur · rouge = boss
+        ZQSD / flèches = bouger · marcher sur une sortie fléchée = changer de carte · E près de SORTIE = quitter · herbes hautes = combats sauvages · approche les personnages pour les défier
       </p>
     </div>
   );

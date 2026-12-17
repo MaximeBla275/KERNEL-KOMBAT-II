@@ -18,7 +18,7 @@ import type { UserProfile } from '../../types/multiplayer.ts';
 import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
-import { WorldHudActions, WorldHudDialog, WorldRoomMap, WorldInventory, WorldSettings, hudButton, type WorldPanel } from './WorldHud';
+import { WorldHudActions, WorldHudDialog, WorldRoomMap, WorldInventory, WorldDex, WorldSettings, hudButton, type WorldPanel } from './WorldHud';
 import type { GameSettings } from '../../types/game';
 import { ChevronUp, Menu, MessageSquare } from 'lucide-react';
 import { getPersona } from '../../shared/world/personas/index.ts';
@@ -433,7 +433,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           for (let col = firstCol; col < Math.min(lastCol, layer.width); col++) {
             const gid = layer.data[row * layer.width + col];
             if (gid === 0) continue;
-            const r = tileSrcRect(tsj, 1, gid);
+            const r = tileSrcRect(tsj, map.tilesetSources[0].firstgid, gid);
             if (!r) continue;
             ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh,
               col * map.tileW, row * map.tileH, map.tileW, map.tileH);
@@ -642,7 +642,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
     <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col">
       {panel && <WorldHudDialog panel={panel} onClose={() => setPanel(null)}>
         {panel === 'map' && <WorldRoomMap map={mapsRef.current.get(sockRef.current?.roomId ?? '')?.map} position={selfRef.current} />}
-        {panel === 'inventory' && <WorldInventory user={user} token={token} />}
+        {panel === 'inventory' && <WorldInventory user={user} />}
+        {panel === 'dex' && <WorldDex token={token} onClose={() => setPanel(null)} />}
         {panel === 'settings' && <WorldSettings settings={settings} onChange={onSettings} audioEnabled={audioEnabled} onToggleAudio={onToggleAudio} />}
       </WorldHudDialog>}
       <main aria-label="Monde du jeu" className="relative grid h-[100dvh] w-full min-w-0 place-items-center overflow-hidden bg-[#0b0e17] p-1 sm:p-2">

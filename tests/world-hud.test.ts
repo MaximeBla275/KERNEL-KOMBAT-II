@@ -9,11 +9,11 @@ import type { UserProfile } from '../src/types/multiplayer';
 
 const noop = () => {};
 
-it('expose les trois panneaux de jeu sans deuxième accès aux réglages', () => {
+it('expose les quatre panneaux de jeu sans deuxième accès aux réglages', () => {
   const html = renderToStaticMarkup(createElement(WorldHudActions, { setPanel: noop }));
   expect(html).toContain('Raccourcis du monde');
-  for (const name of ['Carte', 'Inventaire', 'Réglages du jeu']) expect(html).toContain(name);
-  expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(3);
+  for (const name of ['Inventaire', 'KernelDex', 'Carte', 'Réglages du jeu']) expect(html).toContain(name);
+  expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(4);
 });
 
 it('affiche la vraie salle, ses portes et le repère du joueur', () => {
@@ -27,11 +27,9 @@ it('affiche la vraie salle, ses portes et le repère du joueur', () => {
 
 it('montre le vrai avatar et ne prétend pas disposer d’objets hors jeu', () => {
   const user = { id: 'test', username: 'test', displayName: 'Recette', playerAvatarId: 'nino' } as UserProfile;
-  const html = renderToStaticMarkup(createElement(WorldInventory, { user, token: 'test-ne-doit-pas-sortir' }));
+  const html = renderToStaticMarkup(createElement(WorldInventory, { user }));
   expect(html).toContain('Nino');
-  expect(html).toContain('Ouvrir le KernelDex');
   expect(html).toContain('0 commandes et 0 créatures');
-  expect(html).not.toContain('test-ne-doit-pas-sortir');
 });
 
 it('affiche la difficulté choisie et la sépare du PvP', () => {

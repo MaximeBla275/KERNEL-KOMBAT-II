@@ -7,15 +7,15 @@ import type { ClientMap } from '../../shared/world/tmj';
 import type { DifficultyLevel, GameSettings } from '../../types/game';
 import type { UserProfile } from '../../types/multiplayer';
 import { CommandDex } from '../CommandDex';
-import { Compass, DoorOpen, Map, Package, Settings2, X } from 'lucide-react';
+import { BookOpen, Compass, DoorOpen, Map, Package, Settings2, X } from 'lucide-react';
 
-export type WorldPanel = 'map' | 'inventory' | 'settings';
+export type WorldPanel = 'map' | 'inventory' | 'dex' | 'settings';
 export const hudButton = 'inline-flex items-center gap-2 rounded border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 hover:border-cyan-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300';
-const panelTitles: Record<WorldPanel, string> = { map: 'Carte', inventory: 'Inventaire', settings: 'Réglages du jeu' };
+const panelTitles: Record<WorldPanel, string> = { map: 'Carte', inventory: 'Inventaire', dex: 'KernelDex', settings: 'Réglages du jeu' };
 
 export function WorldHudActions({ setPanel }: { setPanel: (panel: WorldPanel) => void }) {
   return <nav aria-label="Raccourcis du monde" className="flex flex-wrap gap-2">
-    {([['map', Map], ['inventory', Package], ['settings', Settings2]] as const).map(([id, Icon]) => (
+    {([['inventory', Package], ['dex', BookOpen], ['map', Map], ['settings', Settings2]] as const).map(([id, Icon]) => (
       <button key={id} type="button" className={hudButton} aria-haspopup="dialog" onClick={() => setPanel(id)}>
         <Icon size={15} aria-hidden="true" />{panelTitles[id]}
       </button>
@@ -109,12 +109,14 @@ function RoomPlan({ map, position }: { map: ClientMap; position: { x: number; y:
   </div>;
 }
 
-export function WorldInventory({ user, token }: { user: UserProfile; token: string }) {
-  const [dex, setDex] = useState(false);
+export function WorldDex({ token, onClose }: { token: string; onClose: () => void }) {
+  return <CommandDex token={token} onBack={onClose} backLabel="Retour au menu" />;
+}
+
+export function WorldInventory({ user }: { user: UserProfile }) {
   const ids = new Set(readCommandDex());
   const commands = DEX_CARDS.filter(c => ids.has(c.id)).length;
   const creatures = BESTIARY.filter(c => ids.has('monstre:' + c.id)).length;
-  if (dex) return <CommandDex token={token} onBack={() => setDex(false)} backLabel="Retour à l’inventaire" />;
   return <div className="space-y-4">
     <div className="grid gap-3 sm:grid-cols-2">
       <section className="rounded border border-slate-700 bg-slate-950/60 p-4">
@@ -124,7 +126,6 @@ export function WorldInventory({ user, token }: { user: UserProfile; token: stri
       <section className="rounded border border-slate-700 bg-slate-950/60 p-4">
         <h3 className="font-semibold text-amber-200">KernelDex</h3>
         <p className="my-2 text-sm">{commands} commandes et {creatures} créatures découvertes sur ce navigateur.</p>
-        <button type="button" className={hudButton} onClick={() => setDex(true)}>Ouvrir le KernelDex</button>
       </section>
     </div>
     <p className="text-xs text-slate-400">Les objets à ramasser et les consommables ne sont pas encore activés.</p>

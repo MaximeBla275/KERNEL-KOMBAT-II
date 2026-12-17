@@ -634,3 +634,5 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 - Nouvelle salle **`sanctuaire`** (24×16, tileset cathédrale) : `RoomId` ajouté au protocole, `sanctuaire.tmj` créé, **porte nord ajoutée à `cathedrale_linux`** (aller-retour testés). Décors : boss `cron_demon_3` (planche boss 17/12) sur portail néon, braziers, cristaux, rosace, colonnes, bannières, pancarte. Le boss est un décor : **pas de combat câblé** (lot aventure ultérieur).
 - `validate_world.py` : **13 salles OK**. `npm run check` : **468 tests verts** + build. Recette navigateur 6/6 PASS (`captures/recette-sanct17/`) : hall → park → temple_linux → cathedrale_linux → sanctuaire → retour, nom de salle OK, rendu confirmé.
+
+- [x] Monde : raccourcis Inventaire et KernelDex au-dessus du chat ; habillage des cartes jouables par les atlas déjà livrés, dont la Route 01, les temples et le Root Café. Voir [HUD du monde](HUD-MONDE.md).

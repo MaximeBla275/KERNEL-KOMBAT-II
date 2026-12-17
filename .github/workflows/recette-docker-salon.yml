@@ -142,6 +142,15 @@ jobs:
               await enter(a, 'RecetteDockerA', true);
               await enter(b, 'RecetteDockerB', true);
               await required(a.locator('canvas').first());
+              const shortcuts = a.getByRole('navigation', { name: 'Raccourcis du monde' });
+              await shortcuts.getByRole('button', { name: 'Inventaire', exact: true }).click();
+              await required(a.getByRole('dialog', { name: 'Inventaire', exact: true }).getByText('Équipement'));
+              await a.keyboard.press('Escape');
+              await shortcuts.getByRole('button', { name: 'KernelDex', exact: true }).click();
+              const worldDex = a.getByRole('dialog', { name: 'KernelDex', exact: true });
+              await required(worldDex.getByRole('button', { name: 'Retour au menu', exact: true }));
+              await worldDex.getByRole('button', { name: 'Retour au menu', exact: true }).click();
+              assert.equal(await a.getByRole('button', { name: 'KernelDex', exact: true }).evaluate(button => document.activeElement === button), true);
               assert.equal(await a.evaluate(() => window.__kk2world.roomId), 'central_hall');
               await a.getByRole('button', { name: 'Ma fiche', exact: true }).click();
               const sheet = a.getByRole('dialog', { name: 'Ma fiche' });
