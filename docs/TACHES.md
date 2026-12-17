@@ -510,3 +510,13 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Serveur** (`world.ts` `sweepIdle(now, staleMs=1500)`, appelé par la boucle delta 10 Hz de `worldWs.ts`) : tout joueur `walk`/`run` non assis sans mouvement depuis > 1,5 s repasse à `idle` (anti prédiction divergente / onglet en arrière-plan). Les joueurs assis ne sont jamais touchés.
 - Test `tests/worldD4.test.ts` (`sweepIdle — anti marche dans le vide`) : walk → reste walk à 1,0 s → idle à > 1,5 s ; assis avec anim résiduel `walk` inchangé ; debout → idle. Tables réelles utilisées : `central_hall:1`.
 - npm run check : **441 tests verts** + build. Recette navigateur 4/4 PASS (marche, arrêt au relâchement avec position stable, anim `idle` côté serveur, perte de focus pendant la marche). Captures `captures/recette-stop17/`.
+
+---
+
+## Import sources avatars joueurs 17/12 — 14 h 46 (direct sur deploy/coolify)
+
+- Scan SHA-256 du dossier de transfert GAMMA (`Desktop/Fond ecran`) vs toutes les branches distantes : 51 inédits, dont **30 planches de jeu** retenues.
+- Importées dans `assets-src/planches-avatars/2026-12-17/` (hors `public/`, originaux Bureau intacts) : **Jordy ×8, Julien ×6, Pauline ×6, Touria ×8, génériques transparentes ×2**. Toutes RGBA 1536×1024, alpha réel (pas de fond violet à détourer), convention grille 6×4 @256 respectée.
+- Index avec empreintes : `tools/import_17dec_avatars.json`. `docs/ORDRE-PLANCHES-MONDE-2026-12-17.md` copié dans `docs/` (n'y était pas).
+- **Non importés (volontairement)** : 9 wallpapers photo, le zip `kernel-kombat-14-d-c-2026-18-51-20.zip` (vieux snapshot code 14/12, déjà dans l'historique), `Plan réseau Mother.pdf` + `reseau_mother_baie_brassage.png` (Mother — hors périmètre), `wintoys msix`, `gemini-code txt`. Les 8 MP3 A/B étaient déjà dans `public/assets/audio/`.
+- Aucun export `public/` dans ce lot : les planches servent de sources pour les futurs atlas d'avatars salon (Jordy/Julien/Pauline/Touria) ; aucun visuel actif changé.
