@@ -476,3 +476,11 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **BUG FIX multi (le « ça marche pas »)** : `mapData.ts` comparait `p.side === 2` à la string `"2"` du TMJ → tous les sièges des cartes générées devenaient side 1 → le 2e joueur recevait « siège occupé / siège inconnu ». Fix `Number(p.side)` + test de régression (chaque table a bien side 1 + side 2).
 - npm run check : 425 tests verts + build.
 - Recette navigateur (build prod :3400) : accueil 2 modes sans AVENTURE ; solo rapide complet (sélection → match → résultat) ; multi 9/9 PASS — 2 comptes créés via le formulaire simple, hall→park→central_hall, A et B se voient, 2 sièges pris (side 1 + side 2), **duel à 2 lancé automatiquement** (countdown → combat, rounds joués, captures 04-07 dans `captures/recette-home17/`).
+
+---
+
+## Sélection & fiche : grande photo + flèches — 17/12 (direct sur deploy/coolify)
+
+- `CharacterSelect` : la grille de 12 petits portraits est remplacée par **une grande photo animée du combattant** (sprites des planches) avec **◀ ▶ pour changer** (compteur n/12) ; les volets 1P/2P ne réaffichent plus le portrait (stats seulement) → plus de portrait affiché 2 fois.
+- `CharacterSheetModal` (fiche) : section « Combattant d'arène » avec la même grande photo + flèches ; le choix est sauvegardé via PATCH `avatarId` et persiste après réouverture.
+- npm run check : 437 tests verts + build. Recette navigateur : sélection (flèches changent le perso, une seule photo) + fiche (flèches + persistance) — captures `captures/recette-select17/`.

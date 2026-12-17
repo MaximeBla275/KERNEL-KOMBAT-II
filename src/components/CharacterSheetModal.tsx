@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Save, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Save, X } from 'lucide-react';
+import { FIGHTERS, getFighterById } from '../data/fightersAndStages';
+import { AnimatedFighterShowcase } from './FighterPortrait';
+import type { FighterId } from '../types/game';
 import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { ShellPack } from '../types/game';
 import { CHAT_COLORS, UserProfile } from '../types/multiplayer';
@@ -23,6 +26,7 @@ export function CharacterSheetModal({
 }: CharacterSheetModalProps) {
   const [displayName, setDisplayName] = useState(user.displayName ?? user.username);
   const [playerAvatarId, setPlayerAvatarId] = useState<string>(user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
+  const [fighterId, setFighterId] = useState<FighterId>(user.avatarId);
   const [title, setTitle] = useState(user.title);
   const [bio, setBio] = useState(user.bio);
   const [color, setColor] = useState(user.color);
@@ -44,7 +48,7 @@ export function CharacterSheetModal({
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          avatarId: user.avatarId, // combattant d'arène : inchangé ici (choix en arène)
+          avatarId: fighterId, // combattant d'arène, changeable ici via les flèches
           displayName,
           playerAvatarId,
           title,
@@ -109,7 +113,46 @@ export function CharacterSheetModal({
             </div>
           </div>
 
-          {/* Nom du personnage + avatar de salon (le combattant d'arène se choisit en arène) */}
+          {/* Combattant d'arène : une grande photo + flèches pour changer (pas de portrait en double) */}
+          <div className="bg-[#080c15] border border-slate-800 p-3.5">
+            <div className="text-xs font-semibold text-slate-300 mb-2">Combattant d'arène</div>
+            <div className="flex items-center justify-center gap-3 sm:gap-4">
+              <button
+                type="button"
+                aria-label="Combattant précédent"
+                onClick={() => {
+                  const i = FIGHTERS.findIndex((f) => f.id === fighterId);
+                  setFighterId(FIGHTERS[(i - 1 + FIGHTERS.length) % FIGHTERS.length].id);
+                }}
+                className="shrink-0 w-10 h-10 flex items-center justify-center bg-[#0a0f1d] border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <div className="bg-slate-950 border-2 border-amber-400/70 px-4 py-3 flex flex-col items-center">
+                <AnimatedFighterShowcase fighterId={fighterId} size={170} />
+                <div className="mt-2 font-arcade text-[10px] text-slate-100 text-center">
+                  {getFighterById(fighterId).name}
+                  {getFighterById(fighterId).isBoss && <span className="ml-2 bg-red-600 text-white text-[8px] px-1.5 py-0.5">BOSS</span>}
+                </div>
+                <div className="font-terminal text-[10px] text-slate-500 mt-0.5">
+                  {FIGHTERS.findIndex((f) => f.id === fighterId) + 1} / {FIGHTERS.length}
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Combattant suivant"
+                onClick={() => {
+                  const i = FIGHTERS.findIndex((f) => f.id === fighterId);
+                  setFighterId(FIGHTERS[(i + 1) % FIGHTERS.length].id);
+                }}
+                className="shrink-0 w-10 h-10 flex items-center justify-center bg-[#0a0f1d] border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Nom du personnage + avatar de salon */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">

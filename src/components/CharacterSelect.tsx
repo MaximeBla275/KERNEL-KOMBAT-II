@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SlidersHorizontal, Swords, Zap } from 'lucide-react';
+import { ChevronLeft, ChevronRight, SlidersHorizontal, Swords, Zap } from 'lucide-react';
 import { FIGHTERS, getFighterById, STAGES } from '../data/fightersAndStages';
 import { SCREEN_IMAGES } from '../data/screens';
 import { SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
@@ -50,6 +50,14 @@ export function CharacterSelect({
     } else {
       onSelectP2(id);
     }
+  };
+
+  // grande photo + flèches : on fait défiler le roster sans afficher la grille de portraits
+  const current = mode === 'bonus_rack' || pickingSlot === 'p1' ? p1 : p2;
+  const currentIdx = Math.max(0, FIGHTERS.findIndex((f) => f.id === current.id));
+  const step = (dir: 1 | -1) => {
+    const next = FIGHTERS[(currentIdx + dir + FIGHTERS.length) % FIGHTERS.length];
+    handlePortraitClick(next.id);
   };
 
   const handleGlobalShell = (pack: ShellPack) => {
@@ -206,10 +214,6 @@ export function CharacterSelect({
               {SHELL_PACK_META[settings.p1Shell].prompt} {p1.selectCmd}
             </div>
 
-            <div className="flex justify-center py-2 bg-gradient-to-b from-slate-900/60 to-transparent border border-slate-800/60 mb-3">
-              <AnimatedFighterShowcase fighterId={p1.id} size={148} />
-            </div>
-
             <div className="font-arcade text-xs text-amber-300">{p1.fullName}</div>
             <div className="text-[11px] font-terminal text-slate-400 mt-1">
               STYLE: {p1.style} · SPÉCIAL: {p1.specialName}
@@ -225,14 +229,14 @@ export function CharacterSelect({
           </div>
         </div>
 
-        {/* CENTER: 4x3 ICONIC 12-FIGHTER GRID */}
+        {/* CENTER: GRANDE PHOTO DU COMBATTANT + FLÈCHES POUR CHANGER (pas de grille, pas de portrait en double) */}
         <div className="lg:col-span-6 bg-[#101626] border border-slate-800 p-4 flex flex-col justify-between">
           <div className="flex justify-center mb-2">
             <img src={SCREEN_IMAGES.logoRetro} alt="KERNEL KOMBAT II" className="h-12 w-auto" style={{ imageRendering: 'pixelated' }} />
           </div>
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs text-slate-400">
-              Cliquez un combattant pour{' '}
+              Flèches pour changer de combattant :{' '}
               <strong className={pickingSlot === 'p1' ? 'text-amber-300' : 'text-sky-300'}>
                 {mode === 'bonus_rack' || pickingSlot === 'p1' ? 'JOUEUR 1 (1P)' : 'ADVERSAIRE (2P)'}
               </strong>
@@ -265,49 +269,33 @@ export function CharacterSelect({
             )}
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-            {FIGHTERS.map((f) => {
-              const isP1 = f.id === p1Id;
-              const isP2 = mode !== 'bonus_rack' && f.id === p2Id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => handlePortraitClick(f.id)}
-                  className={`group relative bg-[#0a0f1d] border-2 p-1.5 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                    isP1 && isP2
-                      ? 'border-amber-400 ring-2 ring-sky-400'
-                      : isP1
-                        ? 'border-amber-400'
-                        : isP2
-                          ? 'border-sky-400'
-                          : 'border-slate-700 hover:border-slate-500'
-                  }`}
-                >
-                  <div className="relative overflow-hidden bg-slate-950 flex items-center justify-center">
-                    <FighterPortrait fighterId={f.id} size={84} className="w-full h-auto aspect-square" />
-                    {isP1 && (
-                      <span className="absolute top-1 left-1 bg-amber-400 text-slate-950 font-arcade text-[8px] px-1 py-0.5">
-                        1P
-                      </span>
-                    )}
-                    {isP2 && (
-                      <span className="absolute top-1 right-1 bg-sky-400 text-slate-950 font-arcade text-[8px] px-1 py-0.5">
-                        2P
-                      </span>
-                    )}
-                    {f.isBoss && (
-                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-white font-arcade text-[7px] px-1.5 py-0.5">
-                        BOSS
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1.5 font-arcade text-[9px] text-center truncate text-slate-100">
-                    {f.name}
-                  </div>
-                </button>
-              );
-            })}
+          <div className="flex items-center justify-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label="Combattant précédent"
+              className="shrink-0 w-11 h-11 flex items-center justify-center bg-[#0a0f1d] border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+            <div className="relative bg-[#090d16] border-2 border-amber-400/70 px-4 py-3 flex flex-col items-center">
+              <AnimatedFighterShowcase fighterId={current.id} flipX={pickingSlot === 'p2' && mode !== 'bonus_rack'} size={190} />
+              <div className="mt-2 font-arcade text-[10px] text-slate-100 text-center">
+                {current.name}
+                {current.isBoss && <span className="ml-2 bg-red-600 text-white text-[8px] px-1.5 py-0.5">BOSS</span>}
+              </div>
+              <div className="font-terminal text-[10px] text-slate-500 mt-0.5">
+                {currentIdx + 1} / {FIGHTERS.length}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label="Combattant suivant"
+              className="shrink-0 w-11 h-11 flex items-center justify-center bg-[#0a0f1d] border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
           </div>
         </div>
 
@@ -348,10 +336,6 @@ export function CharacterSelect({
 
                 <div className="bg-[#090d16] border border-slate-800 px-2.5 py-1.5 font-terminal text-[11px] text-sky-400 mb-3 truncate">
                   {SHELL_PACK_META[settings.p2Shell].prompt} {p2.selectCmd}
-                </div>
-
-                <div className="flex justify-center py-2 bg-gradient-to-b from-slate-900/60 to-transparent border border-slate-800/60 mb-3">
-                  <AnimatedFighterShowcase fighterId={p2.id} flipX size={148} />
                 </div>
 
                 <div className="font-arcade text-xs text-sky-300">{p2.fullName}</div>
