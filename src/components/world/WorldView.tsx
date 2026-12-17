@@ -62,7 +62,7 @@ async function loadEmprise(sheet: string): Promise<Record<string, { tuiles: [num
 const WALK = 90;
 const RUN = 150;
 const SEND_HZ = 15;
-const AVATAR_H = 56; // hauteur d'affichage d'un avatar (px)
+const AVATAR_H = 96; // hauteur d'affichage d'un avatar (px) — 3 tuiles, lisible à côté des props 256 px
 
 export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenSettings?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);

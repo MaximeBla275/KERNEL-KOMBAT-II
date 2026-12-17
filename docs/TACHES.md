@@ -556,3 +556,10 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Nouveau décor de parc** : feuille `props_parc17` (24 props nommés : 6 arbres, fontaine, bassin, arche, portail, banc, statues, lanterne, haies, panneau…) découpée depuis la planche 17/12 `Planche de sprites pixel art du parc-1.png` (déjà transparente) via `tools/make_props_parc_17dec.py` + emprise JSON. `park.tmj` aménagé : 36 décors (arbres en bordure, fontaine au centre, bancs/lanternes/tables pique-nique, haies, statues près des temples). Décors purement visuels, collision inchangée.
 - `tools/validate_world.py` : 12 salles OK. `npm run check` : **458 tests verts** + build. Recette navigateur (`captures/recette-parc17/`) : hall → porte est → park OK, 2 % de pixels sombres (arbres/fond, plus de moitié noire), rendu fontaine/bancs/lanternes confirmé en jeu.
 - **Reste à brancher pour la suite** : planches « Sanctuaire Linux » (façade temple_linux), « cathédrale gothique » + « intérieur gothique » (cathédrales), « sprites arène néon » (arena), « forêt RPG » + tileset overworld vert `Gemini_Generated_Image_fd7c0b055d53bc86.jpeg` (remplacer le fond uni du parc par de vraies tuiles herbe/chemin/eau), planche cyberpunk (fond magenta à keyer) pour un éventuel quartier Windows.
+
+---
+
+## Avatars du monde : taille 56 -> 96 px — 17/12 (direct sur deploy/coolify)
+
+- `AVATAR_H` 56 → 96 dans `WorldView.tsx` (3 tuiles de haut) : les persos étaient écrasés à côté des props 256 px (arbres, fontaine). PNJ et nom au-dessus suivent le même scale. Collision/vitesse inchangées (visuel uniquement).
+- npm run check : **458 tests verts** + build. Recette navigateur (`captures/recette-taille17/`) : hall + parc (avatar à côté de la fontaine/lanternes/bancs) — bien lisible.
