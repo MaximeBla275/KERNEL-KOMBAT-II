@@ -32,16 +32,33 @@ export function pointInRect(px: number, py: number, r: { x: number; y: number; w
 
 export const ADVENTURE_SAVE_KEY = 'kk2.aventure.v1';
 
+/** Cartes de l'aventure solo (RPG multi-cartes), dans l'ordre du parcours. */
+export const ADVENTURE_MAPS: Readonly<Record<string, { file: string; name: string }>> = {
+  aventure: { file: 'aventure.tmj', name: 'Route 01' },
+  aventure_parc: { file: 'aventure_parc.tmj', name: 'Parc du monde' },
+  aventure_temple: { file: 'aventure_temple.tmj', name: 'Temple Linux' },
+};
+
 export interface AdventureSave {
   battlesWon: number;
   battlesLost: number;
   bossDefeated: boolean;
+  /** Carte courante + position persistées (reprise de l'aventure). */
+  mapId: string;
+  x: number;
+  y: number;
+  /** ids d'objets trainer/boss déjà battus (persistés). */
+  defeated: string[];
 }
 
 export const DEFAULT_ADVENTURE_SAVE: AdventureSave = {
   battlesWon: 0,
   battlesLost: 0,
   bossDefeated: false,
+  mapId: 'aventure',
+  x: 2 * 32,
+  y: 10 * 32,
+  defeated: [],
 };
 
 export interface StorageLike {
@@ -56,10 +73,15 @@ export function loadAdventureSave(storage?: StorageLike): AdventureSave {
   try {
     const raw = JSON.parse(s.getItem(ADVENTURE_SAVE_KEY) ?? 'null');
     if (!raw || typeof raw !== 'object') return { ...DEFAULT_ADVENTURE_SAVE };
+    const mapId = typeof raw.mapId === 'string' && ADVENTURE_MAPS[raw.mapId] ? raw.mapId : 'aventure';
     return {
       battlesWon: Math.max(0, Number(raw.battlesWon) || 0),
       battlesLost: Math.max(0, Number(raw.battlesLost) || 0),
       bossDefeated: raw.bossDefeated === true,
+      mapId,
+      x: Number.isFinite(Number(raw.x)) ? Number(raw.x) : 2 * 32,
+      y: Number.isFinite(Number(raw.y)) ? Number(raw.y) : 10 * 32,
+      defeated: Array.isArray(raw.defeated) ? raw.defeated.filter((d: unknown) => typeof d === 'string') : [],
     };
   } catch {
     return { ...DEFAULT_ADVENTURE_SAVE };
@@ -70,4 +92,29 @@ export function saveAdventureSave(save: AdventureSave, storage?: StorageLike): v
   const s = storage;
   if (!s) return;
   s.setItem(ADVENTURE_SAVE_KEY, JSON.stringify(save));
+}
+
+
+/** Sortie d'une carte d'aventure : transition vers une autre carte, ou quitter. */
+export type AdventureExit =
+  | { kind: 'map'; mapId: string; spawnId: string }
+  | { kind: 'quit' };
+
+export function resolveExit(props: Record<string, unknown>): AdventureExit {
+  const tm = props.targetMap;
+  if (typeof tm === 'string' && ADVENTURE_MAPS[tm]) {
+    return { kind: 'map', mapId: tm, spawnId: String(props.targetSpawn ?? 'default') };
+  }
+  return { kind: 'quit' };
+}
+
+/** Retrouve un objet spawn par id dans les objets parsés d'une carte. */
+export function findSpawn(
+  objects: Array<{ type: string; properties: Record<string, unknown>; x: number; y: number }>,
+  spawnId: string,
+): { x: number; y: number } | null {
+  const s = objects.find((o) => o.type === 'spawn' && o.properties.spawnId === spawnId)
+    ?? objects.find((o) => o.type === 'spawn' && o.properties.spawnId === 'default')
+    ?? objects.find((o) => o.type === 'spawn');
+  return s ? { x: s.x, y: s.y } : null;
 }

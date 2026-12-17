@@ -463,3 +463,9 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Test : tout objet `decor` d'une carte référence une sheet servie + un tag de manifeste valide + une emprise
 - npm run check : 429 tests verts + build ; validate_world 10 salles ; recette monde 5/5 PASS + captures salon/façade (`captures/recette-salon17/`)
 - Point génération : `docs/POINT-GENERATION-IMAGES-2026-12-17.md` (14 planches INEDIT listées, reste à générer selon l'ordre 17/12)
+## Aventure RPG multi-cartes — 17/12 (branche `tache/aventure-monde-17dec`)
+
+- 3 cartes (Route 01 → Parc → Temple Linux avec boss gates), transitions par sorties `exit` (targetMap/targetSpawn), sauvegarde étendue (mapId/x/y/defeated, rétro-compatible v1).
+- Salon en ligne inchangé (bâtiment central = point de rassemblement). Moteur de combat commun réutilisé tel quel.
+- npm run check : 431 tests verts + build ; validate_world 12 salles ; recette navigateur 8/8 PASS (captures `captures/recette-aventure-monde/`).
+- Cathédrales : reportées (en attente des planches de l'ordre 17/12).
