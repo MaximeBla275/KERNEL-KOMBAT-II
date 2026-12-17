@@ -71,7 +71,7 @@ describe('normalizeDisplayName (pur)', () => {
 });
 
 describe('manifestes des avatars de salon (disque)', () => {
-  const worldSheets = ['player_nino', 'player_sana', 'player_mika', 'player_enzo', 'player_arcade'];
+  const worldSheets = ['player_nino', 'player_sana', 'player_mika', 'player_enzo', 'player_arcade', 'player_jordy', 'player_julien', 'player_pauline', 'player_touria'];
   it.each(worldSheets)('%s : 6x7 @256x352 avec les tags monde requis', (name) => {
     const m = parseManifest(
       JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.json`), 'utf-8'))
@@ -85,7 +85,7 @@ describe('manifestes des avatars de salon (disque)', () => {
     expect(m.tags.sit_left.from).toBe(m.tags.sit_left.to); // assise fixe : 1 frame
     expect(m.tags.sit_right.from).toBe(m.tags.sit_right.to);
   });
-  it.each(['player_nino_portrait', 'player_sana_portrait', 'player_mika_portrait', 'player_enzo_portrait', 'player_yann_loic_portrait', 'player_arcade_portrait'])(
+  it.each(['player_nino_portrait', 'player_sana_portrait', 'player_mika_portrait', 'player_enzo_portrait', 'player_yann_loic_portrait', 'player_arcade_portrait', 'player_jordy_portrait', 'player_julien_portrait', 'player_pauline_portrait', 'player_touria_portrait'])(
     '%s : tag portrait présent',
     (name) => {
       const m = parseManifest(

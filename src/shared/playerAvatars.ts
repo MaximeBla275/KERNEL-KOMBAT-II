@@ -26,6 +26,11 @@ export const PLAYER_AVATARS: readonly PlayerAvatarDef[] = [
   // Yann-Loïc a sa fiche portrait dédiée, le générique prend la planche idle comme portrait.
   { id: 'yann_loic', name: 'Yann-Loïc', sheet: 'player_arcade', portraitSheet: 'player_yann_loic_portrait' },
   { id: 'arcade', name: 'Joueur d’arcade', sheet: 'player_arcade', portraitSheet: 'player_arcade_portrait' },
+  // Planches 17/12 (assets-src/planches-avatars/2026-12-17, déjà transparentes) :
+  { id: 'jordy', name: 'Jordy', sheet: 'player_jordy', portraitSheet: 'player_jordy_portrait' },
+  { id: 'julien', name: 'Julien', sheet: 'player_julien', portraitSheet: 'player_julien_portrait' },
+  { id: 'pauline', name: 'Pauline', sheet: 'player_pauline', portraitSheet: 'player_pauline_portrait' },
+  { id: 'touria', name: 'Touria', sheet: 'player_touria', portraitSheet: 'player_touria_portrait' },
 ];
 
 export const PLAYER_AVATAR_IDS: ReadonlySet<string> = new Set(PLAYER_AVATARS.map((a) => a.id));

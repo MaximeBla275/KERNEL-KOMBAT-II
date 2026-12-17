@@ -520,3 +520,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Index avec empreintes : `tools/import_17dec_avatars.json`. `docs/ORDRE-PLANCHES-MONDE-2026-12-17.md` copié dans `docs/` (n'y était pas).
 - **Non importés (volontairement)** : 9 wallpapers photo, le zip `kernel-kombat-14-d-c-2026-18-51-20.zip` (vieux snapshot code 14/12, déjà dans l'historique), `Plan réseau Mother.pdf` + `reseau_mother_baie_brassage.png` (Mother — hors périmètre), `wintoys msix`, `gemini-code txt`. Les 8 MP3 A/B étaient déjà dans `public/assets/audio/`.
 - Aucun export `public/` dans ce lot : les planches servent de sources pour les futurs atlas d'avatars salon (Jordy/Julien/Pauline/Touria) ; aucun visuel actif changé.
+
+---
+
+## Avatars de salon Jordy / Julien / Pauline / Touria — 17/12 (direct sur deploy/coolify)
+
+- Sources : 30 planches importées à 14 h 46 (`assets-src/planches-avatars/2026-12-17/`, RGBA 1536×1024 transparentes, empreintes dans `tools/import_17dec_avatars.json`). La feuille idle 4×4 de Touria-8 a un fond blanc opaque (hijab gris clair = détourage dangereux) : **non utilisée**, signalée.
+- Découpe (`tools/make_player_avatars_17dec.py`) : `player_<id>` monde 6×7 @256×352 (down/up/left/right 6f depuis la planche marche 6×4, sit_left/sit_right = case assise fixe des planches assis-debout 6×2 réduites ½, arcade_left/right 6f depuis les planches borne 6×2 réduites ½) + `player_<id>_portrait` 4×2 @384×512 (fiche : 4 directions + 4 expressions). Pieds ancrés en bas de case. Captures clair/sombre `captures/joueurs17/`.
+- Catalogue : 4 avatars ajoutés à `PLAYER_AVATARS` (11 avatars de salon au total), tests manifestes étendus. Les 2 planches "génériques transparentes" sont des doublons de Pauline : non utilisées.
+- npm run check : **457 tests verts** + build. Recette navigateur 8/8 PASS (`captures/recette-avatars17/`) : carousel 11 avatars, création A=Touria / B=Jordy, B voit A dans le salon, marche 4 directions vue par B (walk/right), arrêt → idle des deux côtés, rechargement session auto → avatar conservé.
