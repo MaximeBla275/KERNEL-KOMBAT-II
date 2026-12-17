@@ -2,7 +2,7 @@ import { StageId } from '../types/game';
 
 /**
  * Écrans complets et fonds préparés depuis les dessins du dépôt
- * (tools/prepare_screen_assets.py à partir de public/assets/recup + aistudio).
+ * (tools/prepare_screen_assets.py à partir de assets-src/recup + assets-src/aistudio).
  */
 export const SCREEN_IMAGES = {
   title: '/assets/screens/title.jpg', // KERNEL KOMBAT II: THE OPEN SOURCE WAR (page d'entrée)

@@ -23,7 +23,7 @@ import sys
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECUP = os.path.join(ROOT, 'public', 'assets', 'recup')
+RECUP = os.path.join(ROOT, 'assets-src', 'recup')
 LOG = os.path.join(ROOT, 'tools', 'finitions_16dec_log.json')
 
 

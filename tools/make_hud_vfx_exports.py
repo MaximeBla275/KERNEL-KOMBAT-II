@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lot 3 (16/12) : exports HUD / annonces / VFX prêts à brancher (assets + manifestes uniquement).
 
-Depuis les planches 15/12 de public/assets/recup/ (fond magenta -> transparence) :
+Depuis les planches 15/12 de assets-src/recup/ (fond magenta -> transparence) :
 
 - annonces_combat  : grille 4x4 (cases 384x256) — ko / double_ko / time_over / perfect, 4 frames
 - annonces_match   : grille 4x4 (384x256) — you_win / you_lose / draw / new_record, 4 frames
@@ -33,7 +33,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECUP = os.path.join(ROOT, 'public', 'assets', 'recup')
+RECUP = os.path.join(ROOT, 'assets-src', 'recup')
 OUT = os.path.join(ROOT, 'public', 'assets', 'sprites')
 CAPTURES = 'C:/Users/azoth/captures'
 

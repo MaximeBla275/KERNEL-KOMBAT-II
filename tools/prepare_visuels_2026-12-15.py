@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prépare les nouveaux visuels 2D (fournée 2026-12-15 de public/assets/recup) :
+"""Prépare les nouveaux visuels 2D (fournée 2026-12-15 de assets-src/recup) :
 
 - public/assets/screens/logo.png        : logo rétro, fond blanc -> transparent
 - public/assets/screens/vs_banner.png   : bannière "VS" extraite de la planche éclairs/VS
@@ -18,7 +18,7 @@ import os
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECUP = os.path.join(ROOT, 'public', 'assets', 'recup')
+RECUP = os.path.join(ROOT, 'assets-src', 'recup')
 SCREENS = os.path.join(ROOT, 'public', 'assets', 'screens')
 STAGES = os.path.join(ROOT, 'public', 'assets', 'stages')
 

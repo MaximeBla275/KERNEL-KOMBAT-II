@@ -12,5 +12,4 @@ tests
 
 # Sources graphiques et captures conservées dans Git, inutiles en production.
 assets-src
-public/assets/recup
 docs/images
