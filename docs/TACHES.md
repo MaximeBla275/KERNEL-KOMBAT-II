@@ -451,3 +451,13 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Recette navigateur** (build prod local :3400) : accueil (AVENTURE/RÉGLAGES/SOLO présents, 2 sliders de volume, écran aventure ouvert sans erreur) ; monde : hall→park→central_hall→arena→central_hall→park→temple_linux = 5/5 PASS. Captures : `C:\Users\azoth\captures\recette-monde\` et `recette-integration\`.
 - **Correctif cartes** : les portes en bordure perçaient mal la collision (joueur jamais assez dedans pour déclencher) → `tools/make_cartes_monde.py` perce la bordure sous chaque porte (comme `hall_south`), idem pour `hall_east` dans `hall.tmj`.
 - **Non fait** : aucun merge sur `main`, aucune fusion des PR individuelles, déploiement Coolify non déclenché depuis GAMMA (auto-déploiement désactivé — clic Deploy manuel opérateur).
+
+---
+
+## Accueil simplifié (2 modes) + fix multi — 17/12 (branche `tache/home-simplifiee-17dec`)
+
+- **Accueil** : plus que SOLO RAPIDE (choix combattant → combat IA) et JOUER EN LIGNE (compte → monde), + INSTALLER + RÉGLAGES. Bouton AVENTURE RPG retiré de la page (code conservé non exposé).
+- **Inscription simplifiée** : login + mot de passe (min 8, aligné serveur — le client disait 4, le serveur exigeait 8 : cause des échecs) + nom affiché + avatar. Titre/couleur/pack retirés du formulaire (défauts serveur, modifiables dans la fiche).
+- **BUG FIX multi (le « ça marche pas »)** : `mapData.ts` comparait `p.side === 2` à la string `"2"` du TMJ → tous les sièges des cartes générées devenaient side 1 → le 2e joueur recevait « siège occupé / siège inconnu ». Fix `Number(p.side)` + test de régression (chaque table a bien side 1 + side 2).
+- npm run check : 425 tests verts + build.
+- Recette navigateur (build prod :3400) : accueil 2 modes sans AVENTURE ; solo rapide complet (sélection → match → résultat) ; multi 9/9 PASS — 2 comptes créés via le formulaire simple, hall→park→central_hall, A et B se voient, 2 sièges pris (side 1 + side 2), **duel à 2 lancé automatiquement** (countdown → combat, rounds joués, captures 04-07 dans `captures/recette-home17/`).

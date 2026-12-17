@@ -39,4 +39,14 @@ describe('cartes du monde Parc', () => {
       expect(m.objects.some((o) => o.type === 'table_screen' && o.properties.tableId === tid)).toBe(true);
     }
   });
+
+  it('régression : chaque table a bien un siège side 1 et un side 2 (le TMJ stocke "2" en string)', () => {
+    const maps = loadAllMaps(MAPS);
+    for (const [roomId, map] of maps) {
+      for (const t of map.tables) {
+        const sides = t.seats.map((s) => s.side).sort();
+        expect(sides, `${roomId}/${t.tableId}`).toEqual([1, 2]);
+      }
+    }
+  });
 });

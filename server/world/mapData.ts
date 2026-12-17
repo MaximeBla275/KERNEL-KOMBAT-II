@@ -192,7 +192,7 @@ export function loadMap(roomId: string, mapsDir: string = DEFAULT_MAPS_DIR): Map
       case 'seat':
         seats.push({
           tableId: String(p.tableId ?? ''),
-          side: p.side === 2 ? 2 : 1,
+          side: Number(p.side) === 2 ? 2 : 1,
           x: o.x,
           y: o.y,
           facing: p.facing === 'left' ? 'left' : 'right',
