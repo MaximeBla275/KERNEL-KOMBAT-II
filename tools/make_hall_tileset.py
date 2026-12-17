@@ -21,7 +21,7 @@ import shutil
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECUP = os.path.join(ROOT, 'public', 'assets', 'recup')
+RECUP = os.path.join(ROOT, 'assets-src', 'recup')
 TS_DIR = os.path.join(ROOT, 'public', 'assets', 'maps', 'tilesets')
 DOC_IMG = os.path.join(ROOT, 'docs', 'images')
 SRC_ASSETS = os.path.join(ROOT, 'assets-src', 'planches-violettes', '2026-12-15')

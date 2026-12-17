@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prépare les fonds d'écran et écrans complets à partir des dessins récupérés
-(public/assets/recup, public/assets/aistudio) :
+(assets-src/recup, assets-src/aistudio) :
 
 - public/assets/screens/ : title, vs, select, victory, defeat, lobby (1600px)
 - public/assets/stages/  : openspace, datacenter, redmond_cathedral, windows_rack
@@ -13,8 +13,8 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECUP = os.path.join(ROOT, 'public', 'assets', 'recup')
-AISTUDIO = os.path.join(ROOT, 'public', 'assets', 'aistudio')
+RECUP = os.path.join(ROOT, 'assets-src', 'recup')
+AISTUDIO = os.path.join(ROOT, 'assets-src', 'aistudio')
 OUT_SCREENS = os.path.join(ROOT, 'public', 'assets', 'screens')
 OUT_STAGES = os.path.join(ROOT, 'public', 'assets', 'stages')
 

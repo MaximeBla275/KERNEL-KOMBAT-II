@@ -6,7 +6,7 @@ Cela remplace l'export Aseprite manuel (H1) : la grille est détectée automatiq
 (projection alpha) ou passée explicitement (--cols/--rows).
 
 Usage:
-  python tools/cut_sprites.py --sheet public/assets/recup/xxx.png --name tux_world --cols 6 --rows 6
+  python tools/cut_sprites.py --sheet assets-src/recup/xxx.png --name tux_world --cols 6 --rows 6
   python tools/cut_sprites.py --sheet planche.png --name clippy --detect
   python tools/cut_sprites.py --sheet planche.png --name tux_world --cols 6 --rows 6 --row-tags down,left,right,up
 

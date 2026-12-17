@@ -27,7 +27,7 @@ from detect_sheet_grid import detect
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHARS = os.path.join(ROOT, 'public', 'assets', 'chars')
-AISTUDIO = os.path.join(ROOT, 'public', 'assets', 'aistudio')
+AISTUDIO = os.path.join(ROOT, 'assets-src', 'aistudio')
 OUT_SPRITES = os.path.join(ROOT, 'public', 'assets', 'sprites')
 OUT_TS = os.path.join(ROOT, 'src', 'data', 'fighterSprites.ts')
 CHECK = os.path.join(ROOT, 'tools', 'fighter_sprites_check.jpg')

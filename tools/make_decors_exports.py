@@ -20,7 +20,7 @@ import shutil
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECUP = os.path.join(ROOT, 'public', 'assets', 'recup')
+RECUP = os.path.join(ROOT, 'assets-src', 'recup')
 PUB = os.path.join(ROOT, 'public', 'assets')
 ASSETS_SRC = os.path.join(ROOT, 'assets-src')
 
@@ -142,7 +142,7 @@ def main():
     lines = [
         '# KERNEL KOMBAT II — Décors & fonds 16/12 (Vibe 1)',
         '',
-        'Branche `tache/avatars-salon-16dec`. Fonds exportés depuis le stock 15/12 (`public/assets/recup/`, originaux intacts,',
+        'Branche `tache/avatars-salon-16dec`. Fonds exportés depuis le stock 15/12 (`assets-src/recup/`, originaux intacts,',
         'SHA-256 dans `tools/salon_16dec_sources.json`), **dédupliqués par empreinte** contre stages/screens/aistudio existants.',
         'PNG à fond magenta keyés (transparence) ; scènes opaques en JPEG q90. **Destinés au raccordement** (Vibe 2 choisit quoi brancher) ;',
         'aucune salle, carte ou collision créée/modifiée ici. Aperçu validé = fichiers exportés, PAS de rendu en jeu vérifié.',
