@@ -63,7 +63,7 @@ describe('client WorldSocket vs serveur D4', () => {
     await wait(400);
     expect(A.userId).toBe(uA.id);
     expect(B.userId).toBe(uB.id);
-    expect(A.roomId).toBe('hall');
+    expect(A.roomId).toBe('central_hall');
     // les deux se voient
     expect(A.players.has(uB.id)).toBe(true);
     expect(B.players.has(uA.id)).toBe(true);
@@ -82,12 +82,12 @@ describe('client WorldSocket vs serveur D4', () => {
     expect(B.players.get(uA.id)?.x).toBe(x0 + 40);
 
     // A prend la porte -> A dans linux_lab, B reçoit leave
-    const door = world.mapOf('hall').doors.find((d) => d.doorId === 'hall_south')!;
+    const door = world.mapOf('central_hall').doors.find((d) => d.doorId === 'central_north')!;
     pA.x = door.rect.x + door.rect.w / 2;
     pA.y = door.rect.y + door.rect.h / 2;
-    A.sendDoor('hall_south');
+    A.sendDoor('central_north');
     await wait(300);
-    expect(A.roomId).toBe('linux_lab');
+    expect(A.roomId).toBe('arena');
     expect(B.players.has(uA.id)).toBe(false);
 
     // déconnexion de B -> retiré du monde

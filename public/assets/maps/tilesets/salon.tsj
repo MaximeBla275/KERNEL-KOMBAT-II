@@ -1,0 +1,25 @@
+{
+ "columns": 8,
+ "image": "salon.png",
+ "imagewidth": 256,
+ "imageheight": 192,
+ "margin": 0,
+ "name": "salon",
+ "spacing": 0,
+ "tilecount": 48,
+ "tileheight": 32,
+ "tilewidth": 32,
+ "type": "tileset",
+ "tiles": [
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  }
+ ]
+}

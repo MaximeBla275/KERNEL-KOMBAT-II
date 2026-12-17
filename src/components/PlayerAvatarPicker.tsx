@@ -65,6 +65,7 @@ export function PlayerAvatarPicker({ value, onChange }: PlayerAvatarPickerProps)
           key={a.id}
           type="button"
           title={`${a.name} (avatar de salon)`}
+          aria-pressed={value === a.id}
           onClick={() => {
             soundEngine.unlock();
             soundEngine.menuMove();

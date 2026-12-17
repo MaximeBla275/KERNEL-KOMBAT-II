@@ -21,6 +21,6 @@ it.each([null, { pseudo: 'RecetteSolo', fighterId: 'tux' as const, createdAt: 1 
     expect(html).not.toMatch(/AVENTURE/i);
     expect(html).not.toMatch(/CRÉER MON COMBATTANT|Modifier mon combattant/i);
     expect(html).toContain('href="/mentions-legales.html"');
-    if (profile) expect(html).toContain(profile.pseudo);
+    if (profile) expect(html).not.toContain('RecetteSolo ·');
   },
 );

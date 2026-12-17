@@ -1,3 +1,14 @@
+/** Résultat privé d'un duel à une table du salon, du point de vue du joueur. */
+export interface RecentTableMatch {
+  id: string;
+  playedAt: number;
+  opponent: string;
+  roundsFor: number;
+  roundsAgainst: number;
+  outcome: 'win' | 'loss' | 'draw';
+  reason: 'KO' | 'TIME' | 'FORFEIT' | 'DISCONNECT';
+}
+
 import { CommandDomain, CommandOS, FighterId, ShellPack, StageId } from './game';
 
 export interface UserProfile {

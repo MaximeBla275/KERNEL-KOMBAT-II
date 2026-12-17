@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/assets/screens/title.jpg" alt="KERNEL KOMBAT II — The Open Source War" width="100%">
+<img src="docs/assets/banniere.svg" alt="KERNEL KOMBAT II — Sysadmin Edition" width="100%">
 
 # KERNEL KOMBAT II
 ### Sysadmin Edition

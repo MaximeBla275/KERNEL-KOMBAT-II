@@ -1,8 +1,6 @@
 // Écran d'accueil : Créer un compte et jouer / Se connecter / Installer le jeu / Solo rapide.
 import React, { useEffect, useState } from 'react';
-import { FIGHTERS } from '../shared/fighters';
 import { SCREEN_IMAGES } from '../data/screens';
-import { FighterPortrait } from './FighterPortrait';
 import type { LocalProfile } from '../client/profile';
 import { installState, onInstallStateChange, promptInstall, type InstallState } from '../client/pwa';
 
@@ -16,7 +14,6 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ profile, onPlaySolo, onAccount, onOpenSettings }: HomeScreenProps) {
-  const fighter = profile ? FIGHTERS.find((f) => f.id === profile.fighterId) : null;
   const [install, setInstall] = useState<InstallState>(installState());
   const [installMsg, setInstallMsg] = useState('');
 
@@ -46,14 +43,6 @@ export function HomeScreen({ profile, onPlaySolo, onAccount, onOpenSettings }: H
           style={{ imageRendering: 'pixelated' }}
         />
         <p className="font-['Press_Start_2P'] text-[9px] text-slate-200">SYSADMIN EDITION</p>
-        {profile && fighter && (
-          <div className="flex items-center gap-3 border border-amber-400/50 bg-slate-950/70 px-4 py-2">
-            <FighterPortrait fighterId={profile.fighterId} size={40} />
-            <span className="font-['Press_Start_2P'] text-[10px] text-amber-300">
-              {profile.pseudo} · {fighter.name}
-            </span>
-          </div>
-        )}
       </div>
       <div className="relative flex flex-col gap-4 w-80 max-w-full">
         <button
@@ -71,7 +60,7 @@ export function HomeScreen({ profile, onPlaySolo, onAccount, onOpenSettings }: H
         >
           JOUER EN LIGNE
           <span className="block mt-3 text-[8px] text-slate-300 font-sans">
-            Créer un compte ou se connecter — salon du monde, duels à 2 en ligne
+            Créer un compte ou se connecter — arrivée au Root Café, bornes de duel à deux
           </span>
         </button>
         <button

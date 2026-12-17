@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
+import { PlayerSheet } from './components/world/PlayerSheet';
 import { CharacterSheetModal } from './components/CharacterSheetModal';
 import { HomeScreen } from './components/HomeScreen';
 import { LocalGame } from './components/LocalGame';
@@ -372,7 +373,7 @@ export default function App() {
 
   if (screen === 'auth-world' || screen === 'auth-net') {
     if (!token || !user) {
-      return <AuthScreen onAuthenticated={handleAuthenticated} />;
+      return <AuthScreen initialMode="login" onAuthenticated={handleAuthenticated} onBack={() => setScreen('home')} />;
     }
   }
 
@@ -384,16 +385,16 @@ export default function App() {
           token={token}
           user={user}
           onLogout={handleLogout}
+          sheetOpen={sheetOpen}
           onOpenSheet={() => setSheetOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
         />
-        <CharacterSheetModal
-          open={sheetOpen}
+        {sheetOpen && <PlayerSheet
           token={token}
           user={user}
-          onUpdated={(updated) => setUser(updated)}
+          onUpdated={setUser}
           onClose={() => setSheetOpen(false)}
-        />
+        />}
         <SettingsModal
           open={settingsOpen}
           settings={settings}

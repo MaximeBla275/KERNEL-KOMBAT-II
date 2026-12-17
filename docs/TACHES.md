@@ -13,6 +13,15 @@ Format de chaque tâche :
 
 ---
 
+
+### Import visuels 2026-12-15 (branche `tache/import-visuels-2026-12-15`)
+- Dossier source GAMMA : `Desktop/Fond ecran/krnel combat` + sous-dossiers (`aistudio`, `chars`, `maps`, `screens`, `sprites`, `stages`) — 70 fichiers, comparaison **par empreinte md5**.
+- **Ajout : 1 fichier** `assets-src/planches-violettes/2026-12-15/datacenter.jpg` (décor arène datacenter 1600×401, hors `public/`, aucun fichier utilisé en jeu remplacé).
+- **Doublons : 69 fichiers** déjà dans Git par md5 — non réimportés. Aucun fichier copié hors projet, originaux intacts.
+- **135 planches à fond violet/magenta** dans `public/assets/recup/` classées par perso/usage dans `assets-src/planches-violettes/2026-12-15/INDEX.md` (pingouins/Tux, mage GNU, moine zen, ninja cyber, espion fedora, Linus, Stallman, chauve/Ballmer, UI/HUD, VFX, inventaires, décors/PNJ).
+- **Clippy** : aucune planche à fond violet n'existe (scan complet) ; sources retenues = `exec-f147229d` (6×6 transparent) pour combat+salon+assise (1 image fixe par côté) et `exec-933a7bd6` (24 poses, comparaison/secours avec `clippy_anim`). Sprites vérifiés sur fond clair et sombre (captures `clippy_*_clair_sombre.png`).
+- **Dessins manquants** : planches Clippy à fond violet (combat 4+ poses, salon 4 directions, assise 2 côtés) à produire.
+
 ## Bloc A — Remettre le dépôt d'aplomb
 
 ### [x] A1 · Corriger `.gitignore` et suivre les fichiers oubliés (commit 14b6d41)
@@ -165,6 +174,8 @@ Format de chaque tâche :
   **provisoire** (carrés de couleur 32 × 32), portes entre les deux, 2 tables dans `linux_lab`.
 - **Fini quand** : les 2 cartes s'ouvrent dans Tiled et passent le test de D3.
 
+> **Sol et briques du salon · 16/12** — candidat visuel pour le hall et le labo Linux, 48 tuiles de 32 px, trois planches sources de 24 éléments et 39 placements issus de 34 découpes. Voir [sol et décors du salon](SALON-SOL-ET-DECORS-2026-12-16.md).
+
 ### [x] E2 · Vue monde 2D : `WorldView` (commit ddab787, intégré dans `integration/demo-en-ligne` — vue canvas 2D à la place de Phaser)
 - **Dépend de** : E1
 - **Fichiers** : `src/client/world/*`
@@ -204,7 +215,18 @@ Format de chaque tâche :
   Bornes d'arcade qui lancent le solo, tableau des scores (D7), PNJ astuces.
 - **Fini quand** : le plan de `VISION.md` § 3 est entièrement parcourable.
 
+### [ ] E6b · Deux cathédrales de part et d’autre du centre de jeux
+- **Statut** : dessins à faire ; extension du salon, non bloquante pour la démo.
+- **Plan** : côté gauche, cathédrale Linux ; côté droit, cathédrale Windows ; le centre de jeux reste au milieu. Deux passages lisibles vers le centre, sans impasse.
+- **À dessiner en premier** : deux façades vues de dessus/¾, dans la même perspective pixel art que le salon, avec raccord de sol et portes lisibles. Piste Linux : pierre sombre, vitraux ambre/vert et terminaux. Piste Windows : architecture plus claire, vitraux bleu/cyan et écrans rétro. Les silhouettes doivent se distinguer même sans couleur. Prévoir des calques de premier plan si une arcade doit passer devant l’avatar.
+- **Ensuite** : deux intérieurs jouables, à dessiner et brancher séparément après validation des façades. L’arène de combat « Redmond Cathedral » existante n’est pas une carte du salon : ne pas la compter comme livrée pour cette tâche.
+- **Fini quand** : sources et exports rangés, façades visibles des deux côtés, trajet centre → chaque entrée → retour validé avec deux joueurs et sans régression de la borne ni des tables.
+
 ## Bloc F — Solo
+
+> **Parvis Linux · Salon · Wingoxa** — trois planches transparentes, atlas 32 px et liaison jouable entre le salon et le parvis. Voir [le parvis du campus](CAMPUS-EXTERIEUR-2026-12-16.md).
+
+> **Planches RPG 17/12** — 21 PNG par thème, dont six terrains opaques de 48 × 32 tuiles, accessoires transparents et planches manquantes des deux boss. Voir [le dépôt des planches et l’index SHA-256](../assets-src/planches-violettes/2026-12-17/README.md).
 
 ### [~] F1 · Menu solo et modes (branche `integration/demo-en-ligne` : accueil 4 entrées + créateur local + solo invité vs IA OK ; mode Arcade pas encore)
 - **Dépend de** : C5, C6
@@ -265,7 +287,7 @@ Format de chaque tâche :
 ### [~] H3 · Personnages du monde pilotés par les données — **pilote Tux fait** (branche `tache/H3-tux-salon`) : planche `tux_mage_world` régénérée depuis la source recup (fond magenta keyé, tags corrigés `down/up/left/right/sit_left/sit_right` — vérifiés visuellement, `pose5`=assis gauche, `pose6`=assis droite — et pieds alignés par case via `cut_sprites.py --align-feet`) ; marche 4 directions calibrée (pieds stables, arrêt sans glissement) ; assis → reste assis → se lève sur l'état `seat` du serveur (snapshot rediffusé à la salle au changement, siège libéré à la déconnexion, les 2 sièges d'une table occupables, chaise dessinée à part du sprite) ; **pose assise FIXE** : 1 seule image par orientation (`sit_left` / `sit_right`, première case de la ligne), changement immédiat avec l'état du siège, sans animation de respiration ni transition — consigne PR #10 (`tache/H3-doc-poses-assises`, non fusionnée). **Clippy TERMINÉ** (branche `tache/H2H3-clippy`, planches violettes du 15/12) : atlas arène 128 px `clippy_atlas` depuis `clippy_a` (combat 6×6) + `clippy_c` (statut/KO) + `clippy_d` (victoire/bouclier) + `clippy_e` ; salon `clippy_world` depuis `clippy_b` « 36 sprites » = **vraies poses 4 directions** (r0 face, r1 dos, r2 gauche, r3 droite) + **assise FIXE 1 image/côté** (accroupi cl_12 r2c2, consigne PR #10 — plus de repli provisoire). Secours = ancien `clippy_anim`/96 px conservé. cut_sprites.py corrigé (key-magenta sans align-feet sauve désormais l'alpha ; align-feet ne rogne plus une case presque pleine). **Linus fait** (branche `tache/H2H3-linus`) : `linus_world` depuis `linus_c` « chibi 24 poses » = vraies 4 directions (r0 face, r1 dos, r2 gauche, r3 droite) + assise FIXE 1 image/côté (accroupi chibi-24 r3, consigne PR #10). **Stallman fait** (branche `tache/H2H3-stallman`) : `stallman_world` depuis « Sprites chibi GNU 6×6 » = vraies 4 directions (r0 face, r1 dos, r2 gauche, r3 droite) + assise FIXE 1 image/côté (r4 assis face / r5 assis côté). **Red Hat fait** (`tache/H2H3-casting`) : `redhat_world` vraies 4 directions + assise fixe réelle 1 image/côté (RPG-14 r4, miroir). **Arch fait** (`tache/H2H3-casting`) : `arch_world` vraies 4 directions (planche 6×6) + assise fixe réelle 1 image/côté (cyber-ninja-5 r0, miroir). **Debian fait** (`tache/H2H3-casting`) : `debian_world` vraies 4 directions (marche-7) + assise fixe réelle 1 image/côté (zen-10 r4, miroir). **Ballmer fait** (`tache/H2H3-casting`) : `ballmer_world` 4 directions + assise fixe réelle (RPG-9 r3, miroir). **BSOD fait** (`tache/H2H3-casting`) : `bsod_world` 4 directions + assise fixe réelle (cobalt-8 r4, miroir). **Explorer fait** (`tache/H2H3-casting`) : `explorer_world` 4 directions + assise fixe réelle (Rusty-7 r4, miroir). **Cortana fait** (`tache/H2H3-casting`) : `cortana_world` 4 directions + assise fixe réelle (IA-11 r4, miroir). **Gates fait** (`tache/H2H3-casting`) : `gates_world` 4 directions + assise fixe réelle (hovercraft-2 r4, miroir). **Root Tux + Root Archmage faits (assets seuls, non câblés — pas de fighterId). Tous les avatars sont faits.**
 - **À faire (suite)** :
 - **Dépend de** : H1, E3
-- **À faire** : `<perso>_world.json` → animations Phaser (walk/idle 4 directions, sit, type, cheer, émotes).
+- **À faire** : `<perso>_world.json` → marche et repos dans les quatre directions, assise fixe à la table. Le rendu utilise l’état de siège existant : pose assise immédiate, retour à la pose debout quand le siège est libéré, sans animation de transition.
 - **Fini quand** : les 12 avatars marchent dans les 4 directions (avec planches provisoires au besoin).
 
 ## Bloc I — Comptes, modération, données personnelles
@@ -387,6 +409,8 @@ Format de chaque tâche :
 
 ## Tâches graphiques (dessin, pas du code)
 
+- [Bilan graphique du 15 décembre 2026](BILAN-GRAPHIQUE-2026-12-15.md) : inventaire exhaustif du bilan atelier, comparaison Git, et reprise des graphismes joueurs le 16 décembre. Compter séparément production, import, intégration et déploiement.
+
 Suivi détaillé dans `SPRITES.md` § 11. À reporter ici quand une vague est livrée :
 
 **Matière première reçue le 2026-12-15** (81 planches PNG brutes dans `public/assets/recup/`,
@@ -416,6 +440,7 @@ Suivi détaillé dans `SPRITES.md` § 11. À reporter ici quand une vague est li
 - [ ] Vague 4 — 10 autres combattants (communes)
 - [ ] Vague 5 — Entrées / supers / victoires uniques + effets
 - [ ] Vague 6 — Monde : 12 avatars + tilesets des 7 salles
+  - [ ] H3 pilote Tux (mage violet) : vérifier les planches existantes, puis dessiner ou retoucher les deux poses fixes `sit_left` et `sit_right` pour les sièges opposés. Fond transparent, chaise séparée, point d’appui calé sur chaque assise. Pas de mouvement assis, de frappe au clavier ni de dessins intermédiaires pour s’asseoir ou se relever.
 - [ ] Vague 7 — Décors de combat en couches + 2 nouveaux
 - [ ] Vague 8 — Écrans de fin, crédits, Game Over
 

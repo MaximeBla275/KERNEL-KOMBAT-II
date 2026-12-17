@@ -13,7 +13,7 @@ import {
 import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoader.ts';
 import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../../shared/world/tmj.ts';
 import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
-import { PLAYER_AVATARS, playerAvatarSheet } from '../../shared/playerAvatars.ts';
+import { playerAvatarSheet } from '../../shared/playerAvatars.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
 import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
@@ -64,7 +64,7 @@ const RUN = 150;
 const SEND_HZ = 15;
 const AVATAR_H = 96; // hauteur d'affichage d'un avatar (px) — 3 tuiles, lisible à côté des props 256 px
 
-export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenSettings?: () => void }) {
+export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings, sheetOpen = false }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenSettings?: () => void; sheetOpen?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [roomName, setRoomName] = useState('…');
   const [status, setStatus] = useState('connexion…');
@@ -97,6 +97,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
   const empriseRef = useRef<EmpriseMap>(empriseCache);
   const selfRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const keysRef = useRef<Set<string>>(new Set());
+  const sheetOpenRef = useRef(sheetOpen);
+  sheetOpenRef.current = sheetOpen;
+  useEffect(() => { if (sheetOpen) keysRef.current.clear(); }, [sheetOpen]);
   const lastDirRef = useRef<'up' | 'down' | 'left' | 'right'>('down');
   const doorCooldownRef = useRef(0);
   // Lot B : borne arcade (une seule borne pilote dans le hall)
@@ -239,6 +242,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
     (window as unknown as { __kk2world?: typeof dbg }).__kk2world = dbg;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (sheetOpenRef.current) return;
       const ae = document.activeElement as HTMLElement | null;
       const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
       // Échap pendant la saisie chat : on rend le focus (et donc les contrôles), sans rien envoyer
@@ -342,40 +346,40 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
       const keys = keysRef.current;
       const meNow = sockRef.current?.players.get(user.id);
       const seatedNow = !!meNow?.seat; // assis : le serveur ignore les déplacements
+      const currentRoomId = sockRef.current?.roomId;
+      const currentMap = currentRoomId ? mapsRef.current.get(currentRoomId)?.map : undefined;
       let dx = 0, dy = 0;
       if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
       if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
       if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
       if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
       const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
-      if (!seatedNow && (dx !== 0 || dy !== 0)) {
+      if (currentMap && meNow && !seatedNow && (dx !== 0 || dy !== 0)) {
         const len = Math.hypot(dx, dy);
         dx /= len; dy /= len;
         const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
         lastDirRef.current = dir;
         const speed = run ? RUN : WALK;
-        selfRef.current.x += dx * speed * dt;
-        selfRef.current.y += dy * speed * dt;
+        selfRef.current.x = Math.min(currentMap.width * currentMap.tileW,
+          Math.max(0, selfRef.current.x + dx * speed * dt));
+        selfRef.current.y = Math.min(currentMap.height * currentMap.tileH,
+          Math.max(0, selfRef.current.y + dy * speed * dt));
         if (now - lastSend > 1000 / SEND_HZ) {
           lastSend = now;
           sockRef.current?.sendMove(Math.round(selfRef.current.x), Math.round(selfRef.current.y), dir, run);
         }
       }
 
-      // --- porte : envoi room:door si on est sur la zone ---
+      // Le serveur valide la porte avec sa dernière position, reçue dans le delta.
       const sockNow = sockRef.current;
-      if (sockNow && now - doorCooldownRef.current > 800) {
-        const loaded = mapsRef.current.get(sockNow.roomId);
-        if (loaded) {
-          for (const o of loaded.map.objects) {
-            if (o.type !== 'door') continue;
-            const p = selfRef.current;
-            if (p.x >= o.x - 6 && p.x <= o.x + o.width + 6 && p.y >= o.y - 6 && p.y <= o.y + o.height + 6) {
-              doorCooldownRef.current = now;
-              sockNow.sendDoor(String(o.properties.doorId ?? ''));
-              break;
-            }
-          }
+      if (sockNow && meNow && !seatedNow && now - doorCooldownRef.current > 800) {
+        const map = mapsRef.current.get(sockNow.roomId)?.map;
+        const door = map?.objects.find((object) => object.type === 'door'
+          && meNow.x >= object.x - 6 && meNow.x <= object.x + object.width + 6
+          && meNow.y >= object.y - 6 && meNow.y <= object.y + object.height + 6);
+        if (door) {
+          doorCooldownRef.current = now;
+          sockNow.sendDoor(String(door.properties.doorId ?? ''));
         }
       }
 
@@ -396,17 +400,22 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
       ctx.save();
       ctx.translate(-Math.round(camX), -Math.round(camY));
 
-      // tuiles (calques de tuiles, sauf collision)
+      // La carte extérieure est plus grande que le canvas.
+      const firstCol = Math.floor(Math.round(camX) / map.tileW);
+      const firstRow = Math.floor(Math.round(camY) / map.tileH);
+      const lastCol = Math.ceil((Math.round(camX) + CW) / map.tileW);
+      const lastRow = Math.ceil((Math.round(camY) + CH) / map.tileH);
       for (const layer of map.layers) {
         if (layer.name === 'collision') continue;
-        for (let i = 0; i < layer.data.length; i++) {
-          const gid = layer.data[i];
-          if (gid === 0) continue;
-          const r = tileSrcRect(tsj, 1, gid);
-          if (!r) continue;
-          const tx = (i % layer.width) * map.tileW;
-          const ty = Math.floor(i / layer.width) * map.tileH;
-          ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, tx, ty, map.tileW, map.tileH);
+        for (let row = firstRow; row < Math.min(lastRow, layer.height); row++) {
+          for (let col = firstCol; col < Math.min(lastCol, layer.width); col++) {
+            const gid = layer.data[row * layer.width + col];
+            if (gid === 0) continue;
+            const r = tileSrcRect(tsj, 1, gid);
+            if (!r) continue;
+            ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh,
+              col * map.tileW, row * map.tileH, map.tileW, map.tileH);
+          }
         }
       }
 
@@ -417,7 +426,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
       const decorSheets = new Set(
         map.objects.filter((o) => o.type === 'decor').map((o) => String(o.properties.sheet ?? '')).filter(Boolean),
       );
-      for (const sn of [PLAYER_SHEET, ...PLAYER_AVATARS.map((a) => a.sheet), 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS), ...decorSheets]) {
+      const playerSheets = [...new Set([...sockNow.players.values()].map((player) => playerAvatarSheet(player.playerAvatar)))];
+      for (const sn of [PLAYER_SHEET, ...playerSheets, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS), ...decorSheets]) {
         if (!sheetsRef.current.has(sn)) {
           loadSpriteSheet(sn).then((sh) => { sheetsRef.current.set(sn, sh); setTick((t) => t + 1); }).catch(() => {});
         }
@@ -621,7 +631,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
               onClick={onOpenSheet}
               className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700"
             >
-              FICHE
+              Ma fiche
             </button>
           )}
           <button onClick={onLogout} className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
