@@ -2,7 +2,7 @@ name: Recette Docker salon
 
 on:
   push:
-    branches: [tache/consolidation-17dec]
+    branches: [tache/consolidation-17dec, tache/portraits-fiche]
   workflow_dispatch:
 
 permissions:
@@ -91,7 +91,22 @@ jobs:
               const sheet = a.getByRole('dialog', { name: 'Ma fiche' });
               await required(sheet.getByText('Aucun duel enregistré dans le salon.', { exact: true }));
               await sheet.getByLabel('Nom du personnage').fill(title);
-              await sheet.getByRole('button', { name: 'Nino', exact: true }).click();
+              for (const width of [400, 1280]) {
+                await a.setViewportSize({ width, height: 800 });
+                const rail = sheet.getByRole('group', { name: 'Galerie horizontale des avatars' });
+                const layout = await rail.evaluate(node => ({
+                  scrollable: node.scrollWidth > node.clientWidth,
+                  rows: new Set([...node.querySelectorAll('button')].map(button => button.offsetTop)).size,
+                }));
+                assert.deepEqual(layout, { scrollable: true, rows: 1 });
+              }
+              await sheet.getByRole('button', { name: 'Avatar suivant', exact: true }).click();
+              await required(sheet.getByRole('button', { name: 'Nino', exact: true, pressed: true }));
+              const featured = sheet.getByRole('region', { name: 'Choisir un avatar de salon' }).locator('canvas').first();
+              await featured.waitFor({ state: 'visible', timeout: 15000 });
+              const visible = await featured.evaluate(canvas => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v, i) => i % 4 === 3 && v > 200));
+              assert.equal(visible, true);
+              console.log('Galerie horizontale vérifiée à 400 et 1280 px ; portrait détouré visible.');
               await sheet.getByRole('button', { name: 'Enregistrer mon personnage', exact: true }).click();
               await required(sheet.getByText('Personnage enregistré.', { exact: true }));
               await required(sheet.getByText('Commandes réussies', { exact: true }));

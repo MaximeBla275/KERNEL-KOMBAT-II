@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Save, X } from 'lucide-react';
 import { FIGHTERS, getFighterById } from '../data/fightersAndStages';
-import { AnimatedFighterShowcase } from './FighterPortrait';
+import { FighterPortrait } from './FighterPortrait';
 import type { FighterId } from '../types/game';
 import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { ShellPack } from '../types/game';
@@ -129,7 +129,7 @@ export function CharacterSheetModal({
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <div className="bg-slate-950 border-2 border-amber-400/70 px-4 py-3 flex flex-col items-center">
-                <AnimatedFighterShowcase fighterId={fighterId} size={170} />
+                <FighterPortrait fighterId={fighterId} size={170} />
                 <div className="mt-2 font-arcade text-[10px] text-slate-100 text-center">
                   {getFighterById(fighterId).name}
                   {getFighterById(fighterId).isBoss && <span className="ml-2 bg-red-600 text-white text-[8px] px-1.5 py-0.5">BOSS</span>}
