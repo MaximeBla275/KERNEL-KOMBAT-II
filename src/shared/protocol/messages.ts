@@ -12,6 +12,8 @@ export const RoomId = z.enum([
   // + temples Linux/Windows + leurs cathédrales.
   'park', 'central_hall', 'arena', 'temple_linux', 'temple_windows', 'cathedrale_linux', 'cathedrale_windows',
   'aventure', 'aventure_parc', 'aventure_temple',
+  // Sanctuaire du Scripteur Ultime (boss final, île nord de la carte du monde)
+  'sanctuaire',
 ]);
 export const TableId = z.string().regex(/^[a-z_]+:\d+$/);
 export const BattleId = z.string().regex(/^b_\d+_[0-9a-f]{4}$/);

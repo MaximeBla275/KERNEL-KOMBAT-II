@@ -601,3 +601,10 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **5 feuilles de props 6×4 @256** (`tools/build_batiments_17dec.py`) : `props_sanctuaire` (Sanctuaire Linux), `props_temple_bleu` (RPG bleu argent), `props_cathedrale` (gothique sombre), `props_cathedrale_or` (intérieur doré), `props_arene_neon` (arène néon) — 24 tags nommés chacune, emprises y-sort.
 - **Décors posés** : temple_linux +15 (portail, autel pingouin, cristaux, bannières…), temple_windows +15 (version bleue), cathedrale_linux +19 (orgue, bancs, rosace, portail gothique…), cathedrale_windows +19 (version dorée), arena +17 (podium, gradins, enceintes, tapis laurier, hologrammes…).
 - `validate_world.py` : 12 salles OK. `npm run check` : **468 tests verts** + build. Recette navigateur **13/13 PASS** (`captures/recette-batiments17/`) : tour complet hall → park → 2 ponts → 2 temples → 2 cathédrales → Root Café → arène, noms de salles corrects, rendus confirmés en capture.
+
+---
+
+## Sanctuaire du Scripteur Ultime (boss final) — 17/12 PM (direct sur deploy/coolify)
+
+- Nouvelle salle **`sanctuaire`** (24×16, tileset cathédrale) : `RoomId` ajouté au protocole, `sanctuaire.tmj` créé, **porte nord ajoutée à `cathedrale_linux`** (aller-retour testés). Décors : boss `cron_demon_3` (planche boss 17/12) sur portail néon, braziers, cristaux, rosace, colonnes, bannières, pancarte. Le boss est un décor : **pas de combat câblé** (lot aventure ultérieur).
+- `validate_world.py` : **13 salles OK**. `npm run check` : **468 tests verts** + build. Recette navigateur 6/6 PASS (`captures/recette-sanct17/`) : hall → park → temple_linux → cathedrale_linux → sanctuaire → retour, nom de salle OK, rendu confirmé.
