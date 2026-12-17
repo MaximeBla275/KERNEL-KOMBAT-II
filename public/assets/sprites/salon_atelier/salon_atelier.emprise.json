@@ -1,0 +1,172 @@
+{
+  "items": {
+    "etabli": {
+      "tuiles": [
+        7,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "oscilloscope": {
+      "tuiles": [
+        6,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "alim_double": {
+      "tuiles": [
+        5,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "etau": {
+      "tuiles": [
+        6,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "poste_soudure": {
+      "tuiles": [
+        7,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "tableau_outils": {
+      "tuiles": [
+        6,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "tiroirs": {
+      "tuiles": [
+        6,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "etagere_composants": {
+      "tuiles": [
+        5,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "devidoir": {
+      "tuiles": [
+        6,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "coffret_elec": {
+      "tuiles": [
+        6,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "baie_reseau": {
+      "tuiles": [
+        6,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "lampe_bureau": {
+      "tuiles": [
+        6,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "tapis_travail": {
+      "tuiles": [
+        7,
+        5
+      ],
+      "z": "sol"
+    },
+    "carte_mere": {
+      "tuiles": [
+        6,
+        5
+      ],
+      "z": "sol"
+    },
+    "alim_labo": {
+      "tuiles": [
+        7,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "microscope": {
+      "tuiles": [
+        5,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "multimetre": {
+      "tuiles": [
+        4,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "console_test": {
+      "tuiles": [
+        7,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "baie_serveur": {
+      "tuiles": [
+        6,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "switch": {
+      "tuiles": [
+        7,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "onduleur": {
+      "tuiles": [
+        5,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "cable_ethernet": {
+      "tuiles": [
+        5,
+        6
+      ],
+      "z": "sol"
+    },
+    "serveur_rack": {
+      "tuiles": [
+        7,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "imprimante_3d": {
+      "tuiles": [
+        7,
+        7
+      ],
+      "z": "y-sort"
+    }
+  }
+}

@@ -375,7 +375,11 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
       // Avatars de salon : une planche par joueur (catalogue playerAvatars), repli chibi
       const PLAYER_SHEET = 'avatar_chibi';
       // pré-chargement des planches du salon (avatars joueurs + décors + borne)
-      for (const sn of [PLAYER_SHEET, ...PLAYER_AVATARS.map((a) => a.sheet), 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS)]) {
+      // + toutes les planches référencées par les objets 'decor' de la carte courante
+      const decorSheets = new Set(
+        map.objects.filter((o) => o.type === 'decor').map((o) => String(o.properties.sheet ?? '')).filter(Boolean),
+      );
+      for (const sn of [PLAYER_SHEET, ...PLAYER_AVATARS.map((a) => a.sheet), 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS), ...decorSheets]) {
         if (!sheetsRef.current.has(sn)) {
           loadSpriteSheet(sn).then((sh) => { sheetsRef.current.set(sn, sh); setTick((t) => t + 1); }).catch(() => {});
         }
