@@ -43,20 +43,20 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false }: {
         <p className="text-sm text-slate-400">Tape la commande attendue. C’est une simulation : rien n’est exécuté sur ta machine ni sur un autre système.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="grid gap-1 text-sm">Parcours
-            <select className={control} value={mode} onChange={(e) => { setMode(e.target.value as TrainingMode); reset(); }}>
+            <select aria-label="Parcours" className={control} value={mode} onChange={(e) => { setMode(e.target.value as TrainingMode); reset(); }}>
               <option value="tssr">TSSR · support et administration</option>
               <option value="defense">Sécurité défensive</option>
             </select>
           </label>
           <label className="grid gap-1 text-sm">Système
-            <select className={control} value={system} onChange={(e) => { setSystem(e.target.value as Filter); reset(); }}>
+            <select aria-label="Système" className={control} value={system} onChange={(e) => { setSystem(e.target.value as Filter); reset(); }}>
               <option value="all">Tous les systèmes</option>
               {affinities.length > 0 && <option value="affinities">Mes affinités</option>}
               {TRAINING_SYSTEMS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </label>
           <label className="grid gap-1 text-sm">Niveau
-            <select className={control} value={level} onChange={(e) => { setLevel(e.target.value as TrainingLevel | 'all'); reset(); }}>
+            <select aria-label="Niveau" className={control} value={level} onChange={(e) => { setLevel(e.target.value as TrainingLevel | 'all'); reset(); }}>
               <option value="all">Tous les niveaux</option>
               {TRAINING_LEVELS.map(item => <option key={item}>{item}</option>)}
             </select>
@@ -77,7 +77,7 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false }: {
             </div>
             <p className="text-base font-semibold">{card.question}</p>
             <label className="grid gap-1 text-sm">Ta commande
-              <input value={answer} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={180} className={control + ' w-full font-mono'} onChange={(e) => { setAnswer(e.target.value); setFeedback('idle'); }} />
+              <input aria-label="Ta commande" value={answer} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={180} className={control + ' w-full font-mono'} onChange={(e) => { setAnswer(e.target.value); setFeedback('idle'); }} />
             </label>
             <div aria-live="polite" className="space-y-1 text-sm">
               {feedback === 'incorrect' && <p className="text-amber-200">Pas encore. Vérifie le nom, les options et leur ordre, ou affiche la correction.</p>}
