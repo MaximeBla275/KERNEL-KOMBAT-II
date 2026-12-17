@@ -1,0 +1,173 @@
+{
+ "note": "props bâtiment 17/12, ancre bas-centre, z y-sort",
+ "items": {
+  "orgue": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_c2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "biblio": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "lutrin_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banniere_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_c2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_c3": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "chandelier": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "biblio2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "rosace": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banc_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "prie_dieu": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "pupitre_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "encensoir_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "cloche_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "chandelier2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "lanterne_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "rideau": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "calice": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "encensoir_c2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "portail_goth": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "tapis_c": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  }
+ }
+}

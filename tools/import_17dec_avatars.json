@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-17",
+  "origine": "Desktop\\Fond ecran\\KERNEL-KOMBAT-II (dossier de transfert GAMMA)",
+  "convention": "planches 1536x1024 RGBA transparent (alpha réel, pas de fond violet/magenta), grille 6x4 @256",
+  "fichiers": [
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Jordy _ huit sprites pixel art-8.png",
+      "sha256": "7cdfb378d90f28bdcaa5b16dc90a5b8357150fb260cd83deb0c7aa8b2f08bf45",
+      "taille": 1411894,
+      "groupe": "jordy",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Jordy en course, planche de sprites-2.png",
+      "sha256": "52fc5ad537a5793366cbbcdb4f9183f5657f405368d212bb0a52d4c8f6966e94",
+      "taille": 1856597,
+      "groupe": "jordy",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Jordy, huit sprites en pixel art-7.png",
+      "sha256": "d0212e693fa60443910a5db9a010f032da0de9d2e369c2be03e613c3afdcf955",
+      "taille": 1456422,
+      "groupe": "jordy",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Jordy, planche de sprites 16-bit d’arcade-6.png",
+      "sha256": "44e11e2c16748a9717e46097ac47937d96db1431c1c93db0d88a2666b72de913",
+      "taille": 1757647,
+      "groupe": "jordy",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Planche de sprites 16 bits de Jordy-1.png",
+      "sha256": "12d5648392a321b9a8462e9c6071d9a889cc4d0f3c837bccd43086c6dc94e368",
+      "taille": 1445345,
+      "groupe": "jordy",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Planche de sprites 16-bit de Jordy-3.png",
+      "sha256": "91f9bd83df779db7fcad10c322fd705c2d046cf5caac5d4ce533c6dc02131f47",
+      "taille": 1606769,
+      "groupe": "jordy",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Planche de sprites 16-bit de Jordy-5.png",
+      "sha256": "0f3734d817f9f9378fae6a2ed01b110ce360a9361c80c96f6ec7ffacf4953182",
+      "taille": 1489637,
+      "groupe": "jordy",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/jordy/Planche de sprites pixel art de Jordy-4.png",
+      "sha256": "1f3c01bb095240edd5102eca660386e3dfcbc99993db14b762f0dea58e9bdaa1",
+      "taille": 1768554,
+      "groupe": "jordy",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/julien/Fiche modèle pixel art de Julien-1.png",
+      "sha256": "39fd609662d5e312e8d55cbe434aaecfbdec7c472dc63e323bfb7006471f1137",
+      "taille": 1479667,
+      "groupe": "julien",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/julien/Julien en course, planche de sprites-6.png",
+      "sha256": "98af01abc5601c3abd3809cdc547c06a503a1ce5a6fafc1359833fdff04f66bc",
+      "taille": 1848877,
+      "groupe": "julien",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/julien/Julien en sprites 16 bits-3.png",
+      "sha256": "8e4ad540f4b3c6c6ac0672f3d0d02a36bcbc86ab2b2b22d49cf8cc64832694bc",
+      "taille": 1743465,
+      "groupe": "julien",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/julien/Julien, joueur d’arcade en pixel art-5.png",
+      "sha256": "188a50b21a2bb7129bf974dadf2ad38c2a6e50b73a76d69c1e7b08d8c32b0587",
+      "taille": 1685694,
+      "groupe": "julien",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/julien/Planche de sprites 16 bits de Julien-4.png",
+      "sha256": "5b076f3dcc72d94612fa358df80960aa5e9dfa861618d4798791a44fbe7b1b16",
+      "taille": 1617353,
+      "groupe": "julien",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/julien/Sprites 16 bits de Julien-2.png",
+      "sha256": "af8279b2c74d196caf40eccd18b039957f2b4b0da571aade171a164037a624a2",
+      "taille": 1477796,
+      "groupe": "julien",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Pauline en course, spritesheet 16 bits-6.png",
+      "sha256": "26d28948a981056c4289773be9f43c11135a44b0134e4e1012ca3c8203d46a84",
+      "taille": 2165458,
+      "groupe": "pauline",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Pauline, avatar pixel art en 8 poses-1.png",
+      "sha256": "51ccf8543aee9d2b6e2e3286f9859b9ae3b197fea1ab1ccca2b664b9f81b9687",
+      "taille": 1713584,
+      "groupe": "pauline",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Pauline, joueuse d’arcade en sprites 16 bits-5.png",
+      "sha256": "a98006b104feef7cd968038cf932b0195e4489147e6c017a51e8ff5ed3ea0a73",
+      "taille": 2362913,
+      "groupe": "pauline",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Pauline, joueuse d’arcade en sprites 16-bit-2.png",
+      "sha256": "e2ace0cb99c82d542996d6506453797212ef59bd02dee49668e549855e921a1a",
+      "taille": 1928096,
+      "groupe": "pauline",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Planche de sprites 16-bit de Pauline-4.png",
+      "sha256": "4c248253ba22f339454d3f3ef27fdd01852092d9eb47cf741bb9f2fae59ed005",
+      "taille": 1654275,
+      "groupe": "pauline",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/pauline/Sprites de marche de Pauline-3.png",
+      "sha256": "db88975125d7b3094604736bb9dd8d173b0c610a2454b302d699af01b6f4671a",
+      "taille": 1998869,
+      "groupe": "pauline",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/touria/Feuille idle 4×4 de Touria-8.png",
+      "sha256": "587ec2619225454e0c7d90b3ff175c739124444480270f0f8f41bf7793f9b06a",
+      "taille": 2057075,
+      "groupe": "touria",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/touria/Sprites de Touria en pixel art-4.png",
+      "sha256": "6bf7452da062e9b08839838dc0524c3fe66d1433087c14e768262efa85e6cd3d",
+      "taille": 1947801,
+      "groupe": "touria",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria en course, sprites 16-bit-5.png",
+      "sha256": "ab0eb6428f3a6224ab712eda4e7b30aa9089d534155a189371b9c52baebc5649",
+      "taille": 2062383,
+      "groupe": "touria",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria en pixel art, huit poses-1.png",
+      "sha256": "0a6d0014b15828d9ad57eaaea302491195c13d5eea385b38aef76862f85dda38",
+      "taille": 1715555,
+      "groupe": "touria",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria, animations pixel art 16 bits-6.png",
+      "sha256": "7a0aac8bf79b09a56f40773b6c6a2c733cd6dc1efa1826c941399c9df914e5d1",
+      "taille": 1843248,
+      "groupe": "touria",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria, avatar pixel art en huit poses-2.png",
+      "sha256": "933588c4f547f03d7cfae85220e3fcefc558389e8d61269bd2e8773689dc927c",
+      "taille": 1721177,
+      "groupe": "touria",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria, joueuse d’arcade en pixel art-3.png",
+      "sha256": "8b694b5cf3814d51870fee6b0f18f02509016d3c6bfab171a9f843db054a96d0",
+      "taille": 1992960,
+      "groupe": "touria",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/touria/Touria, planche de sprites 16-bit-7.png",
+      "sha256": "1778cf13adc7ca5a1fa330c883c3cd7556393504007a03a930cb4cc62b0b4d46",
+      "taille": 1676869,
+      "groupe": "touria",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/generiques/Sprites nets sur fond transparent-8.png",
+      "sha256": "db9c7b39290836b4694f6f2f2c266d800460c4819ef6e2e291fcdbeb7dfd1314",
+      "taille": 2136812,
+      "groupe": "generiques",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    },
+    {
+      "fichier": "assets-src/planches-avatars/2026-12-17/generiques/Sprites pixel art sur fond transparent-7.png",
+      "sha256": "b46144519ecf331c5979ae152572d5addc2c121f8244d7fa9cfa99a08082cbb7",
+      "taille": 2102944,
+      "groupe": "generiques",
+      "note": "avatar joueur salon (chibi) : planche 8 poses / marche / course / idle 4x4, fond transparent"
+    }
+  ]
+}

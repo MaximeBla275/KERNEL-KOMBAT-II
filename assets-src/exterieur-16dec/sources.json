@@ -1,0 +1,122 @@
+{
+ "provenance": "Planches originales générées avec ImageGen, recalées sur la grille, sur fond transparent.",
+ "sheets": [
+  {
+   "image": "exterieur-16dec/planches-alpha/cathedrale-linux.png",
+   "sha256": "85a4f4beda02838fb2815d9e7952029e4dbb370ef0dc7b242b212c71d81a006b",
+   "cell_px": 256,
+   "grid": [
+    6,
+    4
+   ],
+   "ancre": [
+    128,
+    236
+   ],
+   "tags": [
+    "toit_tour",
+    "fleche",
+    "contrefort",
+    "gargouille",
+    "toit_nervure",
+    "paratonnerre",
+    "portail",
+    "vitrail_ambre",
+    "vitrail_vert",
+    "rosace",
+    "pilier",
+    "muret",
+    "lanterne_ambre",
+    "lanterne_verte",
+    "escalier",
+    "borne",
+    "terminal",
+    "pupitre",
+    "grille",
+    "pilier_gauche",
+    "pilier_droit",
+    "jardiniere",
+    "arbre",
+    "drain"
+   ]
+  },
+  {
+   "image": "exterieur-16dec/planches-alpha/batiment-salon.png",
+   "sha256": "8f8d930d76115e3982a1991adab29cb6f872dabca4116221e40f1d53ce224a60",
+   "cell_px": 256,
+   "grid": [
+    6,
+    4
+   ],
+   "ancre": [
+    128,
+    236
+   ],
+   "tags": [
+    "couronnement",
+    "toit_nervure",
+    "ventilation",
+    "verriere",
+    "bloc_technique",
+    "parapet",
+    "portail",
+    "vitrine_arcade",
+    "vitrine_violette",
+    "enseigne",
+    "pilier",
+    "muret",
+    "marquise",
+    "applique",
+    "escalier",
+    "borne",
+    "terminal",
+    "kiosque",
+    "banc",
+    "jardiniere",
+    "arbuste",
+    "arceau",
+    "balise",
+    "grille_sol"
+   ]
+  },
+  {
+   "image": "exterieur-16dec/planches-alpha/cathedrale-wingoxa.png",
+   "sha256": "4c5df7e7863cdcf3a4c9dab299a5b30eccec682a04bbc68e0ba87f09b0edb6af",
+   "cell_px": 256,
+   "grid": [
+    6,
+    4
+   ],
+   "ancre": [
+    128,
+    236
+   ],
+   "tags": [
+    "toit_tour",
+    "fleche",
+    "contrefort",
+    "ventilation",
+    "toit_nervure",
+    "antenne",
+    "portail",
+    "vitrail_ogive",
+    "vitrail_carre",
+    "rosace",
+    "pilier",
+    "muret",
+    "applique",
+    "reverbere",
+    "escalier",
+    "borne",
+    "terminal",
+    "pupitre",
+    "balustrade",
+    "pilier_gauche",
+    "pilier_droit",
+    "jardiniere",
+    "arbuste",
+    "grille_sol"
+   ]
+  }
+ ]
+}

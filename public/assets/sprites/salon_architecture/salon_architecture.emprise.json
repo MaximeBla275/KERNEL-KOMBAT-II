@@ -1,0 +1,172 @@
+{
+  "items": {
+    "poutre_h": {
+      "tuiles": [
+        7,
+        3
+      ],
+      "z": "y-sort"
+    },
+    "poteau_v": {
+      "tuiles": [
+        2,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "coude_metal": {
+      "tuiles": [
+        4,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "angle_metal": {
+      "tuiles": [
+        5,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "poutre_embout": {
+      "tuiles": [
+        5,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "poutre_longue": {
+      "tuiles": [
+        6,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "mur_brique": {
+      "tuiles": [
+        6,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "pilier_brique": {
+      "tuiles": [
+        5,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "mur_montant": {
+      "tuiles": [
+        5,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "lanterne_murale": {
+      "tuiles": [
+        2,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "applique_murale": {
+      "tuiles": [
+        6,
+        2
+      ],
+      "z": "y-sort"
+    },
+    "hublot": {
+      "tuiles": [
+        4,
+        3
+      ],
+      "z": "y-sort"
+    },
+    "tuyau_h": {
+      "tuiles": [
+        6,
+        2
+      ],
+      "z": "y-sort"
+    },
+    "tuyau_v": {
+      "tuiles": [
+        2,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "tuyau_coude": {
+      "tuiles": [
+        4,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "tuyau_te": {
+      "tuiles": [
+        6,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "vanne": {
+      "tuiles": [
+        6,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "robinet_mural": {
+      "tuiles": [
+        3,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "barriere": {
+      "tuiles": [
+        7,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "poteau_barriere": {
+      "tuiles": [
+        2,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "barriere_angle": {
+      "tuiles": [
+        5,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "lampe_pied": {
+      "tuiles": [
+        3,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "grille_sol": {
+      "tuiles": [
+        6,
+        2
+      ],
+      "z": "sol"
+    },
+    "gaine": {
+      "tuiles": [
+        6,
+        3
+      ],
+      "z": "y-sort"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+ "note": "poster carte du monde, ancre bas-centre, rendu au sol (derriere les joueurs)",
+ "items": {
+  "carte_monde": {
+   "tuiles": [
+    8,
+    6
+   ],
+   "z": "sol"
+  }
+ }
+}

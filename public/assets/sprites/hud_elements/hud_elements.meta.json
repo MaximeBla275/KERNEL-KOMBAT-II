@@ -1,0 +1,5 @@
+{
+ "note": "Éléments HUD rétro (barres de vie cadres + remplissages vert/rouge/vide/cyan/orange, MAX x2, flammes x2, icônes rond/pièce/étoile, boucliers vide/plein). 1 frame par élément, contenu centré.",
+ "ancre": "centre",
+ "source": "2026-12-15_Planche_HUD_rétro_KERNEL_KOMBAT_II-3_0520f388.png"
+}

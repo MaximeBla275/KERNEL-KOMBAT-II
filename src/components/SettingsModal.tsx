@@ -1,5 +1,6 @@
 import { SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
-import { SHELL_PACK_META } from '../data/multiOsCommands';
+import { SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
+import { DEFAULT_LOCAL_KEYMAP, parseKeymapInput, saveLocalKeymap, serializeKeymap } from '../shared/controls/localKeymap';
 import { DifficultyLevel, GameSettings, ShellPack } from '../types/game';
 
 interface SettingsModalProps {
@@ -267,6 +268,18 @@ export function SettingsModal({ open, settings, onChange, onClose }: SettingsMod
                 onChange={(e) => update({ musicVolume: parseFloat(e.target.value) })}
                 className="w-full accent-amber-400"
               />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-slate-400">Version des pistes MP3</span>
+                <select
+                  value={settings.musicVariant ?? 'alternate'}
+                  onChange={(e) => update({ musicVariant: e.target.value as 'a' | 'b' | 'alternate' })}
+                  className="bg-[#0b0f1b] border border-slate-700 text-xs text-slate-200 px-2 py-1"
+                >
+                  <option value="alternate">A ↔ B (alternée)</option>
+                  <option value="a">Version A</option>
+                  <option value="b">Version B</option>
+                </select>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -290,6 +303,48 @@ export function SettingsModal({ open, settings, onChange, onClose }: SettingsMod
                 onChange={(e) => update({ sfxVolume: parseFloat(e.target.value) })}
                 className="w-full accent-sky-400"
               />
+            </div>
+          </div>
+
+          {/* Lot A — groupes de touches du duel local 2P (versus) */}
+          <div className="pt-2 border-t border-slate-800">
+            <div className="text-xs font-semibold text-slate-300 mb-1.5">
+              Duel local 2P — touches en direct (versus)
+            </div>
+            <p className="text-[11px] text-slate-500 mb-2">
+              Deux groupes simultanés, reconfigurables (codes séparés par des virgules). Défaut : J1 = lettres,
+              J2 = flèches + pavé numérique. Le navigateur ne distingue pas deux claviers USB pressant la même
+              touche : gardez les groupes disjoints. J2 ne saisit jamais dans le terminal (flèches/pavé = frappes).
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(
+                [
+                  ['p1', 'J1 (lettres par défaut)'],
+                  ['p2', 'J2 (flèches + pavé par défaut)'],
+                ] as [key: 'p1' | 'p2', label: string][]
+              ).map(([slot, label]) => (
+                <div key={slot}>
+                  <label className="block text-[11px] text-slate-400 mb-1">{label}</label>
+                  <input
+                    type="text"
+                    defaultValue={serializeKeymap(settings.localKeymap?.[slot] ?? DEFAULT_LOCAL_KEYMAP[slot])}
+                    key={serializeKeymap(settings.localKeymap?.[slot] ?? DEFAULT_LOCAL_KEYMAP[slot])}
+                    onBlur={(e) => {
+                      const parsed = parseKeymapInput(e.target.value);
+                      const other = slot === 'p1' ? 'p2' : 'p1';
+                      const otherList = settings.localKeymap?.[other] ?? DEFAULT_LOCAL_KEYMAP[other];
+                      const clean = parsed.filter((c) => !otherList.includes(c));
+                      const next = { p1: [...(settings.localKeymap?.p1 ?? DEFAULT_LOCAL_KEYMAP.p1)], p2: [...(settings.localKeymap?.p2 ?? DEFAULT_LOCAL_KEYMAP.p2)] };
+                      next[slot] = clean.length > 0 ? clean : [...DEFAULT_LOCAL_KEYMAP[slot]];
+                      update({ localKeymap: next });
+                      saveLocalKeymap(next, window.localStorage);
+                    }}
+                    className="w-full bg-[#080c15] border border-slate-700 px-3 py-2 text-xs font-terminal text-slate-100 focus:outline-none focus:border-amber-400"
+                    placeholder="KeyA, KeyB, …"
+                    aria-label={`Touches ${label}`}
+                  />
+                </div>
+              ))}
             </div>
           </div>
 

@@ -1,0 +1,51 @@
+{
+  "name": "arch_atlas",
+  "frame": 128,
+  "feetY": 120,
+  "centerX": 64,
+  "anims": [
+    { "tag": "idle", "cells": [
+      {"sheet": "arch_b", "row": 0, "col": 0},
+      {"sheet": "arch_b", "row": 0, "col": 1},
+      {"sheet": "arch_b", "row": 3, "col": 0},
+      {"sheet": "arch_b", "row": 3, "col": 4}
+    ]},
+    { "tag": "jab", "cells": [
+      {"sheet": "arch_b", "row": 3, "col": 1},
+      {"sheet": "arch_b", "row": 3, "col": 2},
+      {"sheet": "arch_b", "row": 3, "col": 5},
+      {"sheet": "arch_b", "row": 3, "col": 6}
+    ]},
+    { "tag": "attack", "cells": [
+      {"sheet": "arch_b", "row": 0, "col": 2},
+      {"sheet": "arch_b", "row": 0, "col": 3},
+      {"sheet": "arch_b", "row": 3, "col": 3},
+      {"sheet": "arch_b", "row": 4, "col": 4},
+      {"sheet": "arch_b", "row": 5, "col": 6},
+      {"sheet": "arch_b", "row": 5, "col": 7}
+    ]},
+    { "tag": "shield", "cells": [
+      {"sheet": "arch_b", "row": 0, "col": 4},
+      {"sheet": "arch_b", "row": 0, "col": 6},
+      {"sheet": "arch_b", "row": 1, "col": 1},
+      {"sheet": "arch_b", "row": 1, "col": 4},
+      {"sheet": "arch_b", "row": 2, "col": 0}
+    ]},
+    { "tag": "hit", "cells": [
+      {"sheet": "arch_b", "row": 4, "col": 1},
+      {"sheet": "arch_b", "row": 4, "col": 2},
+      {"sheet": "arch_b", "row": 4, "col": 3}
+    ]},
+    { "tag": "ko", "cells": [
+      {"sheet": "arch_c", "row": 5, "col": 3},
+      {"sheet": "arch_c", "row": 5, "col": 4},
+      {"sheet": "arch_c", "row": 5, "col": 5}
+    ]},
+    { "tag": "victory", "cells": [
+      {"sheet": "arch_d", "row": 0, "col": 1},
+      {"sheet": "arch_d", "row": 0, "col": 2},
+      {"sheet": "arch_d", "row": 0, "col": 3},
+      {"sheet": "arch_b", "row": 0, "col": 1}
+    ]}
+  ]
+}

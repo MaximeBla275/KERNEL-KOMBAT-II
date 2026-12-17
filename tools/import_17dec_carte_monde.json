@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-17",
+  "origine": "Desktop\\Fond ecran\\KERNEL-KOMBAT-II",
+  "fichiers": [
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/carte-monde/Gemini_Generated_Image_31586b7c19f270fe.png",
+      "sha256": "53b183b0b7683bcbc2e2d1458b169a75c4dc9ee52c70c6db5af875a830c1bdc4",
+      "taille": 3887728,
+      "groupe": "carte-monde"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_33da697bc62782cf.png",
+      "sha256": "d11b02deb54950841495a10c5333b0c3d9993d53f7681f016d991b374d691a72",
+      "taille": 3792612,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_33da697bc62782cf (1).png",
+      "sha256": "c45abb9669862660f18ae779a9c611799f4366d5e760492109047902f140b756",
+      "taille": 4181659,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_33da697bc62782cf (2).png",
+      "sha256": "a566a82e48ab7e0286669f61feb4ce76d912a275a92918bdff1c3ee4ae690a03",
+      "taille": 3310838,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_354235c272936379.png",
+      "sha256": "7dbd364afca86f40d3b61eff22f370999657475a5119c16d490e0a6748d4080b",
+      "taille": 3521895,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7.png",
+      "sha256": "9227c7f040b4cad8b20e058421395642073940857abe0f5d375b2496a86131e0",
+      "taille": 3941031,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7 (1).png",
+      "sha256": "65cbf699d87b1351fb36f013b31919a90796ab27044e4a2ccc864c1f009cf316",
+      "taille": 4032801,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7 (2).png",
+      "sha256": "356cec43f0b762dd9ba52f5bab4733d981d5daa40f8a7053c876840ff02d00d8",
+      "taille": 4065138,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7 (3).png",
+      "sha256": "3b75df42f2e1a683491938c03531970fda92819c6db3a9d07ad0cea839c9465d",
+      "taille": 4099968,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/tilesets-ville/Gemini_Generated_Image_4a2adbfccd4825f7 (4).png",
+      "sha256": "15df60010658f0e8183b3bc8d947689b0de586696ea8f620a43556fa0f27e141",
+      "taille": 3620984,
+      "groupe": "tilesets-ville"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/interieurs-cathedrale/Gemini_Generated_Image_7a891bf403dce617.png",
+      "sha256": "8943c9dc736efeacc551ef4386458e12aa798a85e7bce505bf6070d5477aed82",
+      "taille": 8006416,
+      "groupe": "interieurs-cathedrale"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/interieurs-cathedrale/Gemini_Generated_Image_7a891bf403dce617 (1).png",
+      "sha256": "3e1b9c4e2fa557ee1e6aacab7151b7455205cd8261454f9fedadd1da61ecbd0a",
+      "taille": 8616597,
+      "groupe": "interieurs-cathedrale"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/interieurs-cathedrale/Gemini_Generated_Image_be416430594fa970.png",
+      "sha256": "9eb759ad3ca7cef2d7336655d4a5b4ab1d9959bc26a4bda1dc8808d0eaa40512",
+      "taille": 3872371,
+      "groupe": "interieurs-cathedrale"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/interieurs-cathedrale/Gemini_Generated_Image_be416430594fa970 (1).png",
+      "sha256": "c813673bf091d1e0e7c9718dd8e3fc62be1a2194b63eccebdd6184a0ad53ae8e",
+      "taille": 4015905,
+      "groupe": "interieurs-cathedrale"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/boss/Gemini_Generated_Image_62fa55e9474d0a79.png",
+      "sha256": "5ff6d23ac21e0b4353d54eae434c6651f5ea24c69ff29e15390f28ab78ce22c7",
+      "taille": 3590808,
+      "groupe": "boss"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/ui-combat/Gemini_Generated_Image_9cec9e1a6b48e9e1.jpeg",
+      "sha256": "27876d4b2c3b8555698619f08fa98001f7ef36eb3bc9d5cc63b2c471898a4503",
+      "taille": 1018351,
+      "groupe": "ui-combat"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/ui-combat/Gemini_Generated_Image_9cec9e1a6b48e9e1.png",
+      "sha256": "fd3b784efb96a0fe1a48d50ef05e9ab566d76f1149a62e94457af156dfe6fa7c",
+      "taille": 3517732,
+      "groupe": "ui-combat"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Nora en course, sprite sheet pixel art.png",
+      "sha256": "6d608780110c26600432c9a5be34516f97ef9858d220bd7e84689c2baddcba4d",
+      "taille": 2108349,
+      "groupe": "joueurs"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Nora en marche, sprite 16 bits.png",
+      "sha256": "e45f5af2550730245cf49403684a6a9a984857a88173fa5b3266bc3a74bdd9f6",
+      "taille": 2371917,
+      "groupe": "joueurs"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Nora, planche de sprites pixel art.png",
+      "sha256": "7571209b069b517fa29bc5565255b2b70f9f7f95bc91f247e220455456b6b189",
+      "taille": 1611028,
+      "groupe": "joueurs"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Planche de sprites 16-bit de Nora-2.png",
+      "sha256": "d24729e9fd1d0b930658ebd6d3d264b69845093d52f1b16407d984c4a5e569b0",
+      "taille": 1909470,
+      "groupe": "joueurs"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Planche de sprites pixel art de Nora-1.png",
+      "sha256": "3364fd892fc8ac354f3538c2b1b2785ff24e68c681565a9989f495425b6a46c5",
+      "taille": 1954814,
+      "groupe": "joueurs"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Nora, joueuse d’arcade en pixel art.png",
+      "sha256": "190c562a3c1441cb9274e41645c353067cd200a3d383427c0bd50117dec55bbc",
+      "taille": 2014111,
+      "groupe": "joueurs"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Planche de sprites de Nora, arcade rétro.png",
+      "sha256": "e5ea99acbefb44923b1e8037435c974cbc770e388555b2eeb41a9649604a71f1",
+      "taille": 1593276,
+      "groupe": "joueurs"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/joueurs/Planche de sprites de Nora.png",
+      "sha256": "899a96ccf97ff0ba4a04541012bfcd4c834a93172908f33508896293db13cac4",
+      "taille": 2031993,
+      "groupe": "joueurs"
+    }
+  ]
+}

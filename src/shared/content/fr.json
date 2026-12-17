@@ -1,0 +1,303 @@
+{
+  "tuto": {
+    "step_1": "Bienvenue dans l'arène, {pseudo} ! Ici, pas de manette : **ton clavier est ton arme**.",
+    "step_2": "Tape `ls` puis appuie sur **Entrée**.",
+    "step_3": "Pas mal ! Une commande simple, un petit coup. Maintenant, ajoute des **options** : `ls -la /var/log`",
+    "step_4": "Tu vois les étiquettes sous ton terminal ? Chaque morceau rapporte des points. Plus il y en a, plus ça cogne.",
+    "step_5": "Le secret des pros : le **pipe** `|`. Essaie `ls -la /var/log | grep auth`",
+    "step_6": "Quatre étoiles ! 73 points d'un coup : les pipes et les commandes enchaînées valent cher.",
+    "step_7": "Remarque : pendant que tu tapes, chaque mot reconnu donne déjà un **petit coup**. Les rapides sont récompensés.",
+    "step_8": "Attention à la **surchauffe** : deux commandes d'affilée et ton terminal fume. Attends qu'il refroidisse.",
+    "step_9": "Besoin de souffler ? Les commandes de **supervision** (`top`, `free -h`, `df -h`) te soignent et te protègent.",
+    "step_10": "Ta jauge de **SUPER** est pleine ? Lance une commande à 3 étoiles ou plus pour déclencher ton coup spécial !",
+    "step_11": "Termine-le !",
+    "step_12": "Bravo, {pseudo}. Tu es prêt. Le vrai combat t'attend : en solo contre l'IA, ou en ligne contre de vrais admins.",
+    "skip": "Passer",
+    "variant_windows": {
+      "step_2": "Tape `dir` puis appuie sur **Entrée**.",
+      "step_3": "Ajoute des **options** : `dir /s C:\\Logs`",
+      "step_5": "Le **pipe** `|` : essaie `dir /s C:\\Logs | findstr error`",
+      "step_9": "Les commandes de **supervision** (`systeminfo`) te soignent et te protègent."
+    }
+  },
+  "npc": {
+    "guide": {
+      "hello_1": "Bienvenue au campus KERNEL ! Moi c'est Inès, de l'accueil. Enfin… stagiaire à l'accueil.",
+      "hello_2": "Les combats se passent aux tables, dans les salles autour. Assieds-toi et attends un adversaire !",
+      "again_1": "Re-bonjour {pseudo} ! Il y a {n} combats en cours, regarde l'écran derrière moi.",
+      "again_2": "Tu cherches la salle d'arcade ? Couloir du bas, tu ne peux pas la rater, ça clignote.",
+      "again_3": "On m'a dit de ne jamais taper `sudo` sans réfléchir. Je n'ai pas compris pourquoi, mais je retiens.",
+      "win": "J'ai vu ton combat sur l'écran ! Trop fort !",
+      "lose": "Pas grave, même les serveurs redémarrent parfois.",
+      "help_prompt": "Que veux-tu savoir ?",
+      "help_fight": "Comment on combat ?",
+      "help_tables": "Où sont les tables ?",
+      "help_rank": "C'est quoi le classement ?",
+      "help_rules": "Les règles de conduite"
+    },
+    "janitor": {
+      "line_1": "Les câbles par terre, c'est pas moi qui les mets.",
+      "line_2": "Trente ans que je nettoie des salles serveurs. J'en ai vu passer, des `rm -rf`.",
+      "line_3": "Le carrelage, c'est comme un disque : faut le défragmenter de temps en temps.",
+      "line_4": "Fais attention, c'est glissant. Comme une mise à jour un vendredi soir."
+    },
+    "barista": {
+      "line_1": "Commande reçue. Café en cours de compilation… 12 %…",
+      "line_2": "Erreur 418 : je suis une théière. Non, je plaisante, voilà ton café.",
+      "line_3": "Le café, c'est le carburant de tout admin système. Le mien est en version stable.",
+      "line_4": "Sucre ? Je n'ai pas les droits root sur le sucrier."
+    },
+    "tips_a": {
+      "intro": "— Tu savais que… — Laisse-le, il sait déjà. — Bon, écoute quand même : {astuce}"
+    },
+    "tips_b": {
+      "intro": "— Laisse-le, il sait déjà. — Bon, écoute quand même : {astuce}"
+    },
+    "noc": {
+      "line_1": "Chut, je surveille.",
+      "line_2": "Ici c'est la table **classée**. Chaque victoire compte pour le classement. Pas de pression.",
+      "line_3": "Tous les voyants sont verts. C'est ça qui m'inquiète.",
+      "line_4": "Le pack Turbo Cisco ? Alterne commandes de ton camp et commandes Cisco : +25 %."
+    },
+    "trophies": {
+      "line_1": "Silence, s'il vous plaît. Ici reposent les légendes.",
+      "line_2": "Le premier du classement en ce moment : {pseudo_top}. Respect.",
+      "line_3": "Ta meilleure attaque : {n} dégâts. Pas encore de vitrine pour toi… mais ça viendra."
+    },
+    "cat": {
+      "line_1": "Kernel dort sur la baie n°3.",
+      "line_2": "Kernel ouvre un œil, puis le referme.",
+      "line_3": "Kernel ronronne à la fréquence exacte du ventilateur.",
+      "line_4": "Kernel a marché sur le clavier : `sssssssssssss`."
+    }
+  },
+  "sign": {
+    "to_arcade": "SALLE D'ARCADE → Entraînement, mode Arcade, défi contre l'IA",
+    "to_noc": "NOC — TABLE CLASSÉE. Accès autorisé aux sysadmins confirmés (et aux autres aussi).",
+    "linux_lab": "Merci de ne pas nourrir le chat avec des câbles RJ45.",
+    "openspace": "Pensez à verrouiller votre session (Windows + L).",
+    "cafeteria": "Machine à café en maintenance programmée. Programmée par qui ? Personne ne sait.",
+    "trophies": "Hall of Fame — les meilleurs admins du campus"
+  },
+  "tips": {
+    "tip_1": "Le pipe `|` rapporte 14 points : c'est le meilleur ami de ton score.",
+    "tip_2": "`&&`, `||` et `;` enchaînent les commandes : 11 points chacun.",
+    "tip_3": "Deux commandes **différentes** dans une même ligne ? Bonus de 8 points.",
+    "tip_4": "Les options longues (`--force`) valent plus que les courtes (`-f`).",
+    "tip_5": "Une adresse IP, un port ou un chemin compte comme une **cible** : 8 points.",
+    "tip_6": "Les mots simples ne comptent que 4 fois maximum. Inutile de remplir ta ligne de bla-bla.",
+    "tip_7": "Répéter la même commande ? Elle frappe 35 % moins fort. Varie !",
+    "tip_8": "Deux commandes d'affilée = surchauffe. Tape bien, pas vite.",
+    "tip_9": "Si tu prends un coup, ta surchauffe est annulée : c'est le moment de contre-attaquer.",
+    "tip_10": "Les commandes de supervision (`top`, `free`, `df`, `Get-Process`) soignent et donnent un bouclier.",
+    "tip_11": "Chaque charge de bouclier réduit un coup de 30 %. Tu peux en stocker 3.",
+    "tip_12": "Jauge de super pleine + commande à 3 étoiles = super combo, +25 % de dégâts.",
+    "tip_13": "Chaque perso a un domaine fétiche : +15 % de dégâts dans ce domaine.",
+    "tip_14": "Linus adore les commandes système, Tux le réseau, Stallman le texte. Joue avec leurs forces.",
+    "tip_15": "Arch refroidit plus vite que les autres. Ninja, quoi.",
+    "tip_16": "Ballmer tape plus fort pendant la frappe : ses petits coups font 3 dégâts au lieu de 2.",
+    "tip_17": "Debian et Explorer soignent mieux que les autres avec la supervision.",
+    "tip_18": "Taper vite rapporte jusqu'à +22 % de dégâts.",
+    "tip_19": "Un guillemet pas fermé, et c'est l'erreur de syntaxe. Comme dans la vraie vie.",
+    "tip_20": "Une ligne qui finit par `|` est refusée : un pipe doit toujours mener quelque part.",
+    "tip_21": "En pack Turbo Cisco, alterne ton camp et Cisco : +25 % à chaque alternance.",
+    "tip_22": "`show ip interface brief` est une commande Cisco. Ici, c'est aussi une arme.",
+    "tip_23": "La flèche du haut rappelle ta commande précédente (en solo).",
+    "tip_24": "En solo, F1 appelle ton partenaire en renfort. Il revient au bout de 10 secondes.",
+    "tip_25": "Les petits coups pendant la frappe ne peuvent pas mettre K.O. : seule l'Entrée achève.",
+    "tip_26": "Une commande inconnue de ton camp ne fait rien. Vérifie ton pack de commandes !",
+    "tip_27": "`sudo` devant une commande ? +8 points. Avec de grands pouvoirs…",
+    "tip_28": "Une sous-commande `$(…)` vaut 14 points. Les experts adorent.",
+    "tip_29": "À la table classée du NOC, chaque victoire compte pour le classement.",
+    "tip_30": "Tu peux regarder un combat en cours : approche-toi de l'écran au-dessus d'une table.",
+    "tip_31": "Clavier AZERTY ? Le pipe s'obtient avec AltGr + 6.",
+    "tip_32": "Vraie vie : `rm -rf /` ne s'essaie JAMAIS sur une vraie machine. Ici, c'est pour de faux."
+  },
+  "fighter": {
+    "linus": {
+      "intro": "Parlez moins, montrez-moi le code.",
+      "victory_1": "NAK.",
+      "victory_2": "Ton code ne compile pas, et toi non plus.",
+      "victory_3": "Je ne garde que les patchs qui marchent.",
+      "defeat": "…Je vais relire ça demain."
+    },
+    "tux": {
+      "intro": "Que ton paquet atteigne sa cible sans perte.",
+      "victory_1": "Glissade réussie !",
+      "victory_2": "Zéro paquet perdu.",
+      "victory_3": "Le froid conserve, l'open source aussi.",
+      "defeat": "Mes plumes… en mode dégradé."
+    },
+    "stallman": {
+      "intro": "Avant de commencer : on dit GNU/Linux.",
+      "victory_1": "La liberté a gagné.",
+      "victory_2": "Ce combat est désormais sous GPL.",
+      "victory_3": "Partage ta défaite, c'est la règle.",
+      "defeat": "Même vaincu, mon code reste libre."
+    },
+    "redhat": {
+      "intro": "Politique Enforcing activée.",
+      "victory_1": "Accès refusé. Définitivement.",
+      "victory_2": "Tu n'avais pas le bon contexte SELinux.",
+      "victory_3": "Support entreprise inclus.",
+      "defeat": "Passage en mode Permissive…"
+    },
+    "arch": {
+      "intro": "J'utilise Arch, au fait.",
+      "victory_1": "Mise à jour faite pendant ton tour.",
+      "victory_2": "Minimaliste. Efficace.",
+      "victory_3": "Le wiki avait la réponse.",
+      "defeat": "Un paquet a cassé. Ça arrive."
+    },
+    "debian": {
+      "intro": "La stabilité triomphe de la précipitation.",
+      "victory_1": "Version stable.",
+      "victory_2": "Testé pendant deux ans. Validé.",
+      "victory_3": "La patience est un paquet de base.",
+      "defeat": "Je reviendrai… à la prochaine version stable."
+    },
+    "ballmer": {
+      "intro": "DEVELOPERS! DEVELOPERS! DEVELOPERS!",
+      "victory_1": "JE! ADORE! CETTE! ENTREPRISE!",
+      "victory_2": "Une chaise de plus pour la collection !",
+      "victory_3": "Woooo !",
+      "defeat": "…Quelqu'un a vu ma chaise ?"
+    },
+    "clippy": {
+      "intro": "On dirait que tu veux te battre. Besoin d'aide ?",
+      "victory_1": "Il semble que tu aies perdu. Voulez-vous un modèle de lettre d'excuse ?",
+      "victory_2": "Agrafé !",
+      "victory_3": "Je reviens toujours.",
+      "defeat": "Clippy a cessé de fonctionner."
+    },
+    "bsod": {
+      "intro": ":( Ton combattant a rencontré un problème.",
+      "victory_1": "Collecte des informations d'erreur… 100 %.",
+      "victory_2": "Redémarrage de l'adversaire requis.",
+      "victory_3": "0x0000007B. Tu peux chercher.",
+      "defeat": ":)"
+    },
+    "explorer": {
+      "intro": "Chargement de la contre-attaque… 99 %…",
+      "victory_1": "Page chargée !",
+      "victory_2": "Lent, mais toujours debout.",
+      "victory_3": "Compatible avec ta défaite depuis 1995.",
+      "defeat": "Cette page ne peut pas être affichée."
+    },
+    "cortana": {
+      "intro": "Analyse réseau terminée.",
+      "victory_1": "Je t'ai trouvé. Je trouve toujours.",
+      "victory_2": "Recherche : \"comment gagner\". Un résultat : moi.",
+      "victory_3": "Télémétrie envoyée.",
+      "defeat": "Je n'ai pas compris. Peux-tu reformuler ?"
+    },
+    "gates": {
+      "intro": "640 Ko devraient suffire pour ce combat.",
+      "victory_1": "Tout ceci m'appartient désormais.",
+      "victory_2": "Licence de victoire : achetée.",
+      "victory_3": "Rien de personnel. Juste les affaires.",
+      "defeat": "Impossible… Lancement de la mise à jour 2 sur 4 782…"
+    }
+  },
+  "rivalry": {
+    "linus_vs_gates": [
+      "Toi. Enfin.",
+      "Monsieur Linux. Vous n'êtes qu'une passade."
+    ],
+    "stallman_vs_ballmer": [
+      "Le logiciel doit être libre !",
+      "LES DÉVELOPPEURS DOIVENT ÊTRE PAYÉS !"
+    ],
+    "tux_vs_clippy": [
+      "On dirait que tu es un pingouin. Besoin d'aide ?",
+      "Non."
+    ],
+    "arch_vs_any": [
+      "Tu savais que j'utilise Arch ?",
+      "…Oui. Tout le monde sait."
+    ],
+    "debian_vs_bsod": [
+      ":(",
+      "Respire. Tout va bien se passer."
+    ],
+    "redhat_vs_explorer": [
+      "Ton certificat a expiré.",
+      "Continuer quand même (non recommandé) ?"
+    ],
+    "cortana_vs_tux": [
+      "Je peux t'aider à trouver le chemin.",
+      "J'ai `traceroute`, merci."
+    ],
+    "linus_vs_stallman": [
+      "C'est GNU/Linux.",
+      "C'est Linux.",
+      "GNU/…",
+      "FIGHT."
+    ],
+    "arch_vs_debian": [
+      "Ta version a deux ans.",
+      "Et elle n'a jamais planté."
+    ],
+    "redhat_vs_tux": [
+      "Signe ce contrat de support.",
+      "Je suis une mascotte, je n'ai pas de mains."
+    ],
+    "clippy_vs_cortana": [
+      "J'étais là avant toi.",
+      "Et tu as été désinstallé."
+    ],
+    "bsod_vs_explorer": [
+      "C'est toi qui m'as fait planter !",
+      ":( Non, c'est toi."
+    ],
+    "ballmer_vs_gates": [
+      "C'EST MOI LE PATRON !",
+      "Relis ton contrat."
+    ],
+    "mirror": [
+      "Encore une branche qui a divergé…"
+    ]
+  },
+  "table": {
+    "free": "LIBRE — assieds-toi pour jouer",
+    "waiting": "EN ATTENTE D'UN ADVERSAIRE",
+    "countdown": "Combat dans {n}…",
+    "fight": "COMBAT EN COURS — Action pour regarder",
+    "result": "{gagnant} gagne {score} !",
+    "queue_join": "Tu es dans la file : position {n}",
+    "queue_next": "C'est à toi ! Assieds-toi."
+  },
+  "battle": {
+    "round": "ROUND {n} — FIGHT!",
+    "final": "FINAL ROUND — FIGHT!",
+    "ko": "K.O.!",
+    "time": "TIME OVER!",
+    "perfect": "PERFECT!",
+    "paused": "{pseudo} a perdu la connexion… reprise dans {n} s",
+    "forfeit": "{pseudo} ne revient pas : victoire par forfait.",
+    "syntax": "SYNTAX ERR — {raison}",
+    "overheat": "SURCHAUFFE ! Refroidissement…"
+  },
+  "world": {
+    "enter": "{pseudo} est arrivé dans le campus.",
+    "win_notice": "{gagnant} a battu {perdant} à la table {table} !"
+  },
+  "net": {
+    "reconnecting": "Connexion perdue… reconnexion en cours",
+    "protocol": "Nouvelle version du jeu disponible : recharge la page.",
+    "replaced": "Ton compte s'est connecté ailleurs."
+  },
+  "auth": {
+    "bad_login": "Pseudo ou mot de passe incorrect.",
+    "too_many": "Trop de tentatives. Réessaie dans {n} minutes.",
+    "banned": "Compte suspendu jusqu'au {date}. Motif : {motif}"
+  },
+  "mod": {
+    "muted": "Tu es muet jusqu'à {heure}. Motif : {motif}",
+    "warned": "Avertissement de la modération : {message}"
+  },
+  "maintenance": "Maintenance dans {n} minutes. Termine ton combat !",
+  "error": {
+    "generic": "Oups, kernel panic. Réessaie dans un instant."
+  }
+}

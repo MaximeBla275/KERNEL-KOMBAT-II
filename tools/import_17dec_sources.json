@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-17",
+  "origine": "Desktop\\Fond ecran\\KERNEL-KOMBAT-II (dossier de transfert GAMMA)",
+  "convention": "planches 1536x1024, transparent alpha (magenta keye accepté), grille 6x4 @256 pour les props",
+  "fichiers": [
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/root-archmage/Planche de sprites d’attaques pixel art-10.png",
+      "sha256": "b5177ead6903fa39af1202ead81016bc0dcc0d189ced430ebc095042c2d10d6f",
+      "taille": 2550292,
+      "groupe": "root-archmage",
+      "note": "Root Archmage (secret) : attaques 36, marche RPG 24, reactions 24, portraits 12, effets 24 - planches 1536x1024 RGBA transparent"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/root-archmage/Sprites de marche pixel art 6×4-8.png",
+      "sha256": "008918f3cf6be8e56fcc80f7fe7af7a2e04eec07143bc4a5eb6cd23149d4abf1",
+      "taille": 2282753,
+      "groupe": "root-archmage",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/root-archmage/Réactions pixel art de Kernel Kombat II-6.png",
+      "sha256": "a036ccd48aa849dbccbc04f4f348e21d1cb1600be680277a39ef4d6837606de3",
+      "taille": 2563441,
+      "groupe": "root-archmage",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/root-archmage/Douze expressions d’un combattant pixel art-4.png",
+      "sha256": "5020c3496186f54dc019ba933416fe6c69c04cd6b85cdba33b5d3c47c0116b6d",
+      "taille": 2455533,
+      "groupe": "root-archmage",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/root-archmage/Effets magiques pixel art en quatre séquences-12.png",
+      "sha256": "71997d178de7682e5e657252c8b7a62806927974854b00452846745883624f5c",
+      "taille": 2017236,
+      "groupe": "root-archmage",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/root-tux-secret/Animation KO du pingouin pixel art-2.png",
+      "sha256": "ecdef6f0c9bea764f12cde73af2d69fcd497c8f0f28b8211e40a1ffd049bebc7",
+      "taille": 1640363,
+      "groupe": "root-tux-secret",
+      "note": "Root Tux secret : K.O. allonge (pingouin cape/halo) - 1536x1024 RGBA transparent"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Planche de sprites pixel art du parc-1.png",
+      "sha256": "d41ba04c87f5ae95f1df91892d4f7b6623fe758586b88a7c55431a6b796692ea",
+      "taille": 2284049,
+      "groupe": "props-monde",
+      "note": "Props monde/themes : parc, cathedrale, interieur gothique, sanctuaire Linux, mine, foret, arene neon, bleu argent - 1536x1024 RGBA transparent"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Planche de sprites d’une cathédrale gothique-7.png",
+      "sha256": "17e3048aac24f785a4fb366a2d8536ef5421049f159e92ecc27cc8fd98a54c44",
+      "taille": 2358419,
+      "groupe": "props-monde",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Sprites d’un intérieur gothique en pixel art-5.png",
+      "sha256": "4890baf4f7f8eaf5582c3fa25b9202a7ce02344971eff1445d3bae564b5e1fff",
+      "taille": 2405638,
+      "groupe": "props-monde",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Sanctuaire Linux _ planche de sprites-11.png",
+      "sha256": "f7241cefb998db5b540331841661e34d1ab78fe5b06a0bb171ac92e5713dce70",
+      "taille": 2224820,
+      "groupe": "props-monde",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Planche de sprites d’une mine cybernétique-2.png",
+      "sha256": "43863ef7978b0ad7eb77592cd7652dd450652840f363f28f5bdfd052100d3f4d",
+      "taille": 2283411,
+      "groupe": "props-monde",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/24 sprites de mines transparents-3.png",
+      "sha256": "06c06cf612b94defedb7997712785b491405cd12413bb10e56cb9709754a008d",
+      "taille": 2256441,
+      "groupe": "props-monde",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Sprites forestiers rétro pour RPG-1.png",
+      "sha256": "134f1952aeeca56de721bf825e3dfea5a84f6f6b38b5a8f995c4b534a793cdd1",
+      "taille": 2306722,
+      "groupe": "props-monde",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Sprites pixel art d’une arène néon-9.png",
+      "sha256": "58d90a28e291239e3ae7285261f4757ed7a35781ad569f2a5caba0b2adb8f9aa",
+      "taille": 2132740,
+      "groupe": "props-monde",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/props-monde/Planche de sprites RPG bleu argent-13.png",
+      "sha256": "6f626dad364b8959798c43785231d0992713c7e00089b063e2d6632a1d882c36",
+      "taille": 2023751,
+      "groupe": "props-monde",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_53ca91fbb277b19a.jpeg",
+      "sha256": "9414eca23d628749a23121883118182f52f74749be5874db5701e500d4334c45",
+      "taille": 971321,
+      "groupe": "scenes",
+      "note": "Scenes/illustrations Gemini 2496x1664 (fonds, stages, ecrans) - variantes incluses"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_6a5635f5c7a43e30 (1).png",
+      "sha256": "3226fe00ee67e83a7c2281f85cb5d14a4592b59d411d794e100a03c45c95081a",
+      "taille": 8901507,
+      "groupe": "scenes",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_fd7c0b055d53bc86 (1).jpeg",
+      "sha256": "0b75d5e15dd39d517b0d048e9161b3dfbc2f4050c3d0d9deb8241c04e8fdf6cf",
+      "taille": 2419240,
+      "groupe": "scenes",
+      "note": ""
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_6a5635f5c7a43e30.png",
+      "sha256": "e35082015f54081454232b03dab32c91f3a4995bb2a96d1d7d6cbd38b1bdb6d1",
+      "taille": 8143663,
+      "groupe": "scenes",
+      "note": "Scenes/illustrations Gemini 2496x1664"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_fd7c0b055d53bc86 (2).jpeg",
+      "sha256": "1eb95f67a47c9f5662e354938ae993bea951255d377067dd6f70eca9883c9082",
+      "taille": 2970846,
+      "groupe": "scenes",
+      "note": "Scenes/illustrations Gemini 2496x1664"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_fd7c0b055d53bc86 (3).jpeg",
+      "sha256": "a62c6f03e4eb5caa00a4606dbe62f5a573b02b19424668e99f4bd31cb62291cd",
+      "taille": 2204598,
+      "groupe": "scenes",
+      "note": "Scenes/illustrations Gemini 2496x1664"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-17/scenes/Gemini_Generated_Image_fd7c0b055d53bc86.jpeg",
+      "sha256": "1eb6ff0e7b3b8e16a2d29c1c43478322eec973faea822868a4ed4a310d881d0b",
+      "taille": 2852496,
+      "groupe": "scenes",
+      "note": "Scenes/illustrations Gemini 2496x1664"
+    }
+  ]
+}

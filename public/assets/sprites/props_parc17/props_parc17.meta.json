@@ -1,0 +1,30 @@
+{
+  "source": "assets-src\\planches-violettes\\2026-12-17\\props-monde\\Planche de sprites pixel art du parc-1.png",
+  "planche": "1536x1024 RGBA transparent, grille 6x4 @256",
+  "tags": [
+    "arbre_vert",
+    "arbre_rose",
+    "sapin",
+    "saule",
+    "arbre_dense",
+    "arbre_rond",
+    "fontaine",
+    "bassin",
+    "arche_or",
+    "portail",
+    "pilier_lierre",
+    "banc",
+    "statue_lion",
+    "statue_sage",
+    "autel",
+    "lanterne",
+    "table_picnic",
+    "jardiniere_fleurs",
+    "haie_1",
+    "haie_2",
+    "haie_3",
+    "poubelle",
+    "panneau",
+    "abreuvoir"
+  ]
+}

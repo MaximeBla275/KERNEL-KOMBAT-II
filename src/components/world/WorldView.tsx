@@ -1,0 +1,801 @@
+// Vue du monde v2 (E2/E3-lite) : canvas 2D, carte .tmj du serveur, avatars issus des
+// planches découpées (spritesManifest), mouvements clavier -> room:move (15 Hz),
+// portes -> room:door, autres joueurs interpolés depuis room:delta.
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import {
+  WorldSocket,
+  worldWsUrl,
+  type WorldPlayerMsg,
+  type BattleStateMsg,
+  type BattleEventMsg,
+  type BattleEndMsg,
+} from '../../client/net/socket.ts';
+import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoader.ts';
+import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../../shared/world/tmj.ts';
+import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
+import { playerAvatarSheet } from '../../shared/playerAvatars.ts';
+import type { UserProfile } from '../../types/multiplayer.ts';
+import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
+import { captureBattleEnd } from './tableBattleV2.ts';
+import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
+import { getPersona } from '../../shared/world/personas/index.ts';
+import {
+  initialChatPanel,
+  toggleChatPanel,
+  onIncomingChat,
+  onChatRoomChanged,
+  type ChatPanelState,
+} from '../../shared/world/chatPanel.ts';
+
+// Lot B : borne arcade du hall — chargée à l'ouverture uniquement.
+const CommandArcadeGame = lazy(() =>
+  import('../arcade/CommandArcadeGame.tsx').then((m) => ({ default: m.CommandArcadeGame }))
+);
+
+interface LoadedMap {
+  map: ClientMap;
+  tsj: { image: string; imagewidth: number; imageheight: number; tilewidth: number; tileheight: number; columns: number };
+  img: HTMLImageElement;
+}
+
+/** Lot visuels 16/12 : emprises (tuiles, z) des planches de décors, chargées à la volée. */
+type EmpriseMap = Map<string, Record<string, { tuiles: [number, number]; z: string }>>;
+const empriseCache = new Map<string, Record<string, { tuiles: [number, number]; z: string }>>();
+/** PNJ du salon (lot C) : planche monde du fighter associé (Tux/Linus/Clippy). */
+const NPC_SHEETS: Record<string, string> = {
+  tux: 'tux_mage_world',
+  linus: 'linus_world',
+  clippy: 'clippy_world',
+};
+
+async function loadEmprise(sheet: string): Promise<Record<string, { tuiles: [number, number]; z: string }>> {
+  const hit = empriseCache.get(sheet);
+  if (hit) return hit;
+  const res = await fetch(`/assets/sprites/${sheet}/${sheet}.emprise.json`);
+  if (!res.ok) throw new Error(`emprise introuvable: ${sheet}`);
+  const raw = (await res.json()) as { items?: Record<string, { tuiles: [number, number]; z: string }> };
+  const items = raw.items ?? {};
+  empriseCache.set(sheet, items);
+  return items;
+}
+
+const WALK = 90;
+const RUN = 150;
+const SEND_HZ = 15;
+const AVATAR_H = 96; // hauteur d'affichage d'un avatar (px) — 3 tuiles, lisible à côté des props 256 px
+
+export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings, sheetOpen = false }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenSettings?: () => void; sheetOpen?: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [roomName, setRoomName] = useState('…');
+  const [status, setStatus] = useState('connexion…');
+  const [online, setOnline] = useState(1);
+  const [chat, setChat] = useState<Array<{ id: string; username: string; displayName?: string; color: string; text: string }>>([]);
+  const [notices, setNotices] = useState<string[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  // Chat repliable : état ouvert/fermé + non-lus + salle courante (logique pure testée)
+  const [chatPanel, setChatPanel] = useState<ChatPanelState>(() => initialChatPanel(null));
+  const chatPanelRef = useRef(chatPanel);
+  chatPanelRef.current = chatPanel;
+  const chatInputRef = useRef<HTMLInputElement | null>(null);
+  const lastChatRoomRef = useRef<string | null>(null);
+  // D5/E5 : parcours table -> arène -> salon
+  const [battle, setBattle] = useState<BattleStateMsg | null>(null);
+  const [lastEvent, setLastEvent] = useState<BattleEventMsg | null>(null);
+  const [eventSeq, setEventSeq] = useState(0);
+  const [result, setResult] = useState<BattleEndMsg | null>(null);
+  const [myRematch, setMyRematch] = useState(false);
+  const serverOffsetRef = useRef(0);
+  const sitRetriedTableRef = useRef<string | null>(null); // retry DENIED -> autre siège, 1 fois par table
+  const battleRef = useRef<BattleStateMsg | null>(null);
+  battleRef.current = battle;
+  const resultRef = useRef<BattleEndMsg | null>(null);
+  resultRef.current = result;
+
+  const sockRef = useRef<WorldSocket | null>(null);
+  const mapsRef = useRef<Map<string, LoadedMap>>(new Map());
+  const sheetsRef = useRef<Map<string, { manifest: import('../../shared/spritesManifest.ts').SpriteManifest; image: HTMLImageElement }>>(new Map());
+  const empriseRef = useRef<EmpriseMap>(empriseCache);
+  const selfRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const keysRef = useRef<Set<string>>(new Set());
+  const sheetOpenRef = useRef(sheetOpen);
+  sheetOpenRef.current = sheetOpen;
+  useEffect(() => { if (sheetOpen) keysRef.current.clear(); }, [sheetOpen]);
+  const lastDirRef = useRef<'up' | 'down' | 'left' | 'right'>('down');
+  const doorCooldownRef = useRef(0);
+  // Lot B : borne arcade (une seule borne pilote dans le hall)
+  const [arcadeOpen, setArcadeOpen] = useState(false);
+  const arcadeOpenRef = useRef(false);
+  arcadeOpenRef.current = arcadeOpen;
+  // Lot C : dialogue PNJ
+  const [npcDialog, setNpcDialog] = useState<{ npcId: string; name: string } | null>(null);
+  const npcDialogRef = useRef(false);
+  npcDialogRef.current = npcDialog !== null;
+  const [npcMessages, setNpcMessages] = useState<NpcDialogMessage[]>([]);
+  const [, setTick] = useState(0);
+  const versionRef = useRef(0);
+
+  // chargement d'une carte (.tmj + .tsj + image du tileset)
+  const loadMap = async (roomId: string): Promise<LoadedMap | null> => {
+    const cache = mapsRef.current;
+    if (cache.has(roomId)) return cache.get(roomId)!;
+    try {
+      const res = await fetch(`/assets/maps/${roomId}.tmj`);
+      const map = parseTmj(await res.json());
+      const tsRef = map.tilesetSources[0];
+      if (!tsRef) throw new Error('pas de tileset');
+      const tsjRes = await fetch(`/assets/maps/${tsRef.source}`);
+      const tsj = parseTsj(await tsjRes.json());
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = `/assets/maps/${tsRef.source.replace(/[^/]+$/, tsj.image)}`;
+      });
+      const loaded = { map, tsj, img };
+      cache.set(roomId, loaded);
+      return loaded;
+    } catch (e) {
+      console.error('loadMap', roomId, e);
+      return null;
+    }
+  };
+
+  useEffect(() => {
+    let disposed = false;
+    let retryTimer: number | null = null;
+    let retryDelay = 1000;
+    const openSocket = () => {
+      if (disposed) return;
+      // un seul socket actif : on remplace l'éventuel précédent (son onClose sera ignoré)
+      const prev = sockRef.current;
+      sockRef.current = null;
+      prev?.close();
+      const sock = new WorldSocket(worldWsUrl(), token, {
+      onWelcome: (roomId, serverTime, welcomeBattle) => {
+        retryDelay = 1000; // reconnexion réussie : le backoff repart à zéro
+        setRoomName(roomId);
+        setStatus('');
+        serverOffsetRef.current = serverTime - Date.now();
+        if (welcomeBattle) setBattle(welcomeBattle); // reprise d'un combat en cours
+        loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); setTick((t) => t + 1); });
+      },
+      onSnapshot: (roomId, players, chatLog) => {
+        setRoomName(roomId);
+        loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); });
+        // changement de salle : le chat du hall ne doit PAS rester affiché dans le labo
+        if (lastChatRoomRef.current !== roomId) {
+          lastChatRoomRef.current = roomId;
+          setChatPanel((s) => onChatRoomChanged(s, roomId));
+          setChat([]);
+          setNotices([]);
+        }
+        const me = players.find((p) => p.id === user.id);
+        if (me) selfRef.current = { x: me.x, y: me.y };
+        // chatLog est toujours fourni (par salle) : on remplace, jamais d'ajout
+        setChat((chatLog ?? []).map((c) => ({ id: c.id, username: c.username, displayName: c.displayName, color: c.color, text: c.text })));
+        sitRetriedTableRef.current = null; // assise réussie (ou snapshot reçu) : le retry repart à zéro
+        loadMap(roomId).then(() => setTick((t) => t + 1));
+        setOnline(players.length);
+      },
+      onChat: (entry) => {
+        setChat((prev) => [...prev.slice(-29), { id: entry.id, username: entry.username, displayName: entry.displayName, color: entry.color, text: entry.text }]);
+        setChatPanel((s) => onIncomingChat(s)); // non-lu uniquement si panneau fermé
+      },
+      onNotice: (text) => {
+        setNotices((prev) => [...prev.slice(-3), text]);
+        setTick((t) => t + 1);
+      },
+      onEnter: () => { setOnline(sockRef.current?.players.size ?? 0); versionRef.current++; setTick((t) => t + 1); },
+      onLeave: () => { setOnline(sockRef.current?.players.size ?? 0); versionRef.current++; setTick((t) => t + 1); },
+      onDelta: () => { versionRef.current++; },
+      onCorrect: (x, y) => { selfRef.current = { x, y }; },
+      onError: (code, msg) => {
+        setStatus(`${code}: ${msg}`);
+        // D5 : table:sit refusé (siège pris) -> retente l'autre côté, une seule fois par table
+        const s = sockRef.current;
+        const ls = s?.lastSit ?? null;
+        if (code === 'DENIED' && s && ls && sitRetriedTableRef.current !== ls.tableId) {
+          sitRetriedTableRef.current = ls.tableId;
+          const other: 1 | 2 = ls.side === 1 ? 2 : 1;
+          s.lastSit = null;
+          s.sendSit(ls.tableId, other);
+        }
+      },
+      onClose: () => {
+        if (disposed) return;
+        if (sockRef.current !== sock) return; // socket fantôme remplacé : on ignore
+        // Reconnexion auto avec backoff (redémarrage serveur, coupure réseau, Deploy) :
+        // au welcome suivant, le serveur renvoie snapshot complet -> le monde se repeuple.
+        setStatus('déconnecté — reconnexion…');
+        if (retryTimer !== null) return; // un retry est déjà programmé
+        retryTimer = window.setTimeout(() => {
+          retryTimer = null;
+          retryDelay = Math.min(retryDelay * 2, 10000);
+          openSocket();
+        }, retryDelay);
+      },
+      // D5/E5 : tables + combat v2
+      onTableUpdate: () => { versionRef.current++; setTick((t) => t + 1); },
+      onBattleStart: (b) => { setResult(null); setMyRematch(false); setBattle(b); },
+      onBattleState: (b) => setBattle(b),
+      onBattleEvent: (e) => { setLastEvent(e); setEventSeq((n) => n + 1); },
+      // D5 finitions : on capture noms des 2 joueurs + id de table AVANT de vider le combat
+      onBattleEnd: (d) => { setResult(captureBattleEnd(d, battleRef.current)); setBattle(null); },
+      onNpcSay: (npcId, text, generated) => {
+        // Lot C : réponse du PNJ -> append dans le dialogue ouvert (nom en-tête)
+        setNpcMessages((prev) => [...prev, { from: npcId.charAt(0).toUpperCase() + npcId.slice(1), text, generated }]);
+      },
+    });
+      sockRef.current = sock;
+      sock.connect();
+    };
+    openSocket();
+    // hook de debug/recette : JAMAIS le socket (il contient le jeton) — uniquement des données publiques
+    const dbg = {
+      get roomId() { return sockRef.current?.roomId ?? 'hall'; },
+      get players() { return sockRef.current?.players ?? new Map(); },
+      get tables() { return sockRef.current?.tables ?? new Map(); },
+      get meId() { return user.id; },
+      get battle() { return battleRef.current; },
+      get result() { return resultRef.current; },
+    };
+    (window as unknown as { __kk2world?: typeof dbg }).__kk2world = dbg;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (sheetOpenRef.current) return;
+      const ae = document.activeElement as HTMLElement | null;
+      const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+      // Échap pendant la saisie chat : on rend le focus (et donc les contrôles), sans rien envoyer
+      if (e.code === 'Escape' && typing) {
+        ae.blur();
+        keysRef.current.clear();
+        return;
+      }
+      // Lot B/C : borne arcade ou dialogue PNJ ouvert -> aucun déplacement, aucun chat, aucune table
+      if (arcadeOpenRef.current || npcDialogRef.current) return;
+      if (typing) return; // saisie chat : aucun déplacement
+      // Entrée hors saisie : rouvre le chat si besoin et donne le focus à la saisie
+      if (e.code === 'Enter' && !battleRef.current) {
+        e.preventDefault();
+        if (!chatPanelRef.current.open) setChatPanel((s) => (s.open ? s : { ...s, open: true, unread: 0 }));
+        setTimeout(() => chatInputRef.current?.focus(), 0);
+        return;
+      }
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+      keysRef.current.add(e.code);
+      // E près d'une table : s'asseoir / se lever (siège arbitré par le serveur)
+      if (e.code === 'KeyE') {
+        const sockNow = sockRef.current;
+        if (!sockNow || battleRef.current) return;
+        const loaded = mapsRef.current.get(sockNow.roomId);
+        const me = sockNow.players.get(user.id);
+        if (loaded && me) {
+          if (me.seat) {
+            sockNow.sendStand();
+          } else {
+            const t = loaded.map.objects.find((o) => {
+              if (o.type !== 'table') return false;
+              const cx = o.x + o.width / 2, cy = o.y + o.height / 2;
+              return Math.hypot(me.x - cx, me.y - cy) < 110;
+            });
+            if (t) {
+              // siège libre côté serveur (occupation lue dans les joueurs assis du snapshot)
+              const tableId = String(t.properties.tableId);
+              const side1Taken = [...sockNow.players.values()].some(
+                (pl) => pl.seat && String(pl.seat.tableId) === tableId && pl.seat.side === 1
+              );
+              const side = side1Taken ? 2 : 1;
+              sockNow.sendSit(tableId, side);
+            } else {
+              // Lot B : E près de la borne arcade -> ouvrir Command Arcade
+              const cab = loaded.map.objects.find((o) => {
+                if (o.type !== 'arcade') return false;
+                const cx = o.x + o.width / 2, cy = o.y + o.height / 2;
+                return Math.hypot(me.x - cx, me.y - cy) < 96;
+              });
+              if (cab) {
+                keysRef.current.clear(); // on ne bouge pas sous l'overlay
+                setArcadeOpen(true);
+                return;
+              }
+              // Lot C : E près d'un PNJ -> dialogue
+              const npc = loaded.map.objects.find((o) => {
+                if (o.type !== 'npc') return false;
+                const npcId = String(o.properties.npcId ?? '');
+                if (!['tux', 'linus', 'clippy'].includes(npcId)) return false;
+                return Math.hypot(me.x - o.x, me.y - o.y) < 90;
+              });
+              if (npc) {
+                const npcId = String(npc.properties.npcId);
+                keysRef.current.clear();
+                setNpcMessages([]);
+                setNpcDialog({ npcId, name: npcId.charAt(0).toUpperCase() + npcId.slice(1) });
+              }
+            }
+          }
+        }
+      }
+    };
+    const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.code);
+      // plus aucune touche de mouvement : on envoie la position courante -> anim "idle" côté serveur
+      if (MOVE_KEYS.includes(e.code) && !MOVE_KEYS.some((k) => keysRef.current.has(k))) {
+        const sock = sockRef.current;
+        if (sock) sock.sendMove(Math.round(selfRef.current.x), Math.round(selfRef.current.y), lastDirRef.current, false);
+      }
+    };
+    // si la fenêtre perd le focus, on ne reçoit plus les keyup : stoppe tout mouvement
+    const onBlur = () => keysRef.current.clear();
+    const onVis = () => { if (document.hidden) keysRef.current.clear(); };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVis);
+
+    let raf = 0;
+    let last = performance.now();
+    let lastSend = 0;
+
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+
+      // --- mouvement local (prédiction) + envoi 15 Hz ---
+      const keys = keysRef.current;
+      const meNow = sockRef.current?.players.get(user.id);
+      const seatedNow = !!meNow?.seat; // assis : le serveur ignore les déplacements
+      const currentRoomId = sockRef.current?.roomId;
+      const currentMap = currentRoomId ? mapsRef.current.get(currentRoomId)?.map : undefined;
+      let dx = 0, dy = 0;
+      if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
+      if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
+      if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
+      if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
+      const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
+      if (currentMap && meNow && !seatedNow && (dx !== 0 || dy !== 0)) {
+        const len = Math.hypot(dx, dy);
+        dx /= len; dy /= len;
+        const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+        lastDirRef.current = dir;
+        const speed = run ? RUN : WALK;
+        selfRef.current.x = Math.min(currentMap.width * currentMap.tileW,
+          Math.max(0, selfRef.current.x + dx * speed * dt));
+        selfRef.current.y = Math.min(currentMap.height * currentMap.tileH,
+          Math.max(0, selfRef.current.y + dy * speed * dt));
+        if (now - lastSend > 1000 / SEND_HZ) {
+          lastSend = now;
+          sockRef.current?.sendMove(Math.round(selfRef.current.x), Math.round(selfRef.current.y), dir, run);
+        }
+      }
+
+      // Le serveur valide la porte avec sa dernière position, reçue dans le delta.
+      const sockNow = sockRef.current;
+      if (sockNow && meNow && !seatedNow && now - doorCooldownRef.current > 800) {
+        const map = mapsRef.current.get(sockNow.roomId)?.map;
+        const door = map?.objects.find((object) => object.type === 'door'
+          && meNow.x >= object.x - 6 && meNow.x <= object.x + object.width + 6
+          && meNow.y >= object.y - 6 && meNow.y <= object.y + object.height + 6);
+        if (door) {
+          doorCooldownRef.current = now;
+          sockNow.sendDoor(String(door.properties.doorId ?? ''));
+        }
+      }
+
+      // --- rendu ---
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx || !sockNow) return;
+      const loaded = mapsRef.current.get(sockNow.roomId);
+      if (!loaded) return;
+      const { map, tsj, img } = loaded;
+      const CW = canvas.width, CH = canvas.height;
+      const camX = Math.max(0, Math.min(map.width * map.tileW - CW, selfRef.current.x - CW / 2));
+      const camY = Math.max(0, Math.min(map.height * map.tileH - CH, selfRef.current.y - CH / 2));
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#0b0e17';
+      ctx.fillRect(0, 0, CW, CH);
+      ctx.save();
+      ctx.translate(-Math.round(camX), -Math.round(camY));
+
+      // La carte extérieure est plus grande que le canvas.
+      const firstCol = Math.floor(Math.round(camX) / map.tileW);
+      const firstRow = Math.floor(Math.round(camY) / map.tileH);
+      const lastCol = Math.ceil((Math.round(camX) + CW) / map.tileW);
+      const lastRow = Math.ceil((Math.round(camY) + CH) / map.tileH);
+      for (const layer of map.layers) {
+        if (layer.name === 'collision') continue;
+        for (let row = firstRow; row < Math.min(lastRow, layer.height); row++) {
+          for (let col = firstCol; col < Math.min(lastCol, layer.width); col++) {
+            const gid = layer.data[row * layer.width + col];
+            if (gid === 0) continue;
+            const r = tileSrcRect(tsj, 1, gid);
+            if (!r) continue;
+            ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh,
+              col * map.tileW, row * map.tileH, map.tileW, map.tileH);
+          }
+        }
+      }
+
+      // Avatars de salon : une planche par joueur (catalogue playerAvatars), repli chibi
+      const PLAYER_SHEET = 'avatar_chibi';
+      // pré-chargement des planches du salon (avatars joueurs + décors + borne)
+      // + toutes les planches référencées par les objets 'decor' de la carte courante
+      const decorSheets = new Set(
+        map.objects.filter((o) => o.type === 'decor').map((o) => String(o.properties.sheet ?? '')).filter(Boolean),
+      );
+      const playerSheets = [...new Set([...sockNow.players.values()].map((player) => playerAvatarSheet(player.playerAvatar)))];
+      for (const sn of [PLAYER_SHEET, ...playerSheets, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS), ...decorSheets]) {
+        if (!sheetsRef.current.has(sn)) {
+          loadSpriteSheet(sn).then((sh) => { sheetsRef.current.set(sn, sh); setTick((t) => t + 1); }).catch(() => {});
+        }
+      }
+
+      // décors : objets 'decor' (sheet+tag) et borne 'arcade' (planche borne_arcade, tag idle)
+      const emprises = empriseRef.current;
+      const decorList: { y: number; sheet: string; tag: string; x: number; o: (typeof map.objects)[number] }[] = [];
+      const solList: typeof decorList = [];
+      for (const o of map.objects) {
+        if (o.type !== 'decor' && o.type !== 'arcade') continue;
+        const sheet = o.type === 'arcade' ? 'borne_arcade' : String(o.properties.sheet ?? '');
+        const tag = o.type === 'arcade' ? 'idle' : String(o.properties.tag ?? '');
+        if (!sheet || !tag) continue;
+        if (!emprises.has(sheet)) {
+          loadEmprise(sheet)
+            .then((e) => { emprises.set(sheet, e); setTick((t) => t + 1); })
+            .catch(() => { emprises.set(sheet, {}); });
+        }
+        const z = emprises.get(sheet)?.[tag]?.z ?? 'y-sort';
+        const item = { y: o.y, sheet, tag, x: o.x, o };
+        (z === 'sol' ? solList : decorList).push(item);
+      }
+      const drawDecor = (d: (typeof decorList)[number]) => {
+        const sheet = sheetsRef.current.get(d.sheet);
+        if (!sheet) return;
+        const t = sheet.manifest.tags[d.tag];
+        if (!t) return;
+        const tw = (emprises.get(d.sheet)?.[d.tag]?.tuiles?.[0] ?? 1) * 32;
+        const dw = tw;
+        const dh = sheet.manifest.frameH * (tw / sheet.manifest.frameW);
+        drawSpriteFrame(ctx, sheet, t.from, Math.round(d.x - dw / 2), Math.round(d.y - dh), Math.round(dw), Math.round(dh));
+      };
+      // objets au sol d'abord (tapis, pouf), puis y-sort mélangé joueurs + décors
+      for (const d of solList.sort((a, b) => a.y - b.y)) drawDecor(d);
+
+      const seatOf = (p: (typeof sockNow.players extends Map<string, infer P> ? P : never)) =>
+        p.seat
+          ? loaded.map.objects.find(
+              (o) => o.type === 'seat' && String(o.properties.tableId) === String(p.seat!.tableId) && Number(o.properties.side) === p.seat!.side
+            )
+          : null;
+
+      // Lot C : PNJ adressables (Tux/Linus/Clippy) — planche monde du fighter, nom affiché
+      const npcList: { y: number; o: (typeof map.objects)[number]; persona: NonNullable<ReturnType<typeof getPersona>> }[] = [];
+      for (const o of map.objects) {
+        if (o.type !== 'npc') continue;
+        const npcId = String(o.properties.npcId ?? '');
+        if (npcId === 'guide') continue;
+        const persona = getPersona(npcId);
+        if (!persona) continue;
+        npcList.push({ y: o.y, o, persona });
+      }
+
+      const players = [...sockNow.players.values()];
+      const actors = [
+        ...decorList.map((d) => ({ y: d.y, kind: 'decor' as const, d })),
+        ...npcList.map((n) => ({ y: n.y, kind: 'npc' as const, n })),
+        ...players.map((p) => {
+          const so = seatOf(p);
+          return { y: so ? so.y : p.y, kind: 'player' as const, p };
+        }),
+      ].sort((a, b) => a.y - b.y || (a.kind === 'player' && b.kind === 'player' ? (a.p.id === user.id ? 1 : -1) : 0));
+
+      for (const a of actors) {
+        if (a.kind === 'decor') { drawDecor(a.d); continue; }
+        if (a.kind === 'npc') {
+          const sheetName = NPC_SHEETS[a.n.persona.fighterId];
+          const sheet = sheetName ? sheetsRef.current.get(sheetName) : undefined;
+          const px = Math.round(a.n.o.x), py = Math.round(a.n.o.y);
+          if (sheet) {
+            const fi = worldAvatarFrame(sheet.manifest, { dir: 'down', anim: 'idle', facing: undefined, now });
+            const scale = AVATAR_H / sheet.manifest.frameH;
+            drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
+          } else {
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(px - 10, py - 24, 20, 24);
+          }
+          ctx.fillStyle = '#7dd3fc';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(a.n.persona.name, px, py - (sheet ? AVATAR_H + 6 : 30));
+          continue;
+        }
+        const p = a.p;
+        const sheet = sheetsRef.current.get(playerAvatarSheet(p.playerAvatar)) ?? sheetsRef.current.get(PLAYER_SHEET);
+        const seatObj = seatOf(p);
+        const seated = !!(p.seat && seatObj);
+        const px = seated ? seatObj!.x : p.x;
+        const py = seated ? seatObj!.y : p.y;
+        if (sheet) {
+          // H3 : assis = 1 pose fixe par orientation (sit_left/sit_right du chibi) ; debout = marche animée
+          const facing = seated ? (String(seatObj!.properties.facing) === 'left' ? 'left' : 'right') : undefined;
+          const anim = p.id === user.id && arcadeOpenRef.current ? 'type' : p.anim;
+          const fi = worldAvatarFrame(sheet.manifest, { dir: p.dir, anim, facing, now });
+          const scale = AVATAR_H / sheet.manifest.frameH;
+          if (seated) {
+            // chaise séparée du sprite
+            ctx.fillStyle = '#7c4a1e';
+            ctx.fillRect(Math.round(px) - 13, Math.round(py) - 20, 26, 8); // dossier
+            ctx.fillStyle = '#5b3416';
+            ctx.fillRect(Math.round(px) - 13, Math.round(py) - 12, 26, 12); // assise
+          }
+          drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
+        } else {
+          if (seated) {
+            ctx.fillStyle = '#7c4a1e';
+            ctx.fillRect(Math.round(px) - 13, Math.round(py) - 20, 26, 8);
+            ctx.fillStyle = '#5b3416';
+            ctx.fillRect(Math.round(px) - 13, Math.round(py) - 12, 26, 12);
+          }
+          ctx.fillStyle = p.id === user.id ? '#fbbf24' : '#38bdf8';
+          ctx.fillRect(px - 12, py - 28, 24, 28);
+        }
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = p.id === user.id ? '#fde68a' : '#e2e8f0';
+        ctx.fillText(p.displayName ?? p.name, px, py - (sheet ? AVATAR_H + 6 : 34));
+      }
+
+
+      // Lot B : dessiner la borne arcade (une seule, dans le hall)
+      for (const o of map.objects) {
+        if (o.type !== 'arcade') continue;
+        const x = Math.round(o.x), y = Math.round(o.y), w = Math.round(o.width), h = Math.round(o.height);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(x + 5, y + 5, w - 10, Math.max(8, h / 2 - 6));
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 7px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('ARCADE', x + w / 2, y + h - 7);
+      }
+
+      // D5/E5 : écran au-dessus de chaque table (état serveur : phase, compte à rebours, sièges)
+      for (const o of map.objects) {
+        if (o.type !== 'table_screen') continue;
+        const tv = sockNow.tables.get(String(o.properties.tableId));
+        const label = tv
+          ? tv.phase === 'COUNTDOWN'
+            ? `⚔ ${tv.countdown ?? ''}`
+            : tv.phase === 'FIGHT'
+              ? '⚔ COMBAT !'
+              : tv.phase === 'RESULT'
+                ? '🏆 RÉSULTAT'
+                : tv.phase === 'WAITING'
+                  ? '… en attente'
+                  : 'libre'
+          : '…';
+        const s1 = tv?.seats[0]?.displayName ?? tv?.seats[0]?.name ?? '—';
+        const s2 = tv?.seats[1]?.displayName ?? tv?.seats[1]?.name ?? '—';
+        ctx.fillStyle = 'rgba(2,6,23,0.85)';
+        ctx.fillRect(Math.round(o.x), Math.round(o.y), Math.round(o.width), Math.round(o.height));
+        ctx.strokeStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : '#334155';
+        ctx.strokeRect(Math.round(o.x) + 0.5, Math.round(o.y) + 0.5, Math.round(o.width) - 1, Math.round(o.height) - 1);
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : '#94a3b8';
+        ctx.fillText(label, Math.round(o.x + o.width / 2), Math.round(o.y + 18));
+        ctx.font = '9px monospace';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(`${s1}  vs  ${s2}`, Math.round(o.x + o.width / 2), Math.round(o.y + 34));
+        if (tv?.phase === 'RESULT' && tv.score) {
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText(`${tv.score.p1Rounds} - ${tv.score.p2Rounds}`, Math.round(o.x + o.width / 2), Math.round(o.y + 48));
+        }
+      }
+      ctx.restore();
+    };
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVis);
+      disposed = true; // pas de reconnexion après démontage/logout
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      sockRef.current?.close();
+      sockRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, user.id]);
+
+  return (
+    <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col">
+      <div className="flex items-center justify-between px-4 py-2 bg-slate-950/80 border-b border-slate-800">
+        <span className="font-['Press_Start_2P'] text-[10px] text-amber-400">
+          KERNEL KOMBAT II — MONDE · {roomName} · {online} en ligne {status && `· ${status}`}
+        </span>
+        <span className="hidden sm:inline text-[10px] font-sans text-slate-400" title="L'avatar de salon est indépendant du combattant choisi pour l'arène">
+          salon : {user.displayName ?? user.username} · arène : {user.avatarId}
+        </span>
+        <span className="flex items-center gap-2">
+          {onOpenSheet && (
+            <button
+              onClick={onOpenSheet}
+              className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700"
+            >
+              Ma fiche
+            </button>
+          )}
+          <button onClick={onLogout} className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
+            QUITTER
+          </button>
+        </span>
+          {onOpenSettings && (
+            <button
+              onClick={onOpenSettings}
+              className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700"
+            >
+              RÉGLAGES
+            </button>
+          )}
+      </div>
+      <div className="flex-1 flex items-stretch justify-center gap-3 p-4 min-h-0">
+        <canvas ref={canvasRef} width={960} height={600} className="border border-slate-700 bg-black max-w-full max-h-full" style={{ imageRendering: 'pixelated' }} />
+        <div className={`hidden md:flex flex-col w-72 border border-slate-700 bg-slate-950/80 ${chatPanel.open ? 'min-h-0' : 'shrink-0'}`}>
+          <button
+            type="button"
+            onClick={() => setChatPanel((s) => toggleChatPanel(s))}
+            className="flex items-center justify-between px-3 py-2 border-b border-slate-800 font-['Press_Start_2P'] text-[8px] text-amber-400 hover:bg-slate-900 cursor-pointer"
+            title="Replier / déplier le chat"
+          >
+            <span>CHAT — {roomName}</span>
+            <span className="flex items-center gap-2">
+              {!chatPanel.open && chatPanel.unread > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-black text-[8px] font-bold">{chatPanel.unread}</span>
+              )}
+              <span aria-hidden>{chatPanel.open ? '▾' : '▸'}</span>
+            </span>
+          </button>
+          {chatPanel.open && (
+            <>
+              <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-1.5 text-xs font-sans min-h-24">
+                {notices.map((n, i) => (
+                  <div key={`n${i}`} className="text-amber-200/80 italic">— {n} —</div>
+                ))}
+                {chat.map((c) => (
+                  <div key={c.id}>
+                    <span className="font-bold" style={{ color: c.color }}>{c.displayName ?? c.username}</span>
+                    <span className="text-slate-200"> : {c.text}</span>
+                  </div>
+                ))}
+              </div>
+              <form
+                className="flex border-t border-slate-800"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const t = chatInput.trim();
+                  if (!t) return;
+                  sockRef.current?.sendChat(t);
+                  setChatInput('');
+                }}
+              >
+                <input
+                  ref={chatInputRef}
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  maxLength={140}
+                  placeholder="Message… (Entrée)"
+                  autoComplete="off"
+                  className="flex-1 bg-transparent px-3 py-2 text-xs font-sans text-slate-100 outline-none"
+                />
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="px-4 py-2 text-center text-xs text-slate-400 font-sans">
+        ZQSD / flèches pour bouger · Maj pour courir · Entrée = écrire dans le chat · Échap = quitter la saisie · porte = changer de salle · E près d'une table = s'asseoir / se lever · E près de la borne = Command Arcade · E près d'un PNJ = discuter
+      </div>
+
+      {/* Lot B : borne arcade — mini-jeu chargé à l'ouverture, Échap rend les contrôles ici */}
+      {arcadeOpen && (
+        <Suspense fallback={<div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 text-amber-300 font-arcade text-xs">CHARGEMENT DE LA BORNE…</div>}>
+          <CommandArcadeGame onExit={() => setArcadeOpen(false)} />
+        </Suspense>
+      )}
+
+      {/* Lot C : dialogue PNJ (E près d'un PNJ), Échap ferme et rend les contrôles */}
+      {npcDialog && (
+        <NpcDialog
+          name={npcDialog.name}
+          messages={npcMessages}
+          onSend={(text) => {
+            setNpcMessages((prev) => [...prev, { from: 'moi', text }]);
+            sockRef.current?.sendNpcTalk(npcDialog.npcId, text);
+          }}
+          onClose={() => { keysRef.current.clear(); setNpcDialog(null); }}
+        />
+      )}
+
+      {/* D5/E5 : compte à rebours au-dessus du monde quand ma table décompte */}
+      {(() => {
+        const mePl = sockRef.current?.players.get(user.id);
+        const myTable = mePl?.seat ? sockRef.current?.tables.get(mePl.seat.tableId) : undefined;
+        if (!battle && myTable?.phase === 'COUNTDOWN') {
+          return (
+            <div className="fixed inset-0 z-30 flex items-center justify-center pointer-events-none">
+              <span className="font-['Press_Start_2P'] text-6xl text-amber-400 drop-shadow-[0_4px_0_rgba(0,0,0,0.8)]">
+                {myTable.countdown ?? '…'}
+              </span>
+            </div>
+          );
+        }
+        return null;
+      })()}
+
+      {/* D5/E5 : arène plein écran par-dessus le monde pendant le combat */}
+      {battle && (
+        <TableBattleScreenV2
+          me={user}
+          battle={battle}
+          lastEvent={lastEvent}
+          eventSeq={eventSeq}
+          serverOffsetMs={serverOffsetRef.current}
+          audioEnabled
+          onToggleAudio={() => {}}
+          onTyping={(text) => sockRef.current?.sendBattleType(text)}
+          onExecute={(text) => sockRef.current?.sendBattleExec(text)}
+          onLeave={() => {
+            const mySide = battle.p1.userId === user.id ? 1 : battle.p2.userId === user.id ? 2 : 0;
+            if (mySide) sockRef.current?.sendBattleForfeit(); // abandon = défaite
+            setBattle(null);
+          }}
+        />
+      )}
+
+      {/* D5/E5 : résultat affiché au salon après battle:end, avec revanche possible.
+          Noms + table capturés à la réception de battle:end (avant battle = null). */}
+      {!battle && result && (() => {
+        const mePl = sockRef.current?.players.get(user.id);
+        const myTable = mePl?.seat ? sockRef.current?.tables.get(mePl.seat.tableId) : undefined;
+        if (myTable?.phase !== 'RESULT') return null; // la table a déjà basculé (l'autre est parti)
+        const winnerName =
+          result.winner === 0 ? null : result.winner === 1 ? result.p1Name : result.p2Name;
+        return (
+          <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60">
+            <div className="border-2 border-amber-400 bg-slate-950/95 px-8 py-6 text-center shadow-2xl">
+              <div className="font-['Press_Start_2P'] text-sm text-amber-400 mb-4">
+                {winnerName ? `🏆 ${winnerName} remporte le duel !` : '🤝 Match nul !'}
+              </div>
+              <div className="text-xs text-slate-400 mb-5 font-sans">
+                {result.p1Name} vs {result.p2Name} — Raison : {result.reason} — table {result.tableId}
+              </div>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={() => { setMyRematch(true); sockRef.current?.sendBattleRematch(true); }}
+                  className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-amber-500 text-black border-2 border-amber-200 hover:bg-amber-400"
+                >
+                  {myRematch ? 'REVANCHE ✓ (attente…)' : 'REVANCHE'}
+                </button>
+                <button
+                  onClick={() => { setResult(null); sockRef.current?.sendStand(); }}
+                  className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-slate-800 text-slate-200 border-2 border-slate-600 hover:bg-slate-700"
+                >
+                  SE LEVER
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}

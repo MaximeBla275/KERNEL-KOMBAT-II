@@ -96,8 +96,12 @@ export interface GameSettings {
   sfxEnabled: boolean;
   musicVolume: number; // 0..1
   sfxVolume: number; // 0..1
+  /** Version des pistes MP3 (16/12) : 'a', 'b' ou 'alternate' (change à chaque morceau). */
+  musicVariant?: 'a' | 'b' | 'alternate';
   crtScanlines: boolean;
   autoAssist: boolean;
+  /** Lot A — duel local 2P : groupes de touches simultanés (défaut lettres / flèches+pavé). */
+  localKeymap?: { p1: string[]; p2: string[] };
 }
 
 export type CommandTokenType = 'bin' | 'priv' | 'flag' | 'pipe' | 'target' | 'expr' | 'redir' | 'arg' | 'unknown';

@@ -1,0 +1,10 @@
+{
+  "perso": "julien",
+  "sources": {
+    "marche": "Julien en sprites 16 bits-3.png",
+    "assise": "Planche de sprites 16 bits de Julien-4.png",
+    "arcade": "Julien, joueur d’arcade en pixel art-5.png",
+    "fiche": "Fiche modèle pixel art de Julien-1.png"
+  },
+  "note": "planches 17/12 déjà RGBA transparent (pas de fond keyé), cases 256x256, pieds ancrés en bas de case 256x352"
+}

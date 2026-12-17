@@ -1,0 +1,188 @@
+{
+ "name": "cortana_atlas",
+ "frame": 128,
+ "feetY": 120,
+ "centerX": 64,
+ "anims": [
+  {
+   "tag": "idle",
+   "cells": [
+    {
+     "sheet": "co_em",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "sheet": "co_em",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "co_rpg",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "sheet": "co_em",
+     "row": 0,
+     "col": 0
+    }
+   ]
+  },
+  {
+   "tag": "jab",
+   "cells": [
+    {
+     "sheet": "co_atk",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "sheet": "co_atk",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "sheet": "co_atk",
+     "row": 5,
+     "col": 2
+    },
+    {
+     "sheet": "co_atk",
+     "row": 5,
+     "col": 3
+    }
+   ]
+  },
+  {
+   "tag": "attack",
+   "cells": [
+    {
+     "sheet": "co_atk",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "sheet": "co_atk",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "co_atk",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "sheet": "co_ia4",
+     "row": 5,
+     "col": 4
+    },
+    {
+     "sheet": "co_ia4",
+     "row": 5,
+     "col": 5
+    }
+   ]
+  },
+  {
+   "tag": "shield",
+   "cells": [
+    {
+     "sheet": "co_ia4",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "sheet": "co_ia4",
+     "row": 0,
+     "col": 5
+    },
+    {
+     "sheet": "co_ia4",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "sheet": "co_ia4",
+     "row": 1,
+     "col": 2
+    }
+   ]
+  },
+  {
+   "tag": "hit",
+   "cells": [
+    {
+     "sheet": "co_ko",
+     "row": 2,
+     "col": 2
+    },
+    {
+     "sheet": "co_ko",
+     "row": 2,
+     "col": 3
+    },
+    {
+     "sheet": "co_ko",
+     "row": 2,
+     "col": 4
+    }
+   ]
+  },
+  {
+   "tag": "ko",
+   "cells": [
+    {
+     "sheet": "co_ko",
+     "row": 3,
+     "col": 4
+    },
+    {
+     "sheet": "co_ko",
+     "row": 3,
+     "col": 5
+    },
+    {
+     "sheet": "co_ko",
+     "row": 4,
+     "col": 0
+    },
+    {
+     "sheet": "co_ko",
+     "row": 4,
+     "col": 1
+    },
+    {
+     "sheet": "co_ko",
+     "row": 4,
+     "col": 2
+    }
+   ]
+  },
+  {
+   "tag": "victory",
+   "cells": [
+    {
+     "sheet": "co_rpg",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "sheet": "co_rpg",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "sheet": "co_atk",
+     "row": 4,
+     "col": 3
+    },
+    {
+     "sheet": "co_rpg",
+     "row": 1,
+     "col": 4
+    }
+   ]
+  }
+ ]
+}

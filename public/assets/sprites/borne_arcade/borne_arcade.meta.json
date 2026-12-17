@@ -1,0 +1,15 @@
+{
+ "emprise": {
+  "tuile_px": 32,
+  "largeur_tuiles": 1,
+  "hauteur_tuiles": 1,
+  "ancre": "bas-centre",
+  "bbox_case": [
+   53,
+   25,
+   207,
+   256
+  ],
+  "note": "borne ~0.6x0.9 de case 256px -> 1x1 tuile de 32px, sprite haut ~231px"
+ }
+}

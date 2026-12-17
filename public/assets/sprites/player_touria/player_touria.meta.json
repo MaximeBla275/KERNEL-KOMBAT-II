@@ -1,0 +1,10 @@
+{
+  "perso": "touria",
+  "sources": {
+    "marche": "Sprites de Touria en pixel art-4.png",
+    "assise": "Touria, animations pixel art 16 bits-6.png",
+    "arcade": "Touria, joueuse d’arcade en pixel art-3.png",
+    "fiche": "Touria en pixel art, huit poses-1.png"
+  },
+  "note": "planches 17/12 déjà RGBA transparent (pas de fond keyé), cases 256x256, pieds ancrés en bas de case 256x352"
+}

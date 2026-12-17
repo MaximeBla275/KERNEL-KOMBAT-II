@@ -1,0 +1,215 @@
+{
+ "note": "méchants des routes (planche boss 17/12, colonne d'étiquettes excluse)",
+ "items": {
+  "buffer_overflow_1": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "buffer_overflow_2": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "buffer_overflow_3": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "buffer_overflow_4": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "buffer_overflow_5": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "rootkit_stealth_1": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "rootkit_stealth_2": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "rootkit_stealth_3": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "rootkit_stealth_4": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "rootkit_stealth_5": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "fork_bomb_1": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "fork_bomb_2": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "fork_bomb_3": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "fork_bomb_4": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "fork_bomb_5": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "boss_botnet_1": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "boss_botnet_2": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "boss_botnet_3": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "boss_botnet_4": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "boss_botnet_5": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "malware_spyware_1": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "malware_spyware_2": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "malware_spyware_3": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "malware_spyware_4": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "malware_spyware_5": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "cron_demon_1": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "cron_demon_2": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "cron_demon_3": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "cron_demon_4": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "cron_demon_5": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  }
+ }
+}

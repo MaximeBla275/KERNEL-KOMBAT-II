@@ -1,3 +1,14 @@
+/** Résultat privé d'un duel à une table du salon, du point de vue du joueur. */
+export interface RecentTableMatch {
+  id: string;
+  playedAt: number;
+  opponent: string;
+  roundsFor: number;
+  roundsAgainst: number;
+  outcome: 'win' | 'loss' | 'draw';
+  reason: 'KO' | 'TIME' | 'FORFEIT' | 'DISCONNECT';
+}
+
 import { CommandDomain, CommandOS, FighterId, ShellPack, StageId } from './game';
 
 export interface UserProfile {
@@ -11,6 +22,10 @@ export interface UserProfile {
   wins: number;
   losses: number;
   commandsRun: number;
+  /** Nom du personnage affiché dans le salon/chat (libre, modifiable) — optionnel pour les vieux comptes. */
+  displayName?: string;
+  /** Avatar de salon (catalogue playerAvatars) — optionnel, défaut chibi. */
+  playerAvatarId?: string;
 }
 
 export interface LobbyPlayer {
@@ -33,6 +48,7 @@ export interface ChatMessage {
   id: string;
   userId: string;
   username: string;
+  displayName?: string;
   color: string;
   text: string;
   timestamp: number;

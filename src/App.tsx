@@ -1,10 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
+import { PlayerSheet } from './components/world/PlayerSheet';
 import { CharacterSheetModal } from './components/CharacterSheetModal';
+import { HomeScreen } from './components/HomeScreen';
 import { LocalGame } from './components/LocalGame';
 import { MinimalBattleScreen } from './components/MinimalBattleScreen';
 import { RpgLobby } from './components/RpgLobby';
+import { WorldView } from './components/world/WorldView';
 import { soundEngine } from './engine/soundEngine';
+import { loadProfile } from './client/profile';
+import { loadGameSettings, saveGameSettings } from './client/settingsStorage';
+import { SettingsModal } from './components/SettingsModal';
+import type { GameSettings } from './types/game';
 import {
   ChatMessage,
   LobbySnapshot,
@@ -21,37 +28,40 @@ const EMPTY_SNAPSHOT: LobbySnapshot = {
   activeBattle: null,
 };
 
-function ModeSelect({ onPick }: { onPick: (mode: 'solo' | 'net') => void }) {
-  return (
-    <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col items-center justify-center gap-8">
-      <div className="text-center flex flex-col gap-4">
-        <h1 className="font-['Press_Start_2P'] text-2xl md:text-4xl text-amber-400 drop-shadow-[0_0_14px_rgba(251,191,36,0.45)]">
-          KERNEL KOMBAT II
-        </h1>
-        <p className="font-['Press_Start_2P'] text-[9px] text-slate-400">SYSADMIN EDITION — CHOISIS TON MODE</p>
-      </div>
-      <div className="flex flex-col gap-4 w-80">
-        <button
-          onClick={() => onPick('solo')}
-          className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-amber-500/15 border border-amber-400/60 text-amber-300 hover:bg-amber-500/30 transition-colors text-left"
-        >
-          SOLO
-          <span className="block mt-3 text-[8px] text-slate-400 font-sans">Partie locale contre l'IA — aucun compte requis</span>
-        </button>
-        <button
-          onClick={() => onPick('net')}
-          className="font-['Press_Start_2P'] text-[11px] px-6 py-5 bg-sky-500/15 border border-sky-400/60 text-sky-300 hover:bg-sky-500/30 transition-colors text-left"
-        >
-          RÉSEAU
-          <span className="block mt-3 text-[8px] text-slate-400 font-sans">Multijoueur en ligne via le serveur WebSocket — compte requis</span>
-        </button>
-      </div>
-    </div>
-  );
+// home = accueil 4 entrées · solo = solo rapide (invité, sans profil) · auth = connexion/inscription
+// puis net (lobby/duel v1, ?mode=net) ou world (salon v2, ?mode=world, défaut après connexion)
+type Screen = 'home' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
+
+// Session persistée : si un compte existe déjà, on reconnaît le joueur au rechargement
+// (token stocké en localStorage, jamais le mot de passe ; validé via /api/auth/me).
+const SESSION_KEY = 'kk2.session.v1';
+
+export function loadSession(storage: Pick<Storage, 'getItem'>): string | null {
+  try {
+    const raw = storage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { token?: unknown };
+    return typeof parsed.token === 'string' && parsed.token.length > 10 ? parsed.token : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(storage: Pick<Storage, 'setItem' | 'removeItem'>, token: string): void {
+  try {
+    storage.setItem(SESSION_KEY, JSON.stringify({ token, savedAt: Date.now() }));
+  } catch { /* stockage indisponible : on reste en mémoire */ }
+}
+
+export function clearSession(storage: Pick<Storage, 'removeItem'>): void {
+  try {
+    storage.removeItem(SESSION_KEY);
+  } catch { /* idem */ }
 }
 
 export default function App() {
-  // Keep auth Bearer token strictly in React memory (never persisted in Web Storage)
+  // Le token est tenu en mémoire React ; une copie en localStorage permet la reconnaissance
+  // automatique à la prochaine visite (validée par /api/auth/me, supprimée si invalide).
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
 
@@ -63,14 +73,23 @@ export default function App() {
   const [attackEventSeq, setAttackEventSeq] = useState(0);
 
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [audioEnabled, setAudioEnabled] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // Réglages persistés (dont volumes musique/SFX) — partagés avec le solo (même clé kk2.settings.v1).
+  const [settings, setSettings] = useState<GameSettings>(() => loadGameSettings());
+  // ?mute=1 dans l'URL coupe le son au démarrage (pratique en local / accessibilité).
+  const [audioEnabled, setAudioEnabled] = useState(
+    () => !new URLSearchParams(window.location.search).has('mute')
+  );
 
-  // Deux versions en parallèle : 'solo' (100% local, sans compte) et 'net'
-  // (multijoueur via WebSocket). ?mode=solo|net dans l'URL pré-sélectionne.
-  const [appMode, setAppMode] = useState<'solo' | 'net' | null>(() => {
+  // ?mode=solo -> solo direct · ?mode=net -> lobby v1 · ?mode=world -> salon v2 · sinon accueil
+  const [screen, setScreen] = useState<Screen>(() => {
     const m = new URLSearchParams(window.location.search).get('mode');
-    return m === 'solo' || m === 'net' ? m : null;
+    if (m === 'solo') return 'solo';
+    if (m === 'net') return 'auth-net';
+    if (m === 'world') return 'auth-world';
+    return 'home';
   });
+  const [profile] = useState(() => loadProfile(window.localStorage));
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
@@ -98,19 +117,26 @@ export default function App() {
     }
   }, []);
 
-  // Configure sound engine when audio toggle changes
+  // Persiste les réglages et configure le moteur audio (bouton muet global + sliders de volume)
   useEffect(() => {
+    saveGameSettings(settings);
     soundEngine.configure({
-      musicEnabled: audioEnabled,
-      sfxEnabled: audioEnabled,
-      musicVolume: 0.4,
-      sfxVolume: 0.75,
+      musicEnabled: audioEnabled && settings.musicEnabled,
+      sfxEnabled: audioEnabled && settings.sfxEnabled,
+      musicVolume: settings.musicVolume,
+      sfxVolume: settings.sfxVolume,
+      musicVariant: settings.musicVariant ?? 'alternate',
     });
-  }, [audioEnabled]);
+  }, [audioEnabled, settings]);
 
-  // Connect & auto-reconnect WebSocket once authenticated
+  // Piste par écran : MP3 du 16/12 (voir MP3_TRACKS dans soundEngine)
   useEffect(() => {
-    if (!token) {
+    soundEngine.setMusicTrack(screen === 'world' ? 'lounge' : 'select');
+  }, [screen]);
+
+  // Connect & auto-reconnect WebSocket v1 (lobby/duel) once authenticated
+  useEffect(() => {
+    if (!token || (screen !== 'net' && screen !== 'auth-net')) {
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
@@ -251,13 +277,54 @@ export default function App() {
         wsRef.current = null;
       }
     };
-  }, [token, refreshProfile]);
+  }, [token, refreshProfile, screen]);
 
   const handleAuthenticated = (newToken: string, newUser: UserProfile) => {
     setToken(newToken);
     setUser(newUser);
+    saveSession(window.localStorage, newToken);
     soundEngine.setMusicTrack('select');
+    // après connexion -> salon v2 (world) par défaut ; ?mode=net avait demandé le lobby v1
+    setScreen((s) => (s === 'auth-net' ? 'net' : 'world'));
   };
+
+  // Reconnaissance auto : session enregistrée -> /api/auth/me -> entrée directe au salon
+  const [sessionChecked, setSessionChecked] = useState(false);
+  useEffect(() => {
+    const saved = loadSession(window.localStorage);
+    if (!saved) {
+      setSessionChecked(true);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${saved}` } });
+        if (cancelled) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.user) {
+            setToken(saved);
+            setUser(data.user);
+            // retour direct au salon, sauf si l'URL demande un autre mode
+            const m = new URLSearchParams(window.location.search).get('mode');
+            setScreen(m === 'net' ? 'net' : m === 'solo' ? 'solo' : 'world');
+          } else {
+            clearSession(window.localStorage);
+          }
+        } else {
+          clearSession(window.localStorage); // token expiré/invalide
+        }
+      } catch {
+        // serveur injoignable : on garde la session pour plus tard, écran d'accueil
+      } finally {
+        if (!cancelled) setSessionChecked(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleLogout = () => {
     if (wsRef.current) {
@@ -265,12 +332,13 @@ export default function App() {
       wsRef.current = null;
     }
     soundEngine.setMusicTrack('none');
+    clearSession(window.localStorage);
     setToken(null);
     setUser(null);
     setSnapshot(EMPTY_SNAPSHOT);
     setActiveBattle(null);
     setIsSpectating(false);
-    setAppMode(null);
+    setScreen('home');
   };
 
   const handleToggleAudio = () => {
@@ -278,74 +346,126 @@ export default function App() {
     setAudioEnabled((prev) => !prev);
   };
 
-  if (appMode === null) {
-    return <ModeSelect onPick={setAppMode} />;
-  }
-
-  if (appMode === 'solo') {
-    return <LocalGame onSwitchToNet={() => setAppMode('net')} />;
-  }
-
-  if (!token || !user) {
-    return <AuthScreen onAuthenticated={handleAuthenticated} />;
-  }
-
-  const isFighterInBattle = Boolean(
-    activeBattle && (activeBattle.p1.userId === user.id || activeBattle.p2.userId === user.id)
-  );
-
-  if (activeBattle && (isFighterInBattle || isSpectating)) {
+  if (screen === 'home') {
     return (
-      <MinimalBattleScreen
-        me={user}
-        battle={activeBattle}
-        lastAttackEvent={lastAttackEvent}
-        attackEventSeq={attackEventSeq}
-        audioEnabled={audioEnabled}
-        onToggleAudio={handleToggleAudio}
-        onTyping={(text) => sendWs('battle:typing', { text })}
-        onExecute={(text, typingDurationMs) =>
-          sendWs('battle:execute', { text, typingDurationMs })
-        }
-        onLeave={() => {
-          sendWs('battle:leave');
-          if (!isFighterInBattle) {
-            setIsSpectating(false);
-          }
-        }}
-      />
+      <>
+        <HomeScreen
+          profile={profile}
+          onPlaySolo={() => setScreen('solo')}
+          onAccount={() => setScreen('auth-world')}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        <SettingsModal
+          open={settingsOpen}
+          settings={settings}
+          onChange={setSettings}
+          onClose={() => setSettingsOpen(false)}
+        />
+      </>
     );
   }
 
-  return (
-    <>
-      <RpgLobby
-        me={user}
-        snapshot={snapshot}
-        audioEnabled={audioEnabled}
-        onToggleAudio={handleToggleAudio}
-        onMove={(x, y, facing) => sendWs('lobby:move', { x, y, facing })}
-        onSendChat={(text) => sendWs('lobby:chat', { text })}
-        onSit={(seat) => sendWs('lobby:sit', { seat })}
-        onStand={() => sendWs('lobby:stand')}
-        onStartBotBattle={() => sendWs('lobby:start_bot')}
-        onSpectate={() => {
-          if (activeBattle) {
-            setIsSpectating(true);
-            sendWs('lobby:spectate', { watching: true });
-          }
-        }}
-        onOpenSheet={() => setSheetOpen(true)}
-        onLogout={handleLogout}
-      />
+  if (screen === 'solo') {
+    return <LocalGame profile={profile} onExitToHome={() => setScreen('home')} />;
+  }
 
-      <CharacterSheetModal
-        open={sheetOpen}
-        token={token}
-        user={user}
-        onUpdated={(updated) => setUser(updated)}
-        onClose={() => setSheetOpen(false)}
-      />
-    </>
-  );
+
+
+  if (screen === 'auth-world' || screen === 'auth-net') {
+    if (!token || !user) {
+      return <AuthScreen initialMode="login" onAuthenticated={handleAuthenticated} onBack={() => setScreen('home')} />;
+    }
+  }
+
+  // Salon v2 : monde multi-salles + chat (?mode=world, défaut après connexion)
+  if (screen === 'world' && token && user) {
+    return (
+      <>
+        <WorldView
+          token={token}
+          user={user}
+          onLogout={handleLogout}
+          sheetOpen={sheetOpen}
+          onOpenSheet={() => setSheetOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        {sheetOpen && <PlayerSheet
+          token={token}
+          user={user}
+          onUpdated={setUser}
+          onClose={() => setSheetOpen(false)}
+        />}
+        <SettingsModal
+          open={settingsOpen}
+          settings={settings}
+          onChange={setSettings}
+          onClose={() => setSettingsOpen(false)}
+        />
+      </>
+    );
+  }
+
+  // Lobby/duel v1 (?mode=net) — conservé tant que la table double v2 n'a pas passé la recette
+  if (screen === 'net' && token && user) {
+    const isFighterInBattle = Boolean(
+      activeBattle && (activeBattle.p1.userId === user.id || activeBattle.p2.userId === user.id)
+    );
+
+    if (activeBattle && (isFighterInBattle || isSpectating)) {
+      return (
+        <MinimalBattleScreen
+          me={user}
+          battle={activeBattle}
+          lastAttackEvent={lastAttackEvent}
+          attackEventSeq={attackEventSeq}
+          audioEnabled={audioEnabled}
+          onToggleAudio={handleToggleAudio}
+          onTyping={(text) => sendWs('battle:typing', { text })}
+          onExecute={(text, typingDurationMs) =>
+            sendWs('battle:execute', { text, typingDurationMs })
+          }
+          onLeave={() => {
+            sendWs('battle:leave');
+            if (!isFighterInBattle) {
+              setIsSpectating(false);
+            }
+          }}
+        />
+      );
+    }
+
+    return (
+      <>
+        <RpgLobby
+          me={user}
+          snapshot={snapshot}
+          audioEnabled={audioEnabled}
+          onToggleAudio={handleToggleAudio}
+          onMove={(x, y, facing) => sendWs('lobby:move', { x, y, facing })}
+          onSendChat={(text) => sendWs('lobby:chat', { text })}
+          onSit={(seat) => sendWs('lobby:sit', { seat })}
+          onStand={() => sendWs('lobby:stand')}
+          onStartBotBattle={() => sendWs('lobby:start_bot')}
+          onSpectate={() => {
+            if (activeBattle) {
+              setIsSpectating(true);
+              sendWs('lobby:spectate', { watching: true });
+            }
+          }}
+          onOpenSheet={() => setSheetOpen(true)}
+          onLogout={handleLogout}
+        />
+
+        <CharacterSheetModal
+          open={sheetOpen}
+          token={token}
+          user={user}
+          onUpdated={(updated) => setUser(updated)}
+          onClose={() => setSheetOpen(false)}
+        />
+      </>
+    );
+  }
+
+  return null;
 }

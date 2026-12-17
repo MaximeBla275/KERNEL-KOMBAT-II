@@ -1,0 +1,173 @@
+{
+ "note": "props bâtiment 17/12, ancre bas-centre, z y-sort",
+ "items": {
+  "autel_bleu": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "livres_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "statue_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "bassin": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "cloche_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "encens_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banniere_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "portail_bleu": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "chaudron_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "lanterne_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "jardiniere": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banc_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "siege": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "ecran": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "coffre_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "pupitre": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "lampe": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "bassin2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "bougies": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "tapis_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "encensoir_b": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_b2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  }
+ }
+}

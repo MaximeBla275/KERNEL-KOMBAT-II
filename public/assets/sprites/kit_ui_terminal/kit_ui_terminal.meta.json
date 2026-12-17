@@ -1,0 +1,77 @@
+{
+ "note": "1 frame par composante, tags ui_01.. en ordre rangée-major (voir capture étiquetée)",
+ "ancre": "centre",
+ "source": "2026-12-15_Kit_d’interface_terminal_rétro_16_bits-6_f54978bb.png",
+ "positions": [
+  {
+   "tag": "ui_01",
+   "x": 16,
+   "y": 68
+  },
+  {
+   "tag": "ui_02",
+   "x": 903,
+   "y": 68
+  },
+  {
+   "tag": "ui_03",
+   "x": 18,
+   "y": 542
+  },
+  {
+   "tag": "ui_04",
+   "x": 379,
+   "y": 542
+  },
+  {
+   "tag": "ui_05",
+   "x": 730,
+   "y": 543
+  },
+  {
+   "tag": "ui_06",
+   "x": 1080,
+   "y": 542
+  },
+  {
+   "tag": "ui_07",
+   "x": 1432,
+   "y": 543
+  },
+  {
+   "tag": "ui_08",
+   "x": 64,
+   "y": 711
+  },
+  {
+   "tag": "ui_09",
+   "x": 322,
+   "y": 763
+  },
+  {
+   "tag": "ui_10",
+   "x": 625,
+   "y": 711
+  },
+  {
+   "tag": "ui_11",
+   "x": 682,
+   "y": 763
+  },
+  {
+   "tag": "ui_12",
+   "x": 842,
+   "y": 712
+  },
+  {
+   "tag": "ui_13",
+   "x": 1004,
+   "y": 693
+  },
+  {
+   "tag": "ui_14",
+   "x": 1358,
+   "y": 683
+  }
+ ]
+}

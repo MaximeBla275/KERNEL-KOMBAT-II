@@ -1,0 +1,174 @@
+// Routes HTTP d'authentification et de profil (v1) + limiteur de débit par IP.
+import crypto from 'crypto';
+import type { Express, NextFunction, Request, Response } from 'express';
+import { CHAT_COLORS } from '../../src/types/multiplayer.ts';
+import type { FighterId, ShellPack } from '../../src/types/game.ts';
+import { getLobbySnapshot } from '../net/battle.ts';
+import { broadcast, lobbyPlayers } from '../net/state.ts';
+import {
+  getUsers,
+  hashPassword,
+  normalizeShellPack,
+  sanitizeText,
+  saveUsersToDisk,
+  signToken,
+  toPublicProfile,
+  VALID_AVATARS,
+  VALID_SHELLS,
+  verifyPassword,
+  verifyToken,
+  type StoredUser,
+} from '../store/users.ts';
+import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
+import { refreshWorldUser } from '../net/worldWs.ts';
+
+export function getAuthUser(req: Request): StoredUser | null {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
+  const uid = verifyToken(token);
+  if (!uid) return null;
+  return getUsers().find((u) => u.id === uid) ?? null;
+}
+
+export function registerAuthRoutes(app: Express): void {
+  // Simple in-memory rate limiter for auth routes
+  const authAttempts = new Map<string, { count: number; resetAt: number }>();
+  // Purge des entrées expirées toutes les minutes (évite une fuite mémoire lente).
+  setInterval(() => {
+    const now = Date.now();
+    for (const [ip, rec] of authAttempts.entries()) {
+      if (rec.resetAt < now) authAttempts.delete(ip);
+    }
+  }, 60_000).unref();
+  const authRateLimit = (req: Request, res: Response, next: NextFunction) => {
+    const ip = req.ip || 'unknown';
+    const now = Date.now();
+    const rec = authAttempts.get(ip);
+    if (!rec || rec.resetAt < now) {
+      authAttempts.set(ip, { count: 1, resetAt: now + 60_000 });
+      return next();
+    }
+    if (rec.count >= 25) {
+      return res.status(429).json({ error: 'Trop de tentatives. Réessayez dans 1 minute.' });
+    }
+    rec.count += 1;
+    return next();
+  };
+
+  // Register account (Username + Password + Character Sheet)
+  app.post('/api/auth/register', authRateLimit, (req, res) => {
+    const username = sanitizeText(req.body?.username, 18);
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const avatarId: FighterId = VALID_AVATARS.has(req.body?.avatarId) ? req.body.avatarId : 'linus';
+    const title = sanitizeText(req.body?.title, 28) || 'Sysadmin';
+    const bio = sanitizeText(req.body?.bio, 100) || 'Prêt pour le terminal.';
+    const color =
+      typeof req.body?.color === 'string' && CHAT_COLORS.includes(req.body.color)
+        ? req.body.color
+        : CHAT_COLORS[Math.floor(Math.random() * CHAT_COLORS.length)];
+    const preferredShell: ShellPack = normalizeShellPack(req.body?.preferredShell, avatarId);
+    // Nom du personnage (affichage salon/chat, jamais pour l'auth) + avatar de salon
+    const displayName = normalizeDisplayName(req.body?.displayName, username);
+    const playerAvatarId = normalizePlayerAvatarId(req.body?.playerAvatarId);
+
+    if (!/^[a-zA-Z0-9_-]{3,18}$/.test(username)) {
+      return res.status(400).json({
+        error: 'Le nom doit contenir entre 3 et 18 caractères (lettres, chiffres, _ ou -).',
+      });
+    }
+    if (password.length < 8 || password.length > 64) {
+      return res.status(400).json({
+        error: 'Le mot de passe doit contenir entre 8 et 64 caractères.',
+      });
+    }
+    if (getUsers().some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+      return res.status(409).json({ error: 'Ce nom d\'utilisateur est déjà pris.' });
+    }
+
+    const newUser: StoredUser = {
+      id: `usr_${crypto.randomBytes(8).toString('hex')}`,
+      username,
+      passwordHash: hashPassword(password),
+      avatarId,
+      title,
+      bio,
+      color,
+      preferredShell,
+      wins: 0,
+      losses: 0,
+      commandsRun: 0,
+      createdAt: Date.now(),
+      displayName,
+      playerAvatarId,
+    };
+    if (!saveUsersToDisk([...getUsers(), newUser])) {
+      return res.status(503).json({ error: 'Le compte n’a pas été enregistré. Réessaie plus tard.' });
+    }
+    getUsers().push(newUser);
+
+    const token = signToken(newUser.id);
+    return res.status(201).json({ token, user: toPublicProfile(newUser) });
+  });
+
+  // Login with Username + Password
+  app.post('/api/auth/login', authRateLimit, (req, res) => {
+    const username = sanitizeText(req.body?.username, 18);
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const user = getUsers().find((u) => u.username.toLowerCase() === username.toLowerCase());
+    if (!user || !verifyPassword(password, user.passwordHash)) {
+      return res.status(401).json({ error: 'Nom d\'utilisateur ou mot de passe incorrect.' });
+    }
+    const token = signToken(user.id);
+    return res.json({ token, user: toPublicProfile(user) });
+  });
+
+  // Current profile
+  app.get('/api/auth/me', (req, res) => {
+    const user = getAuthUser(req);
+    if (!user) return res.status(401).json({ error: 'Non authentifié' });
+    res.set('Cache-Control', 'no-store');
+    return res.json({ user: toPublicProfile(user), recentTableMatches: user.recentTableMatches ?? [] });
+  });
+
+  // Update Character Sheet & Avatar
+  app.patch('/api/profile', (req, res) => {
+    const user = getAuthUser(req);
+    if (!user) return res.status(401).json({ error: 'Non authentifié' });
+
+    const updated = { ...user };
+    if (VALID_AVATARS.has(req.body?.avatarId)) updated.avatarId = req.body.avatarId;
+    if (typeof req.body?.displayName === 'string') {
+      updated.displayName = normalizeDisplayName(req.body.displayName, user.username);
+    }
+    if (typeof req.body?.playerAvatarId === 'string') {
+      updated.playerAvatarId = normalizePlayerAvatarId(req.body.playerAvatarId);
+    }
+    if (typeof req.body?.title === 'string') updated.title = sanitizeText(req.body.title, 28) || 'Sysadmin';
+    if (typeof req.body?.bio === 'string') updated.bio = sanitizeText(req.body.bio, 100);
+    if (typeof req.body?.color === 'string' && CHAT_COLORS.includes(req.body.color)) {
+      updated.color = req.body.color;
+    }
+    if (VALID_SHELLS.has(req.body?.preferredShell)) updated.preferredShell = req.body.preferredShell;
+
+    if (!saveUsersToDisk(getUsers().map((entry) => entry === user ? updated : entry))) {
+      return res.status(503).json({ error: 'Le profil n’a pas été enregistré. Réessaie plus tard.' });
+    }
+    Object.assign(user, updated);
+
+    // Update live lobby sprite immediately!
+    const live = lobbyPlayers.get(user.id);
+    if (live) {
+      live.avatarId = user.avatarId;
+      live.title = user.title;
+      live.color = user.color;
+      live.preferredShell = user.preferredShell;
+      broadcast('lobby:snapshot', getLobbySnapshot());
+    }
+    // Propage nom du personnage + avatar de salon vers le salon v2 (monde) s'il est connecté
+    refreshWorldUser(user);
+
+    return res.json({ user: toPublicProfile(user) });
+  });
+
+
+}

@@ -1,0 +1,25 @@
+{
+ "image": "rpg-terrain.png",
+ "columns": 8,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "imagewidth": 256,
+ "imageheight": 1024,
+ "margin": 0,
+ "spacing": 0,
+ "name": "rpg-terrain",
+ "type": "tileset",
+ "tilecount": 256,
+ "tiles": [
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  }
+ ]
+}
