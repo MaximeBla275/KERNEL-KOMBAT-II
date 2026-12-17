@@ -39,6 +39,7 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false, tok
   return (
     <section aria-label="Atelier de commandes" className={embedded ? 'space-y-4' : 'min-h-screen bg-slate-950 px-4 py-8 text-slate-100'}>
       <div className={`mx-auto space-y-5 ${showDex ? 'max-w-6xl' : 'max-w-2xl'}`}>
+        {showDex ? <CommandDex token={token} onBack={() => setShowDex(false)} /> : <>
         <header className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-amber-300">Root Café · entraînement</p>
@@ -46,10 +47,9 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false, tok
           </div>
           <button type="button" className={action} onClick={onClose}>{embedded ? 'Retour à ma fiche' : 'Retour à l’accueil'}</button>
         </header>
-        <button type="button" className={action} aria-pressed={showDex} onClick={() => setShowDex(current => !current)}>
-          {showDex ? 'Retour aux exercices' : 'Ouvrir le Commande-Dex'}
+        <button type="button" className={action} onClick={() => setShowDex(true)}>
+          Ouvrir le Commande-Dex
         </button>
-        {showDex ? <CommandDex token={token} /> : <>
         <p className="text-sm text-slate-400">Tape la commande attendue. C’est une simulation : rien n’est exécuté sur ta machine ni sur un autre système.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="grid gap-1 text-sm">Parcours

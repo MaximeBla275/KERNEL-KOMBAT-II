@@ -24,3 +24,12 @@ Dans une fiche débloquée, le mini-chat propose quatre façons de demander de l
 Pour activer l’IA sur les comptes connectés, ajouter **DEX_LLM_ENABLED=true** au runtime Coolify si souhaité. Réutilise **MISTRAL_API_KEY**, le modèle Mistral configuré par le service des PNJ et leur plafond partagé. Indépendant de NPC_LLM_ENABLED. La clé reste côté serveur, aucun appel en ouvrant le carnet, aucun appel payant dans les tests.
 
 Modèle configuré : [Ministral 3B](https://docs.mistral.ai/models/ministral-3-3b-25-12), au tarif standard publié par Mistral.
+
+### Interface KernelDex
+
+Un écran dans le jeu, avec deux vues exclusives : Bestiaire et Commandes.
+La liste, la fiche et le Prof du Dex partagent la même disposition ; sur petit écran,
+les panneaux s'empilent sans changer de page. Le bestiaire réutilise la première
+pose de repos dans les atlas du jeu (BSOD, Clippy, Explorer). Une rencontre
+verrouillée ne montre ni sprite ni nom. Dans le bestiaire le Prof affiche les
+conseils écrits pour la créature ; les questions au guide restent dans Commandes.
