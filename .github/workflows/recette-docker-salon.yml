@@ -20,6 +20,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          trap 'printf "Recette interrompue (ligne %s)\n" "$LINENO" >&2' ERR
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           docker build --tag kk2-recette .
           docker volume create kk2-receipt >/dev/null
@@ -42,7 +43,7 @@ jobs:
           curl -fsS "$base/" >/dev/null
           curl -fsS "$base/assets/maps/central_hall.tmj" | jq -e '.tilesets[0].source == "tilesets/central_building.tsj"' >/dev/null
           curl -fsS "$base/assets/maps/tilesets/central_building.tsj" | jq -e '.tilewidth == 32' >/dev/null
-          curl -fsS "$base/assets/maps/sprites/root_cafe/sheet.png" --output /tmp/kk2-hall.png
+          curl -fsS "$base/assets/sprites/root_cafe/sheet.png" --output /tmp/kk2-hall.png
           test "$(od -An -tx1 -N8 /tmp/kk2-hall.png | tr -d ' \n')" = 89504e470d0a1a0a
           curl -fsS "$base/assets/sprites/player_nino/sheet.png" --output /tmp/kk2-nino.png
           test "$(od -An -tx1 -N8 /tmp/kk2-nino.png | tr -d ' \n')" = 89504e470d0a1a0a
