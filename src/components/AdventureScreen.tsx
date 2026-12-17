@@ -12,11 +12,14 @@ import { loadGameSettings } from '../client/settingsStorage';
 import { loadProfile } from '../client/profile';
 import { getFighterById } from '../data/fightersAndStages';
 import {
+  ADVENTURE_MAPS,
   BOSS_FIGHTER,
   ENCOUNTER_COOLDOWN_MS,
+  findSpawn,
   loadAdventureSave,
   pickWildFighter,
   pointInRect,
+  resolveExit,
   rollEncounter,
   saveAdventureSave,
   type AdventureSave,
@@ -46,8 +49,13 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
   const posRef = useRef({ x: 2 * 32, y: 10 * 32, dir: 'down' as 'up' | 'down' | 'left' | 'right', moving: false });
   const keysRef = useRef(new Set<string>());
   const lastEncounterRef = useRef(0);
-  const defeatedRef = useRef(new Set<string>()); // ids d'objets trainer/boss déjà battus
   const [save, setSave] = useState<AdventureSave>(() => loadAdventureSave(window.localStorage));
+  const [mapId, setMapId] = useState<string>(() => save.mapId);
+  const mapIdRef = useRef(mapId);
+  mapIdRef.current = mapId;
+  const pendingSpawnRef = useRef<string | null>(null); // spawn visé au prochain chargement de carte
+  const firstLoadRef = useRef(true);
+  const defeatedRef = useRef(new Set<string>(save.defeated)); // ids d'objets trainer/boss déjà battus
   const [battle, setBattle] = useState<BattleState | null>(null);
   const [victory, setVictory] = useState(false);
   const [msg, setMsg] = useState('Route 01 — avance dans les hautes herbes ! Boss à l’est.');
@@ -59,11 +67,12 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
   const profile = useRef(loadProfile(window.localStorage)).current;
   const p1Id: FighterId = profile?.fighterId ?? 'linus';
 
-  // chargement carte + avatar
+  // chargement carte + avatar (une carte par mapId de l'aventure)
   useEffect(() => {
     let alive = true;
+    const entry = ADVENTURE_MAPS[mapId] ?? ADVENTURE_MAPS.aventure;
     (async () => {
-      const res = await fetch('/assets/maps/aventure.tmj');
+      const res = await fetch(`/assets/maps/${entry.file}`);
       const map = parseTmj(await res.json());
       const tsRef = map.tilesetSources[0];
       const tsj = parseTsj(await (await fetch(`/assets/maps/${tsRef.source}`)).json());
@@ -77,12 +86,26 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
       if (!alive) return;
       mapRef.current = { map, tsj, img };
       sheetRef.current = sh;
+      // position : spawn visé (transition), sinon sauvegarde (1er chargement), sinon spawn default
+      const p = posRef.current;
+      if (pendingSpawnRef.current) {
+        const sp = findSpawn(map.objects, pendingSpawnRef.current);
+        if (sp) { p.x = sp.x; p.y = sp.y; }
+        pendingSpawnRef.current = null;
+      } else if (firstLoadRef.current) {
+        p.x = save.x; p.y = save.y;
+      } else {
+        const sp = findSpawn(map.objects, 'default');
+        if (sp) { p.x = sp.x; p.y = sp.y; }
+      }
+      firstLoadRef.current = false;
       setTick((t) => t + 1);
     })();
     return () => {
       alive = false;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapId]);
 
   // clavier
   useEffect(() => {
@@ -96,7 +119,7 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
         const m = mapRef.current;
         const p = posRef.current;
         if (m) {
-          const ex = m.map.objects.find((o) => o.type === 'exit');
+          const ex = m.map.objects.find((o) => o.type === 'exit' && resolveExit(o.properties).kind === 'quit');
           if (ex && pointInRect(p.x, p.y, ex)) onExit();
         }
       }
@@ -155,7 +178,15 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
       // rencontres / triggers
       const nowMs = Date.now();
       for (const o of m.map.objects) {
-        if (o.type === 'zone' && o.properties.encounter === 'wild') {
+        if (o.type === 'exit') {
+          const r = resolveExit(o.properties);
+          if (r.kind === 'map' && pointInRect(p.x, p.y, o)) {
+            pendingSpawnRef.current = r.spawnId;
+            setMapId(r.mapId);
+            setMsg(`→ ${ADVENTURE_MAPS[r.mapId]?.name ?? r.mapId}`);
+            return;
+          }
+        } else if (o.type === 'zone' && o.properties.encounter === 'wild') {
           if (p.moving && pointInRect(p.x, p.y, o) && nowMs - lastEncounterRef.current > ENCOUNTER_COOLDOWN_MS) {
             lastEncounterRef.current = nowMs;
             if (rollEncounter(Math.random)) {
@@ -239,6 +270,12 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
       get battle() {
         return battleRef.current;
       },
+      get mapId() {
+        return mapIdRef.current;
+      },
+      get mapName() {
+        return ADVENTURE_MAPS[mapIdRef.current]?.name ?? mapIdRef.current;
+      },
       get save() {
         return save;
       },
@@ -250,7 +287,14 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
 
   const persist = (patch: Partial<AdventureSave>) => {
     setSave((s) => {
-      const next = { ...s, ...patch };
+      const next = {
+        ...s,
+        ...patch,
+        mapId: mapIdRef.current,
+        x: Math.round(posRef.current.x),
+        y: Math.round(posRef.current.y),
+        defeated: [...defeatedRef.current],
+      };
       saveAdventureSave(next, window.localStorage);
       return next;
     });
@@ -260,19 +304,21 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
     const b = battleRef.current;
     setBattle(null);
     if (s.winner === 'p1') {
-      persist({ battlesWon: save.battlesWon + 1 });
       if (b?.kind === 'boss') {
         defeatedRef.current.add(`boss:${b.p2Id}`);
-        persist({ bossDefeated: true });
+        persist({ battlesWon: save.battlesWon + 1, bossDefeated: true });
         setVictory(true);
         return;
       }
       if (b && b.kind !== 'wild') defeatedRef.current.add(`${b.kind}:${b.p2Id}`);
+      persist({ battlesWon: save.battlesWon + 1 });
       setMsg(`Victoire contre ${b?.label ?? 'l’adversaire'} ! La route continue.`);
     } else {
       persist({ battlesLost: save.battlesLost + 1 });
-      posRef.current.x = 2 * 32;
-      posRef.current.y = 10 * 32;
+      const m = mapRef.current;
+      const sp = m ? findSpawn(m.map.objects, 'default') : null;
+      posRef.current.x = sp ? sp.x : 2 * 32;
+      posRef.current.y = sp ? sp.y : 10 * 32;
       setMsg(s.winner === 'p2' ? `K.O. ! ${b?.label ?? ''} gagne. Retour au départ…` : 'Match nul. Retour au départ…');
     }
   };
@@ -296,9 +342,9 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
             onClick={() => {
               setVictory(false);
               defeatedRef.current.clear();
-              posRef.current.x = 2 * 32;
-              posRef.current.y = 10 * 32;
-              setMsg('Nouvelle aventure !');
+              pendingSpawnRef.current = 'default';
+              setMapId('aventure');
+              setMsg('Nouvelle aventure — Route 01 !');
             }}
             className="font-['Press_Start_2P'] text-[10px] px-4 py-3 bg-amber-500/20 border border-amber-400/60 text-amber-300 hover:bg-amber-500/30"
           >
@@ -338,7 +384,7 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
     <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col items-center gap-3 p-4">
       <div className="w-full max-w-[960px] flex items-center justify-between px-2 py-2 bg-slate-950/80 border border-slate-800">
         <span className="font-['Press_Start_2P'] text-[10px] text-amber-400">
-          AVENTURE — ROUTE 01 · {save.battlesWon}⚔ {save.battlesLost}☠ {save.bossDefeated ? '· BOSS VAINCU 🏆' : ''}
+          AVENTURE — {ADVENTURE_MAPS[mapId]?.name ?? mapId} · {save.battlesWon}⚔ {save.battlesLost}☠ {save.bossDefeated ? '· BOSS VAINCU 🏆' : ''}
         </span>
         <button
           onClick={onExit}
@@ -352,7 +398,7 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
         {msg}
       </p>
       <p className="text-[10px] font-terminal text-slate-500">
-        ZQSD / flèches = bouger · E près de la sortie = quitter · hautes herbes vertes = combats sauvages · doré = dresseur · rouge = boss
+        ZQSD / flèches = bouger · marcher sur une sortie fléchée = changer de carte · E près de SORTIE = quitter · hautes herbes vertes = combats · doré = dresseur · rouge = boss
       </p>
     </div>
   );

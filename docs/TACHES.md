@@ -451,3 +451,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Recette navigateur** (build prod local :3400) : accueil (AVENTURE/RÉGLAGES/SOLO présents, 2 sliders de volume, écran aventure ouvert sans erreur) ; monde : hall→park→central_hall→arena→central_hall→park→temple_linux = 5/5 PASS. Captures : `C:\Users\azoth\captures\recette-monde\` et `recette-integration\`.
 - **Correctif cartes** : les portes en bordure perçaient mal la collision (joueur jamais assez dedans pour déclencher) → `tools/make_cartes_monde.py` perce la bordure sous chaque porte (comme `hall_south`), idem pour `hall_east` dans `hall.tmj`.
 - **Non fait** : aucun merge sur `main`, aucune fusion des PR individuelles, déploiement Coolify non déclenché depuis GAMMA (auto-déploiement désactivé — clic Deploy manuel opérateur).
+
+---
+
+## Aventure RPG multi-cartes — 17/12 (branche `tache/aventure-monde-17dec`)
+
+- 3 cartes (Route 01 → Parc → Temple Linux avec boss gates), transitions par sorties `exit` (targetMap/targetSpawn), sauvegarde étendue (mapId/x/y/defeated, rétro-compatible v1).
+- Salon en ligne inchangé (bâtiment central = point de rassemblement). Moteur de combat commun réutilisé tel quel.
+- npm run check : 431 tests verts + build ; validate_world 12 salles ; recette navigateur 8/8 PASS (captures `captures/recette-aventure-monde/`).
+- Cathédrales : reportées (en attente des planches de l'ordre 17/12).
