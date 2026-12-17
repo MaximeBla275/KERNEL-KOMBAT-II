@@ -547,3 +547,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Fix données uniquement : remplissage des cases 0 de `ground` avec les variantes de sol existantes du tileset (hall : gid 1/3/5/13, linux_lab : gid 1 avec 1/8 de gid 3), choix déterministe par hash(x,y). Couches `walls` et `collision` inchangées.
 - `tools/validate_world.py` : 12 salles OK. `npm run check` : 457 tests verts + build.
 - Recette navigateur 4/4 PASS (`captures/recette-sol17/`) : hall à **0,0 % de pixels noirs** (était ~86 %), passage de porte hall → linux_lab OK, linux_lab à 0,1 % (bordures/HUD uniquement).
+
+---
+
+## Construction du monde — sols + parc aménagé avec les dessins du 17/12 (direct sur deploy/coolify)
+
+- **Sols manquants** : `hall.tmj` (740 cases vides) et `linux_lab.tmj` (515) remplis avec les variantes de sol de leurs tilesets (déterministe). Les 10 autres salles étaient déjà complètes. Recette : hall à 0,0 % de pixels noirs (capture `captures/recette-sol17/`).
+- **Nouveau décor de parc** : feuille `props_parc17` (24 props nommés : 6 arbres, fontaine, bassin, arche, portail, banc, statues, lanterne, haies, panneau…) découpée depuis la planche 17/12 `Planche de sprites pixel art du parc-1.png` (déjà transparente) via `tools/make_props_parc_17dec.py` + emprise JSON. `park.tmj` aménagé : 36 décors (arbres en bordure, fontaine au centre, bancs/lanternes/tables pique-nique, haies, statues près des temples). Décors purement visuels, collision inchangée.
+- `tools/validate_world.py` : 12 salles OK. `npm run check` : **458 tests verts** + build. Recette navigateur (`captures/recette-parc17/`) : hall → porte est → park OK, 2 % de pixels sombres (arbres/fond, plus de moitié noire), rendu fontaine/bancs/lanternes confirmé en jeu.
+- **Reste à brancher pour la suite** : planches « Sanctuaire Linux » (façade temple_linux), « cathédrale gothique » + « intérieur gothique » (cathédrales), « sprites arène néon » (arena), « forêt RPG » + tileset overworld vert `Gemini_Generated_Image_fd7c0b055d53bc86.jpeg` (remplacer le fond uni du parc par de vraies tuiles herbe/chemin/eau), planche cyberpunk (fond magenta à keyer) pour un éventuel quartier Windows.

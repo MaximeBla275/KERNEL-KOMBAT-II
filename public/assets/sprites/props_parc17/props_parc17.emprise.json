@@ -1,0 +1,173 @@
+{
+ "note": "props du parc 17/12, ancre bas-centre, z y-sort (visuel uniquement)",
+ "items": {
+  "arbre_vert": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "arbre_rose": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "sapin": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "saule": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "arbre_dense": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "arbre_rond": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "arche_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "portail": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "pilier_lierre": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "statue_lion": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "statue_sage": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "lanterne": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "panneau": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "fontaine": {
+   "tuiles": [
+    6,
+    6
+   ],
+   "z": "y-sort"
+  },
+  "bassin": {
+   "tuiles": [
+    6,
+    3
+   ],
+   "z": "y-sort"
+  },
+  "banc": {
+   "tuiles": [
+    6,
+    2
+   ],
+   "z": "y-sort"
+  },
+  "autel": {
+   "tuiles": [
+    4,
+    3
+   ],
+   "z": "y-sort"
+  },
+  "table_picnic": {
+   "tuiles": [
+    6,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "jardiniere_fleurs": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "haie_1": {
+   "tuiles": [
+    8,
+    2
+   ],
+   "z": "y-sort"
+  },
+  "haie_2": {
+   "tuiles": [
+    8,
+    2
+   ],
+   "z": "y-sort"
+  },
+  "haie_3": {
+   "tuiles": [
+    8,
+    2
+   ],
+   "z": "y-sort"
+  },
+  "poubelle": {
+   "tuiles": [
+    3,
+    4
+   ],
+   "z": "y-sort"
+  },
+  "abreuvoir": {
+   "tuiles": [
+    4,
+    4
+   ],
+   "z": "y-sort"
+  }
+ }
+}
