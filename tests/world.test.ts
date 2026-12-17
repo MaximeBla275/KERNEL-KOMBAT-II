@@ -94,6 +94,24 @@ describe('World (D4, logique pure)', () => {
     expect(w.snapshot('linux_lab').players).toHaveLength(1);
   });
 
+  it('la porte nord relie le hall au parvis avec un point de retour hors du seuil', () => {
+    const w = makeWorld();
+    const id = 'usr_aaaaaaaaaaaaaaaa';
+    const player = w.addPlayer(user(id), 'hall', 0);
+    for (const [from, to, doorId, now] of [
+      ['hall', 'parvis', 'hall_parvis', 1000],
+      ['parvis', 'hall', 'parvis_hall', 3000],
+    ] as const) {
+      const { rect } = w.mapOf(from).doors.find((door) => door.doorId === doorId)!;
+      player.x = rect.x + rect.w / 2;
+      player.y = rect.y + rect.h / 2;
+      const result = w.tryDoor(id, doorId, now);
+      expect(result).toMatchObject({ ok: true, from, to });
+      const returnDoor = w.mapOf(to).doors.find((door) => door.targetRoom === from)!;
+      expect(w.tryDoor(id, returnDoor.doorId, now + 800).ok).toBe(false);
+    }
+  });
+
   it('sièges de table arbitrés par le serveur (sit/stand, siège occupé refusé)', () => {
     const w = makeWorld();
     w.addPlayer(user('usr_aaaaaaaaaaaaaaaa'), 'linux_lab', 0);

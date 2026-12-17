@@ -208,7 +208,7 @@ Format de chaque tâche :
 
 ## Bloc F — Solo
 
-> **Parvis Linux · Salon · Wingoxa** — trois planches de façades, atlas 32 px et maquette assemblée. Voir [le parvis du campus](CAMPUS-EXTERIEUR-2026-12-16.md).
+> **Parvis Linux · Salon · Wingoxa** — trois planches transparentes, atlas 32 px et liaison jouable entre le salon et le parvis. Voir [le parvis du campus](CAMPUS-EXTERIEUR-2026-12-16.md).
 
 ### [~] F1 · Menu solo et modes (branche `integration/demo-en-ligne` : accueil 4 entrées + créateur local + solo invité vs IA OK ; mode Arcade pas encore)
 - **Dépend de** : C5, C6

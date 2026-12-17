@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 from make_campus_exterior import OUT, ROOT, SIZE, write_json
 
@@ -80,11 +80,7 @@ PLACEMENTS = {
 
 
 def cut_frame(source):
-    difference = ImageChops.difference(source, Image.new("RGB", source.size, "#ff00ff"))
-    red, green, blue = difference.split()
-    mask = ImageChops.lighter(ImageChops.lighter(red, green), blue).point([0] + [255] * 255)
-    source.putalpha(mask)
-    bbox = source.getbbox()
+    bbox = source.getchannel("A").getbbox()
     if not bbox or not 234 <= bbox[3] <= 236:
         raise ValueError(f"Case sans ancre de découpe attendue : {bbox}")
     sprite = source.crop(bbox)
@@ -99,7 +95,9 @@ def pack(stem, tags):
     directory = OUT / "sprites" / name
     directory.mkdir(parents=True, exist_ok=True)
     with Image.open(source_file) as decoded:
-        image = decoded.convert("RGB")
+        if "A" not in decoded.getbands() and "transparency" not in decoded.info:
+            raise ValueError(f"Planche sans transparence : {stem}")
+        image = decoded.convert("RGBA")
     if image.size != (1536, 1024) or len(tags) != 24:
         raise ValueError(f"Grille source invalide : {stem}")
     atlas = Image.new("RGBA", (COLS * FRAME, ROWS * FRAME))
@@ -173,7 +171,7 @@ def main():
     room["nextobjectid"] = len(objects) + 10
     write_json(room_file, room)
     write_json(OUT / "sources.json", dict(
-        provenance="Planches originales générées avec ImageGen, recalées sur la grille et détourées par fond magenta pur.",
+        provenance="Planches originales générées avec ImageGen, recalées sur la grille, sur fond transparent.",
         sheets=sources,
     ))
     preview.convert("RGB").save(ROOT / "docs/images/parvis-assemble.png", optimize=True)

@@ -322,40 +322,39 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       const keys = keysRef.current;
       const meNow = sockRef.current?.players.get(user.id);
       const seatedNow = !!meNow?.seat; // assis : le serveur ignore les déplacements
+      const currentMap = mapsRef.current.get(sock.roomId)?.map;
       let dx = 0, dy = 0;
       if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
       if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
       if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
       if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
       const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
-      if (!seatedNow && (dx !== 0 || dy !== 0)) {
+      if (currentMap && meNow && !seatedNow && (dx !== 0 || dy !== 0)) {
         const len = Math.hypot(dx, dy);
         dx /= len; dy /= len;
         const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
         lastDirRef.current = dir;
         const speed = run ? RUN : WALK;
-        selfRef.current.x += dx * speed * dt;
-        selfRef.current.y += dy * speed * dt;
+        selfRef.current.x = Math.min(currentMap.width * currentMap.tileW,
+          Math.max(0, selfRef.current.x + dx * speed * dt));
+        selfRef.current.y = Math.min(currentMap.height * currentMap.tileH,
+          Math.max(0, selfRef.current.y + dy * speed * dt));
         if (now - lastSend > 1000 / SEND_HZ) {
           lastSend = now;
           sock.sendMove(Math.round(selfRef.current.x), Math.round(selfRef.current.y), dir, run);
         }
       }
 
-      // --- porte : envoi room:door si on est sur la zone ---
+      // Le serveur valide la porte avec sa dernière position, reçue dans le delta.
       const sockNow = sockRef.current;
-      if (sockNow && now - doorCooldownRef.current > 800) {
-        const loaded = mapsRef.current.get(sockNow.roomId);
-        if (loaded) {
-          for (const o of loaded.map.objects) {
-            if (o.type !== 'door') continue;
-            const p = selfRef.current;
-            if (p.x >= o.x - 6 && p.x <= o.x + o.width + 6 && p.y >= o.y - 6 && p.y <= o.y + o.height + 6) {
-              doorCooldownRef.current = now;
-              sockNow.sendDoor(String(o.properties.doorId ?? ''));
-              break;
-            }
-          }
+      if (sockNow && meNow && !seatedNow && now - doorCooldownRef.current > 800) {
+        const map = mapsRef.current.get(sockNow.roomId)?.map;
+        const door = map?.objects.find((object) => object.type === 'door'
+          && meNow.x >= object.x - 6 && meNow.x <= object.x + object.width + 6
+          && meNow.y >= object.y - 6 && meNow.y <= object.y + object.height + 6);
+        if (door) {
+          doorCooldownRef.current = now;
+          sockNow.sendDoor(String(door.properties.doorId ?? ''));
         }
       }
 
@@ -376,17 +375,22 @@ export function WorldView({ token, user, onLogout }: { token: string; user: User
       ctx.save();
       ctx.translate(-Math.round(camX), -Math.round(camY));
 
-      // tuiles (calques de tuiles, sauf collision)
+      // La carte extérieure est plus grande que le canvas.
+      const firstCol = Math.floor(Math.round(camX) / map.tileW);
+      const firstRow = Math.floor(Math.round(camY) / map.tileH);
+      const lastCol = Math.ceil((Math.round(camX) + CW) / map.tileW);
+      const lastRow = Math.ceil((Math.round(camY) + CH) / map.tileH);
       for (const layer of map.layers) {
         if (layer.name === 'collision') continue;
-        for (let i = 0; i < layer.data.length; i++) {
-          const gid = layer.data[i];
-          if (gid === 0) continue;
-          const r = tileSrcRect(tsj, 1, gid);
-          if (!r) continue;
-          const tx = (i % layer.width) * map.tileW;
-          const ty = Math.floor(i / layer.width) * map.tileH;
-          ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, tx, ty, map.tileW, map.tileH);
+        for (let row = firstRow; row < Math.min(lastRow, layer.height); row++) {
+          for (let col = firstCol; col < Math.min(lastCol, layer.width); col++) {
+            const gid = layer.data[row * layer.width + col];
+            if (gid === 0) continue;
+            const r = tileSrcRect(tsj, 1, gid);
+            if (!r) continue;
+            ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh,
+              col * map.tileW, row * map.tileH, map.tileW, map.tileH);
+          }
         }
       }
 

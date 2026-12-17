@@ -17,9 +17,10 @@ describe('parseTmj (cartes E1)', () => {
     expect(map.layers.map((l) => l.name)).toEqual(['ground', 'walls', 'collision']);
     for (const l of map.layers) expect(l.data.length).toBe(36 * 24);
     const doors = map.objects.filter((o) => o.type === 'door');
-    expect(doors).toHaveLength(1);
-    expect(doors[0].properties.doorId).toBe('hall_south');
-    expect(doors[0].properties.targetRoom).toBe('linux_lab');
+    expect(doors.map((door) => door.properties)).toEqual([
+      { doorId: 'hall_south', targetRoom: 'linux_lab', targetSpawn: 'from_hall' },
+      { doorId: 'hall_parvis', targetRoom: 'parvis', targetSpawn: 'from_hall' },
+    ]);
     expect(map.objects.some((o) => o.type === 'spawn' && o.properties.spawnId === 'default')).toBe(true);
   });
 
@@ -44,22 +45,29 @@ describe('parseTmj (cartes E1)', () => {
     const ground = map.layers.find((layer) => layer.name === 'ground')!.data;
     const walls = map.layers.find((layer) => layer.name === 'walls')!.data;
     const collision = map.layers.find((layer) => layer.name === 'collision')!.data;
-    const door = map.objects.find((object) => object.type === 'door')!;
-    const thresholdRow = Math.floor(door.y / map.tileH);
-    const thresholds = [];
+    const thresholds = new Map<number, number[]>();
+    for (const door of map.objects.filter((object) => object.type === 'door')) {
+      thresholds.set(Math.floor(door.y / map.tileH), []);
+    }
     for (let i = 0; i < ground.length; i++) {
       const gid = ground[i] || walls[i];
       expect(gid).toBeGreaterThan(0);
       expect(gid).toBeLessThanOrEqual(raw.tilecount);
       expect(gid).not.toBe(4);
       expect(Boolean(walls[i])).toBe(Boolean(collision[i]));
-      if (ground[i] === 17 || ground[i] === 19) {
+      if ([17, 18, 19].includes(ground[i])) {
+        const row = thresholds.get(Math.floor(i / map.width));
+        expect(row).toBeDefined();
         expect(collision[i]).toBe(0);
-        expect(Math.floor(i / map.width)).toBe(thresholdRow);
-        thresholds.push(ground[i]);
+        row!.push(ground[i]);
       }
     }
-    expect(thresholds).toEqual([17, 19]);
+    if (name === 'hall') {
+      expect(thresholds.get(0)).toEqual([17, 18, 19]);
+      expect(thresholds.get(23)).toEqual([17, 19]);
+    } else {
+      expect(thresholds.get(0)).toEqual([17, 19]);
+    }
   });
 
   it.each(['hall', 'linux_lab'])('%s : points de décor et images placés', (name) => {
