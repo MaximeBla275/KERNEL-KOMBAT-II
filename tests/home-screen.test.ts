@@ -6,19 +6,21 @@ import { HomeScreen } from '../src/components/HomeScreen';
 afterEach(() => vi.unstubAllGlobals());
 
 it.each([null, { pseudo: 'RecetteSolo', fighterId: 'tux' as const, createdAt: 1 }])(
-  'garde les 4 entrées sans lien vers le créateur local (profil : %j)',
+  'accueil simplifié : 2 modes + install + réglages, plus d\'aventure (profil : %j)',
   (profile) => {
     vi.stubGlobal('window', {});
     const html = renderToStaticMarkup(createElement(HomeScreen, {
-      profile, onPlaySolo: () => {}, onAccount: () => {},
+      profile, onPlaySolo: () => {}, onAccount: () => {}, onOpenSettings: () => {},
     }));
+    // 3 gros boutons (SOLO RAPIDE, JOUER EN LIGNE, INSTALLER) + RÉGLAGES en footer
     expect(html.match(/<button\b/g)).toHaveLength(4);
-    for (const label of ['CRÉER UN COMPTE ET JOUER', 'SE CONNECTER', 'SOLO RAPIDE', 'INSTALLER LE JEU']) {
+    for (const label of ['SOLO RAPIDE', 'JOUER EN LIGNE', 'INSTALLER LE JEU', 'RÉGLAGES']) {
       expect(html).toContain(label);
     }
+    // plus de mode aventure exposé
+    expect(html).not.toMatch(/AVENTURE/i);
     expect(html).not.toMatch(/CRÉER MON COMBATTANT|Modifier mon combattant/i);
     expect(html).toContain('href="/mentions-legales.html"');
-    expect(html).toContain('Mentions légales');
     if (profile) expect(html).toContain(profile.pseudo);
   },
 );

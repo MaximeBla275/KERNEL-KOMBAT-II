@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { LogIn, UserPlus } from 'lucide-react';
 import { SCREEN_IMAGES } from '../data/screens';
-import { getCampFromPack, isTurboPack, makeShellPack, SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { soundEngine } from '../engine/soundEngine';
-import { ShellPack } from '../types/game';
-import { CHAT_COLORS, UserProfile } from '../types/multiplayer';
+import { UserProfile } from '../types/multiplayer';
 import { PlayerAvatarPicker, PlayerAvatarPortrait } from './PlayerAvatarPicker';
 import { DEFAULT_PLAYER_AVATAR_ID, DISPLAY_NAME_MAX } from '../shared/playerAvatars';
 
@@ -18,9 +16,6 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [playerAvatarId, setPlayerAvatarId] = useState<string>(DEFAULT_PLAYER_AVATAR_ID);
-  const [title, setTitle] = useState('Archimage Root');
-  const [color, setColor] = useState(CHAT_COLORS[0]);
-  const [preferredShell, setPreferredShell] = useState<ShellPack>('linux_turbo');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -34,7 +29,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       const body =
         tab === 'login'
           ? { username, password }
-          : { username, password, displayName, playerAvatarId, title, color, preferredShell };
+          : { username, password, displayName, playerAvatarId };
 
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -70,7 +65,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               KERNEL KOMBAT II
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Salon RPG multijoueur en temps réel : discutez avec bulles au-dessus de la tête, asseyez-vous aux 2 PC au centre pour combattre, ou regardez les duels en spectateur.
+              Salon multijoueur en temps réel : marche dans le monde, discute dans le chat, asseyez-vous à deux à une table du salon pour lancer un duel.
             </p>
           </div>
 
@@ -79,18 +74,15 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               <PlayerAvatarPortrait avatarId={playerAvatarId} size={108} className="w-[108px] h-[108px]" />
             </div>
             <div className="text-center">
-              <div className="font-arcade text-xs" style={{ color }}>
+              <div className="font-arcade text-xs text-amber-300">
                 {displayName.trim() || username.trim() || 'SYSADMIN'}
               </div>
               <div className="text-[10px] font-terminal text-slate-500">@{username.trim() || 'login'}</div>
-              <div className="text-[11px] font-terminal text-slate-400 mt-1">
-                {title || 'Combattant'} · {SHELL_PACK_META[preferredShell].shortLabel}
-              </div>
             </div>
           </div>
 
           <div className="text-[11px] font-terminal text-slate-500">
-            Serveur WebSocket Coolify · Linux / Windows / Cisco IOS / Turbo
+            Serveur WebSocket · salon du monde · duels à 2 en ligne
           </div>
         </div>
 
@@ -110,7 +102,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               }`}
             >
               <UserPlus className="w-4 h-4" />
-              Créer ma fiche
+              Créer un compte
             </button>
             <button
               type="button"
@@ -154,7 +146,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 <input
                   type="password"
                   required
-                  minLength={4}
+                  minLength={8}
                   maxLength={64}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -192,63 +184,6 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Titre sur la fiche
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={28}
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      placeholder="Archimage Root"
-                      className="w-full bg-[#080c15] border border-slate-700 px-3 py-2 text-xs font-terminal text-slate-100 focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Pack Turbo (Cisco IOS en plus)
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPreferredShell(
-                          makeShellPack(getCampFromPack(preferredShell), !isTurboPack(preferredShell))
-                        )
-                      }
-                      className={`w-full px-3 py-2 text-xs font-terminal border text-left transition-colors ${
-                        isTurboPack(preferredShell)
-                          ? 'bg-amber-400/15 border-amber-400 text-amber-300 font-bold'
-                          : 'bg-[#080c15] border-slate-700 text-slate-400 hover:border-slate-500'
-                      }`}
-                    >
-                      {isTurboPack(preferredShell)
-                        ? `TURBO ACTIF : ${SHELL_PACK_META[preferredShell].shortLabel}`
-                        : `CLASSIQUE : ${SHELL_PACK_META[preferredShell].shortLabel} (+Cisco OFF)`}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Couleur de chat & pseudo
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {CHAT_COLORS.map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setColor(c)}
-                        style={{ backgroundColor: c }}
-                        className={`w-7 h-7 border-2 transition-transform ${
-                          color === c ? 'border-white scale-110' : 'border-slate-900 opacity-75 hover:opacity-100'
-                        }`}
-                        aria-label={`Couleur ${c}`}
-                      />
-                    ))}
-                  </div>
-                </div>
               </>
             )}
 

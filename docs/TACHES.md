@@ -469,3 +469,10 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Salon en ligne inchangé (bâtiment central = point de rassemblement). Moteur de combat commun réutilisé tel quel.
 - npm run check : 431 tests verts + build ; validate_world 12 salles ; recette navigateur 8/8 PASS (captures `captures/recette-aventure-monde/`).
 - Cathédrales : reportées (en attente des planches de l'ordre 17/12).
+## Accueil simplifié (2 modes) + fix multi — 17/12 (branche `tache/home-simplifiee-17dec`)
+
+- **Accueil** : plus que SOLO RAPIDE (choix combattant → combat IA) et JOUER EN LIGNE (compte → monde), + INSTALLER + RÉGLAGES. Bouton AVENTURE RPG retiré de la page (code conservé non exposé).
+- **Inscription simplifiée** : login + mot de passe (min 8, aligné serveur — le client disait 4, le serveur exigeait 8 : cause des échecs) + nom affiché + avatar. Titre/couleur/pack retirés du formulaire (défauts serveur, modifiables dans la fiche).
+- **BUG FIX multi (le « ça marche pas »)** : `mapData.ts` comparait `p.side === 2` à la string `"2"` du TMJ → tous les sièges des cartes générées devenaient side 1 → le 2e joueur recevait « siège occupé / siège inconnu ». Fix `Number(p.side)` + test de régression (chaque table a bien side 1 + side 2).
+- npm run check : 425 tests verts + build.
+- Recette navigateur (build prod :3400) : accueil 2 modes sans AVENTURE ; solo rapide complet (sélection → match → résultat) ; multi 9/9 PASS — 2 comptes créés via le formulaire simple, hall→park→central_hall, A et B se voient, 2 sièges pris (side 1 + side 2), **duel à 2 lancé automatiquement** (countdown → combat, rounds joués, captures 04-07 dans `captures/recette-home17/`).
