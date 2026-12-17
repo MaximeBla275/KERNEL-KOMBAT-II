@@ -154,10 +154,11 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
         setStatus('');
         serverOffsetRef.current = serverTime - Date.now();
         if (welcomeBattle) setBattle(welcomeBattle); // reprise d'un combat en cours
-        loadMap(roomId).then(() => setTick((t) => t + 1));
+        loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); setTick((t) => t + 1); });
       },
       onSnapshot: (roomId, players, chatLog) => {
         setRoomName(roomId);
+        loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); });
         // changement de salle : le chat du hall ne doit PAS rester affiché dans le labo
         if (lastChatRoomRef.current !== roomId) {
           lastChatRoomRef.current = roomId;

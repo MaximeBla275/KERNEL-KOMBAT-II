@@ -563,3 +563,14 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 - `AVATAR_H` 56 → 96 dans `WorldView.tsx` (3 tuiles de haut) : les persos étaient écrasés à côté des props 256 px (arbres, fontaine). PNJ et nom au-dessus suivent le même scale. Collision/vitesse inchangées (visuel uniquement).
 - npm run check : **458 tests verts** + build. Recette navigateur (`captures/recette-taille17/`) : hall + parc (avatar à côté de la fontaine/lanternes/bancs) — bien lisible.
+
+---
+
+## Carte du monde (17/12 PM) : étude + alignement des salles — direct sur deploy/coolify
+
+- **25 nouveaux fichiers importés** (SHA-256, `tools/import_17dec_carte_monde.json`) : carte du monde (doublon ignoré), 9 tilesets ville/overworld/tech/UI, 4 intérieurs de cathédrale, 1 planche de boss, 1 mock UI de combat, 9 planches de l'avatar Nora. Tout en `assets-src/`, rien en `public/` sauf le poster.
+- **Étude de la carte** documentée dans `docs/CARTE-MONDE.md` : salon = **Bâtiment central — Root Café** (`central_hall`), arène = **Carrefour central — Tournoi** (`arena`), départ = **Le Parc des Daemons** (`park`), temples Linux/Windows est-ouest via les **ponts de la compilation / du runtime**, cathédrales du Noyau (NO) et du Système (NE), **Sanctuaire du Scripteur Ultime** = futur boss final (île flottante, non câblé).
+- **displayName** des 9 salles alignés sur les labels de la carte ; le HUD/chat affichent maintenant le displayName du TMJ (avant : le roomId brut).
+- **Poster carte du monde** (`carte_monde`, 8×6 tuiles, z=sol) affiché au mur est du Root Café ; pancartes « Pont de la compilation / Pont du runtime » ajoutées dans le parc ; spawn `default` ajouté au parc.
+- Spawn par défaut volontairement inchangé (`hall` = accueil avec le PNJ guide) — à basculer sur le parc si tu veux coller strictement au « DÉPART » de la carte.
+- `validate_world.py` : 12 salles OK. `npm run check` : **459 tests verts** + build. Recette navigateur (`captures/recette-carte17/`, `recette-echelle17/`) : noms de salles corrects dans le HUD/chat, poster visible au mur du Root Café, navigation hall → parc → Root Café OK.

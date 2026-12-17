@@ -1,0 +1,23 @@
+{
+ "name": "carte_monde",
+ "image": "sheet.png",
+ "frameW": 256,
+ "frameH": 192,
+ "cols": 1,
+ "rows": 1,
+ "frames": [
+  {
+   "i": 0,
+   "x": 0,
+   "y": 0,
+   "w": 256,
+   "h": 192
+  }
+ ],
+ "tags": {
+  "carte_monde": {
+   "from": 0,
+   "to": 0
+  }
+ }
+}
