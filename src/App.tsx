@@ -31,8 +31,36 @@ const EMPTY_SNAPSHOT: LobbySnapshot = {
 // puis net (lobby/duel v1, ?mode=net) ou world (salon v2, ?mode=world, défaut après connexion)
 type Screen = 'home' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
 
+// Session persistée : si un compte existe déjà, on reconnaît le joueur au rechargement
+// (token stocké en localStorage, jamais le mot de passe ; validé via /api/auth/me).
+const SESSION_KEY = 'kk2.session.v1';
+
+export function loadSession(storage: Pick<Storage, 'getItem'>): string | null {
+  try {
+    const raw = storage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { token?: unknown };
+    return typeof parsed.token === 'string' && parsed.token.length > 10 ? parsed.token : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(storage: Pick<Storage, 'setItem' | 'removeItem'>, token: string): void {
+  try {
+    storage.setItem(SESSION_KEY, JSON.stringify({ token, savedAt: Date.now() }));
+  } catch { /* stockage indisponible : on reste en mémoire */ }
+}
+
+export function clearSession(storage: Pick<Storage, 'removeItem'>): void {
+  try {
+    storage.removeItem(SESSION_KEY);
+  } catch { /* idem */ }
+}
+
 export default function App() {
-  // Keep auth Bearer token strictly in React memory (never persisted in Web Storage)
+  // Le token est tenu en mémoire React ; une copie en localStorage permet la reconnaissance
+  // automatique à la prochaine visite (validée par /api/auth/me, supprimée si invalide).
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
 
@@ -253,10 +281,49 @@ export default function App() {
   const handleAuthenticated = (newToken: string, newUser: UserProfile) => {
     setToken(newToken);
     setUser(newUser);
+    saveSession(window.localStorage, newToken);
     soundEngine.setMusicTrack('select');
     // après connexion -> salon v2 (world) par défaut ; ?mode=net avait demandé le lobby v1
     setScreen((s) => (s === 'auth-net' ? 'net' : 'world'));
   };
+
+  // Reconnaissance auto : session enregistrée -> /api/auth/me -> entrée directe au salon
+  const [sessionChecked, setSessionChecked] = useState(false);
+  useEffect(() => {
+    const saved = loadSession(window.localStorage);
+    if (!saved) {
+      setSessionChecked(true);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${saved}` } });
+        if (cancelled) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.user) {
+            setToken(saved);
+            setUser(data.user);
+            // retour direct au salon, sauf si l'URL demande un autre mode
+            const m = new URLSearchParams(window.location.search).get('mode');
+            setScreen(m === 'net' ? 'net' : m === 'solo' ? 'solo' : 'world');
+          } else {
+            clearSession(window.localStorage);
+          }
+        } else {
+          clearSession(window.localStorage); // token expiré/invalide
+        }
+      } catch {
+        // serveur injoignable : on garde la session pour plus tard, écran d'accueil
+      } finally {
+        if (!cancelled) setSessionChecked(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleLogout = () => {
     if (wsRef.current) {
@@ -264,6 +331,7 @@ export default function App() {
       wsRef.current = null;
     }
     soundEngine.setMusicTrack('none');
+    clearSession(window.localStorage);
     setToken(null);
     setUser(null);
     setSnapshot(EMPTY_SNAPSHOT);

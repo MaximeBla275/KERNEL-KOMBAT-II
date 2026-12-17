@@ -484,3 +484,11 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - `CharacterSelect` : la grille de 12 petits portraits est remplacée par **une grande photo animée du combattant** (sprites des planches) avec **◀ ▶ pour changer** (compteur n/12) ; les volets 1P/2P ne réaffichent plus le portrait (stats seulement) → plus de portrait affiché 2 fois.
 - `CharacterSheetModal` (fiche) : section « Combattant d'arène » avec la même grande photo + flèches ; le choix est sauvegardé via PATCH `avatarId` et persiste après réouverture.
 - npm run check : 437 tests verts + build. Recette navigateur : sélection (flèches changent le perso, une seule photo) + fiche (flèches + persistance) — captures `captures/recette-select17/`.
+
+---
+
+## Reconnaissance auto du compte (session persistée) — 17/12 (direct sur deploy/coolify)
+
+- Session stockée en localStorage (`kk2.session.v1`, **token uniquement, jamais le mot de passe**) à la connexion/inscription ; au rechargement, validation via `GET /api/auth/me` → entrée **directe au salon** sans ressaisir le mot de passe. Token invalide/expiré → session nettoyée, accueil. Déconnexion (QUITTER) → session supprimée.
+- Helpers purs testés (`tests/session.test.ts`) : load/save/clear + contenu corrompu.
+- npm run check : 439 tests verts + build. Recette navigateur 7/7 PASS (création → rechargement reconnu → déconnexion → plus reconnu → session invalide nettoyée). Captures `captures/recette-session17/`.
