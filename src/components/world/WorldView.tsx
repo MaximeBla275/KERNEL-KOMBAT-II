@@ -20,7 +20,7 @@ import { captureBattleEnd } from './tableBattleV2.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
 import { WorldHudActions, WorldHudDialog, WorldRoomMap, WorldInventory, WorldSettings, hudButton, type WorldPanel } from './WorldHud';
 import type { GameSettings } from '../../types/game';
-import { MessageSquare } from 'lucide-react';
+import { ChevronUp, Menu, MessageSquare } from 'lucide-react';
 import { getPersona } from '../../shared/world/personas/index.ts';
 import {
   initialChatPanel,
@@ -80,9 +80,10 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   const [notices, setNotices] = useState<string[]>([]);
   const [chatInput, setChatInput] = useState('');
   // Chat repliable : état ouvert/fermé + non-lus + salle courante (logique pure testée)
-  const [chatPanel, setChatPanel] = useState<ChatPanelState>(() => initialChatPanel(null));
+  const [chatPanel, setChatPanel] = useState<ChatPanelState>(() => ({ ...initialChatPanel(null), open: false }));
   const chatPanelRef = useRef(chatPanel);
   chatPanelRef.current = chatPanel;
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const chatLogRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -269,6 +270,12 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       // Lot B/C : borne arcade ou dialogue PNJ ouvert -> aucun déplacement, aucun chat, aucune table
       if (arcadeOpenRef.current || npcDialogRef.current) return;
       if (typing) return; // saisie chat : aucun déplacement
+      if (e.code === 'Escape' && chatPanelRef.current.open) {
+        e.preventDefault();
+        setChatPanel(s => ({ ...s, open: false }));
+        menuButtonRef.current?.focus({ preventScroll: true });
+        return;
+      }
       // Entrée hors saisie : rouvre le chat si besoin et donne le focus à la saisie
       if (e.code === 'Enter' && !battleRef.current) {
         e.preventDefault();
@@ -638,88 +645,55 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         {panel === 'inventory' && <WorldInventory user={user} token={token} />}
         {panel === 'settings' && <WorldSettings settings={settings} onChange={onSettings} audioEnabled={audioEnabled} onToggleAudio={onToggleAudio} />}
       </WorldHudDialog>}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-950/80 border-b border-slate-800">
-        <span className="font-['Press_Start_2P'] text-[10px] text-amber-400">
-          KERNEL KOMBAT II — MONDE · {roomName} · {online} en ligne {status && `· ${status}`}
-        </span>
-        <span className="hidden sm:inline text-[10px] font-sans text-slate-400" title="L'avatar de salon est indépendant du combattant choisi pour l'arène">
-          salon : {user.displayName ?? user.username} · arène : {user.avatarId}
-        </span>
-        <span className="flex flex-wrap items-center gap-2">
-          {onOpenAdventure && sockRef.current?.roomId === 'central_hall' && !sockRef.current?.players.get(user.id)?.seat && !battle && !result && (
-            <button type="button" className="rounded border border-emerald-500/60 bg-emerald-950 px-3 py-1 text-[10px] text-emerald-200 hover:bg-emerald-900" onClick={onOpenAdventure}>
-              Expédition : Champ de Bugs
-            </button>
-          )}
-          {onOpenSheet && (
-            <button
-              onClick={onOpenSheet}
-              className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700"
-            >
-              Ma fiche
-            </button>
-          )}
-          <button onClick={onLogout} className="font-['Press_Start_2P'] text-[9px] px-3 py-2 bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
-            QUITTER
-          </button>
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950 px-4 py-2">
-        <WorldHudActions setPanel={next => { keysRef.current.clear(); setPanel(next); }} />
-        <button type="button" className={hudButton} aria-controls="world-chat" aria-expanded={chatPanel.open}
-          onClick={() => { keysRef.current.clear(); setChatPanel(toggleChatPanel); }}>
-          <MessageSquare size={15} aria-hidden="true" />
-          <span>CHAT — {roomName}</span>
-          {!chatPanel.open && chatPanel.unread > 0 && <span className="rounded-full bg-amber-400 px-1.5 text-black">{chatPanel.unread} non lu{chatPanel.unread > 1 ? 's' : ''}</span>}
-          <span aria-hidden="true">{chatPanel.open ? '▾' : '▸'}</span>
-        </button>
-      </div>
-      <div className="flex flex-1 min-h-0 min-w-0 flex-col items-center justify-center gap-3 p-3 lg:flex-row lg:items-start">
-        <canvas ref={canvasRef} width={960} height={600} className="h-auto min-w-0 max-w-full border border-slate-700 bg-black" style={{ imageRendering: 'pixelated' }} />
-        <section id="world-chat" aria-label="Chat de la salle" hidden={!chatPanel.open} className="w-full min-w-0 max-w-[960px] rounded border border-slate-700 bg-slate-950/80 lg:w-72 lg:shrink-0">
-          {chatPanel.open && (
-            <>
-              <div ref={chatLogRef} role="log" aria-live="polite" className="min-h-24 max-h-56 overflow-y-auto px-3 py-2 flex flex-col gap-1.5 text-xs font-sans">
-                {notices.map((n, i) => (
-                  <div key={`n${i}`} className="text-amber-200/80 italic">— {n} —</div>
-                ))}
-                {chat.map((c) => (
-                  <div key={c.id} className="break-words">
-                    <span className="font-bold" style={{ color: c.color }}>{c.displayName ?? c.username}</span>
-                    <span className="text-slate-200"> : {c.text}</span>
-                  </div>
-                ))}
+      <main aria-label="Monde du jeu" className="relative grid h-[100dvh] w-full min-w-0 place-items-center overflow-hidden bg-[#0b0e17] p-1 sm:p-2">
+        <canvas ref={canvasRef} width={960} height={600} className="h-auto w-[min(100%,160dvh)] max-w-full border border-slate-800 bg-black" style={{ imageRendering: 'pixelated' }} />
+        <p className="pointer-events-none absolute left-2 top-2 m-0 max-w-[calc(100%-1rem)] rounded border border-slate-600 bg-slate-950/90 px-2.5 py-1 text-[11px] text-amber-200 sm:left-4 sm:top-4">
+          {roomName} <span className="text-slate-300">· {online} en ligne{status && ' · ' + status}</span>
+        </p>
+        <div className="absolute bottom-2 left-2 z-10 flex w-[min(22rem,calc(100%-1rem))] flex-col items-start gap-2 sm:bottom-4 sm:left-4">
+          <section id="world-menu" aria-label="Menu du monde" hidden={!chatPanel.open}
+            className="w-full max-h-[72dvh] overflow-y-auto rounded-lg border border-cyan-500/60 bg-slate-950/95 shadow-xl">
+            {chatPanel.open && <>
+              <div className="space-y-2 border-b border-slate-800 p-2">
+                <WorldHudActions setPanel={next => { keysRef.current.clear(); setPanel(next); }} />
+                <div className="flex flex-wrap gap-2">
+                  {onOpenSheet && <button type="button" className={hudButton} onClick={onOpenSheet}>Ma fiche</button>}
+                  {onOpenAdventure && sockRef.current?.roomId === 'central_hall' && !sockRef.current?.players.get(user.id)?.seat && !battle && !result && (
+                    <button type="button" className={hudButton + ' text-emerald-200'} onClick={onOpenAdventure}>Expédition</button>
+                  )}
+                  <button type="button" onClick={onLogout} className={hudButton}>Quitter</button>
+                </div>
               </div>
-              <form
-                className="flex border-t border-slate-800"
-                onSubmit={(e) => {
+              <div aria-label="Chat de la salle" className="p-2">
+                <h2 className="flex items-center gap-2 text-xs font-bold text-cyan-200"><MessageSquare size={14} aria-hidden="true" /> Chat de la salle</h2>
+                <div ref={chatLogRef} role="log" aria-live="polite" className="mt-1 flex min-h-12 max-h-[min(7rem,20dvh)] flex-col gap-1 overflow-y-auto py-1 text-xs">
+                  {notices.map((n, i) => <div key={`n${i}`} className="break-words italic text-amber-200/80">— {n} —</div>)}
+                  {chat.map(c => <div key={c.id} className="break-words"><span className="font-bold" style={{ color: c.color }}>{c.displayName ?? c.username}</span><span className="text-slate-200"> : {c.text}</span></div>)}
+                </div>
+                <form className="mt-1 flex rounded border border-slate-700" onSubmit={e => {
                   e.preventDefault();
                   const t = chatInput.trim();
                   if (!t) return;
                   sockRef.current?.sendChat(t);
                   setChatInput('');
-                }}
-              >
-                <input
-                  ref={chatInputRef}
-                  aria-label="Message dans le chat"
-                  onFocus={() => keysRef.current.clear()}
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  maxLength={140}
-                  placeholder="Message… (Entrée)"
-                  autoComplete="off"
-                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs font-sans text-slate-100 focus-visible:outline focus-visible:outline-cyan-300"
-                />
-                <button type="submit" className={hudButton} disabled={!chatInput.trim()}>Envoyer</button>
-              </form>
-            </>
-          )}
-        </section>
-      </div>
-      <div className="px-4 py-2 text-center text-xs text-slate-400 font-sans">
-        ZQSD / flèches pour bouger · Maj pour courir · Entrée = écrire dans le chat · Échap = quitter la saisie · porte = changer de salle · E près d'une table = s'asseoir / se lever · E près de la borne = Command Arcade · E près d'un PNJ = discuter
-      </div>
+                }}>
+                  <input ref={chatInputRef} aria-label="Message dans le chat" onFocus={() => keysRef.current.clear()} value={chatInput}
+                    onChange={e => setChatInput(e.target.value)} maxLength={140} placeholder="Message…" autoComplete="off"
+                    className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-slate-100 focus-visible:outline focus-visible:outline-cyan-300" />
+                  <button type="submit" className={hudButton} disabled={!chatInput.trim()}>Envoyer</button>
+                </form>
+              </div>
+            </>}
+          </section>
+          <button ref={menuButtonRef} type="button" className={hudButton + ' border-cyan-600 bg-slate-950/95 shadow-lg'}
+            aria-controls="world-menu" aria-expanded={chatPanel.open}
+            onClick={() => { keysRef.current.clear(); setChatPanel(toggleChatPanel); }}>
+            <Menu size={15} aria-hidden="true" /> Menu
+            {!chatPanel.open && chatPanel.unread > 0 && <span className="rounded-full bg-amber-400 px-1.5 text-black">{chatPanel.unread} non lu{chatPanel.unread > 1 ? 's' : ''}</span>}
+            <ChevronUp size={15} aria-hidden="true" className={chatPanel.open ? 'rotate-180' : ''} />
+          </button>
+        </div>
+      </main>
 
       {/* Lot B : borne arcade — mini-jeu chargé à l'ouverture, Échap rend les contrôles ici */}
       {arcadeOpen && (
