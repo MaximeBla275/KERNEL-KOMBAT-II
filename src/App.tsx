@@ -1,3 +1,4 @@
+import { AdventureScreen } from './components/AdventureScreen';
 import { TrainingScreen } from './components/TrainingScreen';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
@@ -31,7 +32,7 @@ const EMPTY_SNAPSHOT: LobbySnapshot = {
 
 // home = accueil 4 entrées · solo = solo rapide (invité, sans profil) · auth = connexion/inscription
 // puis net (lobby/duel v1, ?mode=net) ou world (salon v2, ?mode=world, défaut après connexion)
-type Screen = 'home' | 'training' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
+type Screen = 'home' | 'expedition' | 'training' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
 
 // Session persistée : si un compte existe déjà, on reconnaît le joueur au rechargement
 // (token stocké en localStorage, jamais le mot de passe ; validé via /api/auth/me).
@@ -367,6 +368,10 @@ export default function App() {
     );
   }
 
+  if (screen === 'expedition' && token && user) {
+    return <AdventureScreen onExit={() => setScreen('world')} />;
+  }
+
   if (screen === 'training') {
     return <TrainingScreen onClose={() => setScreen('home')} />;
   }
@@ -392,6 +397,7 @@ export default function App() {
           user={user}
           onLogout={handleLogout}
           sheetOpen={sheetOpen}
+          onOpenAdventure={() => setScreen('expedition')}
           onOpenSheet={() => setSheetOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
         />

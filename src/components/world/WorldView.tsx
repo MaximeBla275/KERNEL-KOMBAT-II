@@ -64,7 +64,7 @@ const RUN = 150;
 const SEND_HZ = 15;
 const AVATAR_H = 96; // hauteur d'affichage d'un avatar (px) — 3 tuiles, lisible à côté des props 256 px
 
-export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings, sheetOpen = false }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenSettings?: () => void; sheetOpen?: boolean }) {
+export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings, onOpenAdventure, sheetOpen = false }: { token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenSettings?: () => void; onOpenAdventure?: () => void; sheetOpen?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [roomName, setRoomName] = useState('…');
   const [status, setStatus] = useState('connexion…');
@@ -626,6 +626,11 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings, 
           salon : {user.displayName ?? user.username} · arène : {user.avatarId}
         </span>
         <span className="flex items-center gap-2">
+          {onOpenAdventure && sockRef.current?.roomId === 'central_hall' && !sockRef.current?.players.get(user.id)?.seat && !battle && !result && (
+            <button type="button" className="rounded border border-emerald-500/60 bg-emerald-950 px-3 py-1 text-[10px] text-emerald-200 hover:bg-emerald-900" onClick={onOpenAdventure}>
+              Expédition : Champ de Bugs
+            </button>
+          )}
           {onOpenSheet && (
             <button
               onClick={onOpenSheet}

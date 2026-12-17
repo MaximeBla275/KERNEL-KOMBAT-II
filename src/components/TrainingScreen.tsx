@@ -38,7 +38,7 @@ export function TrainingScreen({ affinities = [], onClose, embedded = false, tok
 
   return (
     <section aria-label="Atelier de commandes" className={embedded ? 'space-y-4' : 'min-h-screen bg-slate-950 px-4 py-8 text-slate-100'}>
-      <div className="mx-auto max-w-2xl space-y-5">
+      <div className={`mx-auto space-y-5 ${showDex ? 'max-w-6xl' : 'max-w-2xl'}`}>
         <header className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-amber-300">Root Café · entraînement</p>

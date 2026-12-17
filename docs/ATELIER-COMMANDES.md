@@ -11,14 +11,16 @@ Premier catalogue : 45 exercices, cinq systèmes (Linux, Windows, macOS, Omarchy
 - Sources de vérification : [CLI Omarchy](https://learn.omacom.io/2/the-omarchy-manual/115/omarchy-cli) ; manuels de la version cible pour les outils généraux. Pour la suite : épisodes de dépannage simulé, réponses équivalentes validées et révision des erreurs d’une session à l’autre.
 - Les commandes d’atelier ne sont pas ajoutées au moteur de combat : pas de modification de l’équilibrage ni du protocole WebSocket.
 
-## Commande-Dex
+## KernelDex
 
 Le carnet découvre une entrée après un exercice réussi ou une commande de la liste de combat validée par le moteur local pour le joueur 1. Pas d’entrée accordée sur une erreur, une correction affichée ou une action de l’IA. Seuls les identifiants du catalogue sont enregistrés dans le navigateur, jamais la saisie brute ou les arguments du combat. La découverte d’un carnet ne change ni les dégâts ni le profil de duel.
 
-Dans le monde : Root Café → route balisée → rencontres contre des créatures originales → duel de commandes → nouvelle entrée dans le carnet. Le premier tronçon à qualifier est le Champ de Bugs ; ensuite, l’exploration peut introduire des familles de créatures et des défis de diagnostic selon la zone. Il ne faut pas réutiliser les personnages ou l’interface de Pokémon. Les rencontres du monde en ligne et les découvertes de duel réseau ne sont pas câblées par ce lot.
+Dans le monde : Root Café → route balisée → rencontres contre des créatures originales → duel de commandes → nouvelle entrée dans le carnet. Le premier tronçon à qualifier est le Champ de Bugs ; ensuite, l’exploration peut introduire des familles de créatures et des défis de diagnostic selon la zone. Il ne faut pas réutiliser les personnages ou l’interface de Pokémon. Le Root Café ouvre désormais l’expédition solo du Champ de Bugs. Les trois rencontres du premier secteur (Fantôme BSOD, Automate Trombone, Golem Rouillé) réemploient nos graphismes et le moteur de combat. Terminer l’affrontement débloque la fiche du bestiaire, même en cas de défaite ; une fuite ne la débloque pas. Les conseils de combat ne modifient pas les dégâts. Les rencontres en multijoueur et les découvertes des duels réseau ne sont pas câblées par ce lot.
 
 ### Guide Mistral
 
 Dans une fiche débloquée, le mini-chat propose quatre façons de demander de l’aide : explication, options, exemple, piège fréquent. La question libre est classée dans le navigateur, où elle reste ; seuls la carte et le type de question arrivent au serveur. Mistral reçoit uniquement la fiche pédagogique et cette demande prédéfinie. Le guide est en français, bref, sans outils ni exécution. En invité ou si l’API ne répond pas, la fiche locale répond.
 
 Pour activer l’IA sur les comptes connectés, ajouter **DEX_LLM_ENABLED=true** au runtime Coolify si souhaité. Réutilise **MISTRAL_API_KEY**, le modèle Mistral configuré par le service des PNJ et leur plafond partagé. Indépendant de NPC_LLM_ENABLED. La clé reste côté serveur, aucun appel en ouvrant le carnet, aucun appel payant dans les tests.
+
+Modèle configuré : [Ministral 3B](https://docs.mistral.ai/models/ministral-3-3b-25-12), au tarif standard publié par Mistral.

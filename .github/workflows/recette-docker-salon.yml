@@ -112,6 +112,12 @@ jobs:
               assert.equal(await dex.getByText('id', { exact: true }).count(), 0);
               await dex.getByRole('button', { name: 'Un exemple', exact: true }).click();
               await required(dex.getByRole('log').getByText(/^Fiche locale : Exemple de la fiche/));
+              await dex.getByLabel('Système du Dex', { exact: true }).selectOption('omarchy');
+              await required(dex.getByText('Aucune commande ne correspond aux filtres.', { exact: true }));
+              await dex.getByRole('button', { name: 'Bestiaire', exact: true }).click();
+              await required(dex.getByText('Fiche verrouillée', { exact: true }));
+              assert.equal(await dex.getByText('0 / 3 créatures découvertes', { exact: true }).count(), 1);
+
               console.log('Atelier invité et Commande-Dex : exercice macOS acquis, correction Omarchy non comptée.');
               await a.goto(base + '/?mute=1', { waitUntil: 'domcontentloaded' });
               await a.getByRole('button', { name: /SOLO RAPIDE/i }).click();
@@ -166,6 +172,12 @@ jobs:
               await required(message);
               await required(message.locator('..').getByText(title, { exact: true }));
               console.log('Deux navigateurs : inscription simple, fiche privée, avatar et nom confirmés, nom vu dans le chat.');
+              await a.getByRole('button', { name: 'Expédition : Champ de Bugs', exact: true }).click();
+              await required(a.getByText(/AVENTURE — Route 01/));
+              await a.getByRole('button', { name: 'QUITTER', exact: true }).click();
+              await required(a.getByRole('button', { name: /CHAT — .*Root Café/i }));
+              console.log('Expédition ouverte au Champ de Bugs puis retour au Root Café.');
+
             }
           } finally {
             await browser.close();

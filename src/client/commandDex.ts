@@ -1,10 +1,12 @@
+import { BESTIARY, findCreature } from '../shared/bestiary';
+import type { FighterId } from '../types/game';
 import { DEX_CARDS, DEX_FAMILIES } from '../shared/commandDexCatalog';
 import type { CommandOS } from '../types/game';
 
 const KEY = 'kk2-commande-dex-v1';
 type DexStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-const validIds = new Set(DEX_CARDS.map(card => card.id));
+const validIds = new Set([...DEX_CARDS.map(card => card.id), ...BESTIARY.map(card => 'monstre:' + card.id)]);
 
 function storageIfAvailable(): DexStorage | undefined {
   try { return typeof window === 'undefined' ? undefined : window.localStorage; }
@@ -40,4 +42,10 @@ export function recordCombatDiscovery(os: CommandOS, validatedText: string, stor
     const base = clean.split(' ', 1)[0];
     if (DEX_FAMILIES[os].includes(base)) discover('combat:' + os + ':' + base, storage);
   }
+}
+
+/** Une rencontre complètement jouée en aventure, gagnée ou perdue ; pas à l'ouverture ni à la fuite. */
+export function recordCreatureDiscovery(fighterId: FighterId, storage = storageIfAvailable()) {
+  const creature = findCreature(fighterId);
+  if (creature) discover('monstre:' + creature.id, storage);
 }

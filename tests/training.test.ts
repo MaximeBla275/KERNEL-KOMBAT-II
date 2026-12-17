@@ -45,3 +45,18 @@ it('ne conserve que les identifiants découverts, sans saisie brute ni doublons'
   expect(readCommandDex(storage)).toEqual(['atelier:macos-version', 'combat:linux:ls']);
   expect([...data.values()].join('')).not.toContain('fichier-confidentiel');
 });
+
+it('débloque uniquement les trois créatures du parcours définies dans le bestiaire', async () => {
+  const { recordCreatureDiscovery, readCommandDex } = await import('../src/client/commandDex');
+  const data = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => { data.set(key, value); },
+  };
+  expect(readCommandDex(storage)).toEqual([]);
+  recordCreatureDiscovery('linus', storage);
+  expect(readCommandDex(storage)).toEqual([]);
+  recordCreatureDiscovery('bsod', storage);
+  recordCreatureDiscovery('bsod', storage);
+  expect(readCommandDex(storage)).toEqual(['monstre:fantome-bsod']);
+});

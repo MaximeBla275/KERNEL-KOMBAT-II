@@ -1,3 +1,5 @@
+import { recordCreatureDiscovery } from '../client/commandDex';
+import { BESTIARY_FIGHTERS, findCreature } from '../shared/bestiary';
 // Écran AVENTURE (RPG simple, solo) : on marche sur la carte aventure.tmj, les hautes
 // herbes (objets `zone`) déclenchent des combats sauvages contre l'IA existante,
 // les `trainer` lancent des duels fixes, le `boss` (gates) termine l'aventure.
@@ -41,6 +43,9 @@ const CW = 960;
 const CH = 640;
 const SPEED = 130; // px/s
 const PLAYER_R = 10;
+const pickEncounter = (map: string) => map === 'aventure'
+  ? BESTIARY_FIGHTERS[Math.floor(Math.random() * BESTIARY_FIGHTERS.length)]
+  : pickWildFighter(Math.random);
 
 export function AdventureScreen({ onExit }: AdventureScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -196,15 +201,15 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
           if (p.moving && pointInRect(p.x, p.y, o) && nowMs - lastEncounterRef.current > ENCOUNTER_COOLDOWN_MS) {
             lastEncounterRef.current = nowMs;
             if (rollEncounter(Math.random)) {
-              const f = pickWildFighter(Math.random);
+              const f = pickEncounter(mapIdRef.current);
               setMsg(`Combat sauvage ! ${getFighterById(f).name} attaque !`);
-              setBattle({ kind: 'wild', p2Id: f, label: getFighterById(f).name });
+              setBattle({ kind: 'wild', p2Id: f, label: findCreature(f)?.name ?? getFighterById(f).name });
               return;
             }
           }
         } else if (o.type === 'trainer' || o.type === 'boss') {
           const key = `${o.type}:${o.properties.fighterId}`;
-          if (!defeatedRef.current.has(key) && pointInRect(p.x, p.y, o)) {
+          if (!defeatedRef.current.has(key) && nowMs - lastEncounterRef.current > ENCOUNTER_COOLDOWN_MS && pointInRect(p.x, p.y, o)) {
             const fid = String(o.properties.fighterId) as FighterId;
             const isBoss = o.type === 'boss';
             setMsg(isBoss ? `BOSS ! ${getFighterById(fid).name} bloque la route !` : `Dresseur : ${getFighterById(fid).name} !`);
@@ -270,8 +275,8 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
         posRef.current.y = y;
       },
       forceEncounter() {
-        const f = pickWildFighter(Math.random);
-        setBattle({ kind: 'wild', p2Id: f, label: getFighterById(f).name });
+        const f = pickEncounter(mapIdRef.current);
+        setBattle({ kind: 'wild', p2Id: f, label: findCreature(f)?.name ?? getFighterById(f).name });
       },
       get battle() {
         return battleRef.current;
@@ -308,6 +313,8 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
 
   const onMatchEnd = (s: MatchSummaryData) => {
     const b = battleRef.current;
+    if (b?.kind === 'wild') recordCreatureDiscovery(b.p2Id);
+    lastEncounterRef.current = Date.now();
     setBattle(null);
     if (s.winner === 'p1') {
       if (b?.kind === 'boss') {
@@ -379,6 +386,7 @@ export function AdventureScreen({ onExit }: AdventureScreenProps) {
         onOpenSettings={() => {}}
         onExitToSelect={() => {
           setBattle(null);
+          lastEncounterRef.current = Date.now();
           setMsg('Fuite ! Retour sur la route.');
         }}
         onMatchEnd={onMatchEnd}
