@@ -451,3 +451,15 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Recette navigateur** (build prod local :3400) : accueil (AVENTURE/RÉGLAGES/SOLO présents, 2 sliders de volume, écran aventure ouvert sans erreur) ; monde : hall→park→central_hall→arena→central_hall→park→temple_linux = 5/5 PASS. Captures : `C:\Users\azoth\captures\recette-monde\` et `recette-integration\`.
 - **Correctif cartes** : les portes en bordure perçaient mal la collision (joueur jamais assez dedans pour déclencher) → `tools/make_cartes_monde.py` perce la bordure sous chaque porte (comme `hall_south`), idem pour `hall_east` dans `hall.tmj`.
 - **Non fait** : aucun merge sur `main`, aucune fusion des PR individuelles, déploiement Coolify non déclenché depuis GAMMA (auto-déploiement désactivé — clic Deploy manuel opérateur).
+
+---
+
+## Salon + bâtiment central soignés — 17/12 (branche `tache/salon-batiment-17dec`)
+
+- Import planches salon 16/12 (SHA-256 logué, `tools/salon_17dec_sources.json`) : `salon_architecture`, `salon_accessoires`, `salon_atelier` (24 tags nommés chacune, magenta keyé, emprises auto) + façade `batiment_salon` (24 pièces) → `public/assets/sprites/`
+- `make_cartes_monde.py` : central_hall décoré (luminaires/tuyaux mur nord, plantes, vitrines trophées, poufs, coin atelier est, entrée sud) ; park : façade du bâtiment central autour de la porte nord
+- **Bug fix WorldView** : les planches des objets `decor` n'étaient jamais pré-chargées (liste codée en dur) → décors invisibles ; pré-chargement dynamique des sheets référencés par la carte
+- Bug pré-existant attrapé par le nouveau test : tag `prop_r2c6` invalide dans les cathédrales → corrigé (`prop_r2c1`)
+- Test : tout objet `decor` d'une carte référence une sheet servie + un tag de manifeste valide + une emprise
+- npm run check : 429 tests verts + build ; validate_world 10 salles ; recette monde 5/5 PASS + captures salon/façade (`captures/recette-salon17/`)
+- Point génération : `docs/POINT-GENERATION-IMAGES-2026-12-17.md` (14 planches INEDIT listées, reste à générer selon l'ordre 17/12)

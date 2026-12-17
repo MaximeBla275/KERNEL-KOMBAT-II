@@ -1,0 +1,35 @@
+{
+  "provenance": "branche tache/E6b-parvis-linux-wingoxa (livraison 16/12), fond magenta pur keyé en alpha",
+  "planches": [
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-16/salon/salon-architecture.png",
+      "sha256": "e6fb74ab426a4780e6459807428f554a2fdc224296b59c292743fd6fe8a5a6ca",
+      "branche": "origin/tache/E6b-parvis-linux-wingoxa"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-16/salon/salon-accessoires.png",
+      "sha256": "9f009756f8db816a03c8c5d018a04a063d3285da1d11c5ec4eb2c6a5f1f580e6",
+      "branche": "origin/tache/E6b-parvis-linux-wingoxa"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-16/salon/salon-atelier.png",
+      "sha256": "dff44cb70d4b6fb66e351dd6808ffa6b96b000d4ac644c75e613140841610a4c",
+      "branche": "origin/tache/E6b-parvis-linux-wingoxa"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-16/exterieur/batiment-salon.png",
+      "sha256": "9e75bca9d182289545abc76b1069b5caf46cf1652ad59ef03cf80c4ba711736b",
+      "branche": "origin/tache/E6b-parvis-linux-wingoxa"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-16/exterieur/cathedrale-linux.png",
+      "sha256": "daae02a834fa4c1d75ae04c848de2e7ab68ed38a9f34b8c16a06e5cdfcf343f8",
+      "branche": "origin/tache/E6b-parvis-linux-wingoxa"
+    },
+    {
+      "fichier": "assets-src/planches-violettes/2026-12-16/exterieur/cathedrale-wingoxa.png",
+      "sha256": "a0deb51ec1f969d63303aea74d7b3fe00a8348834a092aacadc73387469eb4d5",
+      "branche": "origin/tache/E6b-parvis-linux-wingoxa"
+    }
+  ]
+}

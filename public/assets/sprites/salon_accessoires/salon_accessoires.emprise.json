@@ -1,0 +1,172 @@
+{
+  "items": {
+    "jardiniere_1": {
+      "tuiles": [
+        7,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "jardiniere_2": {
+      "tuiles": [
+        5,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "jardiniere_3": {
+      "tuiles": [
+        5,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "plante_tombante": {
+      "tuiles": [
+        5,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "plante_caisse": {
+      "tuiles": [
+        5,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "plante_pot": {
+      "tuiles": [
+        7,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "barriere_chaine": {
+      "tuiles": [
+        7,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "pilier_orne": {
+      "tuiles": [
+        4,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "cordon_rouge": {
+      "tuiles": [
+        7,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "panneau_fleche": {
+      "tuiles": [
+        6,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "vitrine_trophees": {
+      "tuiles": [
+        7,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "socle_trophee": {
+      "tuiles": [
+        4,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "pouf": {
+      "tuiles": [
+        5,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "meuble_jeux": {
+      "tuiles": [
+        7,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "patere": {
+      "tuiles": [
+        6,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "panier_manettes": {
+      "tuiles": [
+        7,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "distributeur": {
+      "tuiles": [
+        5,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "vitrine_peluches": {
+      "tuiles": [
+        7,
+        7
+      ],
+      "z": "y-sort"
+    },
+    "prise": {
+      "tuiles": [
+        5,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "plaque_jaune": {
+      "tuiles": [
+        7,
+        3
+      ],
+      "z": "sol"
+    },
+    "grille_evac": {
+      "tuiles": [
+        7,
+        4
+      ],
+      "z": "sol"
+    },
+    "panneau_chantier": {
+      "tuiles": [
+        6,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "poubelle": {
+      "tuiles": [
+        4,
+        6
+      ],
+      "z": "y-sort"
+    },
+    "extincteur": {
+      "tuiles": [
+        4,
+        7
+      ],
+      "z": "y-sort"
+    }
+  }
+}

@@ -40,3 +40,22 @@ describe('cartes du monde Parc', () => {
     }
   });
 });
+
+describe('décors des cartes du monde (17/12)', () => {
+
+  it('chaque objet decor référence une sheet servie et un tag de manifeste valide', () => {
+    const SPR = path.resolve(__dirname, '..', 'public', 'assets', 'sprites');
+    for (const f of fs.readdirSync(MAPS).filter((x) => x.endsWith('.tmj'))) {
+      const map = parseTmj(JSON.parse(fs.readFileSync(path.join(MAPS, f), 'utf-8')));
+      for (const o of map.objects.filter((x) => x.type === 'decor')) {
+        const sheet = String(o.properties.sheet);
+        const tag = String(o.properties.tag);
+        const dir = path.join(SPR, sheet);
+        expect(fs.existsSync(path.join(dir, 'sheet.png')), `${f}: sheet ${sheet}`).toBe(true);
+        const man = JSON.parse(fs.readFileSync(path.join(dir, `${sheet}.json`), 'utf-8'));
+        expect(man.tags[tag], `${f}: tag ${tag} dans ${sheet}`).toBeDefined();
+        expect(fs.existsSync(path.join(dir, `${sheet}.emprise.json`)), `${f}: emprise ${sheet}`).toBe(true);
+      }
+    }
+  });
+});

@@ -87,7 +87,15 @@ make_map('park', 'Parc central', 40, 26, 'park', SOL['park'],
                 ('park_northwest', 5, 4, 2, 1, 'temple_linux', 'from_park'),
                 ('park_northeast', 33, 4, 2, 1, 'temple_windows', 'from_park')],
          decors=[('props_parc', 'prop_r1c0', 10, 12), ('props_parc', 'prop_r2c0', 28, 12),
-                 ('props_monde', 'prop_r0c2', 20, 4), ('props_monde', 'prop_r0c0', 18, 1)],
+                 # façade du bâtiment central (porte nord x 608..704) : marquise + portail + enseigne + vitrines + piliers
+                 ('batiment_salon', 'enseigne', 20, 2), ('batiment_salon', 'marquise', 20, 5),
+                 ('batiment_salon', 'portail', 20, 6), ('batiment_salon', 'vitrine_arcade', 17, 5),
+                 ('batiment_salon', 'vitrine_violette', 23, 5), ('batiment_salon', 'pilier', 15, 6),
+                 ('batiment_salon', 'pilier', 25, 6), ('batiment_salon', 'muret', 13, 7),
+                 ('batiment_salon', 'muret', 27, 7), ('batiment_salon', 'terminal', 18, 7),
+                 ('batiment_salon', 'borne', 22, 7), ('batiment_salon', 'banc', 8, 8),
+                 ('batiment_salon', 'jardiniere', 32, 8), ('batiment_salon', 'arbuste', 5, 3),
+                 ('batiment_salon', 'arbuste', 35, 3)],
          signs=[(19, 3, 'Bâtiment central — SALON + ARENE (nord)'), (2, 14, 'Retour hall (ouest)')],
          zone='outdoor')
 
@@ -97,7 +105,34 @@ make_map('central_hall', 'Bâtiment central — Salon', 36, 24, 'central_buildin
          doors=[('central_south', 17, 23, 3, 1, 'park', 'from_central'),
                 ('central_north', 17, 0, 3, 1, 'arena', 'from_central')],
          tables=[('central_hall:1', 8, 10, 'free'), ('central_hall:2', 24, 10, 'free')],
-         decors=[('props_monde', 'prop_r2c0', 17, 6), ('props_monde', 'prop_r1c2', 6, 4), ('props_monde', 'prop_r1c3', 29, 4)],
+         decors=[
+             # mur nord : luminaires + tuyaux (z y-sort, derrière les joueurs)
+             ('salon_architecture', 'lanterne_murale', 5, 2), ('salon_architecture', 'lanterne_murale', 15, 2),
+             ('salon_architecture', 'lanterne_murale', 21, 2), ('salon_architecture', 'lanterne_murale', 31, 2),
+             ('salon_architecture', 'applique_murale', 10, 2), ('salon_architecture', 'applique_murale', 26, 2),
+             ('salon_architecture', 'hublot', 2, 2), ('salon_architecture', 'hublot', 34, 2),
+             ('salon_architecture', 'tuyau_h', 8, 1), ('salon_architecture', 'tuyau_h', 9, 1),
+             ('salon_architecture', 'tuyau_h', 26, 1), ('salon_architecture', 'tuyau_h', 27, 1),
+             ('salon_architecture', 'robinet_mural', 33, 3),
+             # piliers aux angles + plantes
+             ('salon_architecture', 'pilier_brique', 1, 3), ('salon_accessoires', 'pilier_orne', 34, 3),
+             ('salon_accessoires', 'plante_pot', 3, 8), ('salon_accessoires', 'plante_caisse', 33, 8),
+             ('salon_accessoires', 'plante_tombante', 22, 2),
+             # vitrines trophées / peluches + socle
+             ('salon_accessoires', 'vitrine_trophees', 5, 6), ('salon_accessoires', 'socle_trophee', 31, 6),
+             ('salon_accessoires', 'vitrine_peluches', 18, 5),
+             # salon : poufs, panier, panneau flèche vers l'arène (nord)
+             ('salon_accessoires', 'pouf', 15, 15), ('salon_accessoires', 'pouf', 21, 15),
+             ('salon_accessoires', 'panier_manettes', 11, 19), ('salon_accessoires', 'panneau_fleche', 19, 4),
+             # entrée sud : distributeur, poubelle, extincteur
+             ('salon_accessoires', 'distributeur', 22, 22), ('salon_accessoires', 'poubelle', 15, 22),
+             ('salon_accessoires', 'extincteur', 21, 23),
+             # coin atelier est
+             ('salon_atelier', 'etabli', 30, 19), ('salon_atelier', 'oscilloscope', 28, 17),
+             ('salon_atelier', 'baie_reseau', 33, 17), ('salon_atelier', 'baie_serveur', 28, 21),
+             ('salon_atelier', 'imprimante_3d', 32, 21), ('salon_atelier', 'microscope', 34, 19),
+             ('salon_atelier', 'lampe_bureau', 29, 16),
+         ],
          signs=[(17, 22, 'SALON — asseyez-vous à une table (E)')],
          zone='building')
 
@@ -125,7 +160,7 @@ for side, temple in (('linux', 'temple_linux'), ('windows', 'temple_windows')):
     make_map(f'cathedrale_{side}', f'Cathédrale {side.capitalize()}', 30, 20, 'cathedrale', SOL['cathedrale'],
              spawns=[('from_temple', 15, 18)],
              doors=[(f'cathedrale_{side}_south', 14, 19, 3, 1, temple, 'from_cathedrale')],
-             decors=[('props_monde', 'prop_r3c2', 13, 5), ('props_monde', 'prop_r2c6', 4, 14), ('props_monde', 'prop_r2c6', 25, 14)],
+             decors=[('props_monde', 'prop_r3c2', 13, 5), ('props_monde', 'prop_r2c1', 4, 14), ('props_monde', 'prop_r2c1', 25, 14)],
              signs=[(14, 17, f'Cathédrale {side.capitalize()}')],
              zone='cathedral', music='boss')
 
