@@ -189,10 +189,11 @@ Format de chaque tâche :
   15 Hz ; autres joueurs interpolés ; `room:correct` ; changement de salle avec fondu.
 - **Fini quand** : 2 navigateurs se voient bouger de façon fluide, passent d'une salle à l'autre.
 
-### [ ] E4 · Interface RPG par-dessus le monde
+### [~] E4 · Interface RPG par-dessus le monde
 - **Dépend de** : E3
 - **À faire** : fenêtres style RPG (cadre bleu dégradé, police pixel) : chat de salle, bulles, émotes
   1-4, menu Échap (profil, options, quitter), nom de la salle à l'entrée, PNJ guide qui parle.
+- **Lot HUD** : chat repliable, réglages audio/CPU, carte et inventaire avec KernelDex. Voir [recette HUD](HUD-MONDE.md).
 - **Fini quand** : toutes les actions de `VISION.md` § 3.2 fonctionnent.
 
 ### [~] E5 · Tables dans le monde — **lot 1 fait** (branche `tache/D5E5-table-double-v2`)

@@ -399,7 +399,10 @@ export default function App() {
           sheetOpen={sheetOpen}
           onOpenAdventure={() => setScreen('expedition')}
           onOpenSheet={() => setSheetOpen(true)}
-          onOpenSettings={() => setSettingsOpen(true)}
+          settings={settings}
+          onSettings={setSettings}
+          audioEnabled={audioEnabled}
+          onToggleAudio={handleToggleAudio}
         />
         {sheetOpen && <PlayerSheet
           token={token}
@@ -407,12 +410,6 @@ export default function App() {
           onUpdated={setUser}
           onClose={() => setSheetOpen(false)}
         />}
-        <SettingsModal
-          open={settingsOpen}
-          settings={settings}
-          onChange={setSettings}
-          onClose={() => setSettingsOpen(false)}
-        />
       </>
     );
   }

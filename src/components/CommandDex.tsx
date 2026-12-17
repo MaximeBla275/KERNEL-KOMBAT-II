@@ -112,7 +112,7 @@ function category(card: Card): Category {
   return 'Système';
 }
 
-export function CommandDex({ token, onBack }: { token?: string; onBack: () => void }) {
+export function CommandDex({ token, onBack, backLabel = 'Retour aux exercices' }: { token?: string; onBack: () => void; backLabel?: string }) {
   const ids = new Set(readCommandDex());
   const discovered = DEX_CARDS.filter(card => ids.has(card.id));
   const [tab, setTab] = useState<'commands' | 'bestiary'>('commands');
@@ -130,7 +130,7 @@ export function CommandDex({ token, onBack }: { token?: string; onBack: () => vo
     <section aria-label="Commande-Dex" className="overflow-hidden rounded-xl border border-cyan-400/70 bg-[#0a1426] text-slate-100 shadow-[0_0_24px_#22d3ee22]">
       <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6">
         <h2 className="font-mono text-2xl font-black uppercase tracking-widest text-white sm:text-3xl"><span aria-hidden="true" className="mr-3 text-cyan-300">&gt;_</span>KernelDex</h2>
-        <button type="button" className="rounded border border-slate-500 px-3 py-2 text-sm text-slate-200 hover:border-cyan-300" onClick={onBack}>Retour aux exercices</button>
+        <button type="button" className="rounded border border-slate-500 px-3 py-2 text-sm text-slate-200 hover:border-cyan-300" onClick={onBack}>{backLabel}</button>
       </header>
       <nav aria-label="Onglets du KernelDex" className="flex gap-2 border-b border-slate-500 px-4 sm:px-6">
         <button type="button" aria-pressed={tab === 'bestiary'} className={tabButton} onClick={() => setTab('bestiary')}>Bestiaire</button>
