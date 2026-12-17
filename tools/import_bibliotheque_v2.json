@@ -1,0 +1,1722 @@
+{
+ "date": "2026-12-17",
+ "origine": "Desktop\\BIBLIOTHEQUE-PROPRE-V2 (livraison propre V2, 2 zips décompressés)",
+ "convention": "PNG RGBA déjà détourés (chroma-key/halos corrigés en amont), dossiers classés par usage ; zips partiels exclus (redondants)",
+ "fichiers": [
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/INVENTAIRE-COMPLET.csv",
+   "taille": 262448,
+   "sha256": "7f42c6347f958910fc823e42f0c70aa20088cd5f4e5d0740a87184ba94b00181"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/RAPPORT-VERIFICATION-V2.md",
+   "taille": 2521,
+   "sha256": "95d2d02de4c3a7888c1bb41bfdbb1ee67b56c2b49adfd7f325cd07a170126a13"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/README-BIBLIOTHEQUE-V2.md",
+   "taille": 9606,
+   "sha256": "9f41c6d13243a922fd70b722203135eced7e33d2000d1381ea64ed1a03e84768"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\enzo\\enzo-arcade.png",
+   "taille": 2416431,
+   "sha256": "f861cf3a009f9db1aa73eb41904d9b3b28df0116405c8d08d22793a9ee570f7e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\enzo\\enzo-assis-debout.png",
+   "taille": 2155323,
+   "sha256": "ff261065785c4e0b48bea06c5be6108461f22eb64deb24da00daaf879041d9e0"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\enzo\\enzo-course.png",
+   "taille": 2401147,
+   "sha256": "db2f3389e343f98510138b79436f95a146e7aaabf2fb3a0ee464850fefbfe439"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\enzo\\enzo-fiche-avatar.png",
+   "taille": 2099775,
+   "sha256": "3b10ec9755e759d56232b979b64ac6f558d818e540a8293c02c807b7f772fd7a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\enzo\\enzo-idle.png",
+   "taille": 1932021,
+   "sha256": "f2a9940572a6d8a32707733407aefbd679931ff57ac83527cc75880d81ef4b3e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\enzo\\enzo-marche.png",
+   "taille": 2189667,
+   "sha256": "2267f29d7e7141c6e495dfd63e7ec09ddca82bcb08895582a78cbf82ccc9b3e1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\jordy\\jordy-arcade.png",
+   "taille": 1967642,
+   "sha256": "a39111d342fa23e98c0457640a2739dd2af907278979c08fc0f620ea4c2570ce"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\jordy\\jordy-assis-debout.png",
+   "taille": 1821847,
+   "sha256": "6fe6400f05388b3d44a010da9c4451e6ed4a546bf3128fe8e03b012287da07fd"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\jordy\\jordy-course.png",
+   "taille": 2076833,
+   "sha256": "42cf31bd968b463bbbf7674ac5795bb06685370106c86699d851d2dd9d5717c3"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\jordy\\jordy-fiche-avatar-v02.png",
+   "taille": 1659906,
+   "sha256": "501e1f166fb3f0b99b496921063257dc42e9b70b722e7e456abee0363587b0fc"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\jordy\\jordy-fiche-avatar-v03.png",
+   "taille": 1644078,
+   "sha256": "51f3b3a5d0e80c20dbe96ca6de281a49fd660c77d2ab8c7e628677c66efc07e1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\jordy\\jordy-fiche-avatar.png",
+   "taille": 1615014,
+   "sha256": "87c93d578d0a78231c0b0f9df526c0c26970fda3dd82fc45d3aaaa316da1bee4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\jordy\\jordy-idle.png",
+   "taille": 1709014,
+   "sha256": "47ceb0a1ad761b7023a1b1d025897e42c91442c8f714d6d7d9a8f8ed0b47cab9"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\jordy\\jordy-marche.png",
+   "taille": 1990216,
+   "sha256": "275469df37a2c9a4273e5010f7c497a4a7658e7bb84828377a2855ecf0513eb8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\julien\\julien-arcade.png",
+   "taille": 1891757,
+   "sha256": "58ca2b4b28979167f50e5a2e5de15c11d2b6232fd71d0bd903824788fd6809c3"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\julien\\julien-assis-debout.png",
+   "taille": 1830585,
+   "sha256": "1e5d4e33b99ba0c8880b225ae22419db2804e2ab1eb11e761c5c701e0355399a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\julien\\julien-course.png",
+   "taille": 2065060,
+   "sha256": "999db0f9778867b5c75d1fe2778c6b5bc6262d05defe91ae34b784361a2829a8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\julien\\julien-fiche-avatar.png",
+   "taille": 1686395,
+   "sha256": "734485db740aa33dffb7062aa5c23a375538121260b1f5e6325a0d95c3f6782d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\julien\\julien-idle.png",
+   "taille": 1691912,
+   "sha256": "06695cbab8b3b891df07f1b5dff108b03841b61ea0978ae2f17ac29375e976fb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\julien\\julien-marche.png",
+   "taille": 1966159,
+   "sha256": "e446b9b25ed2152475d8310868fedfb7a33b8378d9d5cb48e2f9879104b0feb1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\mika\\mika-arcade.png",
+   "taille": 2228000,
+   "sha256": "ce09a3ee90d904d586a8e850d9e5bde96c3aa4047c6a01352b63465bb7de3a66"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\mika\\mika-assis-debout.png",
+   "taille": 2032665,
+   "sha256": "492afbb6c2803774c7dbc186b28cb0e8221063026f3a5c4d32a3a529f4876291"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\01-avatars-joueurs-partie-01\\01-avatars-joueurs\\mika\\mika-course.png",
+   "taille": 2202118,
+   "sha256": "e83d0dd40d04987c803a5726b73a9beb084e64eacd273c14427dfd65eb93d98a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\mika\\mika-fiche-avatar.png",
+   "taille": 1991694,
+   "sha256": "742c29c3cff97e54b2eba002c2061b9beabe0bb9192fc29a17de0322eeb491f6"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\mika\\mika-idle.png",
+   "taille": 1915627,
+   "sha256": "8339873632a648a8b5bc280c6b13867285fda5c05cef70164cc07b4b4d15a491"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\mika\\mika-marche.png",
+   "taille": 2160943,
+   "sha256": "1c79d0859df2458b7221b1036037c98a0f4196adf38d029ad859e3b1ea04eb09"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nino\\nino-arcade.png",
+   "taille": 2332057,
+   "sha256": "36b6968038b09920a4457c4766cbb4e321c83efdbe7589b66db738e4d62b794e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nino\\nino-assis-debout.png",
+   "taille": 1994156,
+   "sha256": "6bdbf119b370b6eb3a00c93d82ffd584e6aa3e6e3d8fcb95c822b7325d7fab99"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nino\\nino-course.png",
+   "taille": 2372733,
+   "sha256": "74521ea47a836d146cacef076c7f838eee3c6934fddc74d0cd8e233f57335223"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nino\\nino-fiche-avatar.png",
+   "taille": 2120789,
+   "sha256": "1e37ff2c64c3c3c303f9c550cad3139370e966e09731bdca57f18cc5ca0a2bba"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nino\\nino-idle.png",
+   "taille": 2028058,
+   "sha256": "8d07a7457be6675a989d23c62c4f31c13dc5d78d223cc7c6fa4aff31ade1c154"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nino\\nino-marche.png",
+   "taille": 2212413,
+   "sha256": "82490b2618b891ce08a56b3e2c648b93f814d9839aefe4968f151574dd29c6d2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nora\\nora-arcade.png",
+   "taille": 2210889,
+   "sha256": "ebb2f144f00484e1ce9cd820f6893ceb79a1af791756eb011e46d0bc2991cb63"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nora\\nora-assis-debout-v02.png",
+   "taille": 2126151,
+   "sha256": "b4805b8a21c594dad0d9c65c8d5daefe37c32c90e161fb60c1b00f76891e7164"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nora\\nora-assis-debout.png",
+   "taille": 2175197,
+   "sha256": "880f1a28e8694bcf9ce60708e9aa3b64229eded8ec8bc5e7832f29a9b232653c"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nora\\nora-course.png",
+   "taille": 2303587,
+   "sha256": "4c85b6cd6ac6ada5ba02592d41b61a5c6e2a6fbaa796a94b7cbaacde78e25a63"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nora\\nora-fiche-avatar.png",
+   "taille": 1823638,
+   "sha256": "d24decb07f11cdaaf201ce750f6ca95f93d83ad010a1b40a7702c9cce7e7a758"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nora\\nora-idle.png",
+   "taille": 1807432,
+   "sha256": "6e3998aca64389070db96993a15d7ffc72d9e5b17a8f3767b21364543d4567e9"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nora\\nora-marche-v02.png",
+   "taille": 2174332,
+   "sha256": "1f40b8e9343f5c633aae7359c1ceb014339ff95dc78da7ae43353d80903f7786"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\nora\\nora-marche.png",
+   "taille": 2419746,
+   "sha256": "d7cabadf423b40cb4e3ae817e0670a13afb0d2d51055bb6a399e0023859c5ceb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\pauline\\pauline-arcade-v02.png",
+   "taille": 2498143,
+   "sha256": "c2140fed7da34cc2b8c747408db79f3347bc727b767b96f72a165366271bc972"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\pauline\\pauline-arcade.png",
+   "taille": 2352666,
+   "sha256": "0e82c8a17d3b3aa9cb0cf0b8de45db939b68bce55ce359d4ff9485781f65fa4a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\pauline\\pauline-assis-debout.png",
+   "taille": 2148104,
+   "sha256": "91afd28211517fe87d3bc43de69e73207f536a948951e2585af2e1a776f95eb8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\pauline\\pauline-course.png",
+   "taille": 2347657,
+   "sha256": "77e94decb50634058c4947c1690b51016df3c30b8307267d38c9ec547089885e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\pauline\\pauline-fiche-avatar.png",
+   "taille": 1933053,
+   "sha256": "7b9a9f099c97246372df7420661a7af9d66f945bfafab62d714fc492f09c33bf"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\pauline\\pauline-idle.png",
+   "taille": 1873293,
+   "sha256": "ad041058514a1840f55733b8cb88b2f50ebd3e8bc947eafa0bdc3d9e01f0c359"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\pauline\\pauline-marche-v02.png",
+   "taille": 2226667,
+   "sha256": "ba893cadbf7ab22622eeb1640f42a2c21e49f3c9fc067acf3adeeaa02e446d02"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\pauline\\pauline-marche.png",
+   "taille": 2326911,
+   "sha256": "8b51c4092012b30f942ad371ab1f39f8a58bb043b30db12f32768f670f9290f1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\sana\\sana-arcade.png",
+   "taille": 2219864,
+   "sha256": "81611ed3121951468b7d3f3fdc9bff5c5623d9c32e94eca10dd0c050c6b67fe8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\sana\\sana-assis-debout.png",
+   "taille": 1943787,
+   "sha256": "04aed5e70ba862a9f3fbefa2bff7732a5d2ef83937c732358918775069112fa5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\sana\\sana-course.png",
+   "taille": 2290343,
+   "sha256": "2ed900312f79e0073c42aa01c33926aece3d2f1e8967b1b578f0a8546798ef44"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\sana\\sana-fiche-avatar-v02.png",
+   "taille": 2065970,
+   "sha256": "cb5e1b84b7cdd32dd9982c1fd1ef119f14cd85dbd63229c6ad7c3e2a46d52f03"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\sana\\sana-fiche-avatar.png",
+   "taille": 2121385,
+   "sha256": "3571d17b5e843a64b094e49750884431285bee1e47f827bebd3bfdac665163b9"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\sana\\sana-idle.png",
+   "taille": 1887075,
+   "sha256": "5087957f27890f41182e54f0c02918368b942dc2f5110f669db9d0f1868375ac"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\sana\\sana-marche.png",
+   "taille": 2164672,
+   "sha256": "3644d6c2cf40d7a69a1bffe959275ac4e3627411f9901947259382169fbd3ed4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\touria\\touria-arcade.png",
+   "taille": 2199407,
+   "sha256": "bd8f46daffc8453e1df031e23f9201bf33566e98f5fc3b0a193a72544b1ccfaa"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\touria\\touria-assis-debout.png",
+   "taille": 2055778,
+   "sha256": "4cd9602a31f78887f7c3bd966b4687eb5f3217ca721d2851904a425cd12ad0a7"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\touria\\touria-course.png",
+   "taille": 2249039,
+   "sha256": "6f24fc473cdebe21d6b61a9192342db3b13e1ec222a8807ecb658f2d81b1ea96"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\touria\\touria-fiche-avatar-v02.png",
+   "taille": 1923798,
+   "sha256": "bbe5b09ac3fdc0a644685fdd33768eb9a45ad6f82237664f395223a6ce09d55c"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\touria\\touria-fiche-avatar.png",
+   "taille": 1928499,
+   "sha256": "e2bab5134d246bfb74f3d7582620b71b717b49f14ab96cee6e4ed09da62fea42"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\touria\\touria-idle-v02.png",
+   "taille": 1900496,
+   "sha256": "0ffa94f0bb952f99d5e40341797b30d664b1a30a65bc6fdf9424e8f0489e718a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\touria\\touria-idle.png",
+   "taille": 1934442,
+   "sha256": "62dc1d811ffa71fd485693f03d4d92d64c960ac04d3e11fb24e4d4f1321f237f"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\touria\\touria-marche.png",
+   "taille": 2155760,
+   "sha256": "82c72743f1f4ae5374dae8603ee129aa290c1ebbe60856d9ad619c1c4dd328b6"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\yann-loic\\yann-loic-arcade.png",
+   "taille": 2150220,
+   "sha256": "e65e40652a5d5505219e77e73e915a4fbc0370d18b7b34ba5342163a1c8eae17"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\yann-loic\\yann-loic-assis-debout.png",
+   "taille": 1933394,
+   "sha256": "07d952d54b9476b550bd9af7b42aac1573aa89d7d720a0d80c5c82c575bdb17e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\yann-loic\\yann-loic-course.png",
+   "taille": 2069672,
+   "sha256": "420c7640db8759ede8f403c53576f9dca488baf396959e303518c61f85c26749"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\yann-loic\\yann-loic-fiche-avatar.png",
+   "taille": 1918929,
+   "sha256": "fe0bce7917891435d1c4cb009335cf6e6704a98dabffdb630f3ebb809324df39"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\yann-loic\\yann-loic-idle.png",
+   "taille": 1789657,
+   "sha256": "febed43520949bc0c4cc3a0b186a244598d21f3c4d64627f708d27b567d03792"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/01-avatars-joueurs\\yann-loic\\yann-loic-marche.png",
+   "taille": 2013436,
+   "sha256": "18a4ddd93d60f7eaea0eb549bb3fb3d955529dd61860a302dc53d05cf467aabe"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\feuille-de-sprites-du-ninja-cybernetique-10.png",
+   "taille": 2053576,
+   "sha256": "b6fe276f559ad4dc09f10aac0edaca36edcff0d751ff99154cc14ecf731b1600"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\ninja-cybernetique-planche-de-sprites-4.png",
+   "taille": 2403675,
+   "sha256": "4dba554cbd03b5168986541994b43e1ae4a12e687190d79ead873dd9baed2327"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\ninja-cybernetique-victoire-et-renfort-6.png",
+   "taille": 2272538,
+   "sha256": "04d85aa96a8d02a23a603e195ade8d694c68c074a1566dcf83c1f2428f73196a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-de-sprites-du-cyber-ninja-12.png",
+   "taille": 2211949,
+   "sha256": "2139e5f81bb50d540d509e9cd4594f02908d0505570e018c7e3b4f77f15bebe4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-de-sprites-du-cyber-ninja-5.png",
+   "taille": 2422565,
+   "sha256": "21aa418995e2309e6d8a21ed33f9cca56c9868d63f533d2c93518eaf4790087b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-de-sprites-du-ninja-cybernetique-11.png",
+   "taille": 2516330,
+   "sha256": "872c9ccd6089aeab68f6f09b01646212c35c2b4797351642276bff60b04b8c06"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-de-sprites-du-ninja-cybernetique-13.png",
+   "taille": 2271913,
+   "sha256": "c829fdc053159b1a077e4b41551cb1275b243e3a2a686e0a14f7a44c069bbdc1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-de-sprites-du-ninja-cybernetique-14.png",
+   "taille": 2110681,
+   "sha256": "730543295ca486476c1062f14d6f26587c6623c93f313ea607955ff2eeff8d9c"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-de-sprites-du-ninja-cybernetique-2.png",
+   "taille": 2483450,
+   "sha256": "cb2dd00a7f3fb76ef63c1e402ea1e2bcd1a9304421de739673759d325d9ee26b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-de-sprites-du-ninja-cybernetique-8.png",
+   "taille": 2453983,
+   "sha256": "7304049968b9c95ea9c4cde516ab3204f3b68ee97635a66769e6c0114419a112"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-de-sprites-du-ninja-cybernetique-9.png",
+   "taille": 2144726,
+   "sha256": "60428f3746bf8d13ef93fd74ff835df184a50e11f6d466328ff4c8e6a52bf130"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\arch\\planche-demotes-du-ninja-cyber-chibi-7.png",
+   "taille": 2402043,
+   "sha256": "6a8844b857b33688bcd4bab771783ab28e3fceb41ba99fc3c5a30fd92cbb5538"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\berserker-corporate-en-sprites-16-bits-4.png",
+   "taille": 2615443,
+   "sha256": "a863cee7847a9f13c557d5a56c85bfc34dc10f08e3bc68f1e699587c3c022c0e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\berserker-corporatif-victoire-et-assistance-14.png",
+   "taille": 2424220,
+   "sha256": "e350f1108d3aca14eb0480b1804f9abeba1427eb4dd3f689349847005426c01f"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\planche-de-24-sprites-rpg-de-ballmer-9.png",
+   "taille": 2152519,
+   "sha256": "fb2883f039d0f93c816a507eed2789b730bd9011818596773a68bd3a930c8aee"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\planche-de-sprites-du-berserker-ballmer-12.png",
+   "taille": 2182225,
+   "sha256": "70b0140459d174177827f85873970530e451cebd3b5b1ad4a7304690eca12256"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\planche-de-sprites-du-berserker-ballmer-8.png",
+   "taille": 1934376,
+   "sha256": "8ef4a2fbd4f022650f97f308d5126646bd3e5c2806e3989a6fecd4542d0df0af"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\planche-de-sprites-du-berserker-corporatif-10.png",
+   "taille": 2422433,
+   "sha256": "28c4b2dbce4f78029206c99eefea6972913814b4f73a7a6509fb245c14b71529"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\planche-de-sprites-du-berserker-corporatif-5.png",
+   "taille": 2505795,
+   "sha256": "a8fa549d17d899b8ffd5a81761cd9eb49563ae69924b7c93675369188580698e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\planche-de-sprites-du-berserker-dentreprise-2.png",
+   "taille": 2462851,
+   "sha256": "bffef957bf9b52c82f29e034fb55a90e4bb6215bfa3581808e1bb35f876e61fc"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\planche-de-sprites-du-berserker-dentreprise-3.png",
+   "taille": 2555931,
+   "sha256": "8a7cf21cc8fd3c5b6c906b7caa2ca780ab869d123039f29f29c99b497e23a27b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\planche-de-sprites-pixel-art-de-ballmer-13.png",
+   "taille": 2340910,
+   "sha256": "7d33b41841514e86be507aec051bda99d682cb563a92cbe1d57e50f37e5eb521"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\sprite-sheet-demotes-rpg-de-ballmer-7.png",
+   "taille": 2355793,
+   "sha256": "d17d83845a85bfd072571789b999f5e6436436aa06d697494918362f07b3b4b3"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\ballmer\\sprite-sheet-du-berserker-corporatif-6.png",
+   "taille": 1944469,
+   "sha256": "694212f86cf545ef67952a7fc0142b9802a5b6955c6e3114cd3aff02dc4c2fd8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\boss-rpg\\dark-root-animations.png",
+   "taille": 4257715,
+   "sha256": "980cbb743d5bc96cc72126b2161f3f24c6060d6e75a324e6b790a7b2c50ab3a6"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\boss-rpg\\kernel-panic-wraith-animations.png",
+   "taille": 3851123,
+   "sha256": "a6cce011506fb2b01484e1dc7bd77e5c7f102858b9d18f190da2afccdc3600ef"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\boss-rpg\\lord-segfault-animations.png",
+   "taille": 3764907,
+   "sha256": "72db9fb5154c28fefc6915d40b537c452941f3cf25acb3295ecc01b696111ce9"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\boss-rpg\\trojan-worm-v4-animations.png",
+   "taille": 3812481,
+   "sha256": "6745ad7bfa9f356a68cd45e6f9eaec03b7f1f58ef0db6cecd26de740f9b107c0"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\attaques-numeriques.png",
+   "taille": 2288331,
+   "sha256": "45d7e36b6a07c79c2a030b39483646202190d06558388cb8db1b63752508e2f3"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\boss-numerique-bouclier-bsod-et-disquettes-6.png",
+   "taille": 2985655,
+   "sha256": "2ab33536026e26410ea38d931a51572ea57723edda3e918a409f442ba9d2cc22"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\fantome-numerique-crash-critique-3.png",
+   "taille": 2486114,
+   "sha256": "459cd37f5b5b996ca606d77c0fc9006f680a9e591a7a888612a1e7fab4e242eb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\fantome-numerique-defense-et-contre-attaque-10.png",
+   "taille": 2421506,
+   "sha256": "1760ecc3b183925fa663d7c2e9e4a634994f1fba6aaa41a8d2193a59b0d8f141"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\feuille-de-sprites-du-fantome-numerique-4.png",
+   "taille": 1902263,
+   "sha256": "c3ace78ca0d3f19368c0cad92a4a6b4ff8dd7023ac3ea79434ae5acfa44044e7"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\planche-36-poses-du-fantome-cobalt-8.png",
+   "taille": 2034067,
+   "sha256": "dfdbb2c621825372f153959a3de6cf7007fd2c59d925af64d062079bcc14ab81"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\planche-de-sprites-du-combattant-glitche-2.png",
+   "taille": 2326430,
+   "sha256": "dc684f05a10f3b832f0872ea135a9e46a15449712d1fba4f2eb41335ecdd70aa"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\planche-de-sprites-du-fantome-numerique-11.png",
+   "taille": 1965952,
+   "sha256": "72b5d73015752a1b1c48934564a1146629067dd694ded240600a748498a9ced2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\planche-de-sprites-du-fantome-numerique-14.png",
+   "taille": 2280937,
+   "sha256": "32aad381ef4e0ed22fa5d662189031025cbf4f318d48564166a9f245658c5308"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\planche-de-sprites-du-fantome-numerique-9.png",
+   "taille": 1915396,
+   "sha256": "d301ce6078fec0879aa38d1ab320f8ac97f3574338a731deee8da40c859aa023"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\planche-demotes-pixelisees-du-fantome-bleu-5.png",
+   "taille": 2200129,
+   "sha256": "1a6585a37f24cde4f03bd6fc348ec51a25731f002910d3ba5faff47565cff59c"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\sprite-sheet-du-combattant-numerique-glitche-13.png",
+   "taille": 2422404,
+   "sha256": "cc2deaef97cbcd76e7f0a8c84f5b91600c320761a15b34bbee299e1f459a604b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\bsod\\sprites-pixel-du-fantome-cobalt-7.png",
+   "taille": 1894861,
+   "sha256": "6c2322e1cf3502e27b727ceea2591d18f9be7c9f52499f1024683c43338b8757"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\animations.png",
+   "taille": 813726,
+   "sha256": "562632dab4e335e0a43c99714baf7f8556527f6ac1e1589262b53c4596ea3241"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\clippy-combattant-sprite-sheet-retro-2.png",
+   "taille": 2372731,
+   "sha256": "c9b26a3ae64e15f9806dce93b54f22f54d0485bda45352b94a5c5703f47770a4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\clippy-en-36-sprites-retro-5.png",
+   "taille": 2130380,
+   "sha256": "eba0c75e27f5fd5dd316323fde4fa292bc8e190b536f051f3ea1ab899c3bd2cb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\clippy-en-action-planche-de-sprites-3.png",
+   "taille": 2617614,
+   "sha256": "f6825ff6dc2410c93e4fb5ed99ed8d95a189b4483c7d264f77f985983022c4b1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\clippy-pixel-art-en-12-poses-6.png",
+   "taille": 2318055,
+   "sha256": "e81162bee35bc60fc1ac5dca2fb5fc824078676292b32d03fc6fbac4decec40a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\clippy-planche-de-sprites-en-vol-12.png",
+   "taille": 2047972,
+   "sha256": "f80ce7797806ea10ed0c496d0113acb0d7eb20011d420bbec345361919d1e58d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\clippy-robot-victoire-et-assistance-13.png",
+   "taille": 2597492,
+   "sha256": "4cb901ccd385894b57accaf46c312ee3e8c0c9cf1fe28987e2ee75ac8f014f18"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\planche-de-sprites-clippy-statut-et-ko-7.png",
+   "taille": 2609813,
+   "sha256": "953745ae46a2e461dcc5a1f5d984c301019eff10e59b030a4f7d984b54c9c898"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\planche-de-sprites-du-paperclip-combatif-8.png",
+   "taille": 2688451,
+   "sha256": "a31dcbf2d58b26a9bec85cc88d21b632ee3eb90837b78a13ed2e0ee2397bc58b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\planche-de-sprites-du-robot-papierclip-11.png",
+   "taille": 2608747,
+   "sha256": "fef9875a684ad7a662180a269e73871faf018cd71e75b62d0338c8b0c8745220"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\planche-de-sprites-du-robot-pince-volante-14.png",
+   "taille": 1973547,
+   "sha256": "4bb4ef0e9d2bf3fddc7ae63c83bf4b91053ab3f757c5f5602ed415639cbf1119"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\planche-de-sprites-du-trombone-robot-10.png",
+   "taille": 2325544,
+   "sha256": "f04e5927aaba11438848c19c23a0dde09d75d74d2d5bbe1d8d3db6337b349ab0"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\planche-demotes-du-robot-trombone-15.png",
+   "taille": 2353244,
+   "sha256": "9d35b3ae6776a59c2051909784895b7bbcf38c9f050b09157b5bd4130c841c7a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\planche-pixel-art-du-trombone-robot-9.png",
+   "taille": 2101086,
+   "sha256": "d131ff7aeefb88e8c57068f55ad4c21d047bb3b964f408737c4805ab040586c4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\six-poses.png",
+   "taille": 1875444,
+   "sha256": "142df7c74be6456655e955e3f5d1c8ed7e8838d6355ec2e49029308d2aece65a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\clippy\\sprites.png",
+   "taille": 1630534,
+   "sha256": "71b586354a587af761eaca06a7ed21f6a8ba191daae24aff09539e1debe5cc22"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\combattante-ia-holographique-ko-et-taunt-3.png",
+   "taille": 2293263,
+   "sha256": "05dfb7d632d4211d5dfb97a98aaa618ea85d358bfcfb28f848d02a3b06fd6b39"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\feuille-de-sprites-de-combattante-holographique-2.png",
+   "taille": 2407104,
+   "sha256": "26c7ae439be71b096885f2ab51864d766a08d4fa93718babc42b5194515656c2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\feuille-de-sprites-dia-holographique-14.png",
+   "taille": 2109170,
+   "sha256": "bd3908f3b41b30789f16490717df5e6c9b8ea44edf289ef1c23b7877a6ff51d2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\marche-rpg.png",
+   "taille": 2163064,
+   "sha256": "3642aa0dae555bf0d5ab3ded8972f3ad0a6b02d809cacdbb00339998e5b8f381"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\planche-43-de-portraits-ia-holographiques-9.png",
+   "taille": 2529567,
+   "sha256": "249bffb8e9570582dd76f0ad2267dd19623ea18a3a12e86e9003f400fb4d9cc6"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\planche-66-dattaques-de-lia-holographique-5.png",
+   "taille": 2345450,
+   "sha256": "059cd6ee6c0091fc69282e80dda2e645442d4589f740d02f891d8f4f2de70b79"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\planche-de-36-sprites-dassistante-holographique-13.png",
+   "taille": 2657886,
+   "sha256": "9c794e06dbe5d3115be6e62dd95b8f4c332a54e3ab00b558f154f12e31a3e3c1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\planche-de-sprites-de-lia-holographique-11.png",
+   "taille": 2225620,
+   "sha256": "ccbae9722ef8a8e94507b82616514e5ddb561d7aed06b4cfe3340d0649699eae"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\planche-de-sprites-dia-holographique-4.png",
+   "taille": 2310281,
+   "sha256": "fec0dc1f559d904a6cd6b9441ab0b50efb6f49d07b4c21fac66d05fd4824a577"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\planche-de-sprites-ia-holographique-6.png",
+   "taille": 2417066,
+   "sha256": "d7d62c84eb18dd44e141a37b1abc773ebbc40605f1df3a46d8d9a8481116674b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\planche-de-sprites-rpg-dune-ia-holographique-12.png",
+   "taille": 2171349,
+   "sha256": "4ab8fcfd06f3e5a82d7925a75d5fc0e8e838f6cdacea4783ea1704018f99ef6b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\cortana\\victoire-defaite-assistance.png",
+   "taille": 2178214,
+   "sha256": "fcd644dfa45335e39cfe19820f440610a76f2a7700dd6e05d936770f4da60418"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\maitre-zen-et-spirales-de-chi-3.png",
+   "taille": 2612827,
+   "sha256": "d3824b07ffb39b66364de102dbc74ff59df486d85431b17424b70a9ee6c257a1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\marche-rpg.png",
+   "taille": 1942996,
+   "sha256": "056d3122531cd3fa28ea7f1e518aa471a4edcd7f42bc7265afbe6f4b04ffb3cc"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\moine-zen-defense-et-contre-attaque-6.png",
+   "taille": 2475735,
+   "sha256": "14fca6860d47e3844d9be1ef52a1e132c525838b256d5fbc5ebc73bae23928e5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\planche-de-sprites-du-moine-zen-10.png",
+   "taille": 2147184,
+   "sha256": "38e09deeb263fc06622ef9b815cf566b2bebd7f9fafd2e53f2f37df400b992e7"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\planche-de-sprites-du-moine-zen-14.png",
+   "taille": 1985348,
+   "sha256": "b1825252aac9ae6026e98f7537a82746c95a4b2ac489fa03a36a92757aa3f450"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\planche-de-sprites-du-moine-zen-9.png",
+   "taille": 2368728,
+   "sha256": "bbadee83aba0f34aaa55a9ad994723fff9a9e47076d40feabc41d4982561fe4d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\planche-de-sprites-du-moine-zen-combattant-5.png",
+   "taille": 2414220,
+   "sha256": "eb152d141ac73cc715b68c267fb1dca4c2fa8bd67ec5b42dbcc7fe5a5214510d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\planche-de-sprites-du-moine-zen-rpg-12.png",
+   "taille": 2120753,
+   "sha256": "cd3b7bfc2a56cc0b4dd4ef1b21a87522ec238e18e8b7326c5bffbbe1446c3a2b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\planche-demotes-du-moine-zen-11.png",
+   "taille": 2360877,
+   "sha256": "c7bc1c95b2fb15d9ddc1b39376b0153d5318e785126617cf4a168367f9bd4131"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\portraits-pixel-du-maitre-zen-debian-13.png",
+   "taille": 2296910,
+   "sha256": "e9f8896184db261f2004c4d84d5d4b2bb350cc37dbe68868391312dfbf92081d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\sprite-sheet-du-moine-zen-4.png",
+   "taille": 2532473,
+   "sha256": "e25ad8574b10ccdb990508824ca8fff05da76b551d6d06c8be385a5042d449dd"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\debian\\sprites-retro-du-moine-zen-2.png",
+   "taille": 2209217,
+   "sha256": "976df192e6c0565e362e1c2c03925b7f66e3ef55e2f5731b1f275719534babda"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\feuille-de-sprites-du-golem-rusty-14.png",
+   "taille": 2356807,
+   "sha256": "66fd9940136bf170202e453bea0dcfbac830e290cd6c3df153452bf528efef71"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\golem-rouille-au-pouvoir-du-sablier-13.png",
+   "taille": 2880155,
+   "sha256": "45192480a092ad0aaf3382506c6a6b9b14e7ab11338b155476f9a14f41e43b9b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\golem-rouille-feuille-de-sprites-2.png",
+   "taille": 2864641,
+   "sha256": "229bdddcf54ccf4ff8ba19ff4f74d1a78aea0b49d76c0a6061654612c74227ec"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\golem-rusty-defense-et-degats-3.png",
+   "taille": 2803455,
+   "sha256": "2dac1fad9e37077be6144ad0ec8066a3e6928f6da673bea6257465f5c1b6183a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\golem-rusty-sprites-danimation-de-combat-9.png",
+   "taille": 2672718,
+   "sha256": "a26725dcc7572edf34aefce87f9ef1fdbbeb677b3990cbc273791fbaa7df8a9b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\planche-de-sprites-du-golem-rouille-4.png",
+   "taille": 2283847,
+   "sha256": "a5d9ef8fe6facebe198fc4e8bfa8f214d47a3027c9b3871c7a6590d6e5661322"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\planche-de-sprites-du-golem-rouille-8.png",
+   "taille": 2367325,
+   "sha256": "ea875ee698296004264627c7e129e22cc85214e2b818c05f72239ca99983b1c0"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\planche-de-sprites-du-golem-rusty-12.png",
+   "taille": 2556497,
+   "sha256": "bd9cafe19b4f4ef69facca9413aafaaeeb085fb6f0e8262e77624a1632180a97"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\planche-de-sprites-du-golem-rusty-7.png",
+   "taille": 2551903,
+   "sha256": "5ce6ce36343087fb6cbef9b69fa3cd6ded81ca731addf7515e153131f55a286d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\planche-demotes-du-golem-rouille-11.png",
+   "taille": 2657139,
+   "sha256": "3e64d382f8931ed7ce72078879ecc2298bc3a3fd3cc0fa83eb526689a229befb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\rusty-golem-victoires-et-assistance-10.png",
+   "taille": 2707378,
+   "sha256": "163cfdabe158dfc982aec9b9075924adc79e6d5ae062849e25bad4dfc5c17383"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\explorer\\sprites-dattaque-de-rusty-golem-5.png",
+   "taille": 2693457,
+   "sha256": "93154f73e6b140fa3af3c1bb81cfd2ee5c4b7fc25b2f2b063c302a3e0a9392a4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\boss-en-plateforme-volante-planche-de-sprites-12.png",
+   "taille": 2511314,
+   "sha256": "0ff37aa01c4e22b161b4b1acc8859aa0a633cb85921d47fb8d262d93c155a74f"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\boss-hover-a-griffes-en-16-bits-10.png",
+   "taille": 2346283,
+   "sha256": "ea1d533baceaf3793301546b8b4783bb2d1c542d953bc33d49258f9782ed8b61"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\boss-hover-mecanique-en-sprites-retro-13.png",
+   "taille": 2373514,
+   "sha256": "1f4b4f1ffff22ecaf5cd9b3b76f7a778077824b185ae6661aa69c4c9fd1289d8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\boss-retro-en-36-emotes-pixel-9.png",
+   "taille": 2878497,
+   "sha256": "945374ef978b070cf80113d238fa43cf2f14eeb33b65db7f371c634502e60716"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\defaite-du-boss-final-en-sprite-sheet-11.png",
+   "taille": 2660598,
+   "sha256": "88ed270a475efb35702cd133df4017cac4ed7228fd756bcacdde9463ec2a4dfe"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\planche-de-sprites-bill-gates-en-hovercraft-5.png",
+   "taille": 2795640,
+   "sha256": "940a1bee17b1ab1230db8099d5b3489d249bfad4d1b68bb83dfa42734ccf337b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\planche-de-sprites-du-boss-bill-gates-3.png",
+   "taille": 2748120,
+   "sha256": "1a43083c92ab16643a13b47436eee5fd144059ba6caa8d89f12fd0a07fa58973"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\planche-de-sprites-du-boss-bill-gates-4.png",
+   "taille": 2896577,
+   "sha256": "92b7e44ce01a280cab12e1368d20a036d0bb631d22f9aa114b81bc6200f8fc92"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\planche-de-sprites-du-boss-final-16.png",
+   "taille": 2912456,
+   "sha256": "d4e0c657bf9b4f3e85bcd581daf421c62f5b6b21e72dbe23b04bfeccce3928e9"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\planche-de-sprites-du-boss-final-7.png",
+   "taille": 2722495,
+   "sha256": "fff204db03ee37acc8557e34d2aa904f7e8d8b963cce322b99d595f93f6899ec"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\planche-de-sprites-du-boss-hovercraft-2.png",
+   "taille": 2342962,
+   "sha256": "c05b55cdf1d3182891688cda8d3f3422dca048055511e08c0dcb44e79516aaa9"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\sprites-du-boss-final-bill-gates-17.png",
+   "taille": 2555234,
+   "sha256": "341ee02683d85786d9c04c770e430521090dffab98695ac133307fe903cee504"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\gates\\transformation-du-boss-final-en-vol-15.png",
+   "taille": 2920899,
+   "sha256": "a6613e6791e4b2ec971de5eb6b6c3dc6063949f7a819c7d42c892c066274520e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\animations.png",
+   "taille": 1170286,
+   "sha256": "f77dc2c8835692b52341b808b808da5f5656f2bddfc2df115cfc6fb3f3b4a770"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\attaques.png",
+   "taille": 727187,
+   "sha256": "28114ed86d2c3040b81dd5a8c3f00edde8724b4f32ccde031161ca5a86167fa5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\linus-spritesheet-darcade-16-bits-5.png",
+   "taille": 2374461,
+   "sha256": "f9013b9d273808700f4596b96926df5e065dfcde58deece76636013b933703f0"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\planche-arcade-66-dun-combattant-rageur-7.png",
+   "taille": 2124036,
+   "sha256": "9d2b98bc4ad5245644d6f852880e4b0bb964c1303f4a21168752710127e30c90"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\planche-de-sprites-linus-six-attaques-retro-3.png",
+   "taille": 2310513,
+   "sha256": "73f7fa10559937bbfa56b34bfafe61fbe4c86d923c44fef678a2272533e246da"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\planche-modele-de-kernel-rage-1.png",
+   "taille": 1969190,
+   "sha256": "f78c079a1ea517372104ef1900229ed0d3649e17d39c2416fc673433f6b47e18"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\planche-sprite-chibi-de-linus-24-poses-9.png",
+   "taille": 2285911,
+   "sha256": "a1b78dd981d2f1745f4d8bafe9a911f601ca7efb6bfc5b6564d9c96742199038"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\portraits.png",
+   "taille": 2381015,
+   "sha256": "c1b88c3156d9ef5294c6647a6e14c46de682676b85f16ffbf8a027a1e63b7342"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\linus\\six-poses.png",
+   "taille": 1814001,
+   "sha256": "60a9d83c06a06c5ab4dccc04b64a4f184980f43ca55625363317e54451e80fb2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouin-barbu\\pingouin-barbu-sprites-de-combat-3.png",
+   "taille": 2748364,
+   "sha256": "ad5748567b92ed1c345756c34236d6d0c8980ef29ad1093e70902ac154cd2298"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouin-barbu\\planche-16-bit-du-pingouin-barbu-9.png",
+   "taille": 2942239,
+   "sha256": "a332ccd649f13512345b33282ffb6474b5aeb3a694bbd93d7c7f18f04297743b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouin-barbu\\planche-danimation-du-pingouin-barbu-4.png",
+   "taille": 2751409,
+   "sha256": "5ef42b3bc45bd11884d925690c67314d65b144a0e3ce233312f2b1883dae2ce6"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouin-barbu\\planche-de-sprites-du-pingouin-barbu-6.png",
+   "taille": 2694075,
+   "sha256": "c8c662e4d8bc843c693a0d511018dd5de5ffb26b299fe8e15420c39872e8810a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouin-barbu\\planche-de-sprites-du-pingouin-barbu-emeraude-10.png",
+   "taille": 2569700,
+   "sha256": "9089763766a3e394a95c3686f680040c5b91d6b0c18edf867baa79928b03eeda"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouin-barbu\\sprites-darcade-du-pingouin-barbu-14.png",
+   "taille": 2653103,
+   "sha256": "4e08e050cb09eee0021fea755d68a2fc0e830f7e45bfab8686488db6c1876f49"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouins-divers\\douze-pingouins-chibi-en-pixel-art-17.png",
+   "taille": 2060290,
+   "sha256": "b9a083588bd8b132cb6aa414c310942387ee67b1ddadc17c7c731748ab476821"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouins-divers\\planche-dexpressions-du-pingouin-magicien-7.png",
+   "taille": 2734631,
+   "sha256": "a088cf9ba02e0b59a262d2972ff8b3c85ea5944c23b5872e8b281ec6bb2528f5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\pingouins-divers\\planche-pixel-art-du-pingouin-tux-7.png",
+   "taille": 2597851,
+   "sha256": "401b49ecb6fe27542fffbe5617cd73feb5be4e6591dec9914743b508f0f8e402"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\animation-pixel-art-de-lespion-combattant-5.png",
+   "taille": 2528026,
+   "sha256": "dfec343210912b06f386afc6e7f65b597ae89c7754709b3e1b9fdd9a2c0c5caf"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\heros-au-fedora-rouge-sprites-rpg-14.png",
+   "taille": 2048173,
+   "sha256": "d72210d2fce7330928ee430ed76b298949c95c4d09d6c18102d1aa9410cc3dfc"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\ombre-au-chapeau-rouge-2.png",
+   "taille": 2307103,
+   "sha256": "03fee813278234cb1d0cdbcb1b1f1e3acfcbe355025fd5c7964bea8a0c4073d4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\planche-dattaques-du-red-hat-3.png",
+   "taille": 2338254,
+   "sha256": "63cd65f4c062e837feba23fe77c6bca9535e58c41aa6b2f6e58a905f0541f026"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\planche-de-sprites-spy-au-chapeau-rouge-6.png",
+   "taille": 2181526,
+   "sha256": "256aee21d1dfaafe1cddf348dc08dbdef428e1022608e395e77ba8f854c472e1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\portraits-pixelises-de-lespion-au-fedora-rouge-12.png",
+   "taille": 2107057,
+   "sha256": "92439a798fb3a331341634c7dec03b8ec443e34b770fb9c96b474c041f16b315"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\rpg-quatre-directions.png",
+   "taille": 1796107,
+   "sha256": "e76a2c550fa962dec9f3c3018ca89ee4a05d7d584847d3cf3ae1ed2c19639bcb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\sprites-de-course-rpg-au-chapeau-rouge-9.png",
+   "taille": 1812251,
+   "sha256": "187258420ba1a94f5e8526a21dc5bdc0f59f3ea519e0f38db5c13143286cbbd2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\sprites-demotes-rpg-au-chapeau-rouge-10.png",
+   "taille": 1985753,
+   "sha256": "4722ba90f4e663068217b2d15d09b3e71966cf2364d9155bc0c837e965a5a116"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\sprites-rpg-de-lespion-au-fedora-rouge-13.png",
+   "taille": 1918044,
+   "sha256": "8a620993eccd422dbc2c1aee13fd905f59603e16f4d40b4f375df0b0dd41424d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\redhat\\spy-au-chapeau-rouge-planche-de-sprites-7.png",
+   "taille": 2242887,
+   "sha256": "f143f1c444371141dddae2b0e078327837b153034f18b75a4410141a29908910"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\animations.png",
+   "taille": 1878854,
+   "sha256": "cc607f4b5d377b03a3675b309c1e761ad596bbc16633c404ee6b7ee7d30187f2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\archimage-animations.png",
+   "taille": 2673520,
+   "sha256": "340a45031fc2a9c8619d7ebf574f177acd48cca579c8151286baf2d9d7f160c5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\archimage-portraits.png",
+   "taille": 2793964,
+   "sha256": "5b8e9086255d4952391a5d2db12ee638fd0c779079e85297e201936f71ccfd36"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\attaques-v02.png",
+   "taille": 891622,
+   "sha256": "d620e1ade623634edee25708efd00308cb31150b19cfe00a8d3a0952e5805644"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\attaques.png",
+   "taille": 2806756,
+   "sha256": "06da757156ef9390b17ea484729237244908a4981242e81122686d6023735702"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\expressions.png",
+   "taille": 2767149,
+   "sha256": "fedc7770e10c2e32fac8502e4e3d3982798558949d7896254c9bf06f132bb149"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\ko.png",
+   "taille": 1855311,
+   "sha256": "9f8f2f4a4c5b4d4d324202e30d482e13a3884412e87588fc6a76b1699f4c6b60"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\mage-attaques.png",
+   "taille": 3148219,
+   "sha256": "6058ec1117239d2f5e2d434e9ccb2a7b96af307da7f0278d884419a6ff306169"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\mage-pingouin-pixelise-planche-de-combat-8.png",
+   "taille": 2589436,
+   "sha256": "13d59b56994f4d103629ef6ecbd8732df525b7a76cae05ba3f0dcdc3de3e5af2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\mage-racine-animations.png",
+   "taille": 3016106,
+   "sha256": "8aaaf99e676d01be092765924e5d52a71bc063af579df150b90734740312bc10"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\marche.png",
+   "taille": 2578541,
+   "sha256": "8a2ea6435064f341b02ea223f9f1eabfc70ec019588f518b7cde4db171ebc572"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\pingouin-mage-assis-tourne-a-gauche-9.png",
+   "taille": 2441032,
+   "sha256": "bcb7dab50a63c13b8dc639de02de7b635fe14c32c45dfc148f2d618c3660fc8f"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\planche-de-sprites-du-pingouin-mage-10.png",
+   "taille": 2638427,
+   "sha256": "7577971dcab7ebe09996b4406a5d70889fe4094ae7c53430f6d2015068518365"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\planche-de-sprites-du-tux-magique-11.png",
+   "taille": 2943607,
+   "sha256": "218900d5075fab7e8aab1665d39dbc5dd135d3625b9e1bf3f5ada4dae0e4a0be"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\planche-de-sprites-du-tux-magique-3-1.png",
+   "taille": 2925562,
+   "sha256": "62adfebe2fa7b6d8622ee2c3b41d11ecbe360da98e8d0e9d63522c4e29e4f78b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\planche-modele-du-pingouin-mage-1-1.png",
+   "taille": 2519986,
+   "sha256": "993620097980e10610abab28c7d9441262538571314725501b9f4d1ef9298b17"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\reactions.png",
+   "taille": 2869162,
+   "sha256": "e687cb813849b0556c1091e6c842c89201e575767e70d075493a596a901c27c4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\six-poses.png",
+   "taille": 2282832,
+   "sha256": "e114133abe23efdc39484dd2c27e868c2bd5d29081fe9aa36a46c8d6b27bc1ba"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\trois-poses.png",
+   "taille": 658845,
+   "sha256": "30e2dfcb5ea8605fbe10b580a46b13eecaa04d993433cd4b57d141d2c3287200"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\tux-magique-boss-final-en-pixel-art-2-1.png",
+   "taille": 2926101,
+   "sha256": "c2163ecb362e11d19b95caed348674f60b0b98711fb64ce4610c9eac148597ec"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\tux-magique-boss-final-en-pixel-art-8-1.png",
+   "taille": 2963807,
+   "sha256": "3d53598c460b72f1082e723842e57224706a49db0ebc59ae270f18439cadcd40"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\tux-magique-defaite-en-24-phases-7-1.png",
+   "taille": 2726867,
+   "sha256": "eb8c61d9bb640a288fba280a626a6018188b992c857a8b69d1efd1128711d7eb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\tux-magique-en-36-poses-pixel-art-12.png",
+   "taille": 3099632,
+   "sha256": "1bc6f891fe09bc1bf69d0589478a2f913849c0e8be877c07a54374717dabeca7"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\tux-magique-en-combat-pixel-art-5-1.png",
+   "taille": 2939912,
+   "sha256": "f3c57453c7d8a86acdc1b7ed282db08da2d40ba0182def1c6c0c9b95e23f8d3e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\tux-magique-en-sprites-16-bits-4-1.png",
+   "taille": 2794635,
+   "sha256": "6c6e3a66624490b4e1a7651fbff325dd24396442a8fd9d533a9de1beb959672a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-archmage\\tux-magique-planche-de-sprites-16-bit-10.png",
+   "taille": 3513087,
+   "sha256": "f35cdbe87ef7a617b733c6f65e8fd03a9e1e5430997bad51a493571da12be524"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-tux-secret\\fiche-du-pingouin-combattant-secret-1.png",
+   "taille": 2206750,
+   "sha256": "765048569379e6b3bb8729ecd89c45d4f69ace2c2d28ff34f8fe4371c3a58d09"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-tux-secret\\planche-de-poses-du-pingouin-root-tux-8.png",
+   "taille": 2725715,
+   "sha256": "96fcdfe9b0eed8007e299e5c5829546bd9b84199ad725b8de37490a8f95b94f1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-tux-secret\\planche-de-sprites-du-pingouin-root-tux-13.png",
+   "taille": 2734836,
+   "sha256": "a34f40b34055ef172ab5861cf747022eb71e706438ffb55d61a9359a5681ac55"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-tux-secret\\planche-de-sprites-du-pingouin-root-tux-2.png",
+   "taille": 2765947,
+   "sha256": "90036467e434cbb2890a6668b5a1bc0d2613d741838ddcf029aee7ec93fa441a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\root-tux-secret\\sprites-du-pingouin-root-tux-11.png",
+   "taille": 2475195,
+   "sha256": "daf09e119a25da041993cbbd9eb3e6ae833f3399af9858e0be3d72ef7b6c0228"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\avatar-gnu-chibi-en-pixel-art-12.png",
+   "taille": 2912480,
+   "sha256": "c64dd082156ddf5b7594f8cc4d51946419311a411a9cfa88440d1e0d790c8f8e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\douze-portraits-pixel-art-du-gnu-prophet-10.png",
+   "taille": 2876865,
+   "sha256": "ffa9db0c577cebc5986d1ed61a47947504a07fb28c335cb52230acd8c26de351"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\fiche-modele-du-sage-gnu-1.png",
+   "taille": 2590119,
+   "sha256": "21cf8d0dd447931e1c533581634da1f36cc2ea048dce1e22f60069e2068bf963"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\mage-gnu-en-pixel-art-6.png",
+   "taille": 2949017,
+   "sha256": "4261e1587ff67aa0a0f10c8e18f5ed079a7db3406c2f2cf53a2eb2d2927d2497"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\mage-gnu-en-spritesheet-pixel-art-4.png",
+   "taille": 2866649,
+   "sha256": "627bebbf6e2f5c24b6bfbf08509f0e91e5c84cff409b6b898ca777214f0908b1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\planche-de-sprites-16-bit-du-prophete-gnu-5.png",
+   "taille": 2759093,
+   "sha256": "3ab23c69c64e5afffb496cdc4a407a4e863560094df45b70ec01b0addcad5ee5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\planche-de-sprites-chibi-de-stallman-14.png",
+   "taille": 2913456,
+   "sha256": "4791aaa86df1e2abb25759352eb6453de44b1b98d0e3595c68c39099fd6436f2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\planche-de-sprites-du-mage-gnu-7.png",
+   "taille": 2779440,
+   "sha256": "0529e49d0ac0a228cb406c5d8b67baf29baa2de6a6f937f441157f389b3218c3"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\planche-de-sprites-du-mage-gnu-9.png",
+   "taille": 2786096,
+   "sha256": "7433fb727cddd97a8fae771d2ef561cecaa3c9c586e05d67e717260e8196edf1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\sprite-sheet-chibi-du-prophete-gnu-8.png",
+   "taille": 2740082,
+   "sha256": "6d98747ddaad9c86c2285a4488f18cef079918e4581b4459c21203174b4ae08a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\sprites-chibi-gnu-en-pixel-art-66-11.png",
+   "taille": 2882901,
+   "sha256": "4a7cdca87227828054b755998427845fe2b5acc3672589bea6ab8265fdae5daa"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\stallman\\spritesheet-du-mage-gnu-en-action-2.png",
+   "taille": 2827739,
+   "sha256": "5404c54b75f7020397f87941c329663fbd3a6cf91f12172f577c12511a6f863d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux\\planche-de-sprites-de-tux-boss-final-6-1.png",
+   "taille": 3095672,
+   "sha256": "8a1fb40f901d4cf38121317034c2b538b10312e354d53867bda6cced8cb42605"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux\\planche-de-sprites-du-tux-mystique-12.png",
+   "taille": 2602828,
+   "sha256": "04490bde68adb18d3a51c0f97e31e7bff1387a3177204155bdb1e35e0dc3c3c2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux\\tux-le-mage-en-action-3.png",
+   "taille": 2796123,
+   "sha256": "aad2bcf0265398e460383efeac66e3fd170f956a67f3dd3ccae5da014c20f8f8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux\\tux-le-magicien-sprites-de-combat-retro-4.png",
+   "taille": 2696637,
+   "sha256": "7d88924d6163431b8447640e324c9c5d0fbcdc22b7425aa1eca4467ba25ceaf2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux\\tux-magicien-planche-dattaques-pixelisees-2.png",
+   "taille": 2627576,
+   "sha256": "4d08a33ad52946fbe42c37372a569481bde2e7a47034ff57112a7bda8fc0ee74"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux\\tux-magicien-sprite-rpg-en-24-poses-9.png",
+   "taille": 2489894,
+   "sha256": "e99391c67e4d10cd60e717f56020951acbe63f6592a2a4c3162e96f005406812"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux-sorcier\\planche-de-sprites-66-du-pingouin-sorcier-5.png",
+   "taille": 2761991,
+   "sha256": "c41b87498f82c13d1ca71888c9de33590cb64875bc457447d059d364c15d7c7d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux-sorcier\\planche-de-sprites-du-pingouin-sorcier-14.png",
+   "taille": 2634906,
+   "sha256": "f66cadd351bd2c047c7e19a4cfe304431b78a35848e5b1522c1af76fe33cc7e4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux-sorcier\\planche-de-sprites-du-pingouin-sorcier-6.png",
+   "taille": 2660996,
+   "sha256": "e668383b3e2b474176c3d12b06ff29711f8ddfe030eea25deecdd6ee517b0fb2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux-sorcier\\tux-le-sorcier-en-pixel-art-1.png",
+   "taille": 2265300,
+   "sha256": "c3212042fff8c92d1fd2bcc894c05e9d54e4881fb730ab2b8ee3d732c252b2d8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux-sorcier\\tux-le-sorcier-en-sprint-pixelise-13.png",
+   "taille": 2428790,
+   "sha256": "011b60f7077b5c027dbbc4f5dc67542e40bc4cb3e4f41c7bbbb13d6cdd2150d4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/02-combattants\\tux-sorcier\\tux-le-sorcier-sprites-darcade-16-bit-11.png",
+   "taille": 2883926,
+   "sha256": "bebfea41d00b037ffa28dd7243e57f66cf570201c9cc1ee72b4c6b033c209140"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\inventaire-de-sprites-du-labo-linux-retro-4.png",
+   "taille": 2343823,
+   "sha256": "48b7ae0f0df6a6bc7d9c9e41fc84b76a509cda4c2dcd1508c0662410728a06f7"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\inventaire-de-sprites-pixel-art-du-cafe-7.png",
+   "taille": 2218294,
+   "sha256": "f1b0784c5fb6f6bc8373f37e32d6a6340d35cbb810798b9fe9d2b717e3b47da2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\inventaire-de-sprites-pour-duel-neon-8.png",
+   "taille": 1939898,
+   "sha256": "840342b4d0d2fd19625faa10ef09c9280672fbee905f72d63634040a3999efc4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\inventaire-pixel-art-darcade-retro-6.png",
+   "taille": 2349064,
+   "sha256": "dfd6126d13d54321a3d7a4f794acc957db08920293fa3375149a1398506f6af2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\inventaire-pixel-art-dequipement-informatique-3.png",
+   "taille": 2240981,
+   "sha256": "f809345ea31d0f8dc1f56631644fac47c8a2ea5dc2a26a04dee9d83b5d1b89e8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\inventaire-pixel-art-dun-centre-reseau-5.png",
+   "taille": 2153736,
+   "sha256": "f8607170aa4af9b82ab0184b20fddf941464f35f9643c4b9bafec33ba99c70c2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\kit-de-mobilier-de-bureau-pixel-art-2.png",
+   "taille": 2136867,
+   "sha256": "eeb6666bdc7fe0384fa97b26a0bf8f2210a939c0ed502f7744c7b085b27cbaf8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\planche-de-sprites-retro-portes-et-machines-4.png",
+   "taille": 2316096,
+   "sha256": "224b49b59ca85cf4cf1f2852300f03293aa00ec759c18ede2a746c63dfc67fb8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\planche-retro-decrans-et-borne-darcade-6.png",
+   "taille": 2194523,
+   "sha256": "519df6d613f39670ef523b579d5e3041a52e9f5563d89747821fdceb0a1d8ba5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\sprites-de-machines-industrielles-retro-5.png",
+   "taille": 2126786,
+   "sha256": "b15ceace8be4f9ff0763e5ad13f5aaa116b1b6888e363d6dcb0614d723695f73"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\sprites-du-hall-des-trophees-9.png",
+   "taille": 2060911,
+   "sha256": "2da52ad9191276fa7d70382fc8834eaf4ec7703818e8a27cdaba44b5b0caee74"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\sprites-retro-de-station-gaming-3.png",
+   "taille": 2060970,
+   "sha256": "ba22d1172628bc2fd0d71946272901f09e39fbf40740fb5be64199f9ac3bacd4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\arcade\\arene-neon-accessoires.png",
+   "taille": 2392804,
+   "sha256": "b3e1953ab8730ae4abd90b9f2f931652d5427e894861a5a96d33ca782165b628"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\arcade\\machines-et-mobilier-hd.png",
+   "taille": 5278932,
+   "sha256": "7686056ddfc62787b20930b07daca74e61e53712976baa1345915dcd5505195f"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\atelier\\atelier-informatique.png",
+   "taille": 2153093,
+   "sha256": "982f162eea47433263e9443821e4ed2d94c226dcffab8f3b701c1506227f9c4a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\cathedrale\\accessoires-gothiques.png",
+   "taille": 2624035,
+   "sha256": "3fd5a37e1434fde67a0c196bdaee61dd6a08739b0f0d7dac83332f8e3fe9cd53"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\cathedrale\\interieur-gothique.png",
+   "taille": 2661768,
+   "sha256": "6a95c0cbff437bb5b8a07d2ff6611098b0b11ad2de918368b431bfd3d0ec7173"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\foret\\foret-accessoires.png",
+   "taille": 2569106,
+   "sha256": "d82ddbf1dc1d861d72f6cc67de4e2b2d6bc9e862501c97988869625a33db4705"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\industrie\\industrie-accessoires.png",
+   "taille": 1538753,
+   "sha256": "dd66cb6766851749e84084db86745107c9a305d77c544474583f5ed311422743"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\mine\\accessoires-mine.png",
+   "taille": 2516252,
+   "sha256": "81979f8085690a8523e0afd57c79160b10f5268128a0f766b09cfb2cffbdb75e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\mine\\mine-cybernetique.png",
+   "taille": 2543343,
+   "sha256": "d0cae811f94aa8309ddbb8281170c320acbb81ef17796f19d6f2d23b438b77d7"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\monde\\monuments-et-objets.png",
+   "taille": 3364622,
+   "sha256": "630557501241a64474ce7888fc04da2cd2e9c79b3f395408444e5da4babafa45"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\parc\\parc-accessoires.png",
+   "taille": 2567084,
+   "sha256": "7736775670e73e489e3c86b185a2965672b852d0f00a8dba015f33112e1daf43"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\parc\\parc-mobilier-hd.png",
+   "taille": 5869813,
+   "sha256": "94bad0d12d4cefdb3293f13f111dde09f9fff3537356b3c322094d41a5508ce5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\salon\\salon-familial.png",
+   "taille": 2121252,
+   "sha256": "c2f97590189b7e5c32b4685373d12f98fdeee3e6cbe9685bd4447916bbc1512d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\sanctuaires\\sanctuaire-bleu-argent.png",
+   "taille": 2275211,
+   "sha256": "e230f6dfc93a424c6963ffa3a2eb6ac05a415f8415f6fbef8e69975c1672f08c"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/03-objets-et-mobilier\\sanctuaires\\sanctuaire-linux.png",
+   "taille": 2502946,
+   "sha256": "d70554867ea38f8d54b3b1b85c47d4c6a48b8c1749d5e42246d70440b87bf5f6"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/04-tilesets-et-cartes\\arcade\\tuiles-architecturales.png",
+   "taille": 2094554,
+   "sha256": "34bda0b08e0a29165bd3aa220d35803c069ed1c091f4eb157e70ec56d90761d5"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\boutons\\boutons-arcade.png",
+   "taille": 1608715,
+   "sha256": "d6be153ce2e21a7a537d618711271aa6a22de6d458f4b856e17ddb3a10f38ee1"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\animations-dannonces-de-combat-pixel-art-5.png",
+   "taille": 1986309,
+   "sha256": "b08cd33733c6ab15b572c77c90096f2d6fbf3cd8662e857c213c5c67dd6e9fbd"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\annonces-de-combat-retro-en-pixel-art-2.png",
+   "taille": 1997230,
+   "sha256": "08e5ff35f41ab196c58125adf2a548b08e3980472742335302c778c582318be6"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\annonces-de-match-16-bit-en-pixel-art-1.png",
+   "taille": 1976527,
+   "sha256": "c5765b06dde0bcd64bf3cc9a23c86c9dc111fee9f1dc81d084a4e529c1a060b9"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\barres-et-indicateurs.png",
+   "taille": 1565733,
+   "sha256": "000aa8fd8c9ec8321693963f556f5787d913e6dc14cd1c0d6a5940f8d398d05a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\bordures-disquette.png",
+   "taille": 1761466,
+   "sha256": "e4f929883b6091dc063a2e90d6d87bd60b827a2fa8060f4f39963b10092be14a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\chiffres-combo.png",
+   "taille": 1661852,
+   "sha256": "dc1ed28e509aaa3e4f96aacce99ed4e6a105e91083da73f38799c3a310e04383"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\chiffres-retro-en-pixel-art-4.png",
+   "taille": 1616633,
+   "sha256": "2508b783277cd8b90c3d5f8e1580a7b54276e9a8e5956047e113619704ac9106"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\icones-de-progression-en-pixel-art-5.png",
+   "taille": 2095772,
+   "sha256": "39de6ee56d829b08cac79e2f6efe0bd26b554afb755c396ac0fe7e2c6469151d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\icones-sociales-pixel-art-kernel-kombat-ii-1.png",
+   "taille": 1916729,
+   "sha256": "ed6d0eee67f26b0ec3022f7c27b01662b6e210b5f311be76a5b182786aa0acf6"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\kit-terminal.png",
+   "taille": 1535164,
+   "sha256": "ee2e28ff7a18c13a64f1ac5fb7ace29f0ce4c9a9ed77171641a4b6a1820f8e2b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\kit-ui-cyber.png",
+   "taille": 1445803,
+   "sha256": "1b97232bf652356bf3c5df26c0dbb524785a1c91a01f7a8f68228e4864b067ae"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\hud\\planche-dicones-de-combat-retro-6.png",
+   "taille": 1750358,
+   "sha256": "6703603b48ab68a50b9f6dc2abea00f9b94b6d1315b347f2ffc52c6cba243fb0"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/06-interface\\icones\\icones-cyber.png",
+   "taille": 1686612,
+   "sha256": "102e8078e37a8bae6e6578d0774471cc338c7fbbe599f51d04c533b5180588ef"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\arch\\effets-cyan.png",
+   "taille": 1763648,
+   "sha256": "8d9dd9a1214e85175d605ad91071d00f37311f63a9f0540ae8a9ccee4a29e185"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\arch\\glitch.png",
+   "taille": 1646755,
+   "sha256": "1957415c227844730fa538e05f11809ca37c4427e1d67b781987284d9bd36f1e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\bsod\\bouclier-disquettes.png",
+   "taille": 2090374,
+   "sha256": "55b72d7acd2840192f91bfc6c46f63ae3b13df38d6b74af287bad757bae97817"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\bsod\\explosion-numerique.png",
+   "taille": 1870445,
+   "sha256": "baff01884f146a7f97e3b8f0cfa565bbaa027e2ffd366ab3edf550d6213b5fb4"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\clippy\\dechiquetage.png",
+   "taille": 2145223,
+   "sha256": "cdeb25944d2c5fddd8a9e758299f7b9d415e8b0e1d4fc0bf2366f6f42352f3b8"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\cortana\\effets-holographiques.png",
+   "taille": 1696886,
+   "sha256": "bf57585037fcccd19c07652e11333ee65b94888e52d81a6722b4390f2982d484"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\debian\\vortex-zen.png",
+   "taille": 1955576,
+   "sha256": "5558bc83fee4b495392163640ac6d6708d50aba6c7667f5a4d2a5234778e7150"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\explorer\\effets-golem.png",
+   "taille": 2025519,
+   "sha256": "d85ef148133a7a75d0921de72c570e8a4f23d3923560837f1e7cb4585f171359"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\24-phases-de-magie-doree-13.png",
+   "taille": 2093875,
+   "sha256": "c84f050e2abb295af0bb68aea1eaf427a43d0837232cb3d0c85f6e4576eea948"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\effets-arcade.png",
+   "taille": 1505477,
+   "sha256": "43b5fc767cadb0d05cad55b1b35636d80971457e1bc22c33b72222029c35f246"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\effets-de-flammes-pixel-art-en-grille-13.png",
+   "taille": 2022182,
+   "sha256": "7c6ddb9128e2228094f1df5fb1bfc6ee4e9ae34c29e28ddb0d50d01f60e99109"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\effets-retro-de-kernel-kombat-ii-11.png",
+   "taille": 1866397,
+   "sha256": "01718ceaa1886b518a5fb77b563958ac890471d359be2cb0fc4ee68411402af9"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\planche-de-sprites-de-projectiles-16-bits-2.png",
+   "taille": 1654026,
+   "sha256": "c875b2164283d3eddff5031c725cd1057fc4ed653d363d2a7900ca138e3f84e3"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\planche-de-sprites-declairs-cyan-16-bits-7.png",
+   "taille": 1281258,
+   "sha256": "d0143da656f8790e9c3cd7f7df049679ba5af5798e3ab379f6958ea957fcb030"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\planche-de-sprites-des-effets-shadow-strike-11.png",
+   "taille": 1769421,
+   "sha256": "5d54c0e594ef5f0b5391f9ca4963ea21827ccf533dfdc5daccb69e30fe753abb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\runes-rayons-et-boucliers-dores-en-pixel-art-12.png",
+   "taille": 2206678,
+   "sha256": "f8e0b560955e5a8cdc94d35c4ab3d9678e805625205bd076d32780a88131a702"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\generiques\\sprites-deffets-de-combat-retro-7.png",
+   "taille": 1705639,
+   "sha256": "fbab1e60a20844d0e9dcb7fac0df9de4854fadc0c194235c159b53787c6e7897"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\meteo\\pluie-eclairs-confettis.png",
+   "taille": 1456246,
+   "sha256": "17411a8198803df5016b281f3b2024bdff52fb3bc55611629c404a0ab0928f4b"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\pingouin-emeraude\\magie-emeraude-or.png",
+   "taille": 2139930,
+   "sha256": "2342bce095a543cb3b4fd097a0c1cdabaf1051c7757a824b1a1659f09f3848ac"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/07-effets-vfx\\root-archmage\\magie-doree.png",
+   "taille": 1975869,
+   "sha256": "ccae1d8d4ce3c3793040216202e57d1cb70dd3ffe6610dd91a40ba73542e56d3"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\avatars\\avatar-chibi-en-six-animations-14.png",
+   "taille": 2267426,
+   "sha256": "69cf10ffbde2a132b777b1bdd54d0a5de86a681ff6e632ee56b9ad60f7520a10"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\avatars\\planche-de-sprites-chibi-24-poses-pixel-art-12.png",
+   "taille": 2196162,
+   "sha256": "68a90cc0ebf40061a99b55dc38f8444bb5e7d723b1d34d80575f1ebd77a493d3"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\avatars\\sprite-chibi-pixel-art-36-poses-11.png",
+   "taille": 2290667,
+   "sha256": "425c81bcc0638d08648ef0ca36bb65870080cedf0d5e7f6aca994120e606992f"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\combattants\\animations-combat.png",
+   "taille": 2305207,
+   "sha256": "083fa0c1dd904e0eabc925eab85f269bef2744af9ad4c47a481adaa57a073006"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\combattants\\attaques-boucliers-reactions.png",
+   "taille": 2319544,
+   "sha256": "471016b4f4ab544b692aefa788e90291fd0caa76e7cbaafa3d5a139cfee910cf"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\combattants\\boss-vol-six-poses.png",
+   "taille": 1787797,
+   "sha256": "4cc045dd69a14bc6080f11b016e0181e793e0bd939526224435ee2874cd22017"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\combattants\\clavier-flottant.png",
+   "taille": 2285329,
+   "sha256": "9d6ccea1841593c65b25c33e69a21fb046483b79477d7c80c8b21f3a73287841"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\combattants\\garde-bouclier-rouge.png",
+   "taille": 2288547,
+   "sha256": "b74bf4dbcbc77cfa9dc3acccea9be399b3ecb2b63bf862dd57f980507d18dcb0"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\combattants\\mage-baton.png",
+   "taille": 3099964,
+   "sha256": "42b085e5eadcd174149a226167ab93b694a63b7937e9532affc9957528be0fee"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\combattants\\marcheur-chibi.png",
+   "taille": 2189204,
+   "sha256": "1c87a375da0c6f0ed42b3aebe098127872e653ec7db5f0f03d88d31bd6ba8743"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/08-a-verifier\\combattants\\tux-sorcier-emeraude-planche-tronquee.png",
+   "taille": 2238379,
+   "sha256": "4a0302e4e5a61047676398dd11e67658f8e7a661bbe09211fb3cec8058fd7abd"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/11-documentation\\fiche-besoins-planches-2026-12-16.txt",
+   "taille": 8756,
+   "sha256": "57cdc59af69104ac7f4de747b18b390e05177576a54ec61c601cda727f68f51a"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/11-documentation\\index-tri-2026-12-16.md",
+   "taille": 1838,
+   "sha256": "12dd2e6811e7885428bdfbaf52df2e6dac66ab8fb10ec1c3086de0d20073f54e"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/11-documentation\\ordre-planches-monde-2026-12-17.txt",
+   "taille": 6413,
+   "sha256": "ddffaaa929687b5b530478bea74be910da39b383dbd323b028b9eaa56b28fdf2"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/12-pnj-spectateurs\\employes-du-datacenter-en-sprites-pixel-art-2.png",
+   "taille": 2341505,
+   "sha256": "0d7f01c5df0bb58de75a851f826e0b7e8838454c0aa889cbb96ff88543149f76"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/12-pnj-spectateurs\\personnages-ambiance-technologique.png",
+   "taille": 2292718,
+   "sha256": "6e40172b3ec7c6e5eb89b664d0f6dacd3c5f1a023fab29ccb83198494ff792bb"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/12-pnj-spectateurs\\planche-de-sprites-reactions-de-spectateurs-4.png",
+   "taille": 2434900,
+   "sha256": "406fb3c4a8909ebc7aef4481879550a6ff44fbdd38cbc2247efcc9d0e3a1f38d"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/12-pnj-spectateurs\\sprites-pixel-art-de-spectateurs-en-liesse-1.png",
+   "taille": 2323521,
+   "sha256": "8fa740de77b1770b9b329d35027e69fae9a51a91d2f08d9d20a1329b46d1eb11"
+  },
+  {
+   "fichier": "assets-src/bibliotheque-propre-v2/12-pnj-spectateurs\\spritesheet-retro-de-pnj-universitaires-6.png",
+   "taille": 2410440,
+   "sha256": "30a759e4473cc07cf0f3e9c8d6a951c67991bc6fb43ce0a5d3edeb7da53ddb0a"
+  }
+ ]
+}

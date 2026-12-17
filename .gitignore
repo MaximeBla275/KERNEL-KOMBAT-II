@@ -9,3 +9,6 @@ coverage/
 /data/
 __pycache__/
 .data-recette/
+
+# Bibliothèque propre V2 : stockée sur GAMMA (trop lourde pour Git), voir docs/BIBLIOTHEQUE-PROPRE-V2.md
+assets-src/bibliotheque-propre-v2/

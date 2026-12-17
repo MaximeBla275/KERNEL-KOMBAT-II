@@ -608,3 +608,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 - Nouvelle salle **`sanctuaire`** (24×16, tileset cathédrale) : `RoomId` ajouté au protocole, `sanctuaire.tmj` créé, **porte nord ajoutée à `cathedrale_linux`** (aller-retour testés). Décors : boss `cron_demon_3` (planche boss 17/12) sur portail néon, braziers, cristaux, rosace, colonnes, bannières, pancarte. Le boss est un décor : **pas de combat câblé** (lot aventure ultérieur).
 - `validate_world.py` : **13 salles OK**. `npm run check` : **468 tests verts** + build. Recette navigateur 6/6 PASS (`captures/recette-sanct17/`) : hall → park → temple_linux → cathedrale_linux → sanctuaire → retour, nom de salle OK, rendu confirmé.
+
+---
+
+## BIBLIOTHEQUE-PROPRE-V2 importée (base propre) — 17/12 22h (direct sur deploy/coolify)
+
+- **Source** : `Desktop/BIBLIOTHEQUE-PROPRE-V2` (2 zips du dossier de transfert décompressés, 482 fichiers / 2,0 Go) : 12 catégories nommées (01-avatars-joueurs … 12-pnj-spectateurs), PNG RGBA **déjà détourés proprement** en amont (chroma-key/halos corrigés), README + RAPPORT-VERIFICATION + INVENTAIRE-COMPLET.csv.
+- **Dédup SHA-256** vs toutes les branches Git + doublons internes : **343 fichiers nouveaux (744 Mo)** identifiés (avatars 69, **combattants 190 / 467 Mo**, mobilier 27, tilesets 1, interface 14, VFX 20, à-vérifier 11, PNJ 5 + docs). Exclus : 30 zips partiels internes (redondants), `09-references` (hors assets moteur).
+- **Stockage** : la bibliothèque (2,0 Go) reste sur GAMMA (`Desktop/BIBLIOTHEQUE-PROPRE-V2`, bien rangée) — le push Git de 744 Mo bloque au-delà de 25 min. Le dépôt garde l'**index des empreintes** `tools/import_bibliotheque_v2.json` + `docs/BIBLIOTHEQUE-PROPRE-V2.md` (inventaire par catégorie) + `.gitignore` de `assets-src/bibliotheque-propre-v2/`. Remise dans Git plus tard via LFS ou push ciblé.
+- Base propre pour les prochains découpages : on préfère ces PNG déjà détourés aux planches magenta de `assets-src/planches-violettes/` (comparaison par SHA-256 / INVENTAIRE-COMPLET.csv). Aucun fichier `public/` touché.
