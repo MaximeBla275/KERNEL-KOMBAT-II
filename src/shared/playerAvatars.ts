@@ -31,6 +31,7 @@ export const PLAYER_AVATARS: readonly PlayerAvatarDef[] = [
   { id: 'julien', name: 'Julien', sheet: 'player_julien', portraitSheet: 'player_julien_portrait' },
   { id: 'pauline', name: 'Pauline', sheet: 'player_pauline', portraitSheet: 'player_pauline_portrait' },
   { id: 'touria', name: 'Touria', sheet: 'player_touria', portraitSheet: 'player_touria_portrait' },
+  { id: 'nora', name: 'Nora', sheet: 'player_nora', portraitSheet: 'player_nora_portrait' },
 ];
 
 export const PLAYER_AVATAR_IDS: ReadonlySet<string> = new Set(PLAYER_AVATARS.map((a) => a.id));

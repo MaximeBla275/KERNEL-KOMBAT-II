@@ -1,0 +1,173 @@
+{
+ "note": "props bâtiment 17/12, ancre bas-centre, z y-sort",
+ "items": {
+  "trone": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "podium": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_neon": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_n2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "escalier": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "escalier2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "gradins": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "gradins2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "gradins3": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banc_n": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_n": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "neons": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "borne_n": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "ecran_n": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "trone2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "sono": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "enceintes": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "rampe": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banc_n2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "canape_n": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "tapis_laurier": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "portail_neon": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_n2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_n3": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  }
+ }
+}

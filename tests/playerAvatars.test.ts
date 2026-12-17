@@ -71,7 +71,7 @@ describe('normalizeDisplayName (pur)', () => {
 });
 
 describe('manifestes des avatars de salon (disque)', () => {
-  const worldSheets = ['player_nino', 'player_sana', 'player_mika', 'player_enzo', 'player_arcade', 'player_jordy', 'player_julien', 'player_pauline', 'player_touria'];
+  const worldSheets = ['player_nino', 'player_sana', 'player_mika', 'player_enzo', 'player_arcade', 'player_jordy', 'player_julien', 'player_pauline', 'player_touria', 'player_nora'];
   it.each(worldSheets)('%s : 6x7 @256x352 avec les tags monde requis', (name) => {
     const m = parseManifest(
       JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.json`), 'utf-8'))

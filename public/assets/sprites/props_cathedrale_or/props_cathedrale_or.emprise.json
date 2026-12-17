@@ -1,0 +1,173 @@
+{
+ "note": "props bâtiment 17/12, ancre bas-centre, z y-sort",
+ "items": {
+  "orgue_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "vitrail_1": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "vitrail_2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "vitrail_3": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_or2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "bancs_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "chandelier_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banc_or2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "pupitre_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banniere_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banc_or3": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "autel_or3": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "lutrin_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "encensoir_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "bougies_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banc_or4": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "banc_or5": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "colonne_or2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "portail_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "tapis_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "orgue_or2": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  },
+  "rosace_or": {
+   "tuiles": [
+    8,
+    8
+   ],
+   "z": "y-sort"
+  }
+ }
+}

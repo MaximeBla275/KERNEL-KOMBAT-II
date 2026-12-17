@@ -592,3 +592,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Bug trouvé et corrigé** : la reconstruction overworld du parc avait fermé les cases des portes dans la bordure de collision (portes inatteignables). Cases des 4 portes rouvertes + **régression ajoutée dans `tools/validate_world.py`** : « porte entourée de murs = erreur ».
 - `validate_world.py` : 12 salles OK (avec la nouvelle règle). `npm run check` : **460 tests verts** + build.
 - Recette navigateur 6/6 PASS (`captures/recette-salon-grand17/`, `recette-park-ow17/`) : entrée Root Café agrandi, assise à la table 3 OK, porte sud -> park OK, parc : rivière bloque / pont traverse.
+
+---
+
+## Nora (12e avatar) + aménagement des 5 bâtiments — 17/12 PM (direct sur deploy/coolify)
+
+- **Avatar Nora** : `player_nora` (monde 6×7 @256×352) + `player_nora_portrait` (4×2 @384×512) depuis les 9 planches 17/12 (`tools/make_player_nora_17dec.py`) ; ajouté à `PLAYER_AVATARS` (12 avatars) + tests manifestes.
+- **5 feuilles de props 6×4 @256** (`tools/build_batiments_17dec.py`) : `props_sanctuaire` (Sanctuaire Linux), `props_temple_bleu` (RPG bleu argent), `props_cathedrale` (gothique sombre), `props_cathedrale_or` (intérieur doré), `props_arene_neon` (arène néon) — 24 tags nommés chacune, emprises y-sort.
+- **Décors posés** : temple_linux +15 (portail, autel pingouin, cristaux, bannières…), temple_windows +15 (version bleue), cathedrale_linux +19 (orgue, bancs, rosace, portail gothique…), cathedrale_windows +19 (version dorée), arena +17 (podium, gradins, enceintes, tapis laurier, hologrammes…).
+- `validate_world.py` : 12 salles OK. `npm run check` : **468 tests verts** + build. Recette navigateur **13/13 PASS** (`captures/recette-batiments17/`) : tour complet hall → park → 2 ponts → 2 temples → 2 cathédrales → Root Café → arène, noms de salles corrects, rendus confirmés en capture.
