@@ -1,3 +1,4 @@
+import { readFloorFootprint, touchesFloorObject, type FloorFootprint } from '../../src/shared/world/floorCollision.ts';
 import { foodPoint, type FoodPoint } from '../../src/shared/world/food.ts';
 // Lecture des cartes Tiled (.tmj) côté serveur : collisions, portes, tables, sièges, spawns.
 // Format : docs/CARTES.md. Toute carte mal faite produit une erreur claire (liste de problèmes).
@@ -52,6 +53,7 @@ export interface MapData {
   tileW: number;
   tileH: number;
   collision: Uint8Array; // 1 = case bloquée
+  furniture?: FloorFootprint[];
   doors: DoorDef[];
   tables: TableDef[];
   spawns: SpawnDef[];
@@ -161,6 +163,7 @@ export function loadMap(roomId: string, mapsDir: string = DEFAULT_MAPS_DIR): Map
   const spawns: SpawnDef[] = [];
   const npcs: NpcDef[] = [];
   const food: FoodPoint[] = [];
+  const furniture: FloorFootprint[] = [];
   const signs: MapData['signs'] = [];
   const boards: MapData['boards'] = [];
   const arcades: MapData['arcades'] = [];
@@ -169,6 +172,10 @@ export function loadMap(roomId: string, mapsDir: string = DEFAULT_MAPS_DIR): Map
 
   for (const o of objs) {
     const p = propsOf(o);
+    if (props.furnitureCollision === 'precise') {
+      const footprint = readFloorFootprint(o.type ?? '', o.x, o.y, p);
+      if (footprint) furniture.push(footprint);
+    }
     const rect = { x: o.x, y: o.y, w: o.width ?? 0, h: o.height ?? 0 };
     const edible = foodPoint(o.type ?? '', o.x, o.y, p);
     if (edible) food.push(edible);
@@ -247,6 +254,7 @@ export function loadMap(roomId: string, mapsDir: string = DEFAULT_MAPS_DIR): Map
     tileW: m.tilewidth,
     tileH: m.tileheight,
     collision,
+    ...(props.furnitureCollision === 'precise' ? { furniture } : {}),
     doors,
     tables,
     spawns,
@@ -278,8 +286,12 @@ export function isBlocked(map: MapData, tx: number, ty: number): boolean {
 }
 
 /** true si le point (px) est dans une case bloquée. */
-export function isBlockedPx(map: MapData, x: number, y: number): boolean {
+export function isTileBlockedPx(map: MapData, x: number, y: number): boolean {
   return isBlocked(map, Math.floor(x / map.tileW), Math.floor(y / map.tileH));
+}
+
+export function isBlockedPx(map: MapData, x: number, y: number): boolean {
+  return isTileBlockedPx(map, x, y) || touchesFloorObject(map.furniture, x, y, 0);
 }
 
 /**

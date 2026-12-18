@@ -1,7 +1,8 @@
+import { touchesFloorObject, WORLD_PLAYER_RADIUS } from '../../src/shared/world/floorCollision.ts';
 // Monde multi-salles (D4) : logique pure, testable, temps injecté.
 // Le serveur fait autorité : positions, collisions (grille Tiled), portes, salle courante.
 // Aucun accès réseau ici : worldWs.ts fait le câblage WebSocket.
-import { isBlockedPx, loadAllMaps, validateMaps, type MapData } from './mapData.ts';
+import { isBlockedPx, isTileBlockedPx, loadAllMaps, validateMaps, type MapData } from './mapData.ts';
 import { z } from 'zod';
 import { WorldPlayer, TableView } from '../../src/shared/protocol/messages.ts';
 
@@ -16,7 +17,7 @@ type Anim = 'idle' | 'walk' | 'run' | 'sit' | 'type' | 'cheer';
 export const WALK_SPEED = 90; // px/s
 export const RUN_SPEED = 150; // px/s
 export const SPEED_TOLERANCE = 1.2; // +20 % de tolérance (PROTOCOLE_V2.md § 4)
-export const PLAYER_R = 10; // rayon de collision du joueur (px)
+export const PLAYER_R = WORLD_PLAYER_RADIUS; // rayon de collision du joueur (px)
 export const DEFAULT_ROOM = 'hall';
 
 export interface WorldUser {
@@ -238,31 +239,20 @@ export class World {
     const nx = Math.max(PLAYER_R, Math.min(map.width * map.tileW - PLAYER_R, Math.round(x)));
     const ny = Math.max(PLAYER_R, Math.min(map.height * map.tileH - PLAYER_R, Math.round(y)));
 
-    // collision : cercle du joueur ramené à ses 4 points cardinaux + centre
-    const pts = [
-      [nx, ny],
-      [nx - PLAYER_R, ny],
-      [nx + PLAYER_R, ny],
-      [nx, ny - PLAYER_R],
-      [nx, ny + PLAYER_R],
-    ];
-    for (const [cx, cy] of pts) {
-      if (isBlockedPx(map, cx, cy)) {
-        return { status: 'corrected', correct: { x: p.x, y: p.y } };
-      }
-    }
+    const blocked = (cx: number, cy: number) => {
+      return touchesFloorObject(map.furniture, cx, cy, PLAYER_R) ||
+        [[0, 0], [PLAYER_R, 0], [-PLAYER_R, 0], [0, PLAYER_R], [0, -PLAYER_R]]
+          .some(([dx, dy]) => isTileBlockedPx(map, cx + dx, cy + dy));
+    };
+    if (blocked(nx, ny)) return { status: 'corrected', correct: { x: p.x, y: p.y } };
 
-    // Même règle pendant tout le trajet dans le café : une longue pause réseau
-    // ne doit pas permettre de sauter par-dessus une table ou un meuble.
+    // Vérifier le trajet complet dans le café, même après un temps réseau long.
     if (map.roomId === 'central_hall') {
       const steps = Math.ceil(Math.hypot(nx - p.x, ny - p.y) / 5);
       for (let i = 1; i < steps; i++) {
         const sx = p.x + (nx - p.x) * i / steps;
         const sy = p.y + (ny - p.y) * i / steps;
-        if ([[0, 0], [PLAYER_R, 0], [-PLAYER_R, 0], [0, PLAYER_R], [0, -PLAYER_R]]
-          .some(([dx, dy]) => isBlockedPx(map, sx + dx, sy + dy))) {
-          return { status: 'corrected', correct: { x: p.x, y: p.y } };
-        }
+        if (blocked(sx, sy)) return { status: 'corrected', correct: { x: p.x, y: p.y } };
       }
     }
 

@@ -2,8 +2,8 @@
 """Align the visible artwork and physical furniture in the Root Café.
 
 Coordinates are world pixels. A solid object's depth is its footprint at
-floor level, not the height of its art. The Tiled collision layer remains the
-common source for browser prediction and the server.
+floor level, not the height of its art. Keep walls as tiles and store the
+precise furniture footprints as Tiled properties.
 """
 import json
 from pathlib import Path
@@ -81,7 +81,7 @@ def bounds(sheet, tag):
 def main():
     m = json.loads(MAP.read_text(encoding="utf-8"))
     layers = {l["name"]: l for l in m["layers"]}
-    cols, rows, tile = m["width"], m["height"], m["tilewidth"]
+    put(m, "furnitureCollision", "string", "precise")
     objects = layers["objects"]["objects"]
     if {o["id"] for o in objects if o["type"] == "decor"} != set(LAYOUT):
         raise ValueError("Le mobilier du Café a changé : revalider la liste avant de réécrire la carte.")
@@ -107,12 +107,6 @@ def main():
             put(o, "renderSortY", "int", SURFACE_DEPTH[i])
         if i == 60:
             put(o, "renderLayer", "string", "sol")
-        if depth and body_w:
-            for cy in range(rows):
-                for cx in range(cols):
-                    px, py = tile * (cx + .5), tile * (cy + .5)
-                    if x - body_w / 2 <= px < x + body_w / 2 and y - depth <= py < y:
-                        solid[cy * cols + cx] = 1
     layers["collision"]["data"] = solid
     MAP.write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

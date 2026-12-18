@@ -1,3 +1,4 @@
+import { readFloorFootprint, touchesFloorObject, WORLD_PLAYER_RADIUS } from './floorCollision.ts';
 // Parseur .tmj (Tiled JSON) côté client — module PUR (pas de fs/DOM) :
 // le JSON est fetché par l'appelant, seul le parsing/validation est ici.
 import { z } from 'zod';
@@ -49,6 +50,7 @@ export const ClientMap = z.strictObject({
   tileH: z.number().int().min(1),
   layers: z.array(ClientTileLayer),
   objects: z.array(ClientObject),
+  furniture: z.array(z.strictObject({ left: z.number(), top: z.number(), right: z.number(), bottom: z.number() })).optional(),
   tilesetSources: z.array(z.strictObject({ firstgid: z.number(), source: z.string() })),
 });
 export type ClientMap = z.infer<typeof ClientMap>;
@@ -103,6 +105,10 @@ export function parseTmj(json: unknown): ClientMap {
     tileH: m.tileheight,
     layers,
     objects,
+    ...(props.furnitureCollision === 'precise' ? { furniture: objects.flatMap(o => {
+      const footprint = readFloorFootprint(o.type, o.x, o.y, o.properties);
+      return footprint ? [footprint] : [];
+    }) } : {}),
     tilesetSources,
   };
 }
@@ -127,7 +133,8 @@ export function parseTsj(json: unknown): { image: string; imagewidth: number; im
 
 /** Même empreinte du joueur que le serveur ; le calque collision reste invisible. */
 export function clientWalkable(map: ClientMap, collision: Uint8Array, x: number, y: number): boolean {
-  const radius = 10;
+  const radius = WORLD_PLAYER_RADIUS;
+  if (touchesFloorObject(map.furniture, Math.round(x), Math.round(y), radius)) return false;
   return [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]].every(([dx, dy]) => {
     const tx = Math.floor((Math.round(x) + dx) / map.tileW);
     const ty = Math.floor((Math.round(y) + dy) / map.tileH);

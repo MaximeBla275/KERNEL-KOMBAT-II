@@ -160,6 +160,7 @@ function RoomPlan({ map, position }: { map: ClientMap; position: { x: number; y:
         <defs><pattern id="world-hud-map-grid" width={map.tileW} height={map.tileH} patternUnits="userSpaceOnUse"><path d={'M0 ' + map.tileH + 'V0H' + map.tileW} fill="none" stroke="#28485b" strokeWidth="1.5" /></pattern></defs>
         <rect width={w} height={h} fill="url(#world-hud-map-grid)" />
         <path d={walls} fill="#293448" />
+        {map.furniture?.map((f, i) => <rect key={i} x={f.left} y={f.top} width={f.right - f.left} height={f.bottom - f.top} fill="#a88259" />)}
         {doors.map((d, i) => {
           const x = d.x + d.width / 2;
           const y = d.y + d.height / 2;

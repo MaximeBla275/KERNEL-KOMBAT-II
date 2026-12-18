@@ -12,6 +12,7 @@ import {
   type BattleEndMsg,
 } from '../../client/net/socket.ts';
 import { loadSpriteSheet, drawSpriteFrame, type SpriteCrop } from '../../engine/spriteManifestLoader.ts';
+import { drawCafeFloor, drawCafeContactShadow } from './rootCafeArt';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import { roomMusic } from '../../shared/world/roomMusic.ts';
 import { parseTmj, parseTsj, tileSrcRect, clientWalkable, clientCollision, type ClientMap } from '../../shared/world/tmj.ts';
@@ -560,6 +561,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         }
       }
 
+      if (cafe) drawCafeFloor(ctx, map);
+
       // Panneaux de circulation au sol : derrière les acteurs, sans bloquer la marche.
       for (const o of map.objects) {
         if (o.type !== 'sign' || o.properties.wayfinding !== true) continue;
@@ -658,6 +661,11 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       // objets au sol d'abord (tapis, pouf), puis y-sort mélangé joueurs + décors
       for (const d of solList.sort((a, b) => a.y - b.y)) drawDecor(d);
 
+      // Poser les ombres sur le sol après les tapis, avant les acteurs triés.
+      if (cafe) for (const d of decorList) {
+        const footprint = d.o.properties.solidWidth;
+        if (typeof footprint === 'number' && footprint > 0) drawCafeContactShadow(ctx, d.x, d.y, footprint);
+      }
       const seatOf = (p: (typeof sockNow.players extends Map<string, infer P> ? P : never)) =>
         p.seat
           ? loaded.map.objects.find(
@@ -699,7 +707,10 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           const sheet = sheetsRef.current.get('mobilier_salon');
           const sprite = sheet?.manifest.tags.chaise_bleue;
           // Ignore la tranche du meuble voisin présente à gauche de la case source.
-          if (sheet && sprite) drawSpriteFrame(ctx, sheet, sprite.from, a.o.x - 15, a.o.y - 42, 30, 42, [98, 45, 138, 199]);
+          if (sheet && sprite) {
+            drawCafeContactShadow(ctx, a.o.x, a.o.y, 26);
+            drawSpriteFrame(ctx, sheet, sprite.from, a.o.x - 15, a.o.y - 42, 30, 42, [98, 45, 138, 199]);
+          }
           continue;
         }
         if (a.kind === 'monster') {
@@ -820,11 +831,17 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         const s2 = tv?.seats[1]?.displayName ?? tv?.seats[1]?.name ?? '—';
         ctx.fillStyle = 'rgba(2,6,23,0.85)';
         ctx.fillRect(Math.round(o.x), Math.round(o.y), Math.round(o.width), Math.round(o.height));
-        ctx.strokeStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : '#334155';
+        ctx.strokeStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : cafe ? '#98784f' : '#334155';
         ctx.strokeRect(Math.round(o.x) + 0.5, Math.round(o.y) + 0.5, Math.round(o.width) - 1, Math.round(o.height) - 1);
+        if (cafe) {
+          ctx.fillStyle = '#3a3028';
+          ctx.fillRect(o.x + 3, o.y + 3, o.width - 6, 2);
+          ctx.fillStyle = tv?.phase === 'FIGHT' ? '#efb463' : '#63ad8e';
+          ctx.fillRect(o.x + 8, o.y + 11, 4, 4);
+        }
         ctx.font = 'bold 11px monospace';
         ctx.textAlign = 'center';
-        ctx.fillStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : '#94a3b8';
+        ctx.fillStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : cafe ? '#d9c6a9' : '#94a3b8';
         ctx.fillText(label, Math.round(o.x + o.width / 2), Math.round(o.y + 14));
         ctx.font = '9px monospace';
         ctx.fillStyle = '#e2e8f0';
