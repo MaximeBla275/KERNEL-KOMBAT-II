@@ -4,6 +4,7 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { registerAuthRoutes } from './http/auth.ts';
+import { registerFoodRoutes } from './http/food.ts';
 import { registerHealthRoute } from './http/health.ts';
 import { attachWebSocketServer } from './net/ws.ts';
 import { IS_PROD, PORT } from './config.ts';
@@ -23,6 +24,7 @@ async function startServer() {
   app.use(express.json({ limit: '4kb' }));
 
   registerAuthRoutes(app);
+  registerFoodRoutes(app);
 
   registerHealthRoute(app, () => ({
     onlinePlayers: lobbyPlayers.size,

@@ -1,3 +1,4 @@
+import type { FoodInventory } from '../../src/shared/world/food.ts';
 import { normalizeTrainingSystems } from '../../src/shared/trainingAffinities.ts';
 // Comptes utilisateurs : stockage JSON persistant (DATA_DIR), hash scrypt, jetons HMAC signés.
 import crypto from 'crypto';
@@ -8,6 +9,7 @@ import { SESSION_SECRET, USERS_FILE } from '../config.ts';
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 
 export interface StoredUser extends UserProfile {
+  food?: FoodInventory;
   passwordHash: string; // salt:scryptHex
   createdAt: number;
   recentTableMatches?: RecentTableMatch[];

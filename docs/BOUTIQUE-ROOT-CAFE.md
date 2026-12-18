@@ -25,4 +25,14 @@ pour ce lot ; ne pas récupérer les icônes depuis une maquette.
 - Priorité : produire l’atlas découpé, puis tester ramassage → inventaire et achat → inventaire → reconnexion. Afficher des quantités, pas une simple collection de vignettes. Effets de nourriture hors duel classé, aucun avantage en PvP ; prix, gains et effets à équilibrer dans un lot distinct.
 - Recette attendue : achat valide, fonds insuffisants, tentative d’interaction à distance, second ramassage rejeté, état conservé après reconnexion et redémarrage, ancien compte compatible, mobile et clavier.
 
-Ce document référence les sprites ; il n’active ni la boutique, ni le ramassage ni la consommation.
+La première implémentation est décrite ci-dessous.
+
+## Premier lot jouable
+
+- **48 dessins** découpés à partir de la planche validée dans un seul atlas transparent. **8 produits** activés : café, thé, eau, jus, ramen, sandwich, pomme et beignet. Les autres restent prêts graphiquement, mais hors vente.
+- Un compte existant ou neuf démarre avec **25 crédits du jeu**. Approcher du comptoir du Root Café, puis choisir « Parler au comptoir ». Aucun moyen de paiement ni achat réel.
+- Cinq objets sont placés sur des cases libres du **Parc des Daemons** et du **Parvis**, en ligne. L’objet disparaît pour le compte qui le ramasse, sans priver les autres joueurs. La Route 01 solo est indépendante des comptes et n’alimente pas cet inventaire en ligne.
+- Le serveur reprend la position du joueur connecté, le prix du catalogue et l’objet de la carte. Solde, quantités et ramassages sont sauvegardés ensemble dans le stockage atomique des comptes. Aucun champ libre du client ne peut définir un prix ou une quantité. Débit refusé si la sauvegarde échoue, si le joueur est trop loin ou assis.
+- Le menu **Inventaire** affiche les quantités. Pas de consommation, de bonus, de gain de crédits ni de changement des duels dans ce lot.
+
+Regénération à partir de la planche d’origine : `python tools/cut_root_cafe_food.py /chemin/planche.png`. Le script vérifie le SHA-256, l’absence de chevauchement visible et conserve la transparence.

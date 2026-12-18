@@ -636,3 +636,5 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - `validate_world.py` : **13 salles OK**. `npm run check` : **468 tests verts** + build. Recette navigateur 6/6 PASS (`captures/recette-sanct17/`) : hall → park → temple_linux → cathedrale_linux → sanctuaire → retour, nom de salle OK, rendu confirmé.
 
 - [x] Monde : raccourcis Inventaire et KernelDex au-dessus du chat ; habillage des cartes jouables par les atlas déjà livrés, dont la Route 01, les temples et le Root Café. Voir [HUD du monde](HUD-MONDE.md).
+
+- [x] Root Café : comptoir à crédits, cinq trouvailles dans le monde en ligne et inventaire persistant. [Catalogue et recette](BOUTIQUE-ROOT-CAFE.md).
