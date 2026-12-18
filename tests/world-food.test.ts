@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { expect, it } from 'vitest';
-import { FOOD, applyFood, foodTile, nearFood, startFood } from '../src/shared/world/food';
+import { FOOD, applyFood, foodTile, nearFood, resalePrice, startFood } from '../src/shared/world/food';
 
 it('calcule le prix côté serveur, sans modifier l’état initial', () => {
   const before = startFood();
@@ -16,6 +16,21 @@ it('calcule le prix côté serveur, sans modifier l’état initial', () => {
   expect(before).toEqual(startFood());
   expect(applyFood({ ...before, credits: 0 }, shop, { kind: 'acheter', item: 'cafe', point: shop.id }))
     .toMatch(/Pas assez/);
+});
+
+it('reprend les objets à un prix inférieur au prix d’achat et interdit de vendre une pile vide', () => {
+  const shop = { kind: 'comptoir', id: 'cafe-comptoir', x: 208, y: 720 } as const;
+  const pickup = { kind: 'ramassage', id: 'parc-pomme', x: 0, y: 0, item: 'pomme' } as const;
+  const state = { credits: 7, items: { ramen: 1 }, claimed: [pickup.id] };
+  const sale = { kind: 'vendre', item: 'ramen', point: shop.id } as const;
+  for (const id of Object.keys(FOOD) as (keyof typeof FOOD)[]) {
+    expect(resalePrice(id)).toBeGreaterThan(0);
+    expect(resalePrice(id)).toBeLessThan(FOOD[id].price);
+  }
+  expect(applyFood(startFood(), shop, sale)).toMatch(/pas cet objet/);
+  expect(applyFood(state, pickup, { ...sale, point: pickup.id })).toMatch(/comptoir/);
+  expect(applyFood(state, shop, sale)).toEqual({ credits: 11, items: {}, claimed: [pickup.id] });
+  expect(state.items.ramen).toBe(1);
 });
 
 it('relie les produits à l’atlas transparent 8×6 du jeu', () => {
@@ -82,10 +97,24 @@ it('achète et ramasse dans le même compte, rejette les doubles gains et relit 
     Object.assign(p, { roomId: 'park', x: pickup.x, y: pickup.y });
     const results = await Promise.all([call(a, take), call(a, take)]);
     expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    const sell = { kind: 'vendre', item: 'pomme', point: place.id };
+    expect((await call(a, sell)).status).toBe(409);
+    Object.assign(p, { roomId: 'central_hall', x: place.x, y: place.y });
+    expect((await call(a, { ...sell, price: 999 })).status).toBe(400);
+    renameSync(dir, dir + '-backup');
+    writeFileSync(dir, 'bloque le répertoire');
+    try {
+      expect((await call(a, sell)).status).toBe(503);
+      expect(await (await call(a)).json()).toEqual({ credits: 7, items: { ramen: 2, pomme: 1 }, claimed: ['parc-pomme'] });
+    } finally { rmSync(dir); renameSync(dir + '-backup', dir); }
+    const sales = await Promise.all([call(a, sell), call(a, sell)]);
+    expect(sales.map(r => r.status).sort()).toEqual([200, 409]);
+    Object.assign(p, { roomId: 'park', x: pickup.x, y: pickup.y });
+    expect((await call(a, take)).status).toBe(409);
     expect(await (await call(b)).json()).toEqual(startFood());
     expect(JSON.parse(readFileSync(USERS_FILE, 'utf8'))[0].wins).toBe(3);
     users.initUsers();
-    expect(await (await call(a)).json()).toEqual({ credits: 7, items: { ramen: 2, pomme: 1 }, claimed: ['parc-pomme'] });
+    expect(await (await call(a)).json()).toEqual({ credits: 8, items: { ramen: 2 }, claimed: ['parc-pomme'] });
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));

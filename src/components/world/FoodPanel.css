@@ -113,9 +113,9 @@
   font-size: .8rem;
   font-weight: 800;
 }
-.food-buy:not(:disabled):hover { background: #ffe4ae; }
+.food-buy:not([aria-disabled='true']):hover { background: #ffe4ae; }
 .food-buy:focus-visible { outline: 2px solid #a6e3c2; outline-offset: 2px; }
-.food-buy:disabled { background: #303333; border-color: #555b58; color: #c3c4bd; box-shadow: none; }
+.food-buy[aria-disabled='true'] { background: #303333; border-color: #555b58; color: #c3c4bd; box-shadow: none; }
 .food-empty {
   display: flex;
   align-items: center;
@@ -130,3 +130,30 @@
 .food-empty p { margin-top: .2rem; color: var(--food-muted); }
 @media (max-width: 620px) { .food-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 460px) { .food-sign { grid-template-columns: auto minmax(0,1fr); } .food-credits { grid-column: 2; justify-self: start; } }
+.food-trade { display: flex; gap: .45rem; margin-top: .9rem; }
+.food-trade button {
+  flex: 1;
+  max-width: 10rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  min-height: 44px;
+  padding: .3rem .6rem;
+  border: 1px solid var(--food-edge);
+  color: var(--food-text);
+  background: #142021;
+  font-size: .86rem;
+  font-weight: 800;
+}
+.food-trade button[aria-pressed='true'] {
+  background: #244337;
+  border-color: #6ab589;
+  color: var(--food-mint);
+  box-shadow: inset 0 -3px #548669;
+}
+.food-trade button:focus-visible { outline: 2px solid var(--food-gold); outline-offset: 2px; }
+.food-hint { margin-top: .6rem; color: var(--food-muted); font-size: .81rem; }
+.food-notice { margin-top: .25rem; }
+.food-sell:not([aria-disabled='true']) { background: #b6e4c9; border-color: #91c6aa; box-shadow: inset 0 -3px #619c7a; }
+.food-sell:not([aria-disabled='true']):hover { background: #d3f0e0; }

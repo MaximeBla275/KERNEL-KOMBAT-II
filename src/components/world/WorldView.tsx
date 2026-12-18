@@ -19,7 +19,7 @@ import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
 import { FoodPanel } from './FoodPanel';
-import { FOOD, FOOD_ATLAS, foodPoint, foodTile, nearFood, type FoodAction, type FoodInventory, type FoodPoint } from '../../shared/world/food';
+import { CAFE_VENDOR, FOOD, FOOD_ATLAS, foodPoint, foodTile, nearFood, resalePrice, type FoodAction, type FoodInventory, type FoodPoint } from '../../shared/world/food';
 import { WorldHudActions, WorldHudDialog, WorldRoomMap, WorldInventory, WorldDex, WorldSettings, hudButton, type WorldPanel } from './WorldHud';
 import type { GameSettings } from '../../types/game';
 import { ChevronUp, Menu, MessageSquare } from 'lucide-react';
@@ -112,7 +112,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const result = await r.json();
       if (!r.ok) { setFoodNotice(result.error ?? 'Action impossible.'); return; }
       setFood(result as FoodInventory);
-      setFoodNotice(action.kind === 'acheter' ? 'Achat ajouté à ton inventaire.' : 'Objet ramassé et ajouté à ton inventaire.');
+      setFoodNotice(action.kind === 'ramasser' ? 'Objet ramassé et ajouté à ton inventaire.'
+        : action.kind === 'vendre' ? `${FOOD[action.item].name} vendu : +${resalePrice(action.item)} crédits.`
+        : `${FOOD[action.item].name} ajouté à ton sac.`);
     } catch { setFoodNotice('Connexion interrompue. Vérifie ton inventaire avant de réessayer.'); }
     finally { foodPendingRef.current = false; setFoodPending(false); }
   }
@@ -502,7 +504,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const foodSprite = foodImageRef.current;
       if (foodSprite?.complete && foodSprite.naturalWidth) {
         for (const point of visiblePoints) {
-          const [sx, sy] = foodTile(point.kind === 'ramassage' ? point.item : 'cafe');
+          if (point.kind !== 'ramassage') continue;
+          const [sx, sy] = foodTile(point.item);
           ctx.fillStyle = '#0b1325';
           ctx.beginPath();
           ctx.ellipse(point.x, point.y, 13, 5, 0, 0, Math.PI * 2);
@@ -519,7 +522,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         map.objects.filter((o) => o.type === 'decor').map((o) => String(o.properties.sheet ?? '')).filter(Boolean),
       );
       const playerSheets = [...new Set([...sockNow.players.values()].map((player) => playerAvatarSheet(player.playerAvatar)))];
-      for (const sn of [PLAYER_SHEET, ...playerSheets, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS), ...decorSheets]) {
+      const vendors = visiblePoints.filter(p => p.kind === 'comptoir');
+      const vendorSheets = vendors.length ? [CAFE_VENDOR.sheet] : [];
+      for (const sn of [PLAYER_SHEET, ...playerSheets, ...vendorSheets, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS), ...decorSheets]) {
         if (!sheetsRef.current.has(sn)) {
           loadSpriteSheet(sn).then((sh) => { sheetsRef.current.set(sn, sh); setTick((t) => t + 1); }).catch(() => {});
         }
@@ -578,6 +583,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const actors = [
         ...decorList.map((d) => ({ y: d.y, kind: 'decor' as const, d })),
         ...npcList.map((n) => ({ y: n.y, kind: 'npc' as const, n })),
+        ...vendors.map((point) => ({ y: point.y - 96, kind: 'vendor' as const, x: point.x - 20 })),
         ...players.map((p) => {
           const so = seatOf(p);
           return { y: so ? so.y : p.y, kind: 'player' as const, p };
@@ -586,6 +592,18 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
 
       for (const a of actors) {
         if (a.kind === 'decor') { drawDecor(a.d); continue; }
+        if (a.kind === 'vendor') {
+          const sheet = sheetsRef.current.get(CAFE_VENDOR.sheet);
+          const frame = sheet?.manifest.tags[CAFE_VENDOR.tag];
+          if (sheet && frame) drawSpriteFrame(ctx, sheet, frame.from, a.x - 22, a.y - 44, 44, 44);
+          ctx.fillStyle = '#17251e';
+          ctx.fillRect(a.x - 25, a.y - 58, 50, 12);
+          ctx.fillStyle = '#ffda92';
+          ctx.font = 'bold 9px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('BARISTA', a.x, a.y - 49);
+          continue;
+        }
         if (a.kind === 'npc') {
           const sheetName = NPC_SHEETS[a.n.persona.fighterId];
           const sheet = sheetName ? sheetsRef.current.get(sheetName) : undefined;
@@ -716,10 +734,10 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         if (panel === 'shop') requestAnimationFrame(() => foodActionRef.current?.focus({ preventScroll: true }));
       }}>
         {panel === 'map' && <WorldRoomMap map={mapsRef.current.get(sockRef.current?.roomId ?? '')?.map} position={selfRef.current} />}
-        {panel === 'inventory' && <><WorldInventory user={user} /><div className="mt-4"><FoodPanel inventory={food} /></div></>}
-        {panel === 'shop' && <FoodPanel inventory={food} pending={foodPending} notice={foodNotice} buy={item => {
-            if (shopPoint.current) void sendFood({ kind: 'acheter', item, point: shopPoint.current });
-          }} />}
+        {panel === 'inventory' && <><FoodPanel inventory={food} /><div className="mt-4"><WorldInventory user={user} /></div></>}
+        {panel === 'shop' && <FoodPanel inventory={food} pending={foodPending} notice={foodNotice} trade={(kind, item) => {
+          if (shopPoint.current) void sendFood({ kind, item, point: shopPoint.current });
+        }} />}
         {panel === 'dex' && <WorldDex token={token} onClose={() => setPanel(null)} />}
         {panel === 'settings' && <WorldSettings settings={settings} onChange={onSettings} audioEnabled={audioEnabled} onToggleAudio={onToggleAudio} />}
       </WorldHudDialog>}
@@ -738,7 +756,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
                   if (near.kind === 'comptoir') { shopPoint.current = near.id; setPanel('shop'); }
                   else void sendFood({ kind: 'ramasser', point: near.id });
                 }}>
-                {near.kind === 'comptoir' ? 'Parler au comptoir' : 'Ramasser : ' + FOOD[near.item].name}
+                {near.kind === 'comptoir' ? 'Parler au barista' : 'Ramasser : ' + FOOD[near.item].name}
               </button>}
             {foodNotice && !panel && <p role="status" className="rounded bg-slate-950 px-2 py-1 text-xs text-cyan-100">{foodNotice}</p>}
           </div>}

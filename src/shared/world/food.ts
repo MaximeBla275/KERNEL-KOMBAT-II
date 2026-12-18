@@ -1,6 +1,7 @@
 export const FOOD_ATLAS = '/assets/sprites/root-cafe-food.png';
 export const STARTING_CREDITS = 25;
 export const FOOD_REACH = 68;
+export const CAFE_VENDOR = { name: 'Barista du Root Café', sheet: 'pnj_salon', tag: 'pnj_barista' } as const;
 export const FOOD = {
   cafe: { name: 'Café', cell: 0, price: 4 },
   the: { name: 'Thé', cell: 5, price: 4 },
@@ -43,9 +44,20 @@ export function startFood(): FoodInventory {
   return { credits: STARTING_CREDITS, items: {}, claimed: [] };
 }
 
-export type FoodAction = { kind: 'acheter'; point: string; item: FoodId } | { kind: 'ramasser'; point: string };
+export function resalePrice(id: FoodId): number { return Math.floor(FOOD[id].price / 2); }
+
+export type FoodAction = { kind: 'acheter' | 'vendre'; point: string; item: FoodId } | { kind: 'ramasser'; point: string };
 export function applyFood(state: FoodInventory, point: FoodPoint, action: FoodAction): FoodInventory | string {
   if (point.id !== action.point) return 'Objet introuvable.';
+  if (action.kind === 'vendre') {
+    if (point.kind !== 'comptoir') return 'Vends tes objets au comptoir.';
+    const count = state.items[action.item] ?? 0;
+    if (count < 1) return 'Tu n’as pas cet objet.';
+    const items = { ...state.items };
+    if (count === 1) delete items[action.item];
+    else items[action.item] = count - 1;
+    return { credits: state.credits + resalePrice(action.item), items, claimed: state.claimed };
+  }
   let item: FoodId;
   let credits = state.credits;
   let claimed = state.claimed;

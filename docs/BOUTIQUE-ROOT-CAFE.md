@@ -44,3 +44,15 @@ Boissons et snacks sont séparés ; les cartes affichent le prix en crédits du 
 la quantité déjà détenue ou le solde insuffisant. La confirmation d’achat reste
 visible en haut de la carte. Quatre colonnes sur PC, deux sur téléphone.
 Aucun changement des prix, des sauvegardes ni des effets en combat.
+
+## Revendre au barista
+
+Le sprite `pnj_salon/pnj_barista` signale le comptoir sur la carte, sans nouveau
+dialogue IA ni nouveau dessin. Depuis le comptoir, **Acheter** ouvre le catalogue
+et **Vendre** montre le contenu revendable du sac. Prix de reprise : la moitié
+du tarif d’achat, arrondie à l’inférieur (ramen : 9 → 4, pomme : 3 → 1).
+Un objet ramassé peut être revendu, mais le ramassage ne se réactive jamais.
+L’achat-revente réduit le solde ; la revente ne crée pas de stock partagé ni de
+transaction en argent réel. Aucun paiement, avantage de combat ou transfert entre
+joueurs. Le serveur fixe le prix et enregistre crédit et retrait ensemble, même
+si deux onglets essaient de vendre le dernier exemplaire.

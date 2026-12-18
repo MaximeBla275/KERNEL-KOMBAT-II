@@ -8,6 +8,7 @@ import { applyFood, isFoodId, nearFood, startFood, type FoodId } from '../../src
 const point = z.string().regex(/^[a-z0-9-]{1,48}$/);
 const input = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('acheter'), point, item: z.custom<FoodId>(isFoodId) }),
+  z.strictObject({ kind: z.literal('vendre'), point, item: z.custom<FoodId>(isFoodId) }),
   z.strictObject({ kind: z.literal('ramasser'), point }),
 ]);
 
