@@ -157,21 +157,3 @@
 .food-notice { margin-top: .25rem; }
 .food-sell:not([aria-disabled='true']) { background: #b6e4c9; border-color: #91c6aa; box-shadow: inset 0 -3px #619c7a; }
 .food-sell:not([aria-disabled='true']):hover { background: #d3f0e0; }
-.food-trade button { min-width: 0; }
-.food-trade button svg { flex: 0 0 auto; }
-@media (max-width: 380px) { .food-trade button { padding-inline: .2rem; font-size: .73rem; } .food-trade button svg { width: .8rem; } }
-.food-mission {
-  margin-top: .7rem;
-  padding: .8rem;
-  background: #142021;
-  border: 1px solid #6ab589;
-  border-bottom-width: 3px;
-}
-.food-mission header, .food-mission li { display: flex; align-items: center; gap: .45rem; }
-.food-mission header { flex-wrap: wrap; color: var(--food-mint); }
-.food-mission h4 { flex: 1 1 7rem; font-weight: 800; }
-.food-mission ol { display: grid; gap: .35rem; margin-block: .7rem; }
-.food-mission li { padding: .4rem; border: 1px solid var(--food-edge); font-size: .84rem; color: var(--food-muted); }
-.food-mission li[aria-current='step'] { color: var(--food-text); background: #244337; }
-.food-mission li svg { flex: 0 0 auto; color: var(--food-mint); }
-.food-mission .food-buy { max-width: 15rem; }

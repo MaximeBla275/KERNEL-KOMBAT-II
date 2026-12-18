@@ -10,9 +10,6 @@ const input = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('acheter'), point, item: z.custom<FoodId>(isFoodId) }),
   z.strictObject({ kind: z.literal('vendre'), point, item: z.custom<FoodId>(isFoodId) }),
   z.strictObject({ kind: z.literal('ramasser'), point }),
-  z.strictObject({ kind: z.literal('accepter-livraison'), point }),
-  z.strictObject({ kind: z.literal('prendre-colis'), point }),
-  z.strictObject({ kind: z.literal('rendre-colis'), point }),
 ]);
 
 export function registerFoodRoutes(app: Express) {
@@ -34,7 +31,7 @@ export function registerFoodRoutes(app: Express) {
     if (!player || player.seat || !target || !nearFood(player, target)) {
       return res.status(409).json({ error: 'Approche-toi de l’objet et reste debout.' });
     }
-    const next = applyFood(user.food ?? startFood(), target, parsed.data, Date.now());
+    const next = applyFood(user.food ?? startFood(), target, parsed.data);
     if (typeof next === 'string') return res.status(409).json({ error: next });
     // Aucun await entre validation et sauvegarde : solde, quantités et ramassage
     // sont une seule transaction dans le stockage atomique du processus.

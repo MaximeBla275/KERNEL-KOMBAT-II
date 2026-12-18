@@ -642,5 +642,8 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - [x] Root Café : comptoir et inventaire habillés en pixel art à partir de la planche validée ; voir [la recette boutique](BOUTIQUE-ROOT-CAFE.md).
 
 - [x] Root Café : achats et reventes en crédits du jeu auprès du barista existant.
-- [x] Économie : livraison quotidienne Root Café–Parc, 6 crédits par compte et par jour UTC, validation serveur.
+- [ ] Suite économie : choisir une source renouvelable de crédits validée côté serveur avant de l’associer aux scores ou aux quêtes.
 - [ ] Graphismes : suivre l’[état des dessins et des branchements](DESSINS-RESTANTS-MONDE.md) avant de redessiner.
+
+- [x] Démo : K.O. contre les monstres du Parc et du Parvis, gain crédité par le serveur et utilisable au Root Café.
+- [ ] Réserve scénario : livraison quotidienne, conservée dans `dbd4e4ed20591de75aa8b4c0f2e0b8bfeb2a7118` et inactive dans la démo.

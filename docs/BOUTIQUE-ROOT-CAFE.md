@@ -57,15 +57,17 @@ transaction en argent réel. Aucun paiement, avantage de combat ou transfert ent
 joueurs. Le serveur fixe le prix et enregistre crédit et retrait ensemble, même
 si deux onglets essaient de vendre le dernier exemplaire.
 
-## Livraison du jour
+## Boucle de démo : route → combat → comptoir
 
-Au barista, **Livraison → Accepter**. Emprunter la sortie sud du Root Café, prendre
-le colis dans l’allée nord du Parc, revenir au barista et choisir **Remettre le
-colis**. Gain : **6 crédits du jeu**. Le sac rappelle l’étape en cours. Aucun
-nouvel objet de nourriture n’est créé par la livraison.
-
-Une fois par compte et jour UTC. Une mission entamée expire au changement de jour.
-Le serveur vérifie la position et la progression, et enregistre la récompense et
-l’état terminé dans la même sauvegarde. Aucun score d’arcade ni client ne fixe le
-montant. Les achats, les reventes et les trouvailles ne remettent pas la mission
-à zéro. Rien ne change pour les combats ou l’aventure hors ligne.
+- Fantôme BSOD dans l’allée nord du Parc (6 crédits) et Golem Rouillé au Parvis (8).
+  S’approcher et choisir **Combattre**. Le jeu réutilise le moteur d’arène contre
+  un adversaire joué par le serveur. Les commandes restent des actions de jeu.
+- Seul un K.O. victorieux paie. Fuite, délai écoulé et défaite ne rapportent rien.
+  Le même monstre récupère une minute après une victoire, par compte. Aucun
+  transfert entre comptes ou entre l’aventure hors ligne et le portefeuille en ligne.
+- Le serveur ouvre le combat à proximité, vérifie la position et calcule les
+  dégâts. La sauvegarde enregistre récompense et délai ensemble, sans endpoint
+  permettant de déclarer soi-même un résultat. Le même portefeuille paie le barista.
+- **En réserve** : la livraison du jour reste dans le commit
+  `dbd4e4ed20591de75aa8b4c0f2e0b8bfeb2a7118`, retirée de la boucle jouable.
+  Pas de scénario imposé dans la démo.
