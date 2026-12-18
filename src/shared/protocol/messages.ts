@@ -12,6 +12,7 @@ export const RoomId = z.enum([
   // + temples Linux/Windows + leurs cathédrales.
   'park', 'central_hall', 'arena', 'temple_linux', 'temple_windows', 'cathedrale_linux', 'cathedrale_windows',
   'parvis', 'mine',
+  'route_nord', 'route_est', 'route_sud', 'route_ouest',
   'aventure', 'aventure_parc', 'aventure_temple',
   // Sanctuaire du Scripteur Ultime (boss final, île nord de la carte du monde)
   'sanctuaire',

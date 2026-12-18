@@ -52,6 +52,8 @@ const doorNames: Record<string, string> = {
   arena: 'Carrefour du tournoi', temple_linux: 'Temple Linux', temple_windows: 'Temple Windows',
   cathedrale_linux: 'Cathédrale du Noyau', cathedrale_windows: 'Cathédrale du Système',
   sanctuaire: 'Sanctuaire', parvis: 'Parvis du campus', mine: 'Mine du campus',
+  route_nord: 'Route 02 — Dorsale du Nord', route_est: 'Route 03 — Circuit du Levant',
+  route_sud: 'Route 04 — Sentier des Daemons', route_ouest: 'Route 05 — Allée des Archives',
 };
 
 export function WorldRoomMap({ map, position }: { map?: ClientMap; position: { x: number; y: number } }) {
@@ -63,7 +65,7 @@ export function WorldRoomMap({ map, position }: { map?: ClientMap; position: { x
     </nav>
     {overview ? <figure>
       <img src="/assets/sprites/carte_monde/sheet.png" alt="Carte illustrée du campus autour du Root Café" width={256} height={192} className="mx-auto h-auto w-full max-w-[32rem] object-contain [image-rendering:pixelated]" />
-      <figcaption className="mt-2 text-center text-xs text-slate-400">Carte illustrée du monde. Les sorties et ta position sont indiquées dans « Salle actuelle ».</figcaption>
+      <figcaption className="mt-2 text-center text-xs text-slate-400">Carte illustrée historique du campus. La ceinture des routes est désormais praticable : Nord → Est → Sud → Ouest → Nord. Accès par le Parc (Est, Sud) et le Parvis (Nord, Ouest). Les sorties exactes et ta position sont indiquées dans « Salle actuelle ».</figcaption>
     </figure> : map ? <RoomPlan map={map} position={position} /> : <p role="status" className="text-sm text-slate-300">La carte de la salle n’est pas encore disponible.</p>}
   </div>;
 }

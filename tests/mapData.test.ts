@@ -74,6 +74,8 @@ describe('cartes de démo (E1)', () => {
     expect(parvis.doors.map((door) => [door.doorId, door.targetRoom, door.targetSpawn])).toEqual([
       ['parvis_mine', 'mine', 'from_campus'],
       ['parvis_hall', 'hall', 'from_parvis'],
+      ['parvis_route_nord', 'route_nord', 'from_parvis'],
+      ['parvis_route_ouest', 'route_ouest', 'from_parvis'],
     ]);
     expect(mine.doors).toMatchObject([{ doorId: 'mine_parvis', targetRoom: 'parvis', targetSpawn: 'from_mine' }]);
     for (const [room, id] of [[hall, 'hall_parvis'], [parvis, 'parvis_hall']] as const) {

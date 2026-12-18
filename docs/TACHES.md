@@ -673,3 +673,6 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 - [x] Recette isolée : CI #50235852457 sur 57369a035494d81ccb22002867684000d1b2d311, 544/544 tests, TypeScript et build validés. Recette réelle encore à faire.
 - [ ] Fiabilité monde : correction des fermetures définitives WebSocket, fin du ping-pong multi-onglet, tests ciblés en cours (voir PR de tâche).
+
+- [ ] Ceinture RPG : quatre routes raccordées en boucle, quatre accès ville, prolongements réservés ; CI et recette navigateur à effectuer. Voir [CEINTURE-RPG](CEINTURE-RPG.md).
+- [ ] Cinq grades : quêtes de créatures, maîtres existants, progression successive côté serveur et crédits de victoire ; moteur de combat inchangé.
