@@ -4,17 +4,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { expect, it } from 'vitest';
-import { FOOD, applyFood, foodTile, nearFood, resalePrice, startFood } from '../src/shared/world/food';
+import { DELIVERY_PICKUP, DELIVERY_REWARD, FOOD, applyFood, deliveryStage, foodTile, nearFood, resalePrice, startFood, type FoodInventory } from '../src/shared/world/food';
 
 it('calcule le prix côté serveur, sans modifier l’état initial', () => {
   const before = startFood();
   const shop = { kind: 'comptoir', id: 'cafe-comptoir', x: 208, y: 720 } as const;
   expect(nearFood({ x: 208, y: 780 }, shop)).toBe(true);
   expect(nearFood({ x: 208, y: 810 }, shop)).toBe(false);
-  expect(applyFood(before, shop, { kind: 'acheter', item: 'cafe', point: shop.id }))
+  expect(applyFood(before, shop, { kind: 'acheter', item: 'cafe', point: shop.id }, 0))
     .toEqual({ credits: 21, items: { cafe: 1 }, claimed: [] });
   expect(before).toEqual(startFood());
-  expect(applyFood({ ...before, credits: 0 }, shop, { kind: 'acheter', item: 'cafe', point: shop.id }))
+  expect(applyFood({ ...before, credits: 0 }, shop, { kind: 'acheter', item: 'cafe', point: shop.id }, 0))
     .toMatch(/Pas assez/);
 });
 
@@ -27,10 +27,31 @@ it('reprend les objets à un prix inférieur au prix d’achat et interdit de ve
     expect(resalePrice(id)).toBeGreaterThan(0);
     expect(resalePrice(id)).toBeLessThan(FOOD[id].price);
   }
-  expect(applyFood(startFood(), shop, sale)).toMatch(/pas cet objet/);
-  expect(applyFood(state, pickup, { ...sale, point: pickup.id })).toMatch(/comptoir/);
-  expect(applyFood(state, shop, sale)).toEqual({ credits: 11, items: {}, claimed: [pickup.id] });
+  expect(applyFood(startFood(), shop, sale, 0)).toMatch(/pas cet objet/);
+  expect(applyFood(state, pickup, { ...sale, point: pickup.id }, 0)).toMatch(/comptoir/);
+  expect(applyFood(state, shop, sale, 0)).toEqual({ credits: 11, items: {}, claimed: [pickup.id] });
   expect(state.items.ramen).toBe(1);
+});
+
+it('réinitialise la livraison au jour UTC suivant, sans perdre les crédits ni le sac', () => {
+  const t = Date.UTC(2026, 11, 18);
+  const c = { kind: 'comptoir', id: 'cafe-comptoir', x: 208, y: 720 } as const;
+  const parcel = { kind: 'colis', id: DELIVERY_PICKUP, x: 640, y: 208 } as const;
+  const doAction = (s: FoodInventory, kind: 'accepter-livraison' | 'prendre-colis' | 'rendre-colis', now = t) =>
+    applyFood(s, kind === 'prendre-colis' ? parcel : c, { kind, point: kind === 'prendre-colis' ? parcel.id : c.id }, now);
+  const started = doAction(startFood(), 'accepter-livraison') as FoodInventory;
+  expect(deliveryStage(started, t)).toBe('cherche');
+  expect(doAction(started, 'rendre-colis')).toMatch(/pas disponible/);
+  const carried = doAction(started, 'prendre-colis') as FoodInventory;
+  const delivered = doAction(carried, 'rendre-colis') as FoodInventory;
+  expect(delivered.credits).toBe(25 + DELIVERY_REWARD);
+  expect(delivered.items).toEqual({});
+  expect(doAction(delivered, 'rendre-colis')).toMatch(/pas disponible/);
+  expect(deliveryStage(delivered, t + 86_399_999)).toBe('terminee');
+  expect(doAction(carried, 'rendre-colis', t + 86_400_000)).toMatch(/pas disponible/);
+  const next = doAction(delivered, 'accepter-livraison', t + 86_400_000) as FoodInventory;
+  expect(next.credits).toBe(delivered.credits);
+  expect(deliveryStage(next, t + 86_400_000)).toBe('cherche');
 });
 
 it('relie les produits à l’atlas transparent 8×6 du jeu', () => {
@@ -63,7 +84,7 @@ it('achète et ramasse dans le même compte, rejette les doubles gains et relit 
     expect(m.collision[Math.floor(f.y / m.tileH) * m.width + Math.floor(f.x / m.tileW)]).toBe(0);
     return f.id;
   }));
-  expect(new Set(ids).size).toBe(6);
+  expect(new Set(ids).size).toBe(7);
 
   const app = express(); app.use(express.json()); registerFoodRoutes(app);
   const server = app.listen(0, '127.0.0.1');
@@ -115,6 +136,32 @@ it('achète et ramasse dans le même compte, rejette les doubles gains et relit 
     expect(JSON.parse(readFileSync(USERS_FILE, 'utf8'))[0].wins).toBe(3);
     users.initUsers();
     expect(await (await call(a)).json()).toEqual({ credits: 8, items: { ramen: 2 }, claimed: ['parc-pomme'] });
+    const parcel = world.mapOf('park').food!.find(f => f.id === DELIVERY_PICKUP)!;
+    const accept = { kind: 'accepter-livraison', point: place.id };
+    const collect = { kind: 'prendre-colis', point: parcel.id };
+    const deliver = { kind: 'rendre-colis', point: place.id };
+    Object.assign(p, { roomId: 'park', x: parcel.x, y: parcel.y });
+    expect((await call(a, collect)).status).toBe(409);
+    Object.assign(p, { roomId: 'central_hall', x: place.x, y: place.y });
+    expect((await call(a, accept)).status).toBe(200);
+    expect((await call(a, deliver)).status).toBe(409);
+    Object.assign(p, { roomId: 'park', x: pickup.x + 120, y: pickup.y });
+    expect((await call(a, collect)).status).toBe(409);
+    Object.assign(p, { x: parcel.x, y: parcel.y });
+    expect((await call(a, collect)).status).toBe(200);
+    expect((await call(a, collect)).status).toBe(409);
+    users.initUsers();
+    expect(deliveryStage(await (await call(a)).json(), Date.now())).toBe('rapporte');
+    Object.assign(p, { roomId: 'central_hall', x: place.x, y: place.y });
+    expect((await call(a, { ...deliver, credits: 500 })).status).toBe(400);
+    const paid = await Promise.all([call(a, deliver), call(a, deliver)]);
+    expect(paid.map(r => r.status).sort()).toEqual([200, 409]);
+    users.initUsers();
+    const after = await (await call(a)).json();
+    expect(deliveryStage(after, Date.now())).toBe('terminee');
+    expect(after.credits).toBe(8 + DELIVERY_REWARD);
+    expect(after.items).toEqual({ ramen: 2 });
+    expect(await (await call(b)).json()).toEqual(startFood());
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));

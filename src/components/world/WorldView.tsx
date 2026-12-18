@@ -19,7 +19,7 @@ import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
 import { FoodPanel } from './FoodPanel';
-import { CAFE_VENDOR, FOOD, FOOD_ATLAS, foodPoint, foodTile, nearFood, resalePrice, type FoodAction, type FoodInventory, type FoodPoint } from '../../shared/world/food';
+import { CAFE_VENDOR, DELIVERY_REWARD, FOOD, FOOD_ATLAS, deliveryStage, foodPoint, foodTile, nearFood, resalePrice, type FoodAction, type FoodInventory, type FoodPoint } from '../../shared/world/food';
 import { WorldHudActions, WorldHudDialog, WorldRoomMap, WorldInventory, WorldDex, WorldSettings, hudButton, type WorldPanel } from './WorldHud';
 import type { GameSettings } from '../../types/game';
 import { ChevronUp, Menu, MessageSquare } from 'lucide-react';
@@ -112,9 +112,12 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const result = await r.json();
       if (!r.ok) { setFoodNotice(result.error ?? 'Action impossible.'); return; }
       setFood(result as FoodInventory);
-      setFoodNotice(action.kind === 'ramasser' ? 'Objet ramassé et ajouté à ton inventaire.'
-        : action.kind === 'vendre' ? `${FOOD[action.item].name} vendu : +${resalePrice(action.item)} crédits.`
-        : `${FOOD[action.item].name} ajouté à ton sac.`);
+      if (action.kind === 'acheter') setFoodNotice(`${FOOD[action.item].name} : ajouté à ton sac.`);
+      else if (action.kind === 'vendre') setFoodNotice(`Revente : ${FOOD[action.item].name} (+${resalePrice(action.item)} crédits).`);
+      else if (action.kind === 'accepter-livraison') setFoodNotice('Commande notée. Le colis t’attend au Parc.');
+      else if (action.kind === 'prendre-colis') setFoodNotice('Colis récupéré. Retourne au Root Café.');
+      else if (action.kind === 'rendre-colis') setFoodNotice(`Livraison réglée : +${DELIVERY_REWARD} crédits.`);
+      else setFoodNotice('Objet ramassé et ajouté à ton inventaire.');
     } catch { setFoodNotice('Connexion interrompue. Vérifie ton inventaire avant de réessayer.'); }
     finally { foodPendingRef.current = false; setFoodPending(false); }
   }
@@ -463,7 +466,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       if (!loaded) return;
       const { map, tsj, img, foodPoints } = loaded;
       const inventory = foodRef.current;
-      const visiblePoints = foodPoints.filter(p => p.kind === 'comptoir' || !inventory?.claimed.includes(p.id));
+      const stage = deliveryStage(inventory, Date.now());
+      const visiblePoints = foodPoints.filter(p => p.kind === 'comptoir' ||
+        (p.kind === 'colis' ? stage === 'cherche' : !inventory?.claimed.includes(p.id)));
       const nearest = meNow && !seatedNow && inventory
         ? visiblePoints.filter(p => nearFood(meNow, p))
           .sort((a, b) => Math.hypot(meNow.x-a.x, meNow.y-a.y)-Math.hypot(meNow.x-b.x, meNow.y-b.y))[0] ?? null
@@ -501,6 +506,13 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         }
       }
 
+      for (const point of visiblePoints) if (point.kind === 'colis') {
+        const x = Math.round(point.x), y = Math.round(point.y);
+        ctx.fillStyle = '#28362c'; ctx.fillRect(x - 14, y - 22, 28, 22);
+        ctx.fillStyle = '#b07a4d'; ctx.fillRect(x - 12, y - 20, 24, 18);
+        ctx.fillStyle = '#edc785'; ctx.fillRect(x - 12, y - 20, 24, 5);
+        ctx.fillStyle = '#b6e4c9'; ctx.fillRect(x - 3, y - 20, 6, 12);
+      }
       const foodSprite = foodImageRef.current;
       if (foodSprite?.complete && foodSprite.naturalWidth) {
         for (const point of visiblePoints) {
@@ -735,7 +747,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       }}>
         {panel === 'map' && <WorldRoomMap map={mapsRef.current.get(sockRef.current?.roomId ?? '')?.map} position={selfRef.current} />}
         {panel === 'inventory' && <><FoodPanel inventory={food} /><div className="mt-4"><WorldInventory user={user} /></div></>}
-        {panel === 'shop' && <FoodPanel inventory={food} pending={foodPending} notice={foodNotice} trade={(kind, item) => {
+        {panel === 'shop' && <FoodPanel inventory={food} pending={foodPending} notice={foodNotice} deliver={kind => {
+          if (shopPoint.current) void sendFood({ kind, point: shopPoint.current });
+        }} trade={(kind, item) => {
           if (shopPoint.current) void sendFood({ kind, item, point: shopPoint.current });
         }} />}
         {panel === 'dex' && <WorldDex token={token} onClose={() => setPanel(null)} />}
@@ -754,9 +768,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
                   keysRef.current.clear();
                   setFoodNotice('');
                   if (near.kind === 'comptoir') { shopPoint.current = near.id; setPanel('shop'); }
-                  else void sendFood({ kind: 'ramasser', point: near.id });
+                  else void sendFood({ kind: near.kind === 'colis' ? 'prendre-colis' : 'ramasser', point: near.id });
                 }}>
-                {near.kind === 'comptoir' ? 'Parler au barista' : 'Ramasser : ' + FOOD[near.item].name}
+                {near.kind === 'ramassage' ? 'Ramasser : ' + FOOD[near.item].name : near.kind === 'colis' ? 'Récupérer le colis' : 'Parler au barista'}
               </button>}
             {foodNotice && !panel && <p role="status" className="rounded bg-slate-950 px-2 py-1 text-xs text-cyan-100">{foodNotice}</p>}
           </div>}

@@ -642,5 +642,5 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - [x] Root Café : comptoir et inventaire habillés en pixel art à partir de la planche validée ; voir [la recette boutique](BOUTIQUE-ROOT-CAFE.md).
 
 - [x] Root Café : achats et reventes en crédits du jeu auprès du barista existant.
-- [ ] Suite économie : choisir une source renouvelable de crédits validée côté serveur avant de l’associer aux scores ou aux quêtes.
+- [x] Économie : livraison quotidienne Root Café–Parc, 6 crédits par compte et par jour UTC, validation serveur.
 - [ ] Graphismes : suivre l’[état des dessins et des branchements](DESSINS-RESTANTS-MONDE.md) avant de redessiner.

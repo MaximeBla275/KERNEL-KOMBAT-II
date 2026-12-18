@@ -56,3 +56,16 @@ L’achat-revente réduit le solde ; la revente ne crée pas de stock partagé n
 transaction en argent réel. Aucun paiement, avantage de combat ou transfert entre
 joueurs. Le serveur fixe le prix et enregistre crédit et retrait ensemble, même
 si deux onglets essaient de vendre le dernier exemplaire.
+
+## Livraison du jour
+
+Au barista, **Livraison → Accepter**. Emprunter la sortie sud du Root Café, prendre
+le colis dans l’allée nord du Parc, revenir au barista et choisir **Remettre le
+colis**. Gain : **6 crédits du jeu**. Le sac rappelle l’étape en cours. Aucun
+nouvel objet de nourriture n’est créé par la livraison.
+
+Une fois par compte et jour UTC. Une mission entamée expire au changement de jour.
+Le serveur vérifie la position et la progression, et enregistre la récompense et
+l’état terminé dans la même sauvegarde. Aucun score d’arcade ni client ne fixe le
+montant. Les achats, les reventes et les trouvailles ne remettent pas la mission
+à zéro. Rien ne change pour les combats ou l’aventure hors ligne.

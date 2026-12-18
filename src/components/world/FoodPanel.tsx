@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Coffee, Coins, PackageOpen, Sandwich } from 'lucide-react';
 import { CAFE_VENDOR, FOOD, FOOD_ATLAS, foodTile, resalePrice, type FoodId, type FoodInventory } from '../../shared/world/food';
+import { FoodDelivery } from './FoodDelivery';
+import type { DeliveryAction } from '../../shared/world/food';
 import './FoodPanel.css';
 
 const drinks = ['cafe', 'the', 'eau', 'jus'] as const;
@@ -19,12 +21,13 @@ function FoodIcon({ id }: { id: FoodId }) {
   }} />;
 }
 
-export function FoodPanel({ inventory, trade, pending = false, notice }: {
-  inventory?: FoodInventory; trade?: (kind: Trade, item: FoodId) => void; pending?: boolean; notice?: string;
+export function FoodPanel({ inventory, trade, deliver, pending = false, notice }: {
+  inventory?: FoodInventory; trade?: (kind: Trade, item: FoodId) => void; deliver?: (kind: DeliveryAction) => void; pending?: boolean; notice?: string;
 }) {
-  const [mode, setMode] = useState<Trade>('acheter');
+  const [mode, setMode] = useState<Trade | 'livraison'>('acheter');
   const [recentSale, setRecentSale] = useState<FoodId>();
   if (!inventory) return <p role="status" className="text-sm text-slate-300">{notice || 'Inventaire en cours de chargement…'}</p>;
+  const isDelivery = mode === 'livraison' && !!deliver;
   const stocked = [...drinks, ...snacks].some(id => inventory.items[id]);
   const buying = !!trade && mode === 'acheter';
   const FeaturedIcon = trade ? Coffee : PackageOpen;
@@ -45,17 +48,21 @@ export function FoodPanel({ inventory, trade, pending = false, notice }: {
         <button type="button" aria-pressed={mode === 'vendre'} onClick={() => setMode('vendre')}>
           <ArrowUpRight size={17} aria-hidden="true" /> Vendre
         </button>
+        {deliver && <button type="button" aria-pressed={isDelivery} onClick={() => setMode('livraison')}>
+          <PackageOpen size={17} aria-hidden="true" /> Livraison
+        </button>}
       </div>
-      <p className="food-hint">{buying ? 'L’achat va directement dans ton sac.' : 'Le barista reprend tes objets à moitié prix, arrondi à l’inférieur.'}</p>
+      {!isDelivery && <p className="food-hint">{buying ? 'L’achat va directement dans ton sac.' : 'Le barista reprend tes objets à moitié prix, arrondi à l’inférieur.'}</p>}
       <p role="status" className="food-notice">{pending ? 'Échange en cours…' : notice || ''}</p>
     </>}
-    {!stocked && !buying && <div className="food-empty">
+    {(isDelivery || !trade) && <FoodDelivery inventory={inventory} act={isDelivery ? deliver : undefined} pending={pending} />}
+    {!isDelivery && !stocked && !buying && <div className="food-empty">
       <PackageOpen size={24} aria-hidden="true" />
       <div><strong>{trade ? 'Rien à vendre.' : 'Ton sac est vide.'}</strong><p>{trade
         ? 'Ramasse des objets au Parc ou au Parvis, puis rapporte-les ici.'
         : 'Passe au comptoir du Root Café ou explore le Parc des Daemons.'}</p></div>
     </div>}
-    {shelves.map(({title, icon: Icon, ids}) => {
+    {!isDelivery && shelves.map(({title, icon: Icon, ids}) => {
       // En vente, on garde les cases visibles et inactives après le dernier objet
       // d’une pile : le focus clavier ne disparaît pas après un échange.
       const visible = buying ? ids : ids.filter(id => inventory.items[id] || (trade && recentSale === id));
@@ -76,7 +83,7 @@ export function FoodPanel({ inventory, trade, pending = false, notice }: {
                 <button type="button" className={'food-buy' + (buying ? '' : ' food-sell')}
                   aria-label={`${buying ? 'Acheter' : 'Vendre'} ${FOOD[id].name} pour ${credits}`}
                   aria-disabled={pending || !!blocked} onClick={() => {
-                    if (pending || blocked) return;
+                    if (pending || blocked || mode === 'livraison') return;
                     if (mode === 'vendre') setRecentSale(id);
                     trade(mode, id);
                   }}>
