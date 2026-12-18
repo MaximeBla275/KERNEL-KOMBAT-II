@@ -63,17 +63,62 @@ export function WorldRoomMap({ map, position }: { map?: ClientMap; position: { x
       <button type="button" aria-pressed={!overview} onClick={() => setOverview(false)} className={hudButton + ' aria-pressed:border-cyan-400'}>Salle actuelle</button>
       <button type="button" aria-pressed={overview} onClick={() => setOverview(true)} className={hudButton + ' aria-pressed:border-cyan-400'}>Carte du monde</button>
     </nav>
-    {overview ? <figure>
-      <img src="/assets/sprites/carte_monde/sheet.png" alt="Carte illustrée du campus autour du Root Café" width={256} height={192} className="mx-auto h-auto w-full max-w-[32rem] object-contain [image-rendering:pixelated]" />
-      <figcaption className="mt-2 text-center text-xs text-slate-400">Carte illustrée historique du campus. La ceinture des routes est désormais praticable : Nord → Est → Sud → Ouest → Nord. Accès par le Parc (Est, Sud) et le Parvis (Nord, Ouest). Les sorties exactes et ta position sont indiquées dans « Salle actuelle ».</figcaption>
-    </figure> : map ? <RoomPlan map={map} position={position} /> : <p role="status" className="text-sm text-slate-300">La carte de la salle n’est pas encore disponible.</p>}
+    {overview ? <CampusOverview roomId={map?.roomId} /> : map ? <RoomPlan map={map} position={position} /> : <p role="status" className="text-sm text-slate-300">La carte de la salle n’est pas encore disponible.</p>}
   </div>;
+}
+
+// Plan de navigation : le poster illustré reste une référence artistique,
+// mais la ceinture ci-dessous représente les connexions réellement jouables.
+function CampusOverview({ roomId }: { roomId?: string }) {
+  const zone = (id: string, label: string, detail: string) => <div aria-current={roomId === id ? 'location' : undefined}
+    className={'min-w-0 rounded-lg border px-2 py-3 text-center ' + (roomId === id
+      ? 'border-cyan-300 bg-cyan-950 ring-2 ring-cyan-400/40' : 'border-emerald-700/80 bg-[#112a25]')}>
+    <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-300">{label}</div>
+    <div className="mt-1 break-words text-xs font-semibold text-slate-100">{detail}</div>
+    {roomId === id && <div className="mt-1 text-[10px] text-cyan-200">Ta position</div>}
+  </div>;
+  const track = (className: string) => <div aria-hidden="true" className={'border-emerald-500/75 ' + className} />;
+  return <section aria-label="Plan de la ceinture du campus" className="space-y-4">
+    <div className="mx-auto max-w-2xl rounded-xl border border-emerald-800 bg-[#091a1a] p-3 sm:p-5">
+      <div className="grid grid-cols-3 items-center gap-y-2">
+        {track('h-6 self-end rounded-tl-md border-l-2 border-t-2 ml-[50%]')}
+        {zone('route_nord', 'Route 02 · Nord', 'Dorsale du Nord')}
+        {track('h-6 self-end rounded-tr-md border-r-2 border-t-2 mr-[50%]')}
+        {track('h-5 w-0 justify-self-center border-l-2')}
+        <div />
+        {track('h-5 w-0 justify-self-center border-r-2')}
+        {zone('route_ouest', 'Route 05 · Ouest', 'Allée des Archives')}
+        <div className="mx-1 rounded border border-amber-700/80 bg-[#2c2118] p-2 text-center">
+          <div className="text-xs font-bold text-amber-300">Root Café</div>
+          <div className="mt-1 text-[10px] text-slate-300">Parvis · Parc</div>
+          {['central_hall', 'park', 'parvis'].includes(roomId ?? '') && <div className="mt-1 text-[10px] text-cyan-200">Ta position : {doorNames[roomId ?? '']}</div>}
+        </div>
+        {zone('route_est', 'Route 03 · Est', 'Circuit du Levant')}
+        {track('h-5 w-0 justify-self-center border-l-2')}
+        <div />
+        {track('h-5 w-0 justify-self-center border-r-2')}
+        {track('h-6 self-start rounded-bl-md border-b-2 border-l-2 ml-[50%]')}
+        {zone('route_sud', 'Route 04 · Sud', 'Sentier des Daemons')}
+        {track('h-6 self-start rounded-br-md border-b-2 border-r-2 mr-[50%]')}
+      </div>
+      <p className="mt-4 text-center text-xs text-slate-300">Boucle extérieure : Nord ↔ Est ↔ Sud ↔ Ouest ↔ Nord.</p>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+        <div className="rounded border border-slate-700 p-2"><strong className="text-amber-200">Parvis</strong><p className="mt-1 text-slate-300">Accès Nord et Ouest</p></div>
+        <div className="rounded border border-slate-700 p-2"><strong className="text-amber-200">Parc</strong><p className="mt-1 text-slate-300">Accès Est et Sud</p></div>
+      </div>
+    </div>
+    <details className="rounded border border-slate-700 p-3 text-sm text-slate-300">
+      <summary className="cursor-pointer">Carte illustrée du campus</summary>
+      <img src="/assets/sprites/carte_monde/sheet.png" alt="Poster historique du campus autour du Root Café" width={256} height={192} className="mx-auto mt-3 h-auto w-full max-w-[32rem] object-contain [image-rendering:pixelated]" />
+    </details>
+  </section>;
 }
 
 function RoomPlan({ map, position }: { map: ClientMap; position: { x: number; y: number } }) {
   const w = map.width * map.tileW;
   const h = map.height * map.tileH;
   const doors = map.objects.filter(o => o.type === 'door');
+  const monsters = map.objects.filter(o => o.type === 'route_monster');
   const collisions = map.layers.find(layer => layer.name === 'collision');
   const walls = collisions?.data.map((gid, i) => {
     if (!gid) return '';
@@ -96,11 +141,12 @@ function RoomPlan({ map, position }: { map: ClientMap; position: { x: number; y:
           const y = d.y + d.height / 2;
           return <g key={i}><circle cx={x} cy={y} r={marker * 1.15} fill="#fbbf24" /><text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="#14110a" fontSize={marker * 1.45} fontWeight="bold">{i + 1}</text></g>;
         })}
+        {monsters.map((m, i) => <circle key={'monster-' + i} cx={m.x} cy={m.y} r={marker * .66} fill="#fb7185" stroke="#35141c" strokeWidth="2"><title>{String(m.properties.monster ?? 'Créature')}</title></circle>)}
         <circle data-player-marker cx={Math.max(marker, Math.min(w - marker, position.x))} cy={Math.max(marker, Math.min(h - marker, position.y))} r={marker * .78} fill="#67e8f9" stroke="#071322" strokeWidth="2" />
       </svg>
     </figure>
     <aside className="text-sm text-slate-300">
-      <p className="mb-4"><span className="text-cyan-300">●</span> Ta position · <span className="text-amber-300">●</span> Sorties</p>
+      <p className="mb-4"><span className="text-cyan-300">●</span> Ta position · <span className="text-amber-300">●</span> Sorties {monsters.length > 0 && <>· <span className="text-rose-400">●</span> Créatures ({monsters.length})</>}</p>
       <h3 className="flex items-center gap-2 font-semibold text-slate-100"><DoorOpen size={16} aria-hidden="true" /> Sorties de cette salle</h3>
       {doors.length ? <ol className="mt-2 list-decimal space-y-1 pl-5">
         {doors.map((d, i) => {

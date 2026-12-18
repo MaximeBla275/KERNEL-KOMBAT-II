@@ -24,3 +24,6 @@ Chaque grade a un adversaire choisi parmi les combattants du jeu existant. Avant
 
 ## Économie initiale
 Les victoires contre les créatures des routes financent les achats au café. Pas de scénario imposé : une boucle de jeu simple et autonome. Chaque victoire doit être validée par le résultat de notre moteur, attribuer ses crédits une seule fois, persister le solde et refuser les gains inventés par le client. Les livraisons restent en stock pour la suite : elles ne sont pas la boucle principale. Ne pas modifier le moteur, dégâts, commandes ou règles PvP. Le raccord serveur issu de la branche boutique est intégré : Fantôme BSOD (+6 crédits), Golem Rouille (+8 crédits), délai de 60 secondes par type après victoire ; deux rencontres par route et les deux postes existants du Parc et du Parvis. Les grades restent à développer. La recette intégrée doit vérifier le gain unique et les collisions.
+
+## Remaster interface RPG
+Carte d'orientation de la ceinture, position actuelle, points de rencontre indiqués sur le plan local. Le poster historique reste consultable. Écran de fin de chasse : gain et solde du portefeuille issus de la réponse serveur. Aucun changement de TableBattle, des dégâts ou des commandes.

@@ -75,15 +75,24 @@ export function RouteHuntScreen({ point, token, user, audioEnabled, onToggleAudi
     onClose();
   }
 
-  if (!view || view.outcome || error) return <div className="fixed inset-0 z-30 grid place-items-center bg-slate-950/85 p-4">
-    <section role="dialog" aria-modal="true" aria-label="Combat de route" className="w-full max-w-sm border border-emerald-500 bg-[#10231d] p-5 text-slate-100 shadow-2xl">
-      <h2 className="font-mono font-bold text-emerald-200">{view?.battle.p2.name ?? 'Combat de route'}</h2>
-      <p role="status" className="my-4">{error || (view?.outcome === 'won' ? `Victoire par K.O. ! +${view.reward} crédits du jeu.`
-        : view?.outcome === 'unpaid' ? 'K.O. réussi, mais la sauvegarde des crédits a échoué.'
-        : view?.outcome === 'lost' ? 'Pas de K.O. victorieux : aucun crédit gagné.' : 'Le monstre se prépare…')}</p>
-      <button type="button" className={hudButton} onClick={close}>Retour à la route</button>
-    </section>
-  </div>;
+  if (!view || view.outcome || error) {
+    const won = view?.outcome === 'won' && !error;
+    const finished = Boolean(view?.outcome || error);
+    return <div className="fixed inset-0 z-30 grid place-items-center bg-slate-950/85 p-4">
+      <section role="dialog" aria-modal="true" aria-label="Combat de route" className={'w-full max-w-sm rounded-lg border p-5 text-slate-100 shadow-2xl ' + (won ? 'border-amber-400 bg-[#25251a]' : 'border-emerald-500 bg-[#10231d]')}>
+        <div className="text-xs font-semibold uppercase tracking-wider text-emerald-300">{view?.battle.p2.name ?? 'Combat de route'}</div>
+        <h2 className="mt-2 font-mono text-2xl font-bold text-slate-100">{error ? 'Combat interrompu' : won ? 'Victoire !' : view?.outcome === 'unpaid' ? 'Gain non sauvegardé' : view?.outcome === 'lost' ? 'Défaite' : 'Rencontre'}</h2>
+        <p role="status" className="my-4 text-sm text-slate-200">{error || (won ? 'K.O. confirmé. Tes crédits sont disponibles au Root Café.'
+          : view?.outcome === 'unpaid' ? 'K.O. réussi, mais la sauvegarde des crédits a échoué.'
+          : view?.outcome === 'lost' ? 'Pas de K.O. victorieux : aucun crédit gagné.' : 'Le monstre se prépare…')}</p>
+        {view?.inventory && <dl className="mb-5 grid grid-cols-2 gap-2">
+          <div className="rounded border border-amber-700/70 bg-black/20 p-3"><dt className="text-xs text-slate-300">Gain</dt><dd className="mt-1 font-mono text-xl font-bold text-amber-300">+{view.reward}</dd></div>
+          <div className="rounded border border-slate-600 bg-black/20 p-3"><dt className="text-xs text-slate-300">Portefeuille</dt><dd className="mt-1 font-mono text-xl font-bold">{view.inventory.credits}</dd></div>
+        </dl>}
+        <button type="button" className={hudButton + ' w-full justify-center'} onClick={close}>{finished ? 'Retour à la route' : 'Annuler la rencontre'}</button>
+      </section>
+    </div>;
+  }
 
   return <TableBattleScreenV2 me={user} battle={view.battle} lastEvent={view.event} eventSeq={view.seq} serverOffsetMs={0}
     audioEnabled={audioEnabled} onToggleAudio={onToggleAudio} onLeave={close} onTyping={() => {}}
