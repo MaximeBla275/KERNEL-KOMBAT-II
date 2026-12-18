@@ -30,6 +30,7 @@ import type {
 } from '../../types/game';
 import { createSim, type BattleSim, type HudSnapshot } from './sim';
 import type { MatchSummaryData } from '../BattleArena';
+import { RPG_MAX_HP } from '../../shared/world/food';
 
 export interface BattleLoopOptions {
   p1Id: FighterId;
@@ -37,6 +38,7 @@ export interface BattleLoopOptions {
   stageId: StageId;
   mode: GameMode;
   settings: GameSettings;
+  expedition?: { initialHp: number; onHealth: (hp: number) => void };
   onMatchEnd: (summary: MatchSummaryData) => void;
 }
 
@@ -47,6 +49,7 @@ export function useBattleLoop({
   mode,
   settings,
   onMatchEnd,
+  expedition,
 }: BattleLoopOptions) {
   const isBonusRack = mode === 'bonus_rack';
   const p1Profile = getFighterById(p1Id);
@@ -73,12 +76,21 @@ export function useBattleLoop({
   // Pause & UI states
   const [paused, setPaused] = useState(false);
 
+  const expeditionRef = useRef(expedition);
+  expeditionRef.current = expedition;
+  const lastHp = useRef(expedition?.initialHp);
+  function initialSim() {
+    const sim = createSim(p1Id, p2Id, expedition ? RPG_MAX_HP : settings.baseHp, settings.roundTimeSec, isBonusRack);
+    if (expedition) sim.p1.displayHp = sim.p1.hp = expedition.initialHp;
+    return sim;
+  }
+
   // HUD snapshot state synced at ~25Hz for crisp dynamic bars without starving 60fps canvas
   const [hud, setHud] = useState<HudSnapshot>(() => ({
     round: 1,
     timer: isBonusRack ? 45 : settings.roundTimeSec === 0 ? 99 : settings.roundTimeSec,
-    p1: createSim(p1Id, p2Id, settings.baseHp, settings.roundTimeSec, isBonusRack).p1,
-    p2: createSim(p1Id, p2Id, settings.baseHp, settings.roundTimeSec, isBonusRack).p2,
+    p1: initialSim().p1,
+    p2: initialSim().p2,
     rackHp: 240,
     rackMaxHp: 240,
     nowMs: Date.now(),
@@ -90,7 +102,7 @@ export function useBattleLoop({
 
   // Mutable 60fps simulation state in ref (affichage uniquement)
   const simRef = useRef<BattleSim>(
-    createSim(p1Id, p2Id, settings.baseHp, settings.roundTimeSec, isBonusRack)
+    initialSim()
   );
 
   const settingsRef = useRef(settings);
@@ -112,16 +124,21 @@ export function useBattleLoop({
 
   // Moteur de règles pur : source de vérité du combat (PV, super, rounds, chrono...).
   const rulesRef = useRef(
-    createBattle(
-      { fighterId: p1Id, shell: settings.p1Shell },
-      { fighterId: p2Id, shell: settings.p2Shell },
-      {
-        now: Date.now(),
-        baseHp: settings.baseHp,
-        roundTimeSec: settings.roundTimeSec === 0 ? 9999 : settings.roundTimeSec,
-        overheatChain: settings.maxChain,
-      }
-    )
+    (() => {
+      const battle = createBattle(
+        { fighterId: p1Id, shell: settings.p1Shell },
+        { fighterId: p2Id, shell: settings.p2Shell },
+        {
+          now: Date.now(),
+          baseHp: expedition ? RPG_MAX_HP : settings.baseHp,
+          roundTimeSec: settings.roundTimeSec === 0 ? 9999 : settings.roundTimeSec,
+          overheatChain: settings.maxChain,
+          ...(expedition ? { roundsToWin: 1, maxRounds: 1 } : {}),
+        }
+      );
+      if (expedition) battle.p1.hp = expedition.initialHp;
+      return battle;
+    })()
   );
 
   // Miroir rules -> sim (affichage) : PV, super, chaîne, surchauffe, bouclier, rounds.
@@ -139,6 +156,10 @@ export function useBattleLoop({
       f.overheatDuration = r.fighterId === 'arch' ? 2100 : 2800;
       f.shieldCharges = r.shield;
       f.roundsWon = r.rounds;
+    }
+    if (expeditionRef.current && rules.p1.hp !== lastHp.current) {
+      lastHp.current = rules.p1.hp;
+      expeditionRef.current.onHealth(rules.p1.hp);
     }
     sim.round = rules.round;
     sim.roundTimeLeft = rules.timerSec;

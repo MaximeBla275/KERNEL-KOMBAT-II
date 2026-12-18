@@ -87,51 +87,6 @@ function useFrameDraw(
   }, [ref, sheetName, tag, opts.frame, opts.animate, opts.fit, opts.clipRatio, opts.mirror, opts.frameMs]);
 }
 
-/** Barre de vie image (hud_elements) : cadre + vide + remplissage rogné au ratio, ancré gauche/droite. */
-export function HudBar({ pct, side, variant = 'hp', width = 460, height = 82 }: { pct: number; side: 'left' | 'right'; variant?: 'hp' | 'rack'; width?: number; height?: number }) {
-  const ref = useRef<HTMLCanvasElement | null>(null);
-  const ratio = Math.max(0, Math.min(1, pct / 100));
-  const low = pct < 25;
-  // composition en 3 couches dans un seul canvas : cadre + vide + remplissage rogné au ratio
-  useEffect(() => {
-    let alive = true;
-    const compose = async () => {
-      const c = ref.current;
-      if (!c) return;
-      const ctx = c.getContext('2d');
-      if (!ctx) return;
-      const W = c.width, H = c.height;
-      try {
-        const sheet = await loadSpriteSheet('hud_elements');
-        if (!alive || !ref.current) return;
-        const m = sheet.manifest;
-        const drawTag = (tag: string, clip?: number, mirror = false) => {
-          const t = m.tags[tag];
-          if (!t) return;
-          const f = m.frames[t.from];
-          ctx.save();
-          ctx.imageSmoothingEnabled = false;
-          if (clip !== undefined && clip < 1) {
-            const cw = mirror ? W * (1 - clip) : W * clip;
-            ctx.beginPath();
-            ctx.rect(mirror ? W - cw : 0, 0, cw, H);
-            ctx.clip();
-          }
-          ctx.drawImage(sheet.image, f.x, f.y, f.w, f.h, 0, 0, W, H);
-          ctx.restore();
-        };
-        ctx.clearRect(0, 0, W, H);
-        drawTag(side === 'left' ? 'barre_cadre_jaune_g' : 'barre_cadre_jaune_d', undefined, side === 'right');
-        drawTag('barre_vide');
-        drawTag(variant === 'rack' ? 'barre_orange' : low ? 'barre_rouge' : 'barre_vert', ratio, side === 'right');
-      } catch {}
-    };
-    void compose();
-    return () => { alive = false; };
-  }, [pct, side, low, ratio, variant]);
-  return <canvas ref={ref} width={width} height={height} className="w-full h-auto block" aria-label={`barre de vie ${side}`} />;
-}
-
 /** Barre SUPER (hud_elements) : cadre bleu + cyan, 'max' à 100 %. */
 export function HudSuperBar({ pct, width = 230, height = 41 }: { pct: number; width?: number; height?: number }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
@@ -214,7 +169,7 @@ export function HudDigits({ value, red, height = 44 }: { value: string; red?: bo
     })();
     return () => { alive = false; };
   }, [value, red, chars.join(''), height]);
-  return <canvas ref={ref} width={Math.max(1, width)} height={height} style={{ height }} aria-label={`chrono ${value}`} />;
+  return <canvas ref={ref} width={Math.max(1, width)} height={height} className="block h-auto max-w-full" aria-label={`chrono ${value}`} />;
 }
 
 /** Annonce centrée animée (annonces_round / annonces_combat / annonces_match). */

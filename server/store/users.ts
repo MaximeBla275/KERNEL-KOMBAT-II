@@ -10,6 +10,7 @@ import { SESSION_SECRET, USERS_FILE } from '../config.ts';
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 
 export interface StoredUser extends UserProfile {
+  expedition?: import('../http/expedition.ts').ExpeditionRecord;
   food?: FoodInventory;
   gradeProgress?: import('../../src/shared/world/grades.ts').GradeProgress;
   huntWinsAt?: Partial<Record<import('../../src/shared/world/hunt.ts').RouteMonster, number>>;

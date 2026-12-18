@@ -1,4 +1,4 @@
-import { AdventureScreen } from './components/AdventureScreen';
+import { Expedition } from './components/Expedition';
 import { TrainingScreen } from './components/TrainingScreen';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
@@ -411,7 +411,7 @@ export default function App() {
   }
 
   if (screen === 'expedition' && token && user) {
-    return <AdventureScreen onExit={() => setScreen('world')} />;
+    return <Expedition token={token} user={user} onExit={() => setScreen('world')} />;
   }
 
   if (screen === 'training') {

@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { registerAuthRoutes } from './http/auth.ts';
 import { registerFoodRoutes } from './http/food.ts';
+import { registerExpeditionRoutes } from './http/expedition.ts';
 import { registerHuntRoutes } from './http/hunt.ts';
 import { registerHealthRoute } from './http/health.ts';
 import { attachWebSocketServer } from './net/ws.ts';
@@ -27,6 +28,7 @@ async function startServer() {
   registerAuthRoutes(app);
   registerFoodRoutes(app);
   registerHuntRoutes(app);
+  registerExpeditionRoutes(app);
 
   registerHealthRoute(app, () => ({
     onlinePlayers: lobbyPlayers.size,
