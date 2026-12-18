@@ -12,3 +12,10 @@
 - Calque architecture : murs de pierre/couronnement issus du tileset existant, collision commune au client et serveur, tri de profondeur par cellule. Sols zonés à partir des tuiles intérieures du même atlas ; aucun nouvel asset.
 - Test de parcours : toutes les cellules libres restent connectées, sièges / PNJ / comptoir libres. Les deux sorties latérales éventuelles ne sont pas créées : futures extensions.
 - Revoir le cadrage et la lisibilité en conditions réelles ; la façade extérieure et son volume arrondi restent à produire.
+
+## Mobilier au gabarit du Root Café
+
+- L’avatar est passé de 112 à 80 px par case d’animation dans **ce salon seulement**. Les meubles sont désormais mesurés sur leur silhouette visible (alpha), pas sur toute la case transparente. Les petites lampes, les bornes, le comptoir et les fauteuils ne s’agrandissent plus en fonction de leurs marges. La chaise des joueurs est un sprite séparé, visible aussi à vide.
+- Une allée nord/sud est conservée. Les bornes sont alignées avec les écrans et leurs sièges, le comptoir regroupe machine et vitrine, l’atelier dégage son passage, l’espace détente est centré autour du canapé et du tapis.
+- La décoration au sol et les objets posés sur des meubles ne bloquent pas le joueur. Les obstacles correspondent aux emprises basses calculées par tools/fit_root_cafe_furniture.py : le même calque collision sert au client et au serveur. Murs, portes, points d’apparition, identifiants des tables, six sièges et coordonnées de la boutique restent inchangés.
+- Recette : achat au comptoir, marche jusqu’aux deux côtés d’une borne et démarrage du duel dans deux navigateurs ; tests cartographiques pour les six sièges et les deux sorties. Ne pas modifier le gameplay pour corriger l’échelle.

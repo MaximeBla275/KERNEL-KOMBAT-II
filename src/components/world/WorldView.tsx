@@ -11,7 +11,7 @@ import {
   type BattleEventMsg,
   type BattleEndMsg,
 } from '../../client/net/socket.ts';
-import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoader.ts';
+import { loadSpriteSheet, drawSpriteFrame, type SpriteCrop } from '../../engine/spriteManifestLoader.ts';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import { roomMusic } from '../../shared/world/roomMusic.ts';
 import { parseTmj, parseTsj, tileSrcRect, clientWalkable, clientCollision, type ClientMap } from '../../shared/world/tmj.ts';
@@ -49,6 +49,7 @@ interface LoadedMap {
   img: HTMLImageElement;
   foodPoints: FoodPoint[];
   collision: Uint8Array;
+  crops: Map<ClientMap['objects'][number], SpriteCrop>;
 }
 
 /** Lot visuels 16/12 : emprises (tuiles, z) des planches de décors, chargées à la volée. */
@@ -218,7 +219,13 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         const point = foodPoint(o.type, o.x, o.y, o.properties);
         return point ? [point] : [];
       });
-      const loaded = { map, tsj, img, foodPoints, collision: clientCollision(map, tsj.collides) };
+      const crops = new Map<ClientMap['objects'][number], SpriteCrop>();
+      for (const o of map.objects) {
+        const raw = o.properties.renderCrop;
+        if (typeof raw !== 'string' || !/^\d+,\d+,[1-9]\d*,[1-9]\d*$/.test(raw)) continue;
+        crops.set(o, raw.split(',').map(Number) as SpriteCrop);
+      }
+      const loaded = { map, tsj, img, foodPoints, crops, collision: clientCollision(map, tsj.collides) };
       cache.set(roomId, loaded);
       return loaded;
     } catch (e) {
@@ -507,7 +514,10 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       if (!canvas || !ctx || !sockNow) return;
       const loaded = mapsRef.current.get(sockNow.roomId);
       if (!loaded) return;
-      const { map, tsj, img, foodPoints } = loaded;
+      const { map, tsj, img, foodPoints, crops } = loaded;
+      const cafe = map.roomId === 'central_hall';
+      const playerHeight = cafe ? 80 : AVATAR_H;
+      const npcHeight = cafe ? 68 : NPC_H;
       const inventory = foodRef.current;
       const visiblePoints = foodPoints.filter(p => p.kind !== 'ramassage' || !inventory?.claimed.includes(p.id));
       const nearest = meNow && !seatedNow && inventory
@@ -616,14 +626,14 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         }
       }
 
-      // décors : objets 'decor' (sheet+tag) et borne 'arcade' (planche borne_arcade, tag idle)
+      // Décors Tiled. Les bornes interactives sont dessinées une seule fois dans le tri d’acteurs.
       const emprises = empriseRef.current;
-      const decorList: { y: number; sheet: string; tag: string; x: number; o: (typeof map.objects)[number] }[] = [];
+      const decorList: { y: number; depth: number; sheet: string; tag: string; x: number; o: (typeof map.objects)[number] }[] = [];
       const solList: typeof decorList = [];
       for (const o of map.objects) {
-        if (o.type !== 'decor' && o.type !== 'arcade') continue;
-        const sheet = o.type === 'arcade' ? 'borne_arcade' : String(o.properties.sheet ?? '');
-        const tag = o.type === 'arcade' ? 'idle' : String(o.properties.tag ?? '');
+        if (o.type !== 'decor') continue;
+        const sheet = String(o.properties.sheet ?? '');
+        const tag = String(o.properties.tag ?? '');
         if (!sheet || !tag) continue;
         if (!emprises.has(sheet)) {
           loadEmprise(sheet)
@@ -631,7 +641,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
             .catch(() => { emprises.set(sheet, {}); });
         }
         const z = o.properties.renderLayer ?? emprises.get(sheet)?.[tag]?.z ?? 'y-sort';
-        const item = { y: o.y, sheet, tag, x: o.x, o };
+        const item = { y: o.y, depth: Number(o.properties.renderSortY) || o.y, sheet, tag, x: o.x, o };
         (z === 'sol' ? solList : decorList).push(item);
       }
       const drawDecor = (d: (typeof decorList)[number]) => {
@@ -641,8 +651,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         if (!t) return;
         const tw = (emprises.get(d.sheet)?.[d.tag]?.tuiles?.[0] ?? 1) * 32;
         const dw = Number(d.o.properties.renderWidth) || tw;
-        const dh = sheet.manifest.frameH * (dw / sheet.manifest.frameW);
-        drawSpriteFrame(ctx, sheet, t.from, Math.round(d.x - dw / 2), Math.round(d.y - dh), Math.round(dw), Math.round(dh));
+        const crop = crops.get(d.o);
+        const dh = crop ? crop[3] * (dw / crop[2]) : sheet.manifest.frameH * (dw / sheet.manifest.frameW);
+        drawSpriteFrame(ctx, sheet, t.from, Math.round(d.x - dw / 2), Math.round(d.y - dh), Math.round(dw), Math.round(dh), crop);
       };
       // objets au sol d'abord (tapis, pouf), puis y-sort mélangé joueurs + décors
       for (const d of solList.sort((a, b) => a.y - b.y)) drawDecor(d);
@@ -668,12 +679,13 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const players = [...sockNow.players.values()];
       const actors = [
         ...wallCells.map((cell) => ({ y: cell.y, kind: 'wall' as const, cell })),
-        ...decorList.map((d) => ({ y: d.y, kind: 'decor' as const, d })),
+        ...decorList.map((d) => ({ y: d.depth, kind: 'decor' as const, d })),
         ...map.objects.filter(o => o.type === 'arcade')
           .map(o => ({ y: o.y + o.height, kind: 'arcade' as const, o })),
+        ...(cafe ? map.objects.filter(o => o.type === 'seat').map(o => ({ y: o.y, kind: 'chair' as const, o })) : []),
         ...npcList.map((n) => ({ y: n.y, kind: 'npc' as const, n })),
         ...monsters.map((point) => ({ y: point.y, kind: 'monster' as const, point })),
-        ...vendors.map((point) => ({ y: point.y - 96, kind: 'vendor' as const, x: point.x - 20 })),
+        ...vendors.map((point) => ({ y: point.y - (cafe ? 80 : 96), kind: 'vendor' as const, x: point.x - 20 })),
         ...players.map((p) => {
           const so = seatOf(p);
           return { y: so ? so.y : p.y, kind: 'player' as const, p };
@@ -683,6 +695,13 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       for (const a of actors) {
         if (a.kind === 'wall') { drawWall(a.cell); continue; }
         if (a.kind === 'decor') { drawDecor(a.d); continue; }
+        if (a.kind === 'chair') {
+          const sheet = sheetsRef.current.get('mobilier_salon');
+          const sprite = sheet?.manifest.tags.chaise_bleue;
+          // Ignore la tranche du meuble voisin présente à gauche de la case source.
+          if (sheet && sprite) drawSpriteFrame(ctx, sheet, sprite.from, a.o.x - 15, a.o.y - 42, 30, 42, [98, 45, 138, 199]);
+          continue;
+        }
         if (a.kind === 'monster') {
           const mob = ROUTE_MONSTERS[a.point.monster];
           const sheet = sheetsRef.current.get(mob.sheet);
@@ -717,13 +736,14 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         if (a.kind === 'vendor') {
           const sheet = sheetsRef.current.get(CAFE_VENDOR.sheet);
           const frame = sheet?.manifest.tags[CAFE_VENDOR.tag];
-          if (sheet && frame) drawSpriteFrame(ctx, sheet, frame.from, a.x - 22, a.y - 44, 44, 44);
+          const h = cafe ? 67 : 44;
+          if (sheet && frame) drawSpriteFrame(ctx, sheet, frame.from, a.x - Math.round(h / 2), a.y - h, h, h);
           ctx.fillStyle = '#17251e';
-          ctx.fillRect(a.x - 25, a.y - 58, 50, 12);
+          ctx.fillRect(a.x - 25, a.y - h - 14, 50, 12);
           ctx.fillStyle = '#ffda92';
           ctx.font = 'bold 9px monospace';
           ctx.textAlign = 'center';
-          ctx.fillText('BARISTA', a.x, a.y - 49);
+          ctx.fillText('BARISTA', a.x, a.y - h - 5);
           continue;
         }
         if (a.kind === 'npc') {
@@ -732,7 +752,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           const px = Math.round(a.n.o.x), py = Math.round(a.n.o.y);
           if (sheet) {
             const fi = worldAvatarFrame(sheet.manifest, { dir: 'down', anim: 'idle', facing: undefined, now });
-            const scale = NPC_H / sheet.manifest.frameH;
+            const scale = npcHeight / sheet.manifest.frameH;
             drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
           } else {
             ctx.fillStyle = '#475569';
@@ -741,7 +761,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           ctx.fillStyle = '#7dd3fc';
           ctx.font = 'bold 10px monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(a.n.persona.name, px, py - (sheet ? NPC_H + 6 : 30));
+          ctx.fillText(a.n.persona.name, px, py - (sheet ? npcHeight + 6 : 30));
           continue;
         }
         const p = a.p;
@@ -755,8 +775,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           const facing = seated ? (String(seatObj!.properties.facing) === 'left' ? 'left' : 'right') : undefined;
           const anim = p.id === user.id && arcadeOpenRef.current ? 'type' : p.anim;
           const fi = worldAvatarFrame(sheet.manifest, { dir: p.dir, anim, facing, now });
-          const scale = AVATAR_H / sheet.manifest.frameH;
-          if (seated) {
+          const scale = playerHeight / sheet.manifest.frameH;
+          if (seated && !cafe) {
             // chaise séparée du sprite
             ctx.fillStyle = '#7c4a1e';
             ctx.fillRect(Math.round(px) - 13, Math.round(py) - 20, 26, 8); // dossier
@@ -765,7 +785,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           }
           drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
         } else {
-          if (seated) {
+          if (seated && !cafe) {
             ctx.fillStyle = '#7c4a1e';
             ctx.fillRect(Math.round(px) - 13, Math.round(py) - 20, 26, 8);
             ctx.fillStyle = '#5b3416';
@@ -777,7 +797,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         ctx.font = '10px monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = p.id === user.id ? '#fde68a' : '#e2e8f0';
-        ctx.fillText(p.displayName ?? p.name, px, py - (sheet ? AVATAR_H + 6 : 34));
+        ctx.fillText(p.displayName ?? p.name, px, py - (sheet ? playerHeight + 6 : 34));
       }
 
 

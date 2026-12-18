@@ -51,3 +51,42 @@ it('le plan du café a des murs solides et tous les espaces praticables sont rel
   expect(visited.size).toBe(collision.filter(v => v === 0).length);
   expect(map.objects.filter(o => o.type === 'door')).toHaveLength(2);
 });
+
+it('le mobilier est cadré sur sa silhouette et la collision suit les emprises au sol', () => {
+  const decor = map.objects.filter(o => o.type === 'decor');
+  const byTag = (tag: string) => decor.filter(o => o.properties.tag === tag);
+  expect(byTag('arcade_double').map(o => o.properties.renderWidth)).toEqual([128, 128, 128]);
+  expect(byTag('fauteuil').map(o => o.properties.renderWidth)).toEqual([65, 65]);
+  expect(byTag('lanterne_murale').map(o => o.properties.renderWidth)).toEqual([16, 16, 16, 16]);
+  for (const o of decor) {
+    const { sheet, tag, renderCrop, solidWidth, solidDepth } = o.properties;
+    const spriteDir = path.join(process.cwd(), 'public/assets/sprites', String(sheet));
+    const atlas = JSON.parse(fs.readFileSync(path.join(spriteDir, sheet + '.json'), 'utf8'));
+    const f = atlas.frames[atlas.tags[tag as string].from];
+    const [x, y, w, h] = String(renderCrop).split(',').map(Number);
+    expect(x + w, String(tag)).toBeLessThanOrEqual(f.w);
+    expect(y + h, String(tag)).toBeLessThanOrEqual(f.h);
+    expect(w * h, String(tag)).toBeGreaterThan(0);
+    if (!solidWidth || !solidDepth) continue;
+    const cells = collision.map((_blocked, i) => {
+      const px = (i % map.width + .5) * 32, py = (Math.floor(i / map.width) + .5) * 32;
+      return +(px >= o.x - Number(solidWidth) / 2 && px < o.x + Number(solidWidth) / 2 && py >= o.y - Number(solidDepth) && py < o.y);
+    });
+    expect(cells.some(Boolean), String(tag)).toBe(true);
+    cells.forEach((match, i) => { if (match) expect(collision[i], String(tag)).toBe(1); });
+  }
+  expect(clientWalkable(map, collision, 1344, 848), 'le tapis de détente reste praticable').toBe(true);
+});
+
+it('les trois bornes gardent deux accès depuis l’allée et une façade solide', () => {
+  const tables = map.objects.filter(o => o.type === 'table');
+  expect(tables).toHaveLength(3);
+  for (const table of tables) {
+    const seats = map.objects.filter(o => o.type === 'seat' && o.properties.tableId === table.properties.tableId);
+    expect(seats.map(o => Number(o.properties.side)).sort()).toEqual([1, 2]);
+    for (const seat of seats) expect(clientWalkable(map, collision, seat.x, seat.y)).toBe(true);
+    expect(clientWalkable(map, collision, table.x + table.width / 2, table.y + table.height - 18)).toBe(false);
+  }
+  // Rangée ouverte du passage en dessous des deux premières tables.
+  for (let x = 432; x <= 784; x += 16) expect(clientWalkable(map, collision, x, 432), String(x)).toBe(true);
+});

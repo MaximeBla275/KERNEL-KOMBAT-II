@@ -3236,7 +3236,7 @@
         1,
         1,
         1,
-        1,
+        0,
         0,
         0,
         0,
@@ -3269,7 +3269,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -3335,9 +3335,8 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
+        1,
+        1,
         0,
         0,
         0,
@@ -3345,6 +3344,7 @@
         0,
         1,
         1,
+        0,
         0,
         1,
         0,
@@ -3384,8 +3384,6 @@
         0,
         0,
         0,
-        1,
-        1,
         0,
         0,
         0,
@@ -3394,6 +3392,8 @@
         0,
         0,
         0,
+        0,
+        0,
         1,
         0,
         0,
@@ -3408,15 +3408,15 @@
         0,
         0,
         0,
-        1,
         0,
+        1,
         0,
         0,
         0,
         0,
         0,
         1,
-        1,
+        0,
         0,
         0,
         0,
@@ -3467,17 +3467,16 @@
         1,
         0,
         0,
-        1,
+        0,
         1,
         0,
         0,
-        1,
+        0,
         1,
         0,
         1,
         1,
         0,
-        1,
         0,
         0,
         0,
@@ -3507,8 +3506,9 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
+        0,
         0,
         0,
         1,
@@ -3526,7 +3526,7 @@
         1,
         0,
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -3555,7 +3555,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -3724,14 +3724,10 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        1,
+        1,
+        1,
+        1,
         0,
         0,
         0,
@@ -3744,6 +3740,10 @@
         0,
         0,
         0,
+        1,
+        1,
+        1,
+        1,
         0,
         0,
         0,
@@ -3824,7 +3824,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -3847,6 +3847,7 @@
         1,
         1,
         1,
+        0,
         1,
         0,
         0,
@@ -3856,7 +3857,6 @@
         0,
         0,
         1,
-        0,
         0,
         1,
         1,
@@ -3872,8 +3872,6 @@
         0,
         0,
         0,
-        1,
-        1,
         0,
         0,
         0,
@@ -3883,13 +3881,10 @@
         0,
         0,
         0,
-        1,
-        1,
         0,
         0,
         0,
         0,
-        1,
         0,
         0,
         0,
@@ -3906,12 +3901,13 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
         0,
         0,
         0,
         0,
+        1,
+        1,
         0,
         0,
         0,
@@ -3920,6 +3916,7 @@
         0,
         0,
         0,
+        1,
         0,
         0,
         0,
@@ -3934,13 +3931,15 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0,
         0,
         0,
         0,
         1,
+        0,
+        0,
         1,
         0,
         0,
@@ -3954,6 +3953,7 @@
         0,
         0,
         0,
+        0,
         1,
         1,
         0,
@@ -3963,8 +3963,7 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
         0,
         0,
         0,
@@ -3991,6 +3990,7 @@
         0,
         0,
         0,
+        0,
         1,
         0,
         0,
@@ -4004,7 +4004,6 @@
         0,
         1,
         1,
-        0,
         0,
         0,
         0,
@@ -4030,15 +4029,16 @@
         0,
         0,
         0,
-        0,
+        1,
         1,
         1,
         1,
         0,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
+        0,
         1,
         0,
         0,
@@ -4107,9 +4107,9 @@
         1,
         1,
         1,
-        0,
         0,
         0,
+        1,
         0,
         0,
         0,
@@ -4173,29 +4173,34 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
         0,
         0,
         0,
         0,
+        0,
         1,
+        0,
         1,
         0,
         0,
         0,
         0,
         0,
+        1,
+        1,
+        1,
+        1,
         0,
         0,
         0,
+        1,
+        1,
         0,
         0,
         0,
         0,
         0,
-        1,
-        1,
         0,
         0,
         0,
@@ -4204,11 +4209,8 @@
         0,
         0,
         0,
-        1,
-        1,
         0,
         0,
-        1,
         0,
         0,
         0,
@@ -4218,8 +4220,6 @@
         0,
         0,
         0,
-        1,
-        1,
         0,
         0,
         0,
@@ -4244,7 +4244,6 @@
         0,
         1,
         1,
-        0,
         0,
         0,
         0,
@@ -4256,6 +4255,7 @@
         0,
         0,
         0,
+        1,
         0,
         0,
         0,
@@ -4263,6 +4263,7 @@
         0,
         0,
         0,
+        1,
         0,
         0,
         0,
@@ -4270,7 +4271,6 @@
         0,
         0,
         0,
-        1,
         0,
         0,
         0,
@@ -4292,10 +4292,10 @@
         0,
         1,
         1,
-        0,
         0,
         0,
         0,
+        1,
         0,
         0,
         0,
@@ -4332,20 +4332,18 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
         0,
         0,
         0,
         0,
+        0,
         1,
         1,
         0,
         0,
         0,
         0,
-        1,
-        1,
         0,
         0,
         0,
@@ -4375,13 +4373,15 @@
         0,
         0,
         0,
-        1,
         0,
         0,
+        1,
         0,
         0,
         0,
         0,
+        1,
+        1,
         0,
         0,
         0,
@@ -4424,15 +4424,15 @@
         0,
         0,
         1,
-        0,
         0,
-        0,
+        1,
         0,
         0,
         0,
         0,
         0,
         0,
+        1,
         0,
         1,
         1,
@@ -4471,16 +4471,16 @@
         0,
         0,
         0,
-        1,
         1,
-        1,
+        0,
         0,
+        0,
+        1,
         1,
         1,
         1,
         0,
         0,
-        1,
         0,
         1,
         1,
@@ -4553,6 +4553,7 @@
         0,
         0,
         0,
+        1,
         1,
         1,
         0,
@@ -4562,11 +4563,11 @@
         0,
         0,
         1,
-        1,
         0,
         0,
         0,
         0,
+        0,
         1,
         0,
         0,
@@ -4576,7 +4577,6 @@
         0,
         0,
         1,
-        0,
         0,
         1,
         1,
@@ -4874,9 +4874,9 @@
           "id": 9,
           "type": "table_screen",
           "x": 292,
-          "y": 238,
+          "y": 277,
           "width": 120,
-          "height": 32,
+          "height": 36,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -4967,9 +4967,9 @@
           "id": 13,
           "type": "table_screen",
           "x": 804,
-          "y": 238,
+          "y": 277,
           "width": 120,
-          "height": 32,
+          "height": 36,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -5003,14 +5003,29 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 16
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "99,90,57,146"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
         {
           "id": 15,
           "type": "decor",
-          "x": 480,
+          "x": 448,
           "y": 64,
           "width": 0,
           "height": 0,
@@ -5030,7 +5045,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 16
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "99,90,57,146"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5057,7 +5087,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 16
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "99,90,57,146"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5084,7 +5129,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 16
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "99,90,57,146"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5111,7 +5171,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 38
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "46,180,164,56"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5138,7 +5213,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 38
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "46,180,164,56"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5165,7 +5255,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 38
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "79,147,98,89"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5192,7 +5297,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 38
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "79,147,98,89"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5200,7 +5320,7 @@
           "id": 22,
           "type": "decor",
           "x": 256,
-          "y": 32,
+          "y": 40,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5219,7 +5339,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 32
+              "value": 30
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "34,187,187,49"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5227,7 +5362,7 @@
           "id": 23,
           "type": "decor",
           "x": 288,
-          "y": 32,
+          "y": 40,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5246,7 +5381,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 32
+              "value": 30
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "34,187,187,49"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5254,7 +5404,7 @@
           "id": 24,
           "type": "decor",
           "x": 832,
-          "y": 32,
+          "y": 40,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5273,7 +5423,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 32
+              "value": 30
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "34,187,187,49"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5281,7 +5446,7 @@
           "id": 25,
           "type": "decor",
           "x": 864,
-          "y": 32,
+          "y": 40,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5300,7 +5465,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 32
+              "value": 30
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "34,187,187,49"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5327,7 +5507,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 23
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "87,110,81,126"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5354,7 +5549,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 38
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "52,121,151,115"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -5381,15 +5591,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 34
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "64,87,127,149"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
         {
           "id": 29,
           "type": "decor",
-          "x": 96,
-          "y": 256,
+          "x": 112,
+          "y": 280,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5408,7 +5633,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 42
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "25,13,206,223"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 28
             }
           ]
         },
@@ -5416,7 +5656,7 @@
           "id": 30,
           "type": "decor",
           "x": 1056,
-          "y": 256,
+          "y": 280,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5435,7 +5675,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 44
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "49,72,158,164"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 28
             }
           ]
         },
@@ -5462,15 +5717,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 30
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "51,16,154,220"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
         {
           "id": 32,
           "type": "decor",
-          "x": 192,
-          "y": 192,
+          "x": 160,
+          "y": 176,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5489,15 +5759,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 96
+              "value": 88
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "22,57,211,179"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 84
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 38
             }
           ]
         },
         {
           "id": 33,
           "type": "decor",
-          "x": 960,
-          "y": 192,
+          "x": 976,
+          "y": 184,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5516,15 +5801,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 40
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "67,38,122,198"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 28
             }
           ]
         },
         {
           "id": 34,
           "type": "decor",
-          "x": 416,
-          "y": 160,
+          "x": 384,
+          "y": 176,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5543,15 +5843,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 76
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "24,30,207,206"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 68
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 34
             }
           ]
         },
         {
           "id": 35,
           "type": "decor",
-          "x": 448,
-          "y": 512,
+          "x": 432,
+          "y": 496,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5570,20 +5885,35 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 46
             },
             {
               "name": "renderLayer",
               "type": "string",
               "value": "y-sort"
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "57,111,141,125"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 36
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 32
             }
           ]
         },
         {
           "id": 36,
           "type": "decor",
-          "x": 800,
-          "y": 512,
+          "x": 784,
+          "y": 496,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5602,20 +5932,35 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 46
             },
             {
               "name": "renderLayer",
               "type": "string",
               "value": "y-sort"
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "57,111,141,125"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 36
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 32
             }
           ]
         },
         {
           "id": 37,
           "type": "decor",
-          "x": 288,
-          "y": 576,
+          "x": 304,
+          "y": 536,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5634,7 +5979,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 45
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "25,90,205,146"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 36
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 30
             }
           ]
         },
@@ -5661,15 +6021,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 40
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "37,137,181,99"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
         {
           "id": 39,
           "type": "decor",
-          "x": 768,
-          "y": 736,
+          "x": 656,
+          "y": 784,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5688,15 +6063,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 46
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "60,37,136,199"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 44
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 38
             }
           ]
         },
         {
           "id": 40,
           "type": "decor",
-          "x": 432,
-          "y": 736,
+          "x": 400,
+          "y": 768,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5715,15 +6105,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 26
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "64,68,128,168"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 26
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 30
             }
           ]
         },
         {
           "id": 41,
           "type": "decor",
-          "x": 896,
-          "y": 768,
+          "x": 1104,
+          "y": 800,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5742,15 +6147,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 48
+              "value": 16
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "71,38,113,198"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
         {
           "id": 42,
           "type": "decor",
-          "x": 960,
-          "y": 608,
+          "x": 896,
+          "y": 624,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5769,7 +6189,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 128
+              "value": 112
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "16,89,224,147"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 104
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 50
             }
           ]
         },
@@ -5777,7 +6212,7 @@
           "id": 43,
           "type": "decor",
           "x": 880,
-          "y": 544,
+          "y": 585,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5796,14 +6231,34 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 72
+              "value": 32
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "35,97,185,139"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "renderSortY",
+              "type": "int",
+              "value": 625
             }
           ]
         },
         {
           "id": 44,
           "type": "decor",
-          "x": 1088,
+          "x": 1072,
           "y": 544,
           "width": 0,
           "height": 0,
@@ -5823,15 +6278,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 62
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "45,46,166,190"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 54
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 45
             }
           ]
         },
         {
           "id": 45,
           "type": "decor",
-          "x": 880,
-          "y": 704,
+          "x": 976,
+          "y": 544,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5850,14 +6320,29 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 62
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "35,33,185,203"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 54
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 45
             }
           ]
         },
         {
           "id": 46,
           "type": "decor",
-          "x": 1056,
+          "x": 1040,
           "y": 704,
           "width": 0,
           "height": 0,
@@ -5877,15 +6362,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 64
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "19,43,218,193"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 52
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 40
             }
           ]
         },
         {
           "id": 47,
           "type": "decor",
-          "x": 1120,
-          "y": 608,
+          "x": 1104,
+          "y": 704,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5904,15 +6404,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 35
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "59,33,138,203"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 28
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 33
             }
           ]
         },
         {
           "id": 48,
           "type": "decor",
-          "x": 992,
-          "y": 512,
+          "x": 920,
+          "y": 585,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -5931,7 +6446,27 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 24
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "41,38,174,198"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "renderSortY",
+              "type": "int",
+              "value": 625
             }
           ]
         },
@@ -5975,7 +6510,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 128
+              "value": 106
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "6,30,245,158"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
             }
           ]
         },
@@ -6058,9 +6608,9 @@
         {
           "type": "table_screen",
           "x": 1284,
-          "y": 526,
+          "y": 565,
           "width": 120,
-          "height": 32,
+          "height": 36,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -6075,7 +6625,7 @@
         {
           "type": "decor",
           "x": 1344,
-          "y": 896,
+          "y": 912,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6094,15 +6644,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 128
+              "value": 124
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "6,100,244,156"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 116
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 48
             }
           ],
           "id": 55
         },
         {
           "type": "decor",
-          "x": 1216,
-          "y": 896,
+          "x": 1232,
+          "y": 880,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6121,15 +6686,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 65
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "0,78,250,149"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 56
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 40
             }
           ],
           "id": 56
         },
         {
           "type": "decor",
-          "x": 1472,
-          "y": 896,
+          "x": 1456,
+          "y": 880,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6148,15 +6728,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 65
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "0,78,250,149"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 56
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 40
             }
           ],
           "id": 57
         },
         {
           "type": "decor",
-          "x": 1184,
-          "y": 480,
+          "x": 1200,
+          "y": 472,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6175,15 +6770,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 38
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "58,101,140,155"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 30
             }
           ],
           "id": 58
         },
         {
           "type": "decor",
-          "x": 1440,
-          "y": 480,
+          "x": 1456,
+          "y": 472,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6202,7 +6812,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 38
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "58,101,140,155"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 30
             }
           ],
           "id": 59
@@ -6210,7 +6835,7 @@
         {
           "type": "decor",
           "x": 1344,
-          "y": 864,
+          "y": 904,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6229,7 +6854,27 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 160
+              "value": 184
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "28,40,190,170"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "renderLayer",
+              "type": "string",
+              "value": "sol"
             }
           ],
           "id": 60
@@ -6237,7 +6882,7 @@
         {
           "type": "decor",
           "x": 1344,
-          "y": 800,
+          "y": 832,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6256,15 +6901,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 70
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "61,73,195,153"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 62
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 40
             }
           ],
           "id": 61
         },
         {
           "type": "decor",
-          "x": 1184,
-          "y": 960,
+          "x": 1200,
+          "y": 976,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6283,15 +6943,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 46
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "75,34,149,184"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 40
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 36
             }
           ],
           "id": 62
         },
         {
           "type": "decor",
-          "x": 1440,
-          "y": 960,
+          "x": 1456,
+          "y": 976,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6310,7 +6985,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 64
+              "value": 48
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "66,23,163,170"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 42
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 36
             }
           ],
           "id": 63
@@ -6337,14 +7027,29 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 96
+              "value": 54
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "75,0,145,256"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 45
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 42
             }
           ],
           "id": 64
         },
         {
           "type": "decor",
-          "x": 1440,
+          "x": 1456,
           "y": 240,
           "width": 0,
           "height": 0,
@@ -6364,14 +7069,29 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 80
+              "value": 52
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "44,0,152,255"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 44
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 38
             }
           ],
           "id": 65
         },
         {
           "type": "decor",
-          "x": 1320,
+          "x": 1328,
           "y": 240,
           "width": 0,
           "height": 0,
@@ -6391,14 +7111,29 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 96
+              "value": 65
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "11,0,202,244"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 56
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 39
             }
           ],
           "id": 66
         },
         {
           "type": "decor",
-          "x": 736,
+          "x": 752,
           "y": 960,
           "width": 0,
           "height": 0,
@@ -6418,14 +7153,29 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 96
+              "value": 78
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "0,0,118,69"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 70
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 33
             }
           ],
           "id": 67
         },
         {
           "type": "decor",
-          "x": 992,
+          "x": 1008,
           "y": 960,
           "width": 0,
           "height": 0,
@@ -6445,7 +7195,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 96
+              "value": 66
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "0,0,118,50"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 60
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 32
             }
           ],
           "id": 68
@@ -6490,15 +7255,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 144
+              "value": 132
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "6,88,244,168"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 126
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 56
             }
           ]
         },
         {
           "id": 71,
           "type": "decor",
-          "x": 320,
-          "y": 736,
+          "x": 336,
+          "y": 672,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6517,15 +7297,30 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 72
+              "value": 58
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "24,62,208,194"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 50
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 40
             }
           ]
         },
         {
           "id": 72,
           "type": "decor",
-          "x": 192,
-          "y": 832,
+          "x": 144,
+          "y": 816,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6544,7 +7339,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 96
+              "value": 68
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "33,68,190,188"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 60
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 46
             }
           ]
         },
@@ -6552,7 +7362,7 @@
           "id": 73,
           "type": "decor",
           "x": 352,
-          "y": 400,
+          "y": 416,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6571,7 +7381,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 144
+              "value": 128
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "17,96,222,160"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 128
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 64
             }
           ]
         },
@@ -6579,7 +7404,7 @@
           "id": 74,
           "type": "decor",
           "x": 864,
-          "y": 400,
+          "y": 416,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6598,7 +7423,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 144
+              "value": 128
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "17,96,222,160"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 128
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 64
             }
           ]
         },
@@ -6606,7 +7446,7 @@
           "id": 75,
           "type": "decor",
           "x": 1344,
-          "y": 688,
+          "y": 704,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -6625,7 +7465,22 @@
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 144
+              "value": 128
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "17,96,222,160"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 128
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 64
             }
           ]
         },
@@ -6722,7 +7577,7 @@
           "type": "sign",
           "name": "",
           "x": 256,
-          "y": 207,
+          "y": 214,
           "width": 192,
           "height": 24,
           "properties": [
@@ -6742,8 +7597,8 @@
           "id": 81,
           "type": "sign",
           "name": "",
-          "x": 64,
-          "y": 864,
+          "x": 72,
+          "y": 888,
           "width": 192,
           "height": 24,
           "properties": [
@@ -6764,7 +7619,7 @@
           "type": "sign",
           "name": "",
           "x": 768,
-          "y": 207,
+          "y": 214,
           "width": 192,
           "height": 24,
           "properties": [
@@ -6785,7 +7640,7 @@
           "type": "sign",
           "name": "",
           "x": 864,
-          "y": 804,
+          "y": 776,
           "width": 192,
           "height": 24,
           "properties": [
@@ -6806,7 +7661,7 @@
           "type": "sign",
           "name": "",
           "x": 1248,
-          "y": 415,
+          "y": 758,
           "width": 192,
           "height": 24,
           "properties": [
