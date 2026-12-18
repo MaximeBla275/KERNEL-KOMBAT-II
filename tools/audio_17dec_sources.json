@@ -1,0 +1,132 @@
+{
+ "date": "2026-12-17",
+ "origine": "Desktop\\BIBLIOTHEQUE-PROPRE-V2 (racine, hors 10-audio déjà en dépôt)",
+ "fichiers": [
+  {
+   "fichier": "public/assets/audio/balade_parmi_les_bugs.mp3",
+   "sha256": "2ed7bf8015ed4727f96f2925f61920199e3a32ad6365cea9a296b97088ec873e",
+   "taille": 1482467,
+   "source": "Balade parmi les bugs.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/balade_parmi_les_bugs_b.mp3",
+   "sha256": "34ed9957a86bec4f54fccbca3d67137862a069aa6ec8e1912a639cbf3148327d",
+   "taille": 1277487,
+   "source": "Balade parmi les bugs (1).mp3",
+   "variante": "b"
+  },
+  {
+   "fichier": "public/assets/audio/boot_du_jeu.mp3",
+   "sha256": "34ed9a4b1ab9038af39b01dba078bc61b46be6a8000f54bafb41705b3f27df4f",
+   "taille": 974903,
+   "source": "Boot du jeu.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/boot_du_jeu_b.mp3",
+   "sha256": "931d3e5675b043dc2e6bcc4eed474b154b2f67fae477ee350acb30a560405a9c",
+   "taille": 778471,
+   "source": "Boot du jeu (1).mp3",
+   "variante": "b"
+  },
+  {
+   "fichier": "public/assets/audio/cafe_sous_linux.mp3",
+   "sha256": "0e42181ff6efdd5250d9c495bd570c67f029edb39072c34a5fda06ba12858293",
+   "taille": 2754921,
+   "source": "Café sous Linux.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/cafe_sous_linux_b.mp3",
+   "sha256": "f83bd857c2cf8eff03eb6e96bbd7442ca941680f5fa22184ce88e3b7a17c7fd1",
+   "taille": 2274331,
+   "source": "Café sous Linux (1).mp3",
+   "variante": "b"
+  },
+  {
+   "fichier": "public/assets/audio/cozy_cyber_cafe.mp3",
+   "sha256": "daf8e819c02ec20b536f3b535a65721c90adca98f271e1c6dfbe847da864e634",
+   "taille": 2441648,
+   "source": "Cozy Cyber Café.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/cozy_cyber_cafe_b.mp3",
+   "sha256": "ca5a3da0c564e5cc90db16d57b2c7bf8d83e264a2144992165c3e08f3d539718",
+   "taille": 3121166,
+   "source": "Cozy Cyber Café (1).mp3",
+   "variante": "b"
+  },
+  {
+   "fichier": "public/assets/audio/double_credit.mp3",
+   "sha256": "bba6f95f36e97844b836afe588e203617565da00c12390f1f76bb9aee341ce34",
+   "taille": 1001730,
+   "source": "Double crédit.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/double_credit_b.mp3",
+   "sha256": "4fc4398464985479d5c4ae4dfb36385c5cc3d9ee4fc58f0d944a6130af135947",
+   "taille": 1392704,
+   "source": "Double crédit (1).mp3",
+   "variante": "b"
+  },
+  {
+   "fichier": "public/assets/audio/la_pierre_et_le_neon.mp3",
+   "sha256": "72a65a3a2a42c285a34057d80787cd3a67bc213bd10dbcef2f953ce25041bf03",
+   "taille": 3507346,
+   "source": "La pierre et le néon.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/la_pierre_et_le_neon_b.mp3",
+   "sha256": "e466f32fd9be9c8948b1a7178d016d0af1b7fbfafde94cc628e8db512da037d0",
+   "taille": 1985340,
+   "source": "La pierre et le néon (1).mp3",
+   "variante": "b"
+  },
+  {
+   "fichier": "public/assets/audio/la_pluie_de_commandes.mp3",
+   "sha256": "3537db2fd28d99be38f8b03af25d253272891b80d6b89676504ff677c088079d",
+   "taille": 2012712,
+   "source": "La pluie de commandes.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/la_pluie_de_commandes_b.mp3",
+   "sha256": "5a944ef15d2fa2c169699be110486f08682b850aa259407918819575eca44ca0",
+   "taille": 1278759,
+   "source": "La pluie de commandes (1).mp3",
+   "variante": "b"
+  },
+  {
+   "fichier": "public/assets/audio/le_fantome_bsod.mp3",
+   "sha256": "13853386567a2bee8bb0633ba25046694d3deb86734a8ece76b6b140f5861a03",
+   "taille": 2314224,
+   "source": "Le Fantôme BSOD.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/le_fantome_bsod_b.mp3",
+   "sha256": "41c9387f666bf37fd33d79243a4c8fbfd40896a7d2d3dfda31bd3915197b0486",
+   "taille": 2469366,
+   "source": "Le Fantôme BSOD (1).mp3",
+   "variante": "b"
+  },
+  {
+   "fichier": "public/assets/audio/neon_boot_sequence.mp3",
+   "sha256": "944f7aeadbde96d8794fe8056b6bfc4e3e0437f9cb647760edf421a38b9cd834",
+   "taille": 930203,
+   "source": "Neon Boot Sequence.mp3",
+   "variante": "a"
+  },
+  {
+   "fichier": "public/assets/audio/neon_boot_sequence_b.mp3",
+   "sha256": "6a035c39f9bcd44b57fb58d0b6083de468b4dd0529da62cc6a999580577769ec",
+   "taille": 1509282,
+   "source": "Neon Boot Sequence (1).mp3",
+   "variante": "b"
+  }
+ ]
+}

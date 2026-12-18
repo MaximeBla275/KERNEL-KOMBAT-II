@@ -1,6 +1,9 @@
 import { CommandDomain } from '../types/game';
 
-export type MusicTrack = 'none' | 'select' | 'battle' | 'turbo_battle' | 'boss' | 'lounge';
+export type MusicTrack =
+  | 'none' | 'select' | 'battle' | 'turbo_battle' | 'boss' | 'lounge'
+  // pistes 17/12 (BIBLIOTHEQUE-PROPRE-V2) :
+  | 'boot' | 'cafe' | 'bugs' | 'pluie' | 'pierre_neon' | 'fantome_bsod' | 'double_credit' | 'neon_boot';
 
 /**
  * Pistes MP3 livrées le 16/12 (public/assets/audio/, sources GAMMA consignées dans
@@ -13,6 +16,15 @@ export const MP3_TRACKS: Partial<Record<MusicTrack, string>> = {
   battle: '/assets/audio/arcade_assault.mp3', // combat
   turbo_battle: '/assets/audio/arcade_assault.mp3', // combat turbo
   boss: '/assets/audio/boss_theme_drop.mp3', // boss
+  // 17/12 — BIBLIOTHEQUE-PROPRE-V2 (racine)
+  boot: '/assets/audio/boot_du_jeu.mp3',            // hall d'accueil
+  cafe: '/assets/audio/cozy_cyber_cafe.mp3',         // Root Café (central_hall)
+  bugs: '/assets/audio/balade_parmi_les_bugs.mp3',  // parc / extérieur
+  pluie: '/assets/audio/la_pluie_de_commandes.mp3', // labo Linux
+  pierre_neon: '/assets/audio/la_pierre_et_le_neon.mp3', // cathédrales
+  fantome_bsod: '/assets/audio/le_fantome_bsod.mp3', // sanctuaire (boss final)
+  double_credit: '/assets/audio/double_credit.mp3', // arène / résultats
+  neon_boot: '/assets/audio/neon_boot_sequence.mp3',
 };
 
 /** Variantes B des mêmes morceaux (livraison 16/12, « (1) » côté GAMMA). */
@@ -22,6 +34,14 @@ export const MP3_TRACKS_B: Partial<Record<MusicTrack, string>> = {
   battle: '/assets/audio/arcade_assault_b.mp3',
   turbo_battle: '/assets/audio/arcade_assault_b.mp3',
   boss: '/assets/audio/boss_theme_drop_b.mp3',
+  boot: '/assets/audio/boot_du_jeu_b.mp3',
+  cafe: '/assets/audio/cozy_cyber_cafe_b.mp3',
+  bugs: '/assets/audio/balade_parmi_les_bugs_b.mp3',
+  pluie: '/assets/audio/la_pluie_de_commandes_b.mp3',
+  pierre_neon: '/assets/audio/la_pierre_et_le_neon_b.mp3',
+  fantome_bsod: '/assets/audio/le_fantome_bsod_b.mp3',
+  double_credit: '/assets/audio/double_credit_b.mp3',
+  neon_boot: '/assets/audio/neon_boot_sequence_b.mp3',
 };
 
 export type MusicVariant = 'a' | 'b' | 'alternate';
@@ -146,6 +166,8 @@ class ArcadeSoundEngine {
       turbo_battle: 174,
       boss: 164,
       lounge: 118, // repli synth si le MP3 n'est pas dispo
+      boot: 100, cafe: 96, bugs: 110, pluie: 140,
+      pierre_neon: 122, fantome_bsod: 150, double_credit: 128, neon_boot: 120,
     };
     const bpm = bpmMap[this.currentTrack];
     const stepMs = Math.round((60000 / bpm) / 4); // 16th notes

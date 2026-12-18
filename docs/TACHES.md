@@ -626,3 +626,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Mapping conservé : `tools/suppressions_bibliotheque_v2.json` (fichier supprimé → remplaçant propre).
 - Test `tilesetsMonde` adapté : les chemins des logs 16dec (backslash Windows) sont normalisés et les suppressions volontaires ignorées ; seuil ajusté. `npm run check` : **468 tests verts** + build.
 - Rien dans `public/` supprimé (seuls les exports utilisés y vivent). La bibliothèque propre V2 reste la base de travail sur GAMMA (`Desktop/BIBLIOTHEQUE-PROPRE-V2`).
+
+---
+
+## Musiques BIBLIOTHEQUE-PROPRE-V2 -> jeu — 17/12 nuit (direct sur deploy/coolify)
+
+- **18 nouveaux mp3** (9 morceaux × versions A/B) importés depuis la racine de `Desktop/BIBLIOTHEQUE-PROPRE-V2` vers `public/assets/audio/` en noms propres snake_case : `boot_du_jeu`, `cafe_sous_linux`, `cozy_cyber_cafe`, `balade_parmi_les_bugs`, `la_pluie_de_commandes`, `la_pierre_et_le_neon`, `le_fantome_bsod`, `double_credit`, `neon_boot_sequence` (+ `_b`). Empreintes : `tools/audio_17dec_sources.json`. Les 8 mp3 de `10-audio/musiques/` étaient déjà identiques à ceux du dépôt (vérifié SHA-256).
+- **Branchement** : `MusicTrack` étendu (8 nouvelles pistes + BPM de repli synth), `MP3_TRACKS`/`MP3_TRACKS_B` complétés, nouvelle table `ROOM_MUSIC` (`src/shared/world/roomMusic.ts`) + hook dans `WorldView` (musique par salle au changement de room) + propriété `music` des 13 TMJ alignée : hall=boot, Root Café=cafe, parc=bugs, labo=pluie, cathédrales=pierre_neon, sanctuaire=fantome_bsod, arène=double_credit, temples=lounge.
+- Volume réglable déjà présent dans RÉGLAGES (musicVolume + variante A/B/alternate).
+- `npm run check` : **469 tests verts** + build. Vérif HTTP locale : **26/26 mp3 servis en 200**, `/api/health` OK.

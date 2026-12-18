@@ -11,6 +11,8 @@ import {
   type BattleEndMsg,
 } from '../../client/net/socket.ts';
 import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoader.ts';
+import { soundEngine } from '../../engine/soundEngine.ts';
+import { roomMusic } from '../../shared/world/roomMusic.ts';
 import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../../shared/world/tmj.ts';
 import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
 import { PLAYER_AVATARS, playerAvatarSheet } from '../../shared/playerAvatars.ts';
@@ -150,6 +152,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
       const sock = new WorldSocket(worldWsUrl(), token, {
       onWelcome: (roomId, serverTime, welcomeBattle) => {
         retryDelay = 1000; // reconnexion réussie : le backoff repart à zéro
+        soundEngine.setMusicTrack(roomMusic(roomId));
         setRoomName(roomId);
         setStatus('');
         serverOffsetRef.current = serverTime - Date.now();
@@ -157,6 +160,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenSettings }
         loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); setTick((t) => t + 1); });
       },
       onSnapshot: (roomId, players, chatLog) => {
+        soundEngine.setMusicTrack(roomMusic(roomId));
         setRoomName(roomId);
         loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); });
         // changement de salle : le chat du hall ne doit PAS rester affiché dans le labo
