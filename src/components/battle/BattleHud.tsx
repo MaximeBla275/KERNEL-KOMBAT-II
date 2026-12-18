@@ -5,7 +5,8 @@ import { SHELL_PACK_META } from '../../shared/combat/commands/multiOsCommands';
 import { CANVAS_H, CANVAS_W } from '../../engine/pixelArtRenderer';
 import type { FighterId, FighterProfile, GameMode, GameSettings, ParsedCommandResult, StageProfile } from '../../types/game';
 import { FighterPortrait } from '../FighterPortrait';
-import { HudBar, HudSuperBar, HudDigits, HudAnnonce } from './HudSprites';
+import { HealthBar } from './HealthBar';
+import { HudSuperBar, HudDigits, HudAnnonce } from './HudSprites';
 import type { BattleSim } from './sim';
 import { TokenStrip } from './BattleTerminals';
 import type { HudSnapshot } from './sim';
@@ -56,7 +57,7 @@ export function BattleHud(props: BattleHudProps) {
   const {
     p1Id, p2Id, p1Name, p1Profile, p2Profile, stageProfile, mode, settings, isBonusRack, hud, paused,
     setPaused, onOpenSettings, onExitToSelect, callTagAssist, p1AssistReady, p1Partner,
-    p1HpPct, p2HpPct, p1OverheatLeft, p2OverheatLeft, canvasRef, simRef,
+    p1HpPct, p1TrailPct, p2HpPct, p2TrailPct, p1OverheatLeft, p2OverheatLeft, canvasRef, simRef,
     p1InputRef, p2InputRef, p1Input, p2Input, p1Error, p2Error, p1Preview, p2Preview,
     handleP1Change, handleP1Submit, handleP1KeyDown, handleP2Change, handleP2Submit,
   } = props;
@@ -133,18 +134,18 @@ export function BattleHud(props: BattleHudProps) {
       </div>
 
       {/* STREET FIGHTER II DYNAMIC HEALTH HUD + TERMINALS DIRECTLY BENEATH EACH HEALTH BAR */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start bg-[#0f1526] border border-slate-800 p-3">
-        {/* PLAYER 1 HUD + TERMINAL DIRECTLY BELOW HEALTH BAR */}
-        <div className="lg:col-span-5 space-y-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 sm:gap-3 items-start bg-[#0f1526] border border-slate-800 p-3">
+        {/* PLAYER 1 HUD */}
+        <div className="min-w-0">
           <div className="flex items-center gap-2.5">
-            <div className="border-2 border-amber-400 bg-slate-950 shrink-0">
+            <div className="hidden sm:block border-2 border-amber-400 bg-slate-950 shrink-0">
               <FighterPortrait fighterId={p1Id} size={52} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="font-arcade text-[11px] text-amber-300 truncate">{p1DisplayName}</span>
-                  <span className="font-terminal text-[11px] text-slate-400">
+                  <span className="hidden md:inline font-terminal text-[11px] text-slate-400">
                     {hud.p1.score.toLocaleString()}
                   </span>
                 </div>
@@ -152,7 +153,7 @@ export function BattleHud(props: BattleHudProps) {
                   {[0, 1].map((r) => (
                     <span
                       key={r}
-                      className={`w-3 h-3 border ${
+                      className={`hidden md:inline-block w-3 h-3 border ${
                         hud.p1.roundsWon > r ? 'bg-amber-400 border-amber-200' : 'bg-slate-900 border-slate-600'
                       }`}
                     />
@@ -163,20 +164,20 @@ export function BattleHud(props: BattleHudProps) {
                 </div>
               </div>
 
-              {/* HEALTH BAR P1 — planche hud_elements 16/12 (cadre + vide + remplissage) */}
+              {/* HEALTH BAR P1 */}
               <div
                 className={`relative transition-transform ${
                   hud.p1HitFlash ? 'scale-[1.01]' : hud.p1HealFlash ? 'brightness-125' : ''
                 }`}
               >
-                <HudBar pct={p1HpPct} side="left" />
+                <HealthBar hp={hud.p1.hp} maxHp={hud.p1.maxHp} pct={p1HpPct} trailPct={p1TrailPct} side="left" hit={hud.p1HitFlash} />
                 {hud.p1.shieldCharges > 0 && (
                   <div className="absolute inset-0 border-2 border-purple-400/80 bg-purple-400/15 pointer-events-none" />
                 )}
               </div>
 
               {/* Super Gauge + Chain Overheat Status */}
-              <div className="flex items-center justify-between gap-2 mt-1.5 text-[10px] font-terminal">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-1.5 text-[10px] font-terminal">
                 <div className="flex items-center gap-1.5 flex-1">
                   <span className={hud.p1.superMeter >= 100 ? 'text-amber-300 font-bold' : 'text-sky-400'}>
                     SUPER {hud.p1.superMeter}%
@@ -211,10 +212,107 @@ export function BattleHud(props: BattleHudProps) {
             </div>
           </div>
 
+        </div>
+
+        {/* CENTER: SF2 GOLDEN TIMER & ROUND */}
+        <div className="flex w-12 flex-col items-center justify-center gap-1 py-1 text-center sm:w-24">
+          <div className="leading-none tabular-nums flex w-full items-center justify-center min-h-[32px] sm:min-h-[44px]">
+            {settings.roundTimeSec === 0 && !isBonusRack ? (
+              <span className="font-arcade text-2xl sm:text-3xl text-amber-400">∞</span>
+            ) : (
+              <HudDigits value={String(Math.min(99, hud.timer)).padStart(2, '0')} red={hud.timer < 10 && settings.roundTimeSec !== 0} height={44} />
+            )}
+          </div>
+          <div className="font-arcade text-[10px] text-slate-300">
+            {isBonusRack ? 'BONUS 45S' : `ROUND ${hud.round}`}
+          </div>
+          <div className="text-[10px] font-terminal text-slate-400 text-center">
+            {SHELL_PACK_META[settings.p1Shell].shortLabel} · {settings.gameSpeed}x
+          </div>
+        </div>
+
+        {/* PLAYER 2 / CPU / WINDOWS RACK HUD */}
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5 flex-row-reverse">
+            <div className="hidden sm:block border-2 border-sky-400 bg-slate-950 shrink-0">
+              <FighterPortrait
+                fighterId={isBonusRack ? 'windows_rack' : p2Id}
+                size={52}
+                flipX={!isBonusRack}
+                isBsod={isBonusRack && hud.rackHp <= hud.rackMaxHp * 0.55}
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="font-terminal text-xs font-bold text-slate-200 mr-1">
+                    {isBonusRack ? `${hud.rackHp}/${hud.rackMaxHp}` : `${hud.p2.hp}/${hud.p2.maxHp}`}
+                  </span>
+                  {!isBonusRack &&
+                    [0, 1].map((r) => (
+                      <span
+                        key={r}
+                        className={`hidden md:inline-block w-3 h-3 border ${
+                          hud.p2.roundsWon > r ? 'bg-sky-400 border-sky-200' : 'bg-slate-900 border-slate-600'
+                        }`}
+                      />
+                    ))}
+                </div>
+                <div className="flex items-center gap-2 min-w-0">
+                  {p2Profile.isBoss && !isBonusRack && (
+                    <span className="font-arcade text-[8px] text-red-400">FINAL BOSS</span>
+                  )}
+                  <span className="font-arcade text-[11px] text-sky-300 truncate">
+                    {isBonusRack ? 'RACK WINDOWS 42U' : p2Profile.name}
+                  </span>
+                </div>
+              </div>
+
+              {/* HEALTH BAR P2 */}
+              <div className={`relative transition-transform ${hud.p2HitFlash ? 'scale-[1.01]' : hud.p2HealFlash ? 'brightness-125' : ''}`}>
+                <HealthBar hp={isBonusRack ? hud.rackHp : hud.p2.hp} maxHp={isBonusRack ? hud.rackMaxHp : hud.p2.maxHp}
+                  pct={p2HpPct} trailPct={p2TrailPct} side="right" hit={hud.p2HitFlash} rack={isBonusRack} />
+                {!isBonusRack && hud.p2.shieldCharges > 0 && (
+                  <div className="absolute inset-0 border-2 border-purple-400/80 bg-purple-400/15 pointer-events-none" />
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-1.5 text-[10px] font-terminal">
+                <span
+                  className={
+                    p2OverheatLeft > 0
+                      ? 'text-red-400 font-bold'
+                      : hud.p2.chainCount > 0
+                        ? 'text-sky-300'
+                        : 'text-slate-400'
+                  }
+                >
+                  {isBonusRack
+                    ? hud.rackHp <= hud.rackMaxHp * 0.55
+                      ? 'ETAT: BSOD CRITIQUE!'
+                      : 'ETAT: WINDOWS SERVER 2025'
+                    : settings.maxChain === 99
+                      ? 'CHAIN: ∞'
+                      : p2OverheatLeft > 0
+                        ? `OVERHEAT ${(p2OverheatLeft / 1000).toFixed(1)}s`
+                        : `CHAIN: ${hud.p2.chainCount}/${settings.maxChain}`}
+                </span>
+                {!isBonusRack && (
+                  <span className="text-sky-400">
+                    SUPER {hud.p2.superMeter}%
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div className="col-span-3 grid min-w-0 gap-2 md:grid-cols-2">
           {/* P1 TERMINAL DIRECTLY BENEATH HEALTH BAR */}
           <form
             onSubmit={handleP1Submit}
-            className="bg-[#080c15] border p-2"
+            className="min-w-0 bg-[#080c15] border p-2"
             style={{ borderColor: `${p1Profile.accentColor}99` }}
           >
             <div
@@ -262,7 +360,7 @@ export function BattleHud(props: BattleHudProps) {
                 }
                 autoComplete="off"
                 spellCheck={false}
-                className="flex-1 bg-transparent text-xs sm:text-sm font-terminal text-slate-100 placeholder:text-slate-600 focus:outline-none disabled:opacity-50"
+                className="min-w-0 flex-1 bg-transparent text-xs sm:text-sm font-terminal text-slate-100 placeholder:text-slate-600 focus:outline-none disabled:opacity-50"
               />
               <button
                 type="submit"
@@ -274,103 +372,10 @@ export function BattleHud(props: BattleHudProps) {
             </div>
             {strip(p1Preview, p1Error)}
           </form>
-        </div>
-
-        {/* CENTER: SF2 GOLDEN TIMER & ROUND */}
-        <div className="lg:col-span-2 flex lg:flex-col items-center justify-center gap-2 py-1">
-          <div className="leading-none tabular-nums flex items-center justify-center min-h-[44px]">
-            {settings.roundTimeSec === 0 && !isBonusRack ? (
-              <span className="font-arcade text-2xl sm:text-3xl text-amber-400">∞</span>
-            ) : (
-              <HudDigits value={String(Math.min(99, hud.timer)).padStart(2, '0')} red={hud.timer < 10 && settings.roundTimeSec !== 0} height={44} />
-            )}
-          </div>
-          <div className="font-arcade text-[10px] text-slate-300">
-            {isBonusRack ? 'BONUS 45S' : `ROUND ${hud.round}`}
-          </div>
-          <div className="text-[10px] font-terminal text-slate-400 text-center">
-            {SHELL_PACK_META[settings.p1Shell].shortLabel} · {settings.gameSpeed}x
-          </div>
-        </div>
-
-        {/* PLAYER 2 / CPU / WINDOWS RACK HUD + TERMINAL DIRECTLY BELOW HEALTH BAR */}
-        <div className="lg:col-span-5 space-y-2">
-          <div className="flex items-center gap-2.5 flex-row-reverse">
-            <div className="border-2 border-sky-400 bg-slate-950 shrink-0">
-              <FighterPortrait
-                fighterId={isBonusRack ? 'windows_rack' : p2Id}
-                size={52}
-                flipX={!isBonusRack}
-                isBsod={isBonusRack && hud.rackHp <= hud.rackMaxHp * 0.55}
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="font-terminal text-xs font-bold text-slate-200 mr-1">
-                    {isBonusRack ? `${hud.rackHp}/${hud.rackMaxHp}` : `${hud.p2.hp}/${hud.p2.maxHp}`}
-                  </span>
-                  {!isBonusRack &&
-                    [0, 1].map((r) => (
-                      <span
-                        key={r}
-                        className={`w-3 h-3 border ${
-                          hud.p2.roundsWon > r ? 'bg-sky-400 border-sky-200' : 'bg-slate-900 border-slate-600'
-                        }`}
-                      />
-                    ))}
-                </div>
-                <div className="flex items-center gap-2 min-w-0">
-                  {p2Profile.isBoss && !isBonusRack && (
-                    <span className="font-arcade text-[8px] text-red-400">FINAL BOSS</span>
-                  )}
-                  <span className="font-arcade text-[11px] text-sky-300 truncate">
-                    {isBonusRack ? 'RACK WINDOWS 42U' : p2Profile.name}
-                  </span>
-                </div>
-              </div>
-
-              {/* HEALTH BAR P2 — planche hud_elements 16/12, ancrée à droite comme SF2 (orange pour le rack) */}
-              <div className={`relative transition-transform ${hud.p2HitFlash ? 'scale-[1.01]' : hud.p2HealFlash ? 'brightness-125' : ''}`}>
-                <HudBar pct={p2HpPct} side="right" variant={isBonusRack ? 'rack' : 'hp'} />
-                {!isBonusRack && hud.p2.shieldCharges > 0 && (
-                  <div className="absolute inset-0 border-2 border-purple-400/80 bg-purple-400/15 pointer-events-none" />
-                )}
-              </div>
-
-              <div className="flex items-center justify-between gap-2 mt-1.5 text-[10px] font-terminal">
-                <span
-                  className={
-                    p2OverheatLeft > 0
-                      ? 'text-red-400 font-bold'
-                      : hud.p2.chainCount > 0
-                        ? 'text-sky-300'
-                        : 'text-slate-400'
-                  }
-                >
-                  {isBonusRack
-                    ? hud.rackHp <= hud.rackMaxHp * 0.55
-                      ? 'ETAT: BSOD CRITIQUE!'
-                      : 'ETAT: WINDOWS SERVER 2025'
-                    : settings.maxChain === 99
-                      ? 'CHAIN: ∞'
-                      : p2OverheatLeft > 0
-                        ? `OVERHEAT ${(p2OverheatLeft / 1000).toFixed(1)}s`
-                        : `CHAIN: ${hud.p2.chainCount}/${settings.maxChain}`}
-                </span>
-                {!isBonusRack && (
-                  <span className="text-sky-400">
-                    SUPER {hud.p2.superMeter}%
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
           {/* P2 / CPU / RACK TERMINAL DIRECTLY BENEATH HEALTH BAR */}
           <form
             onSubmit={handleP2Submit}
-            className="bg-[#080c15] border p-2"
+            className="min-w-0 bg-[#080c15] border p-2"
             style={{ borderColor: isBonusRack ? '#60a5fa99' : `${p2Profile.accentColor}99` }}
           >
             <div
@@ -430,7 +435,7 @@ export function BattleHud(props: BattleHudProps) {
                     placeholder="Tab pour jouer 2P..."
                     autoComplete="off"
                     spellCheck={false}
-                    className="flex-1 bg-transparent text-xs sm:text-sm font-terminal text-slate-100 placeholder:text-slate-600 focus:outline-none disabled:opacity-50"
+                    className="min-w-0 flex-1 bg-transparent text-xs sm:text-sm font-terminal text-slate-100 placeholder:text-slate-600 focus:outline-none disabled:opacity-50"
                   />
                   <button
                     type="submit"

@@ -647,3 +647,8 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 - [x] Démo : K.O. contre les monstres du Parc et du Parvis, gain crédité par le serveur et utilisable au Root Café.
 - [ ] Réserve scénario : livraison quotidienne, conservée dans `dbd4e4ed20591de75aa8b4c0f2e0b8bfeb2a7118` et inactive dans la démo.
+
+## Interface : PV et réglages du Root Café (18/12)
+- Les deux jauges de PV et le chrono restent côte à côte en haut, même en mode étroit. Les PV se dessinent sans dépendre d’un atlas ; le même composant sert au solo et aux arènes réseau. Règles de combat inchangées.
+- Le bouton « Réglages du jeu » est en haut à droite du monde, accessible même chat replié. Le chat, Inventaire, KernelDex et Carte restent dans le menu du bas.
+- Recette : vérifier les deux jauges dès le début du solo sur fenêtre large et étroite, jouer une commande, puis ouvrir et fermer les réglages au clavier et échanger un message entre deux joueurs du Root Café.

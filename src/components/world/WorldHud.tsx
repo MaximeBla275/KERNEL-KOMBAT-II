@@ -15,12 +15,19 @@ const panelTitles: Record<WorldPanel, string> = { map: 'Carte', inventory: 'Inve
 
 export function WorldHudActions({ setPanel }: { setPanel: (panel: WorldPanel) => void }) {
   return <nav aria-label="Raccourcis du monde" className="flex flex-wrap gap-2">
-    {([['inventory', Package], ['dex', BookOpen], ['map', Map], ['settings', Settings2]] as const).map(([id, Icon]) => (
+    {([['inventory', Package], ['dex', BookOpen], ['map', Map]] as const).map(([id, Icon]) => (
       <button key={id} type="button" className={hudButton} aria-haspopup="dialog" onClick={() => setPanel(id)}>
         <Icon size={15} aria-hidden="true" />{panelTitles[id]}
       </button>
     ))}
   </nav>;
+}
+
+export function WorldSettingsShortcut({ onOpen }: { onOpen: () => void }) {
+  return <button type="button" className={hudButton + ' absolute right-2 top-2 z-10 shadow-lg sm:right-4 sm:top-4'}
+    aria-label="Réglages du jeu" aria-haspopup="dialog" title="Réglages du jeu" onClick={onOpen}>
+    <Settings2 size={16} aria-hidden="true" /><span className="hidden sm:inline">Réglages</span>
+  </button>;
 }
 
 export function WorldHudDialog({ panel, onClose, children }: { panel: WorldPanel; onClose: () => void; children: ReactNode }) {
