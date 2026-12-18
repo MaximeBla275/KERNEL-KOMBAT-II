@@ -1,33 +1,67 @@
+import { Coffee, Coins, PackageOpen, Sandwich } from 'lucide-react';
 import { FOOD, FOOD_ATLAS, foodTile, type FoodId, type FoodInventory } from '../../shared/world/food';
-import { hudButton } from './WorldHud';
+import './FoodPanel.css';
 
-const items = Object.keys(FOOD) as FoodId[];
+const drinks = ['cafe', 'the', 'eau', 'jus'] as const;
+const snacks = ['ramen', 'sandwich', 'pomme', 'beignet'] as const;
+const shelves = [
+  { title: 'Boissons', icon: Coffee, ids: drinks },
+  { title: 'À grignoter', icon: Sandwich, ids: snacks },
+];
 
 function FoodIcon({ id }: { id: FoodId }) {
   const [col, row] = foodTile(id);
-  return <span aria-hidden="true" className="block h-12 w-12 shrink-0 [image-rendering:pixelated]" style={{
+  return <span aria-hidden="true" className="food-icon" style={{
     backgroundImage: `url(${FOOD_ATLAS})`, backgroundSize: '800% 600%',
     backgroundPosition: `${100*col/7}% ${100*row/5}%`,
   }} />;
 }
 
-export function FoodPanel({ inventory, buy, pending = false }: {
-  inventory?: FoodInventory; buy?: (item: FoodId) => void; pending?: boolean;
+export function FoodPanel({ inventory, buy, pending = false, notice }: {
+  inventory?: FoodInventory; buy?: (item: FoodId) => void; pending?: boolean; notice?: string;
 }) {
-  if (!inventory) return <p className="text-sm text-slate-400">Inventaire en cours de chargement…</p>;
-  const visible = buy ? items : items.filter(k => inventory.items[k]);
-  return <section aria-label={buy ? 'Produits du comptoir' : 'Nourriture et boissons'} className="space-y-3">
-    <h3 className="font-semibold text-amber-200">{buy ? 'Au menu' : 'Nourriture et boissons'}</h3>
-    <p className="text-sm text-amber-100">{inventory.credits} crédits du jeu</p>
-    {!visible.length && <p className="text-sm text-slate-400">Rien à manger pour l’instant. Passe au comptoir du Root Café ou explore le Parc des Daemons.</p>}
-    <ul className="grid gap-2 sm:grid-cols-2">
-      {visible.map(id => <li key={id} className="flex items-center gap-2 rounded border border-slate-700 bg-slate-950/60 p-2 text-sm">
-        <FoodIcon id={id} />
-        <span className="flex-1">{FOOD[id].name}{!buy && <span className="ml-1 text-slate-300">×{inventory.items[id]}</span>}</span>
-        {buy && <button type="button" className={hudButton + ' disabled:opacity-50'}
-          aria-label={`Acheter ${FOOD[id].name} pour ${FOOD[id].price} crédits`}
-          disabled={pending || inventory.credits < FOOD[id].price} onClick={() => buy(id)}>{FOOD[id].price} crédits</button>}
-      </li>)}
-    </ul>
+  if (!inventory) return <p role="status" className="text-sm text-slate-300">{notice || 'Inventaire en cours de chargement…'}</p>;
+  const stocked = [...drinks, ...snacks].some(id => inventory.items[id]);
+  const FeaturedIcon = buy ? Coffee : PackageOpen;
+  return <section aria-label={buy ? 'Produits du comptoir' : 'Nourriture et boissons'} className="food-panel">
+    <header className="food-sign">
+      <span className="food-stamp" aria-hidden="true"><FeaturedIcon size={22} /></span>
+      <div>
+        <p className="food-kicker">{buy ? 'Root Café · Campus' : 'Dans ton sac'}</p>
+        <h3>{buy ? 'La carte du café' : 'Nourriture et boissons'}</h3>
+      </div>
+      <span className="food-credits"><Coins size={16} aria-hidden="true" /><strong>{inventory.credits}</strong> crédits</span>
+    </header>
+    {buy && <p role="status" className="food-notice">{pending ? 'Achat en cours…' : notice || 'Tes achats rejoignent ton inventaire.'}</p>}
+    {!stocked && !buy && <div className="food-empty">
+      <PackageOpen size={24} aria-hidden="true" />
+      <div><strong>Ton sac est vide.</strong><p>Passe au comptoir du Root Café ou explore le Parc des Daemons.</p></div>
+    </div>}
+    {shelves.map(({title, icon: Icon, ids}) => {
+      const visible = buy ? ids : ids.filter(id => inventory.items[id]);
+      if (!visible.length) return null;
+      return <div key={title} className="food-shelf">
+        <h4><Icon size={15} aria-hidden="true" />{title}</h4>
+        <ul className="food-grid">
+          {visible.map(id => {
+            const count = inventory.items[id] ?? 0;
+            const canAfford = inventory.credits >= FOOD[id].price;
+            return <li key={id} className="food-card">
+              <div className="food-tray"><FoodIcon id={id} /></div>
+              <strong className="food-name">{FOOD[id].name}</strong>
+              {buy ? <>
+                {count > 0 && <span className="food-owned">Dans ton sac : {count}</span>}
+                <button type="button" className="food-buy"
+                  aria-label={`Acheter ${FOOD[id].name} pour ${FOOD[id].price} crédits`}
+                  disabled={pending || !canAfford} onClick={() => buy(id)}>
+                  <Coins size={14} aria-hidden="true" /> {FOOD[id].price} crédits
+                </button>
+                {!canAfford && <small className="food-short">Solde insuffisant</small>}
+              </> : <span className="food-count" aria-label={`Quantité : ${count}`}>×{count}</span>}
+            </li>;
+          })}
+        </ul>
+      </div>;
+    })}
   </section>;
 }

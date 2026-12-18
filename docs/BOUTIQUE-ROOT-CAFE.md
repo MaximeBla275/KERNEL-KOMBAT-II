@@ -36,3 +36,11 @@ La première implémentation est décrite ci-dessous.
 - Le menu **Inventaire** affiche les quantités. Pas de consommation, de bonus, de gain de crédits ni de changement des duels dans ce lot.
 
 Regénération à partir de la planche d’origine : `python tools/cut_root_cafe_food.py /chemin/planche.png`. Le script vérifie le SHA-256, l’absence de chevauchement visible et conserve la transparence.
+
+## Habillage du comptoir et du sac
+
+La carte du café et les provisions partagent les mêmes sprites 64 px sans lissage.
+Boissons et snacks sont séparés ; les cartes affichent le prix en crédits du jeu,
+la quantité déjà détenue ou le solde insuffisant. La confirmation d’achat reste
+visible en haut de la carte. Quatre colonnes sur PC, deux sur téléphone.
+Aucun changement des prix, des sauvegardes ni des effets en combat.

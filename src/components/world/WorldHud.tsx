@@ -36,7 +36,9 @@ export function WorldHudDialog({ panel, onClose, children }: { panel: WorldPanel
     };
   }, []);
   return <dialog ref={ref} aria-label={panelTitles[panel]} onCancel={e => { e.preventDefault(); onClose(); }}
-    className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-xl border border-cyan-400/70 bg-[#0b1325] p-0 text-slate-100 shadow-2xl backdrop:bg-black/70">
+    className={'m-auto max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto border p-0 text-slate-100 shadow-2xl backdrop:bg-black/70 ' + (panel === 'shop' || panel === 'inventory'
+      ? 'max-w-3xl rounded-sm border-[#a4774d] bg-[#0c1517]'
+      : 'max-w-5xl rounded-xl border-cyan-400/70 bg-[#0b1325]')}>
     <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-700 bg-[#0b1325] px-4 py-3">
       <h2 className="font-mono text-lg font-bold text-amber-300">{panelTitles[panel]}</h2>
       <button type="button" onClick={onClose} className={hudButton}><X size={15} aria-hidden="true" />Fermer</button>

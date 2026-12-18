@@ -85,6 +85,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   const foodPendingRef = useRef(false);
   const foodImageRef = useRef<HTMLImageElement | null>(null);
   const shopPoint = useRef<string | null>(null);
+  const foodActionRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const controller = new AbortController();
     const img = new Image();
@@ -709,15 +710,16 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
 
   return (
     <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col">
-      {panel && <WorldHudDialog panel={panel} onClose={() => setPanel(null)}>
+      {panel && <WorldHudDialog panel={panel} onClose={() => {
+        setPanel(null);
+        // Le bouton de comptoir est remonté quand le dialogue disparaît.
+        if (panel === 'shop') requestAnimationFrame(() => foodActionRef.current?.focus({ preventScroll: true }));
+      }}>
         {panel === 'map' && <WorldRoomMap map={mapsRef.current.get(sockRef.current?.roomId ?? '')?.map} position={selfRef.current} />}
         {panel === 'inventory' && <><WorldInventory user={user} /><div className="mt-4"><FoodPanel inventory={food} /></div></>}
-        {panel === 'shop' && <>
-          <FoodPanel inventory={food} pending={foodPending} buy={item => {
+        {panel === 'shop' && <FoodPanel inventory={food} pending={foodPending} notice={foodNotice} buy={item => {
             if (shopPoint.current) void sendFood({ kind: 'acheter', item, point: shopPoint.current });
-          }} />
-          <p role="status" className="mt-2 text-sm text-cyan-100">{foodNotice}</p>
-        </>}
+          }} />}
         {panel === 'dex' && <WorldDex token={token} onClose={() => setPanel(null)} />}
         {panel === 'settings' && <WorldSettings settings={settings} onChange={onSettings} audioEnabled={audioEnabled} onToggleAudio={onToggleAudio} />}
       </WorldHudDialog>}
@@ -729,7 +731,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         {((near && !panel && !battle && !result && !sheetOpen && !arcadeOpen && !npcDialog) || (foodNotice && !panel)) &&
           <div className="absolute bottom-14 right-2 z-10 flex max-w-[48%] flex-col items-end gap-1 sm:right-4">
             {near && !panel && !battle && !result && !sheetOpen && !arcadeOpen && !npcDialog &&
-              <button type="button" className={hudButton + ' border-amber-500'} disabled={foodPending}
+              <button ref={foodActionRef} type="button" className={hudButton + ' border-amber-500'} disabled={foodPending}
                 onClick={() => {
                   keysRef.current.clear();
                   setFoodNotice('');

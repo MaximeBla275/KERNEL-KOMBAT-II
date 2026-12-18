@@ -638,3 +638,5 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - [x] Monde : raccourcis Inventaire et KernelDex au-dessus du chat ; habillage des cartes jouables par les atlas déjà livrés, dont la Route 01, les temples et le Root Café. Voir [HUD du monde](HUD-MONDE.md).
 
 - [x] Root Café : comptoir à crédits, cinq trouvailles dans le monde en ligne et inventaire persistant. [Catalogue et recette](BOUTIQUE-ROOT-CAFE.md).
+
+- [x] Root Café : comptoir et inventaire habillés en pixel art à partir de la planche validée ; voir [la recette boutique](BOUTIQUE-ROOT-CAFE.md).
