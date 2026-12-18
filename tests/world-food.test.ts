@@ -65,7 +65,7 @@ it('relie achats, cueillette et combat de route, sans doubler les crédits', asy
     expect(m.collision[Math.floor(f.y / m.tileH) * m.width + Math.floor(f.x / m.tileW)]).toBe(0);
     return f.id;
   }));
-  expect(ids).toHaveLength(16);
+  expect(ids).toHaveLength(21);
   expect(new Set(ids).size).toBe(ids.length);
   for (const room of ['route_nord', 'route_est', 'route_sud', 'route_ouest'] as const) {
     expect(world.mapOf(room).food?.filter(f => f.kind === 'monstre')).toHaveLength(2);
@@ -169,7 +169,42 @@ it('relie achats, cueillette et combat de route, sans doubler les crédits', asy
     await hunt({ kind: 'poll', battle: timed.battle.battleId });
     clock += 3000;
     expect(await (await hunt({ kind: 'poll', battle: timed.battle.battleId })).json())
-      .toMatchObject({ outcome: 'lost', reward: 0, inventory: { credits: 5 } });
+      .toMatchObject({ outcome: 'lost', reward: 0, inventory: { credits: 5 }, progress: { completed: 0, kills: { 'fantome-bsod': 1 } } });
+    const grade = () => fetch(base.replace('/food', '/hunt'), { headers: { Authorization: 'Bearer ' + a } });
+    expect(await (await grade()).json()).toMatchObject({ completed: 0, kills: { 'fantome-bsod': 1 } });
+    const first = world.mapOf('temple_linux').food!.find(f => f.id === 'master-linux')!;
+    const second = world.mapOf('temple_windows').food!.find(f => f.id === 'master-windows')!;
+    Object.assign(p, { roomId: 'temple_linux', x: first.x, y: first.y });
+    expect((await hunt({ kind: 'start', point: first.id })).status).toBe(409); // quête incomplète
+    Object.assign(p, { roomId: 'temple_windows', x: second.x, y: second.y });
+    expect((await hunt({ kind: 'start', point: second.id })).status).toBe(409); // ordre imposé
+    async function win(point: string) {
+      let state = await (await hunt({ kind: 'start', point })).json();
+      const battle = state.battle.battleId;
+      for (let i=0; i<20; i++){
+        clock = Math.max(clock + 450, (state.battle.p1.overheatUntil ?? 0) + 10);
+        state = await (await hunt({ kind: 'exec', battle, text: commands[i % commands.length] })).json();
+        if (state.battle.phase !== 'FIGHT') break;
+      }
+      expect(state.battle.p2.hp).toBe(0);
+      clock += 3000;
+      const result = await (await hunt({ kind: 'poll', battle })).json();
+      expect(result.outcome).toBe('won');
+      return { battle, result };
+    }
+    clock += 60_001;
+    Object.assign(p, { roomId: 'park', x: enemy.x, y: enemy.y });
+    await win(enemy.id);
+    expect(await (await grade()).json()).toMatchObject({ completed: 0, kills: { 'fantome-bsod': 2 } });
+    Object.assign(p, { roomId: 'temple_linux', x: first.x, y: first.y });
+    const mastery = await win(first.id);
+    expect(mastery.result).toMatchObject({ reward: 10, inventory: { credits: 21 }, progress: { completed: 1, kills: { 'fantome-bsod': 0, 'golem-rouille': 0 } } });
+    expect(await (await hunt({ kind: 'poll', battle: mastery.battle })).json()).toMatchObject({ inventory: { credits: 21 }, progress: { completed: 1 } });
+    expect((await hunt({ kind: 'start', point: first.id })).status).toBe(409); // aucun grade doublé
+    users.initUsers();
+    expect(await (await grade()).json()).toMatchObject({ completed: 1 });
+    Object.assign(p, { roomId: 'temple_windows', x: second.x, y: second.y });
+    expect(await (await hunt({ kind: 'start', point: second.id })).json()).toMatchObject({ error: expect.stringContaining('Quête à terminer') });
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));

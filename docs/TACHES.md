@@ -678,3 +678,7 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - [ ] Cinq grades : quêtes de créatures, maîtres existants, progression successive côté serveur et crédits de victoire ; moteur de combat inchangé.
 
 - [x] Intégration de la chasse Root Café : gains K.O. validés côté serveur dans le portefeuille existant, deux types de créature sur chacune des quatre routes. Livraison conservée en réserve. Recette intégrée à effectuer.
+
+## Grades RPG — 18/12
+- [x] Cinq maîtres avec quêtes de chasse successives, accès vérifié côté serveur, progression et crédits atomiques, panneau Grades. Tux provisoire pour le Sanctuaire. Paramètres du combat gelés. Recette CI/Docker et navigateur à effectuer.
+- [ ] Réserve de scénario : [Pépinière narrative](PEPINIERE-NARRATIVE.md), à arbitrer après le remaster. Aucun système de combat supplémentaire.

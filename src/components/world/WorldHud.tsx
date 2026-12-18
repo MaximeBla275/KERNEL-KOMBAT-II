@@ -7,15 +7,17 @@ import type { ClientMap } from '../../shared/world/tmj';
 import type { DifficultyLevel, GameSettings } from '../../types/game';
 import type { UserProfile } from '../../types/multiplayer';
 import { CommandDex } from '../CommandDex';
-import { BookOpen, Compass, DoorOpen, Map, Package, Settings2, X } from 'lucide-react';
+import { HUNT_CREATURES, MASTERS, masterBlock, masterFor, type GradeProgress } from '../../shared/world/grades';
+import { ROUTE_MONSTERS } from '../../shared/world/hunt';
+import { Award, BookOpen, Compass, DoorOpen, Map, Package, Settings2, X } from 'lucide-react';
 
-export type WorldPanel = 'map' | 'inventory' | 'dex' | 'settings' | 'shop';
+export type WorldPanel = 'map' | 'inventory' | 'dex' | 'settings' | 'shop' | 'grades';
 export const hudButton = 'inline-flex items-center gap-2 rounded border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 hover:border-cyan-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300';
-const panelTitles: Record<WorldPanel, string> = { map: 'Carte', inventory: 'Inventaire', dex: 'KernelDex', settings: 'Réglages du jeu', shop: 'Comptoir du Root Café' };
+const panelTitles: Record<WorldPanel, string> = { map: 'Carte', inventory: 'Inventaire', dex: 'KernelDex', settings: 'Réglages du jeu', shop: 'Comptoir du Root Café', grades: 'Grades' };
 
 export function WorldHudActions({ setPanel }: { setPanel: (panel: WorldPanel) => void }) {
   return <nav aria-label="Raccourcis du monde" className="flex flex-wrap gap-2">
-    {([['inventory', Package], ['dex', BookOpen], ['map', Map], ['settings', Settings2]] as const).map(([id, Icon]) => (
+    {([['inventory', Package], ['dex', BookOpen], ['map', Map], ['grades', Award], ['settings', Settings2]] as const).map(([id, Icon]) => (
       <button key={id} type="button" className={hudButton} aria-haspopup="dialog" onClick={() => setPanel(id)}>
         <Icon size={15} aria-hidden="true" />{panelTitles[id]}
       </button>
@@ -141,12 +143,12 @@ function RoomPlan({ map, position }: { map: ClientMap; position: { x: number; y:
           const y = d.y + d.height / 2;
           return <g key={i}><circle cx={x} cy={y} r={marker * 1.15} fill="#fbbf24" /><text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="#14110a" fontSize={marker * 1.45} fontWeight="bold">{i + 1}</text></g>;
         })}
-        {monsters.map((m, i) => <circle key={'monster-' + i} cx={m.x} cy={m.y} r={marker * .66} fill="#fb7185" stroke="#35141c" strokeWidth="2"><title>{String(m.properties.monster ?? 'Créature')}</title></circle>)}
+        {monsters.map((m, i) => <circle key={'monster-' + i} cx={m.x} cy={m.y} r={marker * .66} fill={masterFor(String(m.properties.monster)) ? "#c084fc" : "#fb7185"} stroke="#35141c" strokeWidth="2"><title>{String(m.properties.monster ?? 'Créature')}</title></circle>)}
         <circle data-player-marker cx={Math.max(marker, Math.min(w - marker, position.x))} cy={Math.max(marker, Math.min(h - marker, position.y))} r={marker * .78} fill="#67e8f9" stroke="#071322" strokeWidth="2" />
       </svg>
     </figure>
     <aside className="text-sm text-slate-300">
-      <p className="mb-4"><span className="text-cyan-300">●</span> Ta position · <span className="text-amber-300">●</span> Sorties {monsters.length > 0 && <>· <span className="text-rose-400">●</span> Créatures ({monsters.length})</>}</p>
+      <p className="mb-4"><span className="text-cyan-300">●</span> Ta position · <span className="text-amber-300">●</span> Sorties {monsters.length > 0 && <>· <span className="text-rose-400">●</span> Créatures ({monsters.filter(m => !masterFor(String(m.properties.monster))).length})</>}{monsters.some(m => masterFor(String(m.properties.monster))) && <> · <span className="text-purple-400">●</span> Maître</>}</p>
       <h3 className="flex items-center gap-2 font-semibold text-slate-100"><DoorOpen size={16} aria-hidden="true" /> Sorties de cette salle</h3>
       {doors.length ? <ol className="mt-2 list-decimal space-y-1 pl-5">
         {doors.map((d, i) => {
@@ -209,4 +211,46 @@ export function WorldSettings({ settings, onChange, audioEnabled, onToggleAudio 
       <p className="mt-3 text-xs text-slate-400">S’applique au solo et à l’expédition. Aucun effet sur les duels en ligne.</p>
     </fieldset>
   </div>;
+}
+
+export function WorldGrades({ token }: { token: string }) {
+  const [progress, setProgress] = useState<GradeProgress>();
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/api/hunt', { signal: controller.signal, headers: { Authorization: 'Bearer ' + token } })
+      .then(async r => { if (!r.ok) throw new Error(); const data = await r.json() as GradeProgress; if (!controller.signal.aborted) setProgress(data); })
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [token]);
+  if (!progress) return <p role="status">{error ? 'Progression indisponible. Ferme et rouvre les grades pour réessayer.' : 'Chargement des grades…'}</p>;
+  return <section className="space-y-4">
+    <div className="rounded border border-amber-700 bg-[#211d18] p-4">
+      <div className="text-xs uppercase tracking-wide text-amber-300">Grade actuel</div>
+      <h3 className="mt-1 text-xl font-bold">{MASTERS[progress.completed - 1]?.grade ?? 'Apprenti'}</h3>
+      <progress className="mt-3 h-2 w-full accent-amber-400" value={progress.completed} max={MASTERS.length} aria-label="Grades obtenus" />
+      <p className="mt-1 text-sm text-slate-300">{progress.completed} / {MASTERS.length} maîtres vaincus</p>
+    </div>
+    <ol className="space-y-2">
+      {MASTERS.map((m, i) => {
+        const done = i < progress.completed, active = i === progress.completed;
+        const ready = active && !masterBlock(progress, m.id);
+        return <li key={m.id} className={'rounded border p-3 ' + (active ? 'border-cyan-500 bg-cyan-950/30' : 'border-slate-700 bg-slate-950/40')}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="font-bold text-slate-100">{m.place} · {ROUTE_MONSTERS[m.id].name}</h4>
+            <span className={'text-xs ' + (done ? 'text-emerald-300' : ready ? 'text-amber-300' : 'text-slate-300')}>{done ? 'Obtenu' : ready ? 'Défi disponible' : active ? 'Quête active' : 'Verrouillé'}</span>
+          </div>
+          <p className="mt-1 text-sm text-amber-200">{m.grade}</p>
+          {active && <div className="mt-3 space-y-2">
+            {HUNT_CREATURES.filter(c => m.required[c] > 0).map(c => <div key={c} className="grid gap-1">
+              <div className="flex justify-between gap-2 text-sm"><span>{ROUTE_MONSTERS[c].name}</span><span>{progress.kills[c]} / {m.required[c]}</span></div>
+              <progress className="h-2 w-full accent-cyan-400" max={m.required[c]} value={progress.kills[c]} aria-label={ROUTE_MONSTERS[c].name} />
+            </div>)}
+            {ready && <p className="text-sm text-amber-200">Rends-toi dans ce lieu et approche le maître pour le défier.</p>}
+          </div>}
+        </li>;
+      })}
+    </ol>
+    {progress.completed === MASTERS.length && <p className="font-bold text-emerald-300">Grade ultime obtenu !</p>}
+  </section>;
 }

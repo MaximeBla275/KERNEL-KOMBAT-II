@@ -21,9 +21,10 @@ import { captureBattleEnd } from './tableBattleV2.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
 import { FoodPanel } from './FoodPanel';
 import { RouteHuntScreen } from './RouteHuntScreen';
+import { masterFor } from '../../shared/world/grades';
 import { ROUTE_MONSTERS } from '../../shared/world/hunt';
 import { CAFE_VENDOR, FOOD, FOOD_ATLAS, foodPoint, foodTile, nearFood, resalePrice, type FoodAction, type FoodInventory, type FoodPoint } from '../../shared/world/food';
-import { WorldHudActions, WorldHudDialog, WorldRoomMap, WorldInventory, WorldDex, WorldSettings, hudButton, type WorldPanel } from './WorldHud';
+import { WorldHudActions, WorldHudDialog, WorldRoomMap, WorldInventory, WorldDex, WorldSettings, WorldGrades, hudButton, type WorldPanel } from './WorldHud';
 import type { GameSettings } from '../../types/game';
 import { ChevronUp, Menu, MessageSquare } from 'lucide-react';
 import { getPersona } from '../../shared/world/personas/index.ts';
@@ -626,7 +627,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           ctx.font = 'bold 10px monospace';
           ctx.strokeStyle = '#101118'; ctx.lineWidth = 3;
           ctx.strokeText(mob.name, x, y - 54);
-          ctx.fillStyle = '#fda4af';
+          ctx.fillStyle = masterFor(a.point.monster) ? '#fbbf24' : '#fda4af';
           ctx.fillText(mob.name, x, y - 54);
           continue;
         }
@@ -772,6 +773,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         if (panel === 'shop') requestAnimationFrame(() => foodActionRef.current?.focus({ preventScroll: true }));
       }}>
         {panel === 'map' && <WorldRoomMap map={mapsRef.current.get(sockRef.current?.roomId ?? '')?.map} position={selfRef.current} />}
+        {panel === 'grades' && <WorldGrades token={token} />}
         {panel === 'inventory' && <><FoodPanel inventory={food} /><div className="mt-4"><WorldInventory user={user} /></div></>}
         {panel === 'shop' && <FoodPanel inventory={food} pending={foodPending} notice={foodNotice} trade={(kind, item) => {
           if (shopPoint.current) void sendFood({ kind, item, point: shopPoint.current });
@@ -795,7 +797,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
                   else if (near.kind === 'monstre') setHuntPoint(near.id);
                   else void sendFood({ kind: 'ramasser', point: near.id });
                 }}>
-                {near.kind === 'comptoir' ? 'Parler au barista' : near.kind === 'monstre' ? 'Combattre : ' + ROUTE_MONSTERS[near.monster].name : 'Ramasser : ' + FOOD[near.item].name}
+                {near.kind === 'comptoir' ? 'Parler au barista' : near.kind === 'monstre' ? (masterFor(near.monster) ? 'Défier : ' : 'Combattre : ') + ROUTE_MONSTERS[near.monster].name : 'Ramasser : ' + FOOD[near.item].name}
               </button>}
             {foodNotice && !panel && <p role="status" className="rounded bg-slate-950 px-2 py-1 text-xs text-cyan-100">{foodNotice}</p>}
           </div>}

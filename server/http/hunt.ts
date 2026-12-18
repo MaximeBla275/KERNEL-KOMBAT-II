@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { createCpu } from '../../src/shared/combat/cpu.ts';
 import { nearFood, startFood, type FoodPoint } from '../../src/shared/world/food.ts';
 import { HUNT_COOLDOWN_MS, ROUTE_MONSTERS } from '../../src/shared/world/hunt.ts';
+import { gradeAfterVictory, masterBlock, masterFor, normalizeGrade } from '../../src/shared/world/grades.ts';
 import { getUsers, normalizeShellPack, saveUsersToDisk, type StoredUser } from '../store/users.ts';
 import { TableBattle, type V2BattleEvent } from '../tables/battleRuntime.ts';
 import { getWorld } from '../world/world.ts';
@@ -37,7 +38,10 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
   function pay(user: StoredUser, run: Hunt, time: number) {
     const monster = ROUTE_MONSTERS[run.point.monster];
     const food = user.food ?? startFood();
+    const gradeProgress = gradeAfterVictory(user.gradeProgress, run.point.monster);
+    if (!gradeProgress) return false;
     const update = {
+      gradeProgress,
       food: { ...food, credits: food.credits + monster.reward },
       huntWinsAt: { ...user.huntWinsAt, [run.point.monster]: time },
     };
@@ -45,6 +49,11 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
     Object.assign(user, update);
     return true;
   }
+  app.get('/api/hunt', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const user = getAuthUser(req);
+    return user ? res.json(normalizeGrade(user.gradeProgress)) : res.status(401).json({ error: 'Connecte-toi au monde.' });
+  });
   app.post('/api/hunt', (req, res) => {
     res.set('Cache-Control', 'no-store');
     const user = getAuthUser(req);
@@ -66,7 +75,13 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
     if (action.kind === 'start') {
       const point = world.mapOf(room).food?.find((p): p is MonsterPoint => p.kind === 'monstre' && p.id === action.point);
       if (!point || !nearFood(player, point)) return res.status(409).json({ error: 'Approche-toi du monstre.' });
-      if (time - (user.huntWinsAt?.[point.monster] ?? -Infinity) < HUNT_COOLDOWN_MS) {
+      const master = masterFor(point.monster);
+      if (master) {
+        if (master.room !== room) return res.status(409).json({ error: 'Maître indisponible dans cette salle.' });
+        const blocked = masterBlock(normalizeGrade(user.gradeProgress), master.id);
+        if (blocked) return res.status(409).json({ error: blocked });
+      }
+      if (!master && time - (user.huntWinsAt?.[point.monster] ?? -Infinity) < HUNT_COOLDOWN_MS) {
         return res.status(409).json({ error: 'Ce monstre reprendra des forces une minute après ta victoire.' });
       }
       if (!run || run.outcome || run.roomId !== room || run.point.id !== point.id) {
@@ -117,7 +132,7 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
     return res.json({
       battle: fight.body.toV2State(), event: fight.event, seq: fight.seq, outcome: fight.outcome,
       reward: fight.outcome === 'won' ? ROUTE_MONSTERS[fight.point.monster].reward : 0,
-      ...(fight.outcome ? { inventory: user.food ?? startFood() } : {}),
+      ...(fight.outcome ? { inventory: user.food ?? startFood(), progress: normalizeGrade(user.gradeProgress) } : {}),
     });
   });
 }
