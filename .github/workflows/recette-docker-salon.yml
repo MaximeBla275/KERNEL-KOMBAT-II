@@ -66,7 +66,14 @@ jobs:
             await page.getByRole('button', { name: /jouer en ligne/i }).click();
             if (create) await page.getByRole('button', { name: 'Créer un compte', exact: true }).click();
             await required(page.getByRole('heading', { name: create ? 'Créer un compte' : 'Connexion', exact: true }));
-            assert.equal(await page.locator('form input').count(), 2);
+            assert.equal(await page.locator('form input').count(), create ? 3 : 2);
+            if (create) {
+              await required(page.getByRole('region', { name: 'Choisir un avatar de salon' }));
+              if (name === 'RecetteDockerB') {
+                await page.getByLabel('Nom du personnage (facultatif)', { exact: true }).fill('Recette Sana');
+                await page.getByRole('button', { name: 'Sana', exact: true }).click();
+              }
+            }
             await page.getByLabel('Identifiant', { exact: true }).fill(name);
             await page.getByLabel('Mot de passe', { exact: true }).fill(password);
             await page.getByRole('button', { name: create ? 'Créer mon compte' : 'Se connecter', exact: true }).click();
@@ -144,6 +151,12 @@ jobs:
               console.log('Une commande validée en vrai combat solo reste visible dans le Commande-Dex après navigation.');
               await enter(a, 'RecetteDockerA', true);
               await enter(b, 'RecetteDockerB', true);
+              await b.waitForFunction(() => {
+                const w = window.__kk2world;
+                const me = w?.players.get(w.meId);
+                return me?.playerAvatar === 'sana' && me?.displayName === 'Recette Sana';
+              });
+              console.log('Inscription : nom et avatar choisi reçus dans le monde.');
               await required(a.locator('canvas').first());
               const shortcuts = a.getByRole('navigation', { name: 'Raccourcis du monde' });
               await shortcuts.getByRole('button', { name: 'Inventaire', exact: true }).click();
@@ -190,7 +203,7 @@ jobs:
               const message = b.getByText(/:\s*Test de synchronisation salon$/);
               await required(message);
               await required(message.locator('..').getByText(title, { exact: true }));
-              console.log('Deux navigateurs : inscription simple, fiche privée, avatar et nom confirmés, nom vu dans le chat.');
+              console.log('Deux navigateurs : inscription avec avatar, fiche privée, avatar et nom confirmés, nom vu dans le chat.');
               await a.getByRole('button', { name: 'Expédition', exact: true }).click();
               await required(a.getByText(/AVENTURE — Route 01/));
               await a.getByRole('button', { name: 'QUITTER', exact: true }).click();
