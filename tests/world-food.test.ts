@@ -4,17 +4,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { expect, it } from 'vitest';
-import { DELIVERY_PICKUP, DELIVERY_REWARD, FOOD, applyFood, deliveryStage, foodTile, nearFood, resalePrice, startFood, type FoodInventory } from '../src/shared/world/food';
+import { FOOD, applyFood, foodTile, nearFood, resalePrice, startFood } from '../src/shared/world/food';
 
 it('calcule le prix côté serveur, sans modifier l’état initial', () => {
   const before = startFood();
   const shop = { kind: 'comptoir', id: 'cafe-comptoir', x: 208, y: 720 } as const;
   expect(nearFood({ x: 208, y: 780 }, shop)).toBe(true);
   expect(nearFood({ x: 208, y: 810 }, shop)).toBe(false);
-  expect(applyFood(before, shop, { kind: 'acheter', item: 'cafe', point: shop.id }, 0))
+  expect(applyFood(before, shop, { kind: 'acheter', item: 'cafe', point: shop.id }))
     .toEqual({ credits: 21, items: { cafe: 1 }, claimed: [] });
   expect(before).toEqual(startFood());
-  expect(applyFood({ ...before, credits: 0 }, shop, { kind: 'acheter', item: 'cafe', point: shop.id }, 0))
+  expect(applyFood({ ...before, credits: 0 }, shop, { kind: 'acheter', item: 'cafe', point: shop.id }))
     .toMatch(/Pas assez/);
 });
 
@@ -27,31 +27,10 @@ it('reprend les objets à un prix inférieur au prix d’achat et interdit de ve
     expect(resalePrice(id)).toBeGreaterThan(0);
     expect(resalePrice(id)).toBeLessThan(FOOD[id].price);
   }
-  expect(applyFood(startFood(), shop, sale, 0)).toMatch(/pas cet objet/);
-  expect(applyFood(state, pickup, { ...sale, point: pickup.id }, 0)).toMatch(/comptoir/);
-  expect(applyFood(state, shop, sale, 0)).toEqual({ credits: 11, items: {}, claimed: [pickup.id] });
+  expect(applyFood(startFood(), shop, sale)).toMatch(/pas cet objet/);
+  expect(applyFood(state, pickup, { ...sale, point: pickup.id })).toMatch(/comptoir/);
+  expect(applyFood(state, shop, sale)).toEqual({ credits: 11, items: {}, claimed: [pickup.id] });
   expect(state.items.ramen).toBe(1);
-});
-
-it('réinitialise la livraison au jour UTC suivant, sans perdre les crédits ni le sac', () => {
-  const t = Date.UTC(2026, 11, 18);
-  const c = { kind: 'comptoir', id: 'cafe-comptoir', x: 208, y: 720 } as const;
-  const parcel = { kind: 'colis', id: DELIVERY_PICKUP, x: 640, y: 208 } as const;
-  const doAction = (s: FoodInventory, kind: 'accepter-livraison' | 'prendre-colis' | 'rendre-colis', now = t) =>
-    applyFood(s, kind === 'prendre-colis' ? parcel : c, { kind, point: kind === 'prendre-colis' ? parcel.id : c.id }, now);
-  const started = doAction(startFood(), 'accepter-livraison') as FoodInventory;
-  expect(deliveryStage(started, t)).toBe('cherche');
-  expect(doAction(started, 'rendre-colis')).toMatch(/pas disponible/);
-  const carried = doAction(started, 'prendre-colis') as FoodInventory;
-  const delivered = doAction(carried, 'rendre-colis') as FoodInventory;
-  expect(delivered.credits).toBe(25 + DELIVERY_REWARD);
-  expect(delivered.items).toEqual({});
-  expect(doAction(delivered, 'rendre-colis')).toMatch(/pas disponible/);
-  expect(deliveryStage(delivered, t + 86_399_999)).toBe('terminee');
-  expect(doAction(carried, 'rendre-colis', t + 86_400_000)).toMatch(/pas disponible/);
-  const next = doAction(delivered, 'accepter-livraison', t + 86_400_000) as FoodInventory;
-  expect(next.credits).toBe(delivered.credits);
-  expect(deliveryStage(next, t + 86_400_000)).toBe('cherche');
 });
 
 it('relie les produits à l’atlas transparent 8×6 du jeu', () => {
@@ -62,13 +41,15 @@ it('relie les produits à l’atlas transparent 8×6 du jeu', () => {
   expect(foodTile('pomme')).toEqual([2, 5]);
 });
 
-it('achète et ramasse dans le même compte, rejette les doubles gains et relit le disque', async () => {
+it('relie achats, cueillette et combat de route, sans doubler les crédits', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'kk-food-api-'));
   process.env.DATA_DIR = dir;
   process.env.SESSION_SECRET = 'test-local-food';
   const users = await import('../server/store/users.ts');
   const { getWorld } = await import('../server/world/world.ts');
   const { registerFoodRoutes } = await import('../server/http/food.ts');
+  const { registerHuntRoutes } = await import('../server/http/hunt.ts');
+  let clock = 1_000_000;
   const { USERS_FILE } = await import('../server/config.ts');
   users.initUsers();
   for (const id of ['a', 'b']) users.getUsers().push({
@@ -84,15 +65,23 @@ it('achète et ramasse dans le même compte, rejette les doubles gains et relit 
     expect(m.collision[Math.floor(f.y / m.tileH) * m.width + Math.floor(f.x / m.tileW)]).toBe(0);
     return f.id;
   }));
-  expect(new Set(ids).size).toBe(7);
+  expect(ids).toHaveLength(16);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const room of ['route_nord', 'route_est', 'route_sud', 'route_ouest'] as const) {
+    expect(world.mapOf(room).food?.filter(f => f.kind === 'monstre')).toHaveLength(2);
+  }
 
-  const app = express(); app.use(express.json()); registerFoodRoutes(app);
+  const app = express(); app.use(express.json()); registerFoodRoutes(app); registerHuntRoutes(app, () => clock, () => 0);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/food`;
   const call = (token?: string, action?: unknown) => fetch(base, {
     method: action ? 'POST' : 'GET', body: action ? JSON.stringify(action) : undefined,
     headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), 'Content-Type': 'application/json' },
+  });
+  const hunt = (action: object, token = a) => fetch(base.replace('/food', '/hunt'), {
+    method: 'POST', body: JSON.stringify(action),
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
   });
   const buy = { kind: 'acheter', point: place.id, item: 'ramen' };
   const take = { kind: 'ramasser', point: pickup.id };
@@ -136,32 +125,51 @@ it('achète et ramasse dans le même compte, rejette les doubles gains et relit 
     expect(JSON.parse(readFileSync(USERS_FILE, 'utf8'))[0].wins).toBe(3);
     users.initUsers();
     expect(await (await call(a)).json()).toEqual({ credits: 8, items: { ramen: 2 }, claimed: ['parc-pomme'] });
-    const parcel = world.mapOf('park').food!.find(f => f.id === DELIVERY_PICKUP)!;
-    const accept = { kind: 'accepter-livraison', point: place.id };
-    const collect = { kind: 'prendre-colis', point: parcel.id };
-    const deliver = { kind: 'rendre-colis', point: place.id };
-    Object.assign(p, { roomId: 'park', x: parcel.x, y: parcel.y });
-    expect((await call(a, collect)).status).toBe(409);
+    const enemy = world.mapOf('park').food!.find(f => f.kind === 'monstre')!;
+    const start = { kind: 'start', point: enemy.id };
+    Object.assign(p, { x: 900, y: 272 });
+    expect((await hunt(start)).status).toBe(409); // joueur trop loin
+    Object.assign(p, { x: enemy.x, y: enemy.y });
+    expect((await hunt({ ...start, reward: 999 })).status).toBe(400);
+    expect((await hunt(start, b)).status).toBe(409);
+    let fight = await (await hunt(start)).json();
+    expect(fight.battle.p2.name).toBe('Fantôme BSOD');
+    const battle = fight.battle.battleId;
+    expect((await hunt({ kind: 'poll', battle }, b)).status).toBe(409);
+    const commands = ['ls -la', 'df -h', 'pwd', 'ps aux', 'ls -l', 'cat /etc/os-release'];
+    for (let i=0; i<20; i++){
+      const text = commands[i % commands.length];
+      clock = Math.max(clock + 450, (fight.battle.p1.overheatUntil ?? 0) + 10);
+      fight = await (await hunt({ kind: 'exec', battle, text })).json();
+      if (fight.battle.phase !== 'FIGHT') break;
+    }
+    expect(fight.battle.p2.hp).toBe(0);
+    clock += 3000;
+    const paid = await Promise.all([hunt({ kind: 'poll', battle }), hunt({ kind: 'poll', battle })]);
+    expect(await paid[0].json()).toMatchObject({ outcome: 'won', reward: 6, inventory: { credits: 14 } });
+    expect(await paid[1].json()).toMatchObject({ outcome: 'won', inventory: { credits: 14 } });
+    expect((await hunt(start)).status).toBe(409);
     Object.assign(p, { roomId: 'central_hall', x: place.x, y: place.y });
-    expect((await call(a, accept)).status).toBe(200);
-    expect((await call(a, deliver)).status).toBe(409);
-    Object.assign(p, { roomId: 'park', x: pickup.x + 120, y: pickup.y });
-    expect((await call(a, collect)).status).toBe(409);
-    Object.assign(p, { x: parcel.x, y: parcel.y });
-    expect((await call(a, collect)).status).toBe(200);
-    expect((await call(a, collect)).status).toBe(409);
+    expect((await call(a, buy)).status).toBe(200); // le même solde paie le ramen
     users.initUsers();
-    expect(deliveryStage(await (await call(a)).json(), Date.now())).toBe('rapporte');
-    Object.assign(p, { roomId: 'central_hall', x: place.x, y: place.y });
-    expect((await call(a, { ...deliver, credits: 500 })).status).toBe(400);
-    const paid = await Promise.all([call(a, deliver), call(a, deliver)]);
-    expect(paid.map(r => r.status).sort()).toEqual([200, 409]);
-    users.initUsers();
-    const after = await (await call(a)).json();
-    expect(deliveryStage(after, Date.now())).toBe('terminee');
-    expect(after.credits).toBe(8 + DELIVERY_REWARD);
-    expect(after.items).toEqual({ ramen: 2 });
+    expect(await (await call(a)).json()).toEqual({ credits: 5, items: { ramen: 3 }, claimed: ['parc-pomme'] });
     expect(await (await call(b)).json()).toEqual(startFood());
+    Object.assign(p, { roomId: 'park', x: enemy.x, y: enemy.y });
+    clock += 60_001;
+    const retry = await (await hunt(start)).json();
+    expect(retry.battle.battleId).not.toBe(battle);
+    await hunt({ kind: 'leave', battle: retry.battle.battleId });
+    expect((await hunt({ kind: 'poll', battle: retry.battle.battleId })).status).toBe(409);
+    expect((await call(a, { kind: 'accepter-livraison', point: place.id })).status).toBe(400);
+    expect((await (await call(a)).json()).credits).toBe(5);
+    const timed = await (await hunt(start)).json();
+    clock += 320;
+    await hunt({ kind: 'exec', battle: timed.battle.battleId, text: 'ls -la' });
+    clock += 45_001;
+    await hunt({ kind: 'poll', battle: timed.battle.battleId });
+    clock += 3000;
+    expect(await (await hunt({ kind: 'poll', battle: timed.battle.battleId })).json())
+      .toMatchObject({ outcome: 'lost', reward: 0, inventory: { credits: 5 } });
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));

@@ -676,3 +676,5 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 - [ ] Ceinture RPG : quatre routes raccordées en boucle, quatre accès ville, prolongements réservés ; CI et recette navigateur à effectuer. Voir [CEINTURE-RPG](CEINTURE-RPG.md).
 - [ ] Cinq grades : quêtes de créatures, maîtres existants, progression successive côté serveur et crédits de victoire ; moteur de combat inchangé.
+
+- [x] Intégration de la chasse Root Café : gains K.O. validés côté serveur dans le portefeuille existant, deux types de créature sur chacune des quatre routes. Livraison conservée en réserve. Recette intégrée à effectuer.

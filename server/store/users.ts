@@ -10,6 +10,7 @@ import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/
 
 export interface StoredUser extends UserProfile {
   food?: FoodInventory;
+  huntWinsAt?: Partial<Record<import('../../src/shared/world/hunt.ts').RouteMonster, number>>;
   passwordHash: string; // salt:scryptHex
   createdAt: number;
   recentTableMatches?: RecentTableMatch[];

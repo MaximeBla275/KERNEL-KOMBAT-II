@@ -20,7 +20,9 @@ import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
 import { FoodPanel } from './FoodPanel';
-import { CAFE_VENDOR, DELIVERY_REWARD, FOOD, FOOD_ATLAS, deliveryStage, foodPoint, foodTile, nearFood, resalePrice, type FoodAction, type FoodInventory, type FoodPoint } from '../../shared/world/food';
+import { RouteHuntScreen } from './RouteHuntScreen';
+import { ROUTE_MONSTERS } from '../../shared/world/hunt';
+import { CAFE_VENDOR, FOOD, FOOD_ATLAS, foodPoint, foodTile, nearFood, resalePrice, type FoodAction, type FoodInventory, type FoodPoint } from '../../shared/world/food';
 import { WorldHudActions, WorldHudDialog, WorldRoomMap, WorldInventory, WorldDex, WorldSettings, hudButton, type WorldPanel } from './WorldHud';
 import type { GameSettings } from '../../types/game';
 import { ChevronUp, Menu, MessageSquare } from 'lucide-react';
@@ -76,6 +78,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   sheetOpen?: boolean; settings: GameSettings; onSettings: (value: GameSettings) => void; audioEnabled: boolean; onToggleAudio: () => void;
 }) {
   const [panel, setPanel] = useState<WorldPanel | null>(null);
+  const [huntPoint, setHuntPoint] = useState<string | null>(null);
   const [food, setFood] = useState<FoodInventory>();
   const foodRef = useRef(food);
   foodRef.current = food;
@@ -113,12 +116,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const result = await r.json();
       if (!r.ok) { setFoodNotice(result.error ?? 'Action impossible.'); return; }
       setFood(result as FoodInventory);
-      if (action.kind === 'acheter') setFoodNotice(`${FOOD[action.item].name} : ajouté à ton sac.`);
-      else if (action.kind === 'vendre') setFoodNotice(`Revente : ${FOOD[action.item].name} (+${resalePrice(action.item)} crédits).`);
-      else if (action.kind === 'accepter-livraison') setFoodNotice('Commande notée. Le colis t’attend au Parc.');
-      else if (action.kind === 'prendre-colis') setFoodNotice('Colis récupéré. Retourne au Root Café.');
-      else if (action.kind === 'rendre-colis') setFoodNotice(`Livraison réglée : +${DELIVERY_REWARD} crédits.`);
-      else setFoodNotice('Objet ramassé et ajouté à ton inventaire.');
+      setFoodNotice(action.kind === 'ramasser' ? 'Objet ramassé et ajouté à ton inventaire.'
+        : action.kind === 'vendre' ? `${FOOD[action.item].name} vendu : +${resalePrice(action.item)} crédits.`
+        : `${FOOD[action.item].name} ajouté à ton sac.`);
     } catch { setFoodNotice('Connexion interrompue. Vérifie ton inventaire avant de réessayer.'); }
     finally { foodPendingRef.current = false; setFoodPending(false); }
   }
@@ -160,7 +160,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   const empriseRef = useRef<EmpriseMap>(empriseCache);
   const selfRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const keysRef = useRef<Set<string>>(new Set());
-  const overlaysOpen = sheetOpen || panel !== null;
+  const overlaysOpen = sheetOpen || panel !== null || huntPoint !== null;
   const overlaysOpenRef = useRef(overlaysOpen);
   overlaysOpenRef.current = overlaysOpen;
   useEffect(() => { if (overlaysOpen) keysRef.current.clear(); }, [overlaysOpen]);
@@ -225,7 +225,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         setStatus('');
         serverOffsetRef.current = serverTime - Date.now();
         setBattle(welcomeBattle); // le serveur décide si un combat existe encore
-        if (welcomeBattle) setPanel(null);
+        if (welcomeBattle) { setHuntPoint(null); setPanel(null); }
         loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); setTick((t) => t + 1); });
       },
       onSnapshot: (roomId, players, chatLog) => {
@@ -281,6 +281,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           setNear(null);
           setOnline(0);
           setPanel(null);
+          setHuntPoint(null);
           setBattle(null);
           setResult(null);
           setStatus(terminal);
@@ -298,7 +299,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       },
       // D5/E5 : tables + combat v2
       onTableUpdate: () => { versionRef.current++; setTick((t) => t + 1); },
-      onBattleStart: (b) => { setPanel(null); setResult(null); setMyRematch(false); setBattle(b); },
+      onBattleStart: (b) => { setHuntPoint(null); setPanel(null); setResult(null); setMyRematch(false); setBattle(b); },
       onBattleState: (b) => setBattle(b),
       onBattleEvent: (e) => { setLastEvent(e); setEventSeq((n) => n + 1); },
       // D5 finitions : on capture noms des 2 joueurs + id de table AVANT de vider le combat
@@ -481,9 +482,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       if (!loaded) return;
       const { map, tsj, img, foodPoints } = loaded;
       const inventory = foodRef.current;
-      const stage = deliveryStage(inventory, Date.now());
-      const visiblePoints = foodPoints.filter(p => p.kind === 'comptoir' ||
-        (p.kind === 'colis' ? stage === 'cherche' : !inventory?.claimed.includes(p.id)));
+      const visiblePoints = foodPoints.filter(p => p.kind !== 'ramassage' || !inventory?.claimed.includes(p.id));
       const nearest = meNow && !seatedNow && inventory
         ? visiblePoints.filter(p => nearFood(meNow, p))
           .sort((a, b) => Math.hypot(meNow.x-a.x, meNow.y-a.y)-Math.hypot(meNow.x-b.x, meNow.y-b.y))[0] ?? null
@@ -521,13 +520,6 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         }
       }
 
-      for (const point of visiblePoints) if (point.kind === 'colis') {
-        const x = Math.round(point.x), y = Math.round(point.y);
-        ctx.fillStyle = '#28362c'; ctx.fillRect(x - 14, y - 22, 28, 22);
-        ctx.fillStyle = '#b07a4d'; ctx.fillRect(x - 12, y - 20, 24, 18);
-        ctx.fillStyle = '#edc785'; ctx.fillRect(x - 12, y - 20, 24, 5);
-        ctx.fillStyle = '#b6e4c9'; ctx.fillRect(x - 3, y - 20, 6, 12);
-      }
       const foodSprite = foodImageRef.current;
       if (foodSprite?.complete && foodSprite.naturalWidth) {
         for (const point of visiblePoints) {
@@ -551,7 +543,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const playerSheets = [...new Set([...sockNow.players.values()].map((player) => playerAvatarSheet(player.playerAvatar)))];
       const vendors = visiblePoints.filter(p => p.kind === 'comptoir');
       const vendorSheets = vendors.length ? [CAFE_VENDOR.sheet] : [];
-      for (const sn of [PLAYER_SHEET, ...playerSheets, ...vendorSheets, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS), ...decorSheets]) {
+      const monsters = visiblePoints.filter(p => p.kind === 'monstre');
+      const monsterSheets = monsters.map(point => ROUTE_MONSTERS[point.monster].sheet);
+      for (const sn of [PLAYER_SHEET, ...playerSheets, ...vendorSheets, ...monsterSheets, 'mobilier_salon', 'objets_arcade', 'machines_salon', 'borne_arcade', ...Object.values(NPC_SHEETS), ...decorSheets]) {
         if (!sheetsRef.current.has(sn)) {
           loadSpriteSheet(sn).then((sh) => { sheetsRef.current.set(sn, sh); setTick((t) => t + 1); }).catch(() => {});
         }
@@ -610,6 +604,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const actors = [
         ...decorList.map((d) => ({ y: d.y, kind: 'decor' as const, d })),
         ...npcList.map((n) => ({ y: n.y, kind: 'npc' as const, n })),
+        ...monsters.map((point) => ({ y: point.y, kind: 'monster' as const, point })),
         ...vendors.map((point) => ({ y: point.y - 96, kind: 'vendor' as const, x: point.x - 20 })),
         ...players.map((p) => {
           const so = seatOf(p);
@@ -619,6 +614,22 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
 
       for (const a of actors) {
         if (a.kind === 'decor') { drawDecor(a.d); continue; }
+        if (a.kind === 'monster') {
+          const mob = ROUTE_MONSTERS[a.point.monster];
+          const sheet = sheetsRef.current.get(mob.sheet);
+          const x = Math.round(a.point.x), y = Math.round(a.point.y);
+          if (sheet) {
+            const f = worldAvatarFrame(sheet.manifest, {dir: 'down', anim: 'idle', facing: undefined, now});
+            drawSpriteFrame(ctx, sheet, f, x - 24, y - 48, 48, 48);
+          }
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 10px monospace';
+          ctx.strokeStyle = '#101118'; ctx.lineWidth = 3;
+          ctx.strokeText(mob.name, x, y - 54);
+          ctx.fillStyle = '#fda4af';
+          ctx.fillText(mob.name, x, y - 54);
+          continue;
+        }
         if (a.kind === 'vendor') {
           const sheet = sheetsRef.current.get(CAFE_VENDOR.sheet);
           const frame = sheet?.manifest.tags[CAFE_VENDOR.tag];
@@ -762,9 +773,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       }}>
         {panel === 'map' && <WorldRoomMap map={mapsRef.current.get(sockRef.current?.roomId ?? '')?.map} position={selfRef.current} />}
         {panel === 'inventory' && <><FoodPanel inventory={food} /><div className="mt-4"><WorldInventory user={user} /></div></>}
-        {panel === 'shop' && <FoodPanel inventory={food} pending={foodPending} notice={foodNotice} deliver={kind => {
-          if (shopPoint.current) void sendFood({ kind, point: shopPoint.current });
-        }} trade={(kind, item) => {
+        {panel === 'shop' && <FoodPanel inventory={food} pending={foodPending} notice={foodNotice} trade={(kind, item) => {
           if (shopPoint.current) void sendFood({ kind, item, point: shopPoint.current });
         }} />}
         {panel === 'dex' && <WorldDex token={token} onClose={() => setPanel(null)} />}
@@ -775,17 +784,18 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         <p className="pointer-events-none absolute left-2 top-2 m-0 max-w-[calc(100%-1rem)] rounded border border-slate-600 bg-slate-950/90 px-2.5 py-1 text-[11px] text-amber-200 sm:left-4 sm:top-4">
           {roomName} <span className="text-slate-300">· {online} en ligne{status && ' · ' + status}</span>
         </p>
-        {((near && !panel && !battle && !result && !sheetOpen && !arcadeOpen && !npcDialog) || (foodNotice && !panel)) &&
+        {((near && !panel && !huntPoint && !battle && !result && !sheetOpen && !arcadeOpen && !npcDialog) || (foodNotice && !panel)) &&
           <div className="absolute bottom-14 right-2 z-10 flex max-w-[48%] flex-col items-end gap-1 sm:right-4">
-            {near && !panel && !battle && !result && !sheetOpen && !arcadeOpen && !npcDialog &&
+            {near && !panel && !huntPoint && !battle && !result && !sheetOpen && !arcadeOpen && !npcDialog &&
               <button ref={foodActionRef} type="button" className={hudButton + ' border-amber-500'} disabled={foodPending}
                 onClick={() => {
                   keysRef.current.clear();
                   setFoodNotice('');
                   if (near.kind === 'comptoir') { shopPoint.current = near.id; setPanel('shop'); }
-                  else void sendFood({ kind: near.kind === 'colis' ? 'prendre-colis' : 'ramasser', point: near.id });
+                  else if (near.kind === 'monstre') setHuntPoint(near.id);
+                  else void sendFood({ kind: 'ramasser', point: near.id });
                 }}>
-                {near.kind === 'ramassage' ? 'Ramasser : ' + FOOD[near.item].name : near.kind === 'colis' ? 'Récupérer le colis' : 'Parler au barista'}
+                {near.kind === 'comptoir' ? 'Parler au barista' : near.kind === 'monstre' ? 'Combattre : ' + ROUTE_MONSTERS[near.monster].name : 'Ramasser : ' + FOOD[near.item].name}
               </button>}
             {foodNotice && !panel && <p role="status" className="rounded bg-slate-950 px-2 py-1 text-xs text-cyan-100">{foodNotice}</p>}
           </div>}
@@ -869,6 +879,12 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         }
         return null;
       })()}
+
+      {huntPoint && !battle && <RouteHuntScreen point={huntPoint} token={token} user={user} audioEnabled={audioEnabled}
+        onToggleAudio={onToggleAudio} onFood={setFood} onClose={() => {
+          setHuntPoint(null);
+          requestAnimationFrame(() => foodActionRef.current?.focus({ preventScroll: true }));
+        }} />}
 
       {/* D5/E5 : arène plein écran par-dessus le monde pendant le combat */}
       {battle && (
