@@ -12,7 +12,7 @@ import {
   type BattleEndMsg,
 } from '../../client/net/socket.ts';
 import { loadSpriteSheet, drawSpriteFrame } from '../../engine/spriteManifestLoader.ts';
-import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../../shared/world/tmj.ts';
+import { parseTmj, parseTsj, tileSrcRect, clientWalkable, clientCollision, type ClientMap } from '../../shared/world/tmj.ts';
 import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
 import { playerAvatarSheet } from '../../shared/playerAvatars.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
@@ -46,6 +46,7 @@ interface LoadedMap {
   tsj: { image: string; imagewidth: number; imageheight: number; tilewidth: number; tileheight: number; columns: number };
   img: HTMLImageElement;
   foodPoints: FoodPoint[];
+  collision: Uint8Array;
 }
 
 /** Lot visuels 16/12 : emprises (tuiles, z) des planches de décors, chargées à la volée. */
@@ -69,10 +70,18 @@ async function loadEmprise(sheet: string): Promise<Record<string, { tuiles: [num
   return items;
 }
 
+function nearestDuelTable(map: ClientMap, p: { x: number; y: number }) {
+  const distance = (o: ClientMap['objects'][number]) => Math.hypot(p.x - o.x - o.width / 2, p.y - o.y - o.height / 2);
+  return map.objects.filter(o => o.type === 'table' && (distance(o) <= 110 ||
+    map.objects.some(s => s.type === 'seat' && s.properties.tableId === o.properties.tableId && distance(s) <= 48)))
+    .sort((a, b) => distance(a) - distance(b))[0];
+}
+
 const WALK = 90;
 const RUN = 150;
 const SEND_HZ = 15;
-const AVATAR_H = 96; // hauteur d'affichage d'un avatar (px) — 3 tuiles, lisible à côté des props 256 px
+const NPC_H = 72;
+const AVATAR_H = 112; // hauteur d'affichage d'un avatar (px) — 3 tuiles, lisible à côté des props 256 px
 
 export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure, sheetOpen = false, settings, onSettings, audioEnabled, onToggleAudio }: {
   token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenAdventure?: () => void;
@@ -200,7 +209,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         const point = foodPoint(o.type, o.x, o.y, o.properties);
         return point ? [point] : [];
       });
-      const loaded = { map, tsj, img, foodPoints };
+      const loaded = { map, tsj, img, foodPoints, collision: clientCollision(map, tsj.collides) };
       cache.set(roomId, loaded);
       return loaded;
     } catch (e) {
@@ -325,7 +334,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
     };
     (window as unknown as { __kk2world?: typeof dbg }).__kk2world = dbg;
 
+    let openingInteractionHeld = false;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'KeyE' && openingInteractionHeld && e.repeat) { e.preventDefault(); return; }
       if (overlaysOpenRef.current || battleRef.current) return;
       const ae = document.activeElement as HTMLElement | null;
       const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
@@ -357,6 +368,10 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       keysRef.current.add(e.code);
       // E près d'une table : s'asseoir / se lever (siège arbitré par le serveur)
       if (e.code === 'KeyE') {
+        e.preventDefault();
+        keysRef.current.delete(e.code);
+        if (e.repeat) return;
+        openingInteractionHeld = true;
         const sockNow = sockRef.current;
         if (!sockNow || battleRef.current) return;
         const loaded = mapsRef.current.get(sockNow.roomId);
@@ -365,11 +380,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           if (me.seat) {
             sockNow.sendStand();
           } else {
-            const t = loaded.map.objects.find((o) => {
-              if (o.type !== 'table') return false;
-              const cx = o.x + o.width / 2, cy = o.y + o.height / 2;
-              return Math.hypot(me.x - cx, me.y - cy) < 110;
-            });
+            const t = nearestDuelTable(loaded.map, me);
             if (t) {
               // siège libre côté serveur (occupation lue dans les joueurs assis du snapshot)
               const tableId = String(t.properties.tableId);
@@ -387,6 +398,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
               });
               if (cab) {
                 keysRef.current.clear(); // on ne bouge pas sous l'overlay
+                arcadeOpenRef.current = true;
                 setArcadeOpen(true);
                 return;
               }
@@ -400,6 +412,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
               if (npc) {
                 const npcId = String(npc.properties.npcId);
                 keysRef.current.clear();
+                npcDialogRef.current = true;
                 setNpcMessages([]);
                 setNpcDialog({ npcId, name: npcId.charAt(0).toUpperCase() + npcId.slice(1) });
               }
@@ -411,6 +424,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
     const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
     const onKeyUp = (e: KeyboardEvent) => {
       keysRef.current.delete(e.code);
+      if (e.code === 'KeyE') openingInteractionHeld = false;
       // plus aucune touche de mouvement : on envoie la position courante -> anim "idle" côté serveur
       if (MOVE_KEYS.includes(e.code) && !MOVE_KEYS.some((k) => keysRef.current.has(k))) {
         const sock = sockRef.current;
@@ -418,7 +432,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       }
     };
     // si la fenêtre perd le focus, on ne reçoit plus les keyup : stoppe tout mouvement
-    const onBlur = () => keysRef.current.clear();
+    const onBlur = () => { keysRef.current.clear(); openingInteractionHeld = false; };
     const onVis = () => { if (document.hidden) keysRef.current.clear(); };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -439,23 +453,24 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const meNow = sockRef.current?.players.get(user.id);
       const seatedNow = !!meNow?.seat; // assis : le serveur ignore les déplacements
       const currentRoomId = sockRef.current?.roomId;
-      const currentMap = currentRoomId ? mapsRef.current.get(currentRoomId)?.map : undefined;
+      const currentLoaded = currentRoomId ? mapsRef.current.get(currentRoomId) : undefined;
+      const currentMap = currentLoaded?.map;
       let dx = 0, dy = 0;
       if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
       if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
       if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
       if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
       const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
-      if (currentMap && meNow && !seatedNow && !overlaysOpenRef.current && (dx !== 0 || dy !== 0)) {
+      if (currentMap && currentLoaded && meNow && !seatedNow && !overlaysOpenRef.current && !npcDialogRef.current && !arcadeOpenRef.current && (dx !== 0 || dy !== 0)) {
         const len = Math.hypot(dx, dy);
         dx /= len; dy /= len;
         const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
         lastDirRef.current = dir;
         const speed = run ? RUN : WALK;
-        selfRef.current.x = Math.min(currentMap.width * currentMap.tileW,
-          Math.max(0, selfRef.current.x + dx * speed * dt));
-        selfRef.current.y = Math.min(currentMap.height * currentMap.tileH,
-          Math.max(0, selfRef.current.y + dy * speed * dt));
+        const pos = selfRef.current;
+        const nx = pos.x + dx * speed * dt, ny = pos.y + dy * speed * dt;
+        if (clientWalkable(currentMap, currentLoaded.collision, nx, pos.y)) pos.x = nx;
+        if (clientWalkable(currentMap, currentLoaded.collision, pos.x, ny)) pos.y = ny;
         if (now - lastSend > 1000 / SEND_HZ) {
           lastSend = now;
           sockRef.current?.sendMove(Math.round(selfRef.current.x), Math.round(selfRef.current.y), dir, run);
@@ -492,6 +507,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         nearRef.current = nearest;
         setNear(nearest);
       }
+      const desiredW = map.roomId === 'central_hall' ? 1280 : 960;
+      const desiredH = map.roomId === 'central_hall' ? 800 : 600;
+      if (canvas.width !== desiredW || canvas.height !== desiredH) { canvas.width = desiredW; canvas.height = desiredH; }
       const CW = canvas.width, CH = canvas.height;
       const camX = Math.max(0, Math.min(map.width * map.tileW - CW, selfRef.current.x - CW / 2));
       const camY = Math.max(0, Math.min(map.height * map.tileH - CH, selfRef.current.y - CH / 2));
@@ -576,8 +594,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         const t = sheet.manifest.tags[d.tag];
         if (!t) return;
         const tw = (emprises.get(d.sheet)?.[d.tag]?.tuiles?.[0] ?? 1) * 32;
-        const dw = tw;
-        const dh = sheet.manifest.frameH * (tw / sheet.manifest.frameW);
+        const dw = Number(d.o.properties.renderWidth) || tw;
+        const dh = sheet.manifest.frameH * (dw / sheet.manifest.frameW);
         drawSpriteFrame(ctx, sheet, t.from, Math.round(d.x - dw / 2), Math.round(d.y - dh), Math.round(dw), Math.round(dh));
       };
       // objets au sol d'abord (tapis, pouf), puis y-sort mélangé joueurs + décors
@@ -649,7 +667,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           const px = Math.round(a.n.o.x), py = Math.round(a.n.o.y);
           if (sheet) {
             const fi = worldAvatarFrame(sheet.manifest, { dir: 'down', anim: 'idle', facing: undefined, now });
-            const scale = AVATAR_H / sheet.manifest.frameH;
+            const scale = NPC_H / sheet.manifest.frameH;
             drawSpriteFrame(ctx, sheet, fi, Math.round(px - (sheet.manifest.frameW * scale) / 2), Math.round(py - sheet.manifest.frameH * scale), Math.round(sheet.manifest.frameW * scale), Math.round(sheet.manifest.frameH * scale));
           } else {
             ctx.fillStyle = '#475569';
@@ -658,7 +676,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           ctx.fillStyle = '#7dd3fc';
           ctx.font = 'bold 10px monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(a.n.persona.name, px, py - (sheet ? AVATAR_H + 6 : 30));
+          ctx.fillText(a.n.persona.name, px, py - (sheet ? NPC_H + 6 : 30));
           continue;
         }
         const p = a.p;
@@ -738,16 +756,24 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         ctx.font = 'bold 11px monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : '#94a3b8';
-        ctx.fillText(label, Math.round(o.x + o.width / 2), Math.round(o.y + 18));
+        ctx.fillText(label, Math.round(o.x + o.width / 2), Math.round(o.y + 14));
         ctx.font = '9px monospace';
         ctx.fillStyle = '#e2e8f0';
-        ctx.fillText(`${s1}  vs  ${s2}`, Math.round(o.x + o.width / 2), Math.round(o.y + 34));
+        ctx.fillText(`${s1}  vs  ${s2}`, Math.round(o.x + o.width / 2), Math.round(o.y + 27));
         if (tv?.phase === 'RESULT' && tv.score) {
           ctx.fillStyle = '#fde68a';
           ctx.fillText(`${tv.score.p1Rounds} - ${tv.score.p2Rounds}`, Math.round(o.x + o.width / 2), Math.round(o.y + 48));
         }
       }
       ctx.restore();
+      const table = meNow && nearestDuelTable(map, meNow);
+      if (meNow && (meNow.seat || table)) {
+        const label = meNow.seat ? 'E : se lever · duel dès que deux joueurs sont assis' : 'E : s’asseoir · duel à deux joueurs';
+        ctx.font = 'bold 14px monospace';
+        const width = ctx.measureText(label).width + 24;
+        ctx.fillStyle = '#0b1325'; ctx.fillRect((CW - width) / 2, CH - 38, width, 28);
+        ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(label, CW / 2, CH - 19);
+      }
     };
     raf = requestAnimationFrame(loop);
 

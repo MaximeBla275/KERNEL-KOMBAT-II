@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { PlayerAvatarPicker } from './PlayerAvatarPicker';
+import { DEFAULT_PLAYER_AVATAR_ID } from '../shared/playerAvatars';
 import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import type { UserProfile } from '../types/multiplayer';
@@ -15,6 +17,8 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
   const [mode, setMode] = useState(initialMode);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [playerAvatarId, setPlayerAvatarId] = useState(DEFAULT_PLAYER_AVATAR_ID);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const isRegister = mode === 'register';
@@ -35,7 +39,7 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
       const res = await fetch(isRegister ? '/api/auth/register' : '/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username.trim(), password }),
+        body: JSON.stringify({ username: username.trim(), password, ...(isRegister ? { displayName: displayName.trim(), playerAvatarId } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -63,7 +67,7 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
       style={{ backgroundImage: `url(${SCREEN_IMAGES.title})` }}
     >
       <div className="absolute inset-0 bg-[#090d17]/80 pointer-events-none" />
-      <section className="relative w-full max-w-sm bg-[#101626] border border-slate-700 shadow-2xl rounded-lg p-5 sm:p-7" aria-labelledby="account-title">
+      <section className={`relative w-full min-w-0 ${isRegister ? 'max-w-2xl' : 'max-w-sm'} bg-[#101626] border border-slate-700 shadow-2xl rounded-lg p-5 sm:p-7`} aria-labelledby="account-title">
         <p className="font-arcade text-[10px] text-amber-400 mb-3">KERNEL KOMBAT II</p>
         <h1 id="account-title" className="text-xl font-semibold mb-5">
           {isRegister ? 'Créer un compte' : 'Connexion'}
@@ -85,6 +89,15 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
               className={field} />
             {isRegister && <p id="account-password-help" className="mt-1 text-xs text-slate-300">Au moins 8 caractères.</p>}
           </div>
+
+          {isRegister && <>
+            <div>
+              <label htmlFor="account-display-name" className="block text-sm font-semibold mb-1">Nom du personnage (facultatif)</label>
+              <input id="account-display-name" name="displayName" type="text" maxLength={28} value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)} className={field} />
+            </div>
+            <PlayerAvatarPicker value={playerAvatarId} onChange={setPlayerAvatarId} />
+          </>}
 
           {error && <p role="alert" className="bg-red-950/70 border border-red-500/60 px-3 py-2 text-sm text-red-200">{error}</p>}
 

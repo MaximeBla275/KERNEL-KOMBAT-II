@@ -252,6 +252,20 @@ export class World {
       }
     }
 
+    // Même règle pendant tout le trajet dans le café : une longue pause réseau
+    // ne doit pas permettre de sauter par-dessus une table ou un meuble.
+    if (map.roomId === 'central_hall') {
+      const steps = Math.ceil(Math.hypot(nx - p.x, ny - p.y) / 5);
+      for (let i = 1; i < steps; i++) {
+        const sx = p.x + (nx - p.x) * i / steps;
+        const sy = p.y + (ny - p.y) * i / steps;
+        if ([[0, 0], [PLAYER_R, 0], [-PLAYER_R, 0], [0, PLAYER_R], [0, -PLAYER_R]]
+          .some(([dx, dy]) => isBlockedPx(map, sx + dx, sy + dy))) {
+          return { status: 'corrected', correct: { x: p.x, y: p.y } };
+        }
+      }
+    }
+
     p.x = nx;
     p.y = ny;
     p.dir = dir;
