@@ -701,3 +701,6 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - **Branchement** : `MusicTrack` étendu (8 nouvelles pistes + BPM de repli synth), `MP3_TRACKS`/`MP3_TRACKS_B` complétés, nouvelle table `ROOM_MUSIC` (`src/shared/world/roomMusic.ts`) + hook dans `WorldView` (musique par salle au changement de room) + propriété `music` des 13 TMJ alignée : hall=boot, Root Café=cafe, parc=bugs, labo=pluie, cathédrales=pierre_neon, sanctuaire=fantome_bsod, arène=double_credit, temples=lounge.
 - Volume réglable déjà présent dans RÉGLAGES (musicVolume + variante A/B/alternate).
 - `npm run check` : **469 tests verts** + build. Vérif HTTP locale : **26/26 mp3 servis en 200**, `/api/health` OK.
+
+### [x] RPG visuels 01 · Enzo en exploration
+- Nouveau sprite transparent de la bibliothèque V2, quatre directions, marche et repos testés dans l’Expédition depuis un vrai compte. Aucun changement de combattant, de collisions ou de règles. Voir [le suivi personnage par personnage](SPRITES-RPG-PERSONNAGES.md).

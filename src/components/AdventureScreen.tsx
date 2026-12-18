@@ -10,6 +10,7 @@ import { IconSprite } from './IconSprite';
 import { loadSpriteSheet, drawSpriteFrame } from '../engine/spriteManifestLoader';
 import { parseTmj, parseTsj, tileSrcRect, type ClientMap } from '../shared/world/tmj';
 import { worldAvatarFrame } from '../shared/spritesManifest';
+import { expeditionAvatarSheets } from '../shared/playerAvatars';
 import { FIGHTER_MANIFEST_SHEET } from '../engine/spriteSheetLoader';
 import { loadGameSettings } from '../client/settingsStorage';
 import { HealthBar } from './battle/HealthBar';
@@ -157,7 +158,22 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', pause); };
   }, []);
 
-  // chargement carte + avatar (une carte par mapId de l'aventure)
+  // Le portrait choisi au compte suit le joueur en exploration ; l’arène garde son FighterId séparé.
+  const avatarId = player.playerAvatarId;
+  useEffect(() => {
+    let alive = true;
+    sheetRef.current = null;
+    void (async () => {
+      for (const name of expeditionAvatarSheets(avatarId)) {
+        const sheet = await loadSpriteSheet(name).catch(() => null);
+        if (!alive) return;
+        if (sheet) { sheetRef.current = sheet; return; }
+      }
+    })();
+    return () => { alive = false; };
+  }, [avatarId]);
+
+  // Chargement de la carte (une par mapId de l'aventure)
   useEffect(() => {
     let alive = true;
     mapRef.current = null;
@@ -174,7 +190,6 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
         im.onerror = reject;
         im.src = `/assets/maps/${tsRef.source.replace(/[^/]+$/, tsj.image)}`;
       });
-      const sh = await loadSpriteSheet('avatar_chibi').catch(() => null);
       for (const o of map.objects) {
         if (o.type !== 'trainer' && o.type !== 'boss') continue;
         const fighterId = String(o.properties.fighterId);
@@ -187,7 +202,6 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
       }
       if (!alive) return;
       mapRef.current = { map, tsj, img };
-      sheetRef.current = sh;
       // position : spawn visé (transition), sinon sauvegarde (1er chargement), sinon spawn default
       const p = posRef.current;
       if (pendingSpawnRef.current) {
@@ -396,12 +410,14 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
         ctx.fillStyle = '#fcd34d';
         ctx.fillText(o.properties.label, x, y);
       }
-      // joueur (avatar chibi du salon)
+      // Le point d’appui du sprite et les collisions du personnage sont distincts.
       const sh = sheetRef.current;
       if (sh) {
         const fi = worldAvatarFrame(sh.manifest, { dir: p.dir, anim: p.moving ? 'walk' : 'idle', now });
-        const scale = 44 / sh.manifest.frameH;
-        drawSpriteFrame(ctx, sh, fi, Math.round(p.x - (sh.manifest.frameW * scale) / 2), Math.round(p.y - sh.manifest.frameH * scale), Math.round(sh.manifest.frameW * scale), Math.round(sh.manifest.frameH * scale));
+        const modern = sh.manifest.name === 'rpg_enzo';
+        const scale = (modern ? 54 : 44) / sh.manifest.frameH;
+        const foot = modern ? 0.95 : 1;
+        drawSpriteFrame(ctx, sh, fi, Math.round(p.x - (sh.manifest.frameW * scale) / 2), Math.round(p.y - sh.manifest.frameH * foot * scale), Math.round(sh.manifest.frameW * scale), Math.round(sh.manifest.frameH * scale));
       } else {
         ctx.fillStyle = '#fbbf24';
         ctx.fillRect(p.x - 10, p.y - 24, 20, 24);

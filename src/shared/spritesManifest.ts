@@ -93,5 +93,5 @@ export function worldAvatarFrame(
   const from = t?.from ?? 0;
   const n = t ? t.to - t.from + 1 : 1;
   const moving = opts.anim === 'walk' || opts.anim === 'run';
-  return moving ? from + (Math.floor(opts.now / 120) % Math.max(1, n)) : from;
+  return moving ? from + (Math.floor(opts.now / 120) % Math.max(1, n)) : m.tags['idle_' + opts.dir]?.from ?? from;
 }

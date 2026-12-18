@@ -54,6 +54,13 @@ export function playerAvatarSheet(id: string | undefined | null): string {
   return getPlayerAvatar(id ?? undefined).sheet;
 }
 
+/** Tient la liste des atlas contrôlés dans l’Expédition, sans modifier ceux du salon. */
+export function expeditionAvatarSheets(id: string | undefined | null): string[] {
+  const avatar = getPlayerAvatar(id);
+  const primary = avatar.id === 'enzo' ? 'rpg_enzo' : avatar.sheet;
+  return [...new Set([primary, avatar.sheet, 'avatar_chibi'])];
+}
+
 export const DISPLAY_NAME_MAX = 24;
 
 /**
