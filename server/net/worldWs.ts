@@ -19,6 +19,7 @@ import { getUsers, sanitizeText, toPublicProfile, verifyToken, type StoredUser }
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 import { getNpcService, npcIsNearby } from '../npc/npcService.ts';
 
+export const WORLD_ENTRY_ROOM = 'central_hall'; // Root Café
 const MAX_MSG_PER_SEC = 30; // PROTOCOLE_V2.md § 1
 
 /**
@@ -164,7 +165,7 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
         displayName: normalizeDisplayName(user.displayName, user.username),
         playerAvatar: normalizePlayerAvatarId(user.playerAvatarId),
       },
-      'hall',
+      WORLD_ENTRY_ROOM,
       now
     );
     sessions.set(ws, { userId: user.id, stamps: [now], violations: [] });

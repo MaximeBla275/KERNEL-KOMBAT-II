@@ -9,6 +9,7 @@ Usage: python tools/import_planches.py <dossier_source_GAMMA> <zone>
 - met a jour tools/planches_16dec_sources.json : [zone, usage?, nom, sha256, deja_dans_git?].
 """
 import hashlib, json, os, subprocess, sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -61,7 +62,7 @@ def main():
             entry['deja_dans_git'] = tracked[git_blob_sha(data)]
             n_dup += 1
         else:
-            entry['fichier'] = os.path.relpath(os.path.join(out_dir, f), ROOT)
+            entry['fichier'] = Path(os.path.relpath(os.path.join(out_dir, f), ROOT)).as_posix()
             import shutil
             shutil.copy2(p, os.path.join(out_dir, f))
             n_new += 1

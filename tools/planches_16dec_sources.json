@@ -74,56 +74,56 @@
   "nom": "FICHE-BESOINS-PLANCHES-2026-12-16.md",
   "sha256": "57cdc59af69104ac7f4de747b18b390e05177576a54ec61c601cda727f68f51a",
   "taille": 8756,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\FICHE-BESOINS-PLANCHES-2026-12-16.md"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/FICHE-BESOINS-PLANCHES-2026-12-16.md"
  },
  {
   "zone": "monde",
   "nom": "FICHE-BESOINS-PLANCHES-2026-12-16.txt",
   "sha256": "57cdc59af69104ac7f4de747b18b390e05177576a54ec61c601cda727f68f51a",
   "taille": 8756,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\FICHE-BESOINS-PLANCHES-2026-12-16.txt"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/FICHE-BESOINS-PLANCHES-2026-12-16.txt"
  },
  {
   "zone": "monde",
   "nom": "Gemini_Generated_Image_18f26934dad9f3cd.png",
   "sha256": "b209db5c94511f714ca9df062fb896cf91b2583276cfbd41fbc47569feb36735",
   "taille": 3804537,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Gemini_Generated_Image_18f26934dad9f3cd.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_18f26934dad9f3cd.png"
  },
  {
   "zone": "monde",
   "nom": "Gemini_Generated_Image_4b2b133481822606 (1).jpeg",
   "sha256": "a6308aede4b1c0feb1f7eb2d2e1102480add24e0202bec37a9be9a7424f85c67",
   "taille": 1229911,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Gemini_Generated_Image_4b2b133481822606 (1).jpeg"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_4b2b133481822606 (1).jpeg"
  },
  {
   "zone": "monde",
   "nom": "Gemini_Generated_Image_4b2b133481822606.jpeg",
   "sha256": "a3e7df9745add1f6abc46c0d41d0f70a953b743026f9de35c1b9a57bc9ad75dc",
   "taille": 1109264,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Gemini_Generated_Image_4b2b133481822606.jpeg"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_4b2b133481822606.jpeg"
  },
  {
   "zone": "monde",
   "nom": "Gemini_Generated_Image_6196e4db7350e148.png",
   "sha256": "6b7ffef72dfcc92577311b5227eab8ab464a4d52a1ba91a8a54613f74543812f",
   "taille": 4028322,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Gemini_Generated_Image_6196e4db7350e148.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_6196e4db7350e148.png"
  },
  {
   "zone": "monde",
   "nom": "Gemini_Generated_Image_656022cc3f4c9023.png",
   "sha256": "867d44ad1097e4fbf600b24cc4c1671d9e3c0b0f4a2d65dbc3b1923290ee0623",
   "taille": 4173210,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Gemini_Generated_Image_656022cc3f4c9023.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_656022cc3f4c9023.png"
  },
  {
   "zone": "monde",
   "nom": "Gemini_Generated_Image_f9e0966895c8737e.png",
   "sha256": "dfe90afee3447871fe75519d1f062f7aa753fc39a4169b2ff643a07e18a6c684",
   "taille": 4026930,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Gemini_Generated_Image_f9e0966895c8737e.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Gemini_Generated_Image_f9e0966895c8737e.png"
  },
  {
   "zone": "monde",
@@ -151,14 +151,14 @@
   "nom": "Mage Racine, planche de sprites-5.png",
   "sha256": "2c25a2816715fa6f3e7838ee48e1c8e1c6dad68048a56ddcb36e75b4f968758c",
   "taille": 2504814,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Mage Racine, planche de sprites-5.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Mage Racine, planche de sprites-5.png"
  },
  {
   "zone": "monde",
   "nom": "Mage pingouin en pixel art-1.png",
   "sha256": "91e4a940ee2c9e6dd9390dca87d74c673f5eb5f98fd96e32c087a7bb931189ab",
   "taille": 1640878,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Mage pingouin en pixel art-1.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Mage pingouin en pixel art-1.png"
  },
  {
   "zone": "monde",
@@ -207,7 +207,7 @@
   "nom": "Planche de 24 sprites industriels-2.png",
   "sha256": "7f67c719d43c940f3de69428f7a0e59990d0fd77258155b64f9b53bd8bdb4dc5",
   "taille": 1376077,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Planche de 24 sprites industriels-2.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche de 24 sprites industriels-2.png"
  },
  {
   "zone": "monde",
@@ -249,21 +249,21 @@
   "nom": "Planche de sprites du pingouin mage-2.png",
   "sha256": "4e9e890809c95f897b8bc904edd0ba36aee39f16707b7ecfdc076b30bcfd740a",
   "taille": 2598979,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Planche de sprites du pingouin mage-2.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche de sprites du pingouin mage-2.png"
  },
  {
   "zone": "monde",
   "nom": "Planche de sprites du salon familial-3.png",
   "sha256": "7ac7f47e3a6935488ceffc70627e9c65544f1b8318fbc799978ed05dda20e543",
   "taille": 1749801,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Planche de sprites du salon familial-3.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche de sprites du salon familial-3.png"
  },
  {
   "zone": "monde",
   "nom": "Planche de sprites d’atelier informatique-1.png",
   "sha256": "ee5f30d6a77109038acafc41ef5ca1bd0633f278a6cc22dd3867e6f994081fc5",
   "taille": 1801750,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Planche de sprites d’atelier informatique-1.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche de sprites d’atelier informatique-1.png"
  },
  {
   "zone": "monde",
@@ -298,7 +298,7 @@
   "nom": "Planche pixel art du pingouin archimage-4.png",
   "sha256": "c2fd62f8fe87357598f2af247876aa0b39fd076c3b9582ce270163b6c58a02e4",
   "taille": 2277700,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Planche pixel art du pingouin archimage-4.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Planche pixel art du pingouin archimage-4.png"
  },
  {
   "zone": "monde",
@@ -354,7 +354,7 @@
   "nom": "Sprite sheet du mage pingouin rétro-3.png",
   "sha256": "8dc9a7635b2851920d2f08d53e4a2706972b8c6e2e8685b73dffb57a4aeae6c7",
   "taille": 2210282,
-  "fichier": "assets-src\\planches-violettes\\2026-12-16\\monde\\Sprite sheet du mage pingouin rétro-3.png"
+  "fichier": "assets-src/planches-violettes/2026-12-16/monde/Sprite sheet du mage pingouin rétro-3.png"
  },
  {
   "zone": "monde",

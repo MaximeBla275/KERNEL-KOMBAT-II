@@ -1,9 +1,9 @@
 {
- "provenance": "Planches originales générées avec ImageGen, recalées sur la grille et détourées par fond magenta pur.",
+ "provenance": "Planches originales générées avec ImageGen, recalées sur la grille, sur fond transparent.",
  "sheets": [
   {
-   "image": "planches-violettes/2026-12-16/exterieur/cathedrale-linux.png",
-   "sha256": "daae02a834fa4c1d75ae04c848de2e7ab68ed38a9f34b8c16a06e5cdfcf343f8",
+   "image": "exterieur-16dec/planches-alpha/cathedrale-linux.png",
+   "sha256": "85a4f4beda02838fb2815d9e7952029e4dbb370ef0dc7b242b212c71d81a006b",
    "cell_px": 256,
    "grid": [
     6,
@@ -41,8 +41,8 @@
    ]
   },
   {
-   "image": "planches-violettes/2026-12-16/exterieur/batiment-salon.png",
-   "sha256": "9e75bca9d182289545abc76b1069b5caf46cf1652ad59ef03cf80c4ba711736b",
+   "image": "exterieur-16dec/planches-alpha/batiment-salon.png",
+   "sha256": "8f8d930d76115e3982a1991adab29cb6f872dabca4116221e40f1d53ce224a60",
    "cell_px": 256,
    "grid": [
     6,
@@ -80,8 +80,8 @@
    ]
   },
   {
-   "image": "planches-violettes/2026-12-16/exterieur/cathedrale-wingoxa.png",
-   "sha256": "a0deb51ec1f969d63303aea74d7b3fe00a8348834a092aacadc73387469eb4d5",
+   "image": "exterieur-16dec/planches-alpha/cathedrale-wingoxa.png",
+   "sha256": "4c5df7e7863cdcf3a4c9dab299a5b30eccec682a04bbc68e0ba87f09b0edb6af",
    "cell_px": 256,
    "grid": [
     6,

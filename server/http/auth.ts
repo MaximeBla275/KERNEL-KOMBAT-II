@@ -1,9 +1,13 @@
+import { DEX_CARDS } from '../../src/shared/commandDexCatalog.ts';
+import { buildDexMessages, isDexIntent, localDexReply } from '../../src/shared/dexTutor.ts';
+import { getNpcService } from '../npc/npcService.ts';
+import { isTrainingSystem, normalizeTrainingSystems } from '../../src/shared/trainingAffinities.ts';
 // Routes HTTP d'authentification et de profil (v1) + limiteur de débit par IP.
 import crypto from 'crypto';
 import type { Express, NextFunction, Request, Response } from 'express';
 import { CHAT_COLORS } from '../../src/types/multiplayer.ts';
 import type { FighterId, ShellPack } from '../../src/types/game.ts';
-import { getActiveBattleRuntime, getLobbySnapshot } from '../net/battle.ts';
+import { getLobbySnapshot } from '../net/battle.ts';
 import { broadcast, lobbyPlayers } from '../net/state.ts';
 import {
   getUsers,
@@ -30,6 +34,10 @@ export function getAuthUser(req: Request): StoredUser | null {
   return getUsers().find((u) => u.id === uid) ?? null;
 }
 
+function toAuthenticatedProfile(user: StoredUser) {
+  return { ...toPublicProfile(user), trainingSystems: normalizeTrainingSystems(user.trainingSystems) };
+}
+
 export function registerAuthRoutes(app: Express): void {
   // Simple in-memory rate limiter for auth routes
   const authAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -54,15 +62,6 @@ export function registerAuthRoutes(app: Express): void {
     rec.count += 1;
     return next();
   };
-
-  // Healthcheck for Coolify
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      onlinePlayers: lobbyPlayers.size,
-      matchActive: Boolean(getActiveBattleRuntime()),
-    });
-  });
 
   // Register account (Username + Password + Character Sheet)
   app.post('/api/auth/register', authRateLimit, (req, res) => {
@@ -116,7 +115,7 @@ export function registerAuthRoutes(app: Express): void {
     getUsers().push(newUser);
 
     const token = signToken(newUser.id);
-    return res.status(201).json({ token, user: toPublicProfile(newUser) });
+    return res.status(201).json({ token, user: toAuthenticatedProfile(newUser) });
   });
 
   // Login with Username + Password
@@ -128,14 +127,28 @@ export function registerAuthRoutes(app: Express): void {
       return res.status(401).json({ error: 'Nom d\'utilisateur ou mot de passe incorrect.' });
     }
     const token = signToken(user.id);
-    return res.json({ token, user: toPublicProfile(user) });
+    return res.json({ token, user: toAuthenticatedProfile(user) });
   });
 
   // Current profile
   app.get('/api/auth/me', (req, res) => {
     const user = getAuthUser(req);
     if (!user) return res.status(401).json({ error: 'Non authentifié' });
-    return res.json({ user: toPublicProfile(user) });
+    res.set('Cache-Control', 'no-store');
+    return res.json({ user: toAuthenticatedProfile(user), recentTableMatches: user.recentTableMatches ?? [] });
+  });
+
+  app.post('/api/commande-dex/expliquer', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const user = getAuthUser(req);
+    if (!user) return res.status(401).json({ error: 'Non authentifié' });
+    const { cardId, intent } = req.body ?? {};
+    const card = typeof cardId === 'string' && DEX_CARDS.find(entry => entry.id === cardId);
+    if (!card || !isDexIntent(intent) || Object.keys(req.body ?? {}).length !== 2) {
+      return res.status(400).json({ error: 'Fiche ou question inconnue.' });
+    }
+    const answer = await getNpcService().explainDex(user.id, buildDexMessages(card, intent));
+    return res.json({ text: answer ?? localDexReply(card, intent), generated: Boolean(answer) });
   });
 
   // Update Character Sheet & Avatar
@@ -144,6 +157,13 @@ export function registerAuthRoutes(app: Express): void {
     if (!user) return res.status(401).json({ error: 'Non authentifié' });
 
     const updated = { ...user };
+    const trainingSystems: unknown = req.body?.trainingSystems;
+    if (trainingSystems !== undefined) {
+      if (!Array.isArray(trainingSystems) || trainingSystems.length > 12 || !trainingSystems.every(isTrainingSystem)) {
+        return res.status(400).json({ error: 'Affinités système invalides.' });
+      }
+      updated.trainingSystems = normalizeTrainingSystems(trainingSystems);
+    }
     if (VALID_AVATARS.has(req.body?.avatarId)) updated.avatarId = req.body.avatarId;
     if (typeof req.body?.displayName === 'string') {
       updated.displayName = normalizeDisplayName(req.body.displayName, user.username);
@@ -175,7 +195,7 @@ export function registerAuthRoutes(app: Express): void {
     // Propage nom du personnage + avatar de salon vers le salon v2 (monde) s'il est connecté
     refreshWorldUser(user);
 
-    return res.json({ user: toPublicProfile(user) });
+    return res.json({ user: toAuthenticatedProfile(user) });
   });
 
 

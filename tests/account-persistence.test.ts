@@ -68,7 +68,14 @@ it('inscrit sur disque, refuse si le disque échoue, et reprend le profil après
     const created = await json('/api/auth/register', 'POST', player);
     expect(created.status).toBe(201);
     const { user, token } = await created.json();
+    const guided = { cardId: 'atelier:macos-version', intent: 'example' };
+    expect((await json('/api/commande-dex/expliquer', 'POST', guided)).status).toBe(401);
+    expect((await json('/api/commande-dex/expliquer', 'POST', { ...guided, raw: 'texte non accepté' }, token)).status).toBe(400);
+    const localGuide = await json('/api/commande-dex/expliquer', 'POST', guided, token);
+    expect(localGuide.status).toBe(200);
+    expect(await localGuide.json()).toMatchObject({ generated: false, text: expect.stringContaining('sw_vers -productVersion') });
     expect(user.avatarId).toBe('tux');
+    expect(user.trainingSystems).toEqual([]);
     expect(user).not.toHaveProperty('passwordHash');
     const before = fs.readFileSync(accounts, 'utf8');
     expect(before).not.toContain(player.password);
@@ -80,7 +87,8 @@ it('inscrit sur disque, refuse si le disque échoue, et reprend le profil après
     expect((await (await json('/api/auth/me', 'GET', undefined, token)).json()).user.avatarId).toBe('tux');
     expect(fs.readFileSync(accounts, 'utf8')).toBe(before);
     expect(fs.readdirSync(dataDir)).toEqual(['users.json']);
-    expect((await json('/api/profile', 'PATCH', { avatarId: 'arch' }, token)).status).toBe(200);
+    expect((await json('/api/profile', 'PATCH', { avatarId: 'arch', trainingSystems: ['omarchy', 'macos', 'macos'] }, token)).status).toBe(200);
+    expect((await json('/api/profile', 'PATCH', { trainingSystems: ['inconnu'] }, token)).status).toBe(400);
 
     await stop();
     getUsers().length = 0;
@@ -88,7 +96,7 @@ it('inscrit sur disque, refuse si le disque échoue, et reprend le profil après
     expect((await json('/api/auth/login', 'POST', { ...player, password: 'faux-mot-de-passe' })).status).toBe(401);
     const login = await json('/api/auth/login', 'POST', player);
     expect(login.status).toBe(200);
-    expect((await login.json()).user).toMatchObject({ id: user.id, avatarId: 'arch', title: 'Recette' });
+    expect((await login.json()).user).toMatchObject({ id: user.id, avatarId: 'arch', title: 'Recette', trainingSystems: ['macos', 'omarchy'] });
     expect((await json('/api/auth/me', 'GET', undefined, token)).status).toBe(200);
   } finally { errLog.mockRestore(); }
 });

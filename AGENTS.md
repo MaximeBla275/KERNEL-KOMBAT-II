@@ -22,6 +22,8 @@ Ce fichier est le point d'entrée de Vibe, Codex, Claude et des autres agents qu
 - **Sources et exports séparés :** conserver les nouveaux originaux dédupliqués sous `assets-src/planches-violettes/AAAA-MM-JJ/`, hors de `public/` ; noter les sources, les empreintes et le lien avec les exports dans le suivi. Laisser le stock historique `public/assets/recup/` intact jusqu'à une migration dédiée avec mise à jour des scripts. Mettre dans `public/` seulement les nouveaux exports réellement utilisés par le jeu.
 - **Découpage et recette :** enlever uniquement le fond violet des sprites et éléments isolés, sans effacer le violet du sujet ni rogner ses effets ; vérifier les contours sur fond clair et sombre. Ne pas détourer automatiquement les décors ou écrans pleins. Vérifier atlas, manifeste, orientation et point d'appui en jeu : marche et repos dans quatre directions au salon, assise fixe (une image par côté, chaise séparée, aucune transition animée). Valider un premier personnage avant d'étendre le gabarit. Un import seul ne remplace aucun fichier déjà utilisé en jeu.
 
+- **Bibliothèque graphique :** fichiers de production accessibles individuellement, sans archive compressée dans le dossier. Garder les références d’art détaillées séparées ; les fonds et tuiles opaques restent des fichiers de production quand ils servent le jeu.
+
 ## Travail à deux sur GAMMA
 
 - Vibe 1 livre les sprites et tilesets, avec source, licence ou provenance connue, point d'appui et capture. Vibe 2 intègre les cartes, l'interface et les parcours. Aucun fichier partagé ne doit être édité sur deux branches sans convenir du responsable.

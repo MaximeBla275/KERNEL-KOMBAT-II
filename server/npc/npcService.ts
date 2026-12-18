@@ -7,9 +7,10 @@
 // - On envoie UNIQUEMENT le texte adressé au PNJ + le contexte public du jeu.
 // - Aucun outil, aucun contrôle du match : la réponse est affichée comme texte.
 // - Limite par joueur + quota global ; réplique locale sinon (sans clé, panne, quota, désactivé).
-import { buildLlmMessages, getPersona, localReply, type NpcPersona } from '../../src/shared/world/personas/index.ts';
+import { buildLlmMessages, getPersona, localReply } from '../../src/shared/world/personas/index.ts';
 
 export interface NpcConfig {
+  dexEnabled?: boolean;
   llmEnabled: boolean;
   apiKey: string | null;
   model: string;
@@ -40,6 +41,7 @@ export function npcIsNearby(
 export function loadNpcConfig(env: NodeJS.ProcessEnv = process.env): NpcConfig {
   const apiKey = env.MISTRAL_API_KEY?.trim() ?? '';
   return {
+    dexEnabled: env.DEX_LLM_ENABLED === 'true',
     llmEnabled: env.NPC_LLM_ENABLED === 'true', // défaut OFF : pas d'appel payant sans GO
     apiKey: apiKey.length > 10 ? apiKey : null,
     model: 'ministral-3b-2512',
@@ -82,9 +84,9 @@ export class NpcService {
   }
 
   /** Appel LLM réel (Mistral). Ne logue JAMAIS la clé. Retourne null en cas d'échec quelconque. */
-  private async callLlm(persona: NpcPersona, text: string, now: number): Promise<string | null> {
+  private async callLlm(messages: readonly { role: string; content: string }[], now: number, enabled: boolean, temperature: number): Promise<string | null> {
     const apiKey = this.cfg.apiKey;
-    if (!this.cfg.llmEnabled || !apiKey) return null;
+    if (!enabled || !apiKey) return null;
     const today = new Date(now).toISOString().slice(0, 10);
     if (this.quotaDay !== today) {
       this.quotaDay = today;
@@ -104,9 +106,9 @@ export class NpcService {
         },
         body: JSON.stringify({
           model: this.cfg.model,
-          messages: buildLlmMessages(persona, text),
+          messages,
           max_tokens: 120,
-          temperature: 0.7,
+          temperature,
         }),
       });
       if (!res.ok) return null;
@@ -119,6 +121,31 @@ export class NpcService {
     }
   }
 
+  private reserveTurn(userId: string, now: number): 'RATE' | 'QUOTA' | null {
+    // limite par joueur : intervalle min + max/heure
+    const win = this.windows.get(userId) ?? { stamps: [] };
+    this.prune(now, win);
+    const last = win.stamps[win.stamps.length - 1];
+    if (last !== undefined && now - last < this.cfg.minIntervalMs) {
+      this.windows.set(userId, win);
+      return 'RATE';
+    }
+    if (win.stamps.length >= this.cfg.maxPerHour) {
+      this.windows.set(userId, win);
+      return 'QUOTA';
+    }
+    win.stamps.push(now);
+    this.windows.set(userId, win);
+
+    return null;
+  }
+
+  /** Partage le quota et la fenêtre par compte avec les PNJ. Aucun texte libre. */
+  async explainDex(userId: string, messages: readonly { role: string; content: string }[], now = Date.now()): Promise<string | null> {
+    if (!this.cfg.dexEnabled || !this.cfg.apiKey || this.reserveTurn(userId, now)) return null;
+    return this.callLlm(messages, now, true, 0.2);
+  }
+
   async talk(userId: string, npcId: string, rawText: string, now: number = Date.now()): Promise<NpcReply> {
     const persona = getPersona(npcId);
     if (!persona) return { ok: false, error: 'UNKNOWN_NPC' };
@@ -128,23 +155,11 @@ export class NpcService {
     const text = rawText.trim().slice(0, 200);
     if (!text) return { ok: false, error: 'EMPTY' };
 
-    // limite par joueur : intervalle min + max/heure
-    const win = this.windows.get(userId) ?? { stamps: [] };
-    this.prune(now, win);
-    const last = win.stamps[win.stamps.length - 1];
-    if (last !== undefined && now - last < this.cfg.minIntervalMs) {
-      this.windows.set(userId, win);
-      return { ok: false, error: 'RATE' };
-    }
-    if (win.stamps.length >= this.cfg.maxPerHour) {
-      this.windows.set(userId, win);
-      return { ok: false, error: 'QUOTA' };
-    }
-    win.stamps.push(now);
-    this.windows.set(userId, win);
+    const rate = this.reserveTurn(userId, now);
+    if (rate) return { ok: false, error: rate };
 
     // LLM uniquement si activé + clé + quota ; sinon réplique locale
-    const llm = await this.callLlm(persona, text, now);
+    const llm = await this.callLlm(buildLlmMessages(persona, text), now, this.cfg.llmEnabled, 0.7);
     if (llm) return { ok: true, text: llm, generated: true };
     return { ok: true, text: localReply(persona, text).slice(0, this.cfg.maxReplyChars), generated: false };
   }

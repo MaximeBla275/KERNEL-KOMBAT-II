@@ -1,0 +1,164 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { readCommandDex } from '../../client/commandDex';
+import { DEX_CARDS } from '../../shared/commandDexCatalog';
+import { BESTIARY } from '../../shared/bestiary';
+import { getPlayerAvatar } from '../../shared/playerAvatars';
+import type { ClientMap } from '../../shared/world/tmj';
+import type { DifficultyLevel, GameSettings } from '../../types/game';
+import type { UserProfile } from '../../types/multiplayer';
+import { CommandDex } from '../CommandDex';
+import { BookOpen, Compass, DoorOpen, Map, Package, Settings2, X } from 'lucide-react';
+
+export type WorldPanel = 'map' | 'inventory' | 'dex' | 'settings' | 'shop';
+export const hudButton = 'inline-flex items-center gap-2 rounded border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 hover:border-cyan-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300';
+const panelTitles: Record<WorldPanel, string> = { map: 'Carte', inventory: 'Inventaire', dex: 'KernelDex', settings: 'Réglages du jeu', shop: 'Comptoir du Root Café' };
+
+export function WorldHudActions({ setPanel }: { setPanel: (panel: WorldPanel) => void }) {
+  return <nav aria-label="Raccourcis du monde" className="flex flex-wrap gap-2">
+    {([['inventory', Package], ['dex', BookOpen], ['map', Map], ['settings', Settings2]] as const).map(([id, Icon]) => (
+      <button key={id} type="button" className={hudButton} aria-haspopup="dialog" onClick={() => setPanel(id)}>
+        <Icon size={15} aria-hidden="true" />{panelTitles[id]}
+      </button>
+    ))}
+  </nav>;
+}
+
+export function WorldHudDialog({ panel, onClose, children }: { panel: WorldPanel; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    const previous = document.activeElement;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
+  return <dialog ref={ref} aria-label={panelTitles[panel]} onCancel={e => { e.preventDefault(); onClose(); }}
+    className={'m-auto max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto border p-0 text-slate-100 shadow-2xl backdrop:bg-black/70 ' + (panel === 'shop' || panel === 'inventory'
+      ? 'max-w-3xl rounded-sm border-[#a4774d] bg-[#0c1517]'
+      : 'max-w-5xl rounded-xl border-cyan-400/70 bg-[#0b1325]')}>
+    <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-700 bg-[#0b1325] px-4 py-3">
+      <h2 className="font-mono text-lg font-bold text-amber-300">{panelTitles[panel]}</h2>
+      <button type="button" onClick={onClose} className={hudButton}><X size={15} aria-hidden="true" />Fermer</button>
+    </header>
+    <div className="p-4 sm:p-6">{children}</div>
+  </dialog>;
+}
+
+const doorNames: Record<string, string> = {
+  central_hall: 'Root Café', hall: 'Hall d’accueil', linux_lab: 'Labo Linux', park: 'Parc des Daemons',
+  arena: 'Carrefour du tournoi', temple_linux: 'Temple Linux', temple_windows: 'Temple Windows',
+  cathedrale_linux: 'Cathédrale du Noyau', cathedrale_windows: 'Cathédrale du Système',
+  sanctuaire: 'Sanctuaire', parvis: 'Parvis du campus', mine: 'Mine du campus',
+};
+
+export function WorldRoomMap({ map, position }: { map?: ClientMap; position: { x: number; y: number } }) {
+  const [overview, setOverview] = useState(false);
+  return <div className="space-y-4">
+    <nav className="flex flex-wrap gap-2" aria-label="Vues de la carte">
+      <button type="button" aria-pressed={!overview} onClick={() => setOverview(false)} className={hudButton + ' aria-pressed:border-cyan-400'}>Salle actuelle</button>
+      <button type="button" aria-pressed={overview} onClick={() => setOverview(true)} className={hudButton + ' aria-pressed:border-cyan-400'}>Carte du monde</button>
+    </nav>
+    {overview ? <figure>
+      <img src="/assets/sprites/carte_monde/sheet.png" alt="Carte illustrée du campus autour du Root Café" width={256} height={192} className="mx-auto h-auto w-full max-w-[32rem] object-contain [image-rendering:pixelated]" />
+      <figcaption className="mt-2 text-center text-xs text-slate-400">Carte illustrée du monde. Les sorties et ta position sont indiquées dans « Salle actuelle ».</figcaption>
+    </figure> : map ? <RoomPlan map={map} position={position} /> : <p role="status" className="text-sm text-slate-300">La carte de la salle n’est pas encore disponible.</p>}
+  </div>;
+}
+
+function RoomPlan({ map, position }: { map: ClientMap; position: { x: number; y: number } }) {
+  const w = map.width * map.tileW;
+  const h = map.height * map.tileH;
+  const doors = map.objects.filter(o => o.type === 'door');
+  const collisions = map.layers.find(layer => layer.name === 'collision');
+  const walls = collisions?.data.map((gid, i) => {
+    if (!gid) return '';
+    const x = (i % collisions.width) * map.tileW;
+    const y = Math.floor(i / collisions.width) * map.tileH;
+    return 'M' + x + ' ' + y + 'h' + map.tileW + 'v' + map.tileH + 'h-' + map.tileW + 'z';
+  }).join('') ?? '';
+  const grid = Math.min(map.tileW, map.tileH);
+  const marker = Math.max(grid / 2, Math.max(w, h) / 72);
+  return <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <figure className="min-w-0">
+      <figcaption className="mb-2 flex items-center gap-2 text-sm font-bold text-cyan-200"><Compass size={17} aria-hidden="true" />{map.displayName}</figcaption>
+      <svg viewBox={'0 0 ' + w + ' ' + h} role="img" aria-label={'Plan de la salle ' + map.displayName}
+        className="block h-auto max-h-[50dvh] w-full rounded-md border border-slate-600 bg-[#0a1e2c]">
+        <defs><pattern id="world-hud-map-grid" width={map.tileW} height={map.tileH} patternUnits="userSpaceOnUse"><path d={'M0 ' + map.tileH + 'V0H' + map.tileW} fill="none" stroke="#28485b" strokeWidth="1.5" /></pattern></defs>
+        <rect width={w} height={h} fill="url(#world-hud-map-grid)" />
+        <path d={walls} fill="#293448" />
+        {doors.map((d, i) => {
+          const x = d.x + d.width / 2;
+          const y = d.y + d.height / 2;
+          return <g key={i}><circle cx={x} cy={y} r={marker * 1.15} fill="#fbbf24" /><text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="#14110a" fontSize={marker * 1.45} fontWeight="bold">{i + 1}</text></g>;
+        })}
+        <circle data-player-marker cx={Math.max(marker, Math.min(w - marker, position.x))} cy={Math.max(marker, Math.min(h - marker, position.y))} r={marker * .78} fill="#67e8f9" stroke="#071322" strokeWidth="2" />
+      </svg>
+    </figure>
+    <aside className="text-sm text-slate-300">
+      <p className="mb-4"><span className="text-cyan-300">●</span> Ta position · <span className="text-amber-300">●</span> Sorties</p>
+      <h3 className="flex items-center gap-2 font-semibold text-slate-100"><DoorOpen size={16} aria-hidden="true" /> Sorties de cette salle</h3>
+      {doors.length ? <ol className="mt-2 list-decimal space-y-1 pl-5">
+        {doors.map((d, i) => {
+          const dest = String(d.properties.targetRoom ?? '');
+          return <li key={i}>{doorNames[dest] ?? (dest || 'Destination inconnue')}</li>;
+        })}
+      </ol> : <p className="mt-2">Aucune sortie sur cette carte.</p>}
+      <p className="mt-4 text-xs text-slate-400">Plan indicatif. Marche jusqu’à une porte pour changer de zone.</p>
+    </aside>
+  </div>;
+}
+
+export function WorldDex({ token, onClose }: { token: string; onClose: () => void }) {
+  return <CommandDex token={token} onBack={onClose} backLabel="Retour au menu" />;
+}
+
+export function WorldInventory({ user }: { user: UserProfile }) {
+  const ids = new Set(readCommandDex());
+  const commands = DEX_CARDS.filter(c => ids.has(c.id)).length;
+  const creatures = BESTIARY.filter(c => ids.has('monstre:' + c.id)).length;
+  return <div className="space-y-4">
+    <div className="grid gap-3 sm:grid-cols-2">
+      <section className="rounded border border-slate-700 bg-slate-950/60 p-4">
+        <h3 className="font-semibold text-cyan-200">Équipement</h3>
+        <dl className="mt-2 space-y-2 text-sm"><div><dt className="text-slate-400">Avatar de salon</dt><dd>{getPlayerAvatar(user.playerAvatarId).name}</dd></div><div><dt className="text-slate-400">Personnage</dt><dd>{user.displayName || user.username}</dd></div></dl>
+      </section>
+      <section className="rounded border border-slate-700 bg-slate-950/60 p-4">
+        <h3 className="font-semibold text-amber-200">KernelDex</h3>
+        <p className="my-2 text-sm">{commands} commandes et {creatures} créatures découvertes sur ce navigateur.</p>
+      </section>
+    </div>
+  </div>;
+}
+
+const levels: readonly [DifficultyLevel, string][] = [['intern', 'Stagiaire'], ['sysadmin', 'Sysadmin'], ['guru', 'Kernel Guru']];
+export function WorldSettings({ settings, onChange, audioEnabled, onToggleAudio }: {
+  settings: GameSettings; onChange: (value: GameSettings) => void; audioEnabled: boolean; onToggleAudio: () => void;
+}) {
+  const field = 'rounded border border-slate-700 bg-slate-950/60 p-4';
+  return <div className="grid gap-4 sm:grid-cols-2">
+    <fieldset className={field + ' min-w-0 space-y-3'}>
+      <legend className="px-1 font-bold text-cyan-200">Audio</legend>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={audioEnabled} onChange={onToggleAudio} /> Son général</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={settings.musicEnabled} onChange={e => onChange({ ...settings, musicEnabled: e.target.checked })} /> Musique</label>
+      <label className="block text-sm">Volume musique <span className="text-slate-400">{Math.round(settings.musicVolume * 100)} %</span>
+        <input aria-label="Volume musique" type="range" min={0} max={1} step={0.05} value={settings.musicVolume} onChange={e => onChange({ ...settings, musicVolume: Number(e.target.value) })} className="mt-1 block w-full accent-amber-400" />
+      </label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={settings.sfxEnabled} onChange={e => onChange({ ...settings, sfxEnabled: e.target.checked })} /> Effets sonores</label>
+    </fieldset>
+    <fieldset className={field + ' min-w-0'}>
+      <legend className="px-1 font-bold text-amber-200">Difficulté</legend>
+      <label className="text-sm">Niveau de l’IA
+        <select aria-label="Niveau de l’IA" value={settings.difficulty} onChange={e => {
+          const next = levels.find(([id]) => id === e.target.value);
+          if (next) onChange({ ...settings, difficulty: next[0] });
+        }} className="mt-1 block w-full rounded border border-slate-600 bg-slate-900 p-2 text-white">
+          {levels.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+      <p className="mt-3 text-xs text-slate-400">S’applique au solo et à l’expédition. Aucun effet sur les duels en ligne.</p>
+    </fieldset>
+  </div>;
+}

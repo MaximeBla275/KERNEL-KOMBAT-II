@@ -1,0 +1,218 @@
+name: Recette Docker salon
+
+on:
+  push:
+    branches: [tache/consolidation-17dec, tache/portraits-fiche, tache/atelier-commandes]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Construire et vérifier l'image du candidat
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'printf "Recette interrompue (ligne %s)\n" "$LINENO" >&2' ERR
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          docker build --tag kk2-recette .
+          docker volume create kk2-receipt >/dev/null
+          trap 'docker rm -f kk2-smoke >/dev/null 2>&1 || true; docker volume rm kk2-receipt >/dev/null 2>&1 || true' EXIT
+          secret="$(openssl rand -hex 32)"
+          base=http://127.0.0.1:14300
+          wait_ready() {
+            for ((i=0;i<60;i++)); do
+              if curl -fsS "$base/api/health" 2>/dev/null | jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .build.sha == $sha' >/dev/null; then return; fi
+              sleep 1
+            done
+            docker logs kk2-smoke
+            return 1
+          }
+          start() {
+            docker run -d --name kk2-smoke --publish 127.0.0.1:14300:3000 --mount type=volume,source=kk2-receipt,target=/data --env SESSION_SECRET="$secret" --env NPC_LLM_ENABLED=false --env SOURCE_COMMIT="$GITHUB_SHA" kk2-recette >/dev/null
+            wait_ready
+          }
+          start
+          curl -fsS "$base/" >/dev/null
+          curl -fsS "$base/assets/maps/central_hall.tmj" | jq -e '.tilesets[0].source == "tilesets/central_building.tsj"' >/dev/null
+          curl -fsS "$base/assets/maps/tilesets/central_building.tsj" | jq -e '.tilewidth == 32' >/dev/null
+          curl -fsS "$base/assets/sprites/root_cafe/sheet.png" --output /tmp/kk2-hall.png
+          test "$(od -An -tx1 -N8 /tmp/kk2-hall.png | tr -d ' \n')" = 89504e470d0a1a0a
+          curl -fsS "$base/assets/sprites/player_nino/sheet.png" --output /tmp/kk2-nino.png
+          test "$(od -An -tx1 -N8 /tmp/kk2-nino.png | tr -d ' \n')" = 89504e470d0a1a0a
+          npm install --prefix /tmp/kk2-browser --no-fund --no-audit playwright@1.66.0
+          cat >/tmp/kk2-browser/check.mjs <<'EOF'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+
+          const browser = await chromium.launch({ channel: 'chrome', headless: true });
+          const base = 'http://127.0.0.1:14300';
+          const password = 'Local-receipt-only-42';
+          const title = 'Nino des bornes';
+          const required = (locator) => locator.waitFor({ state: 'visible', timeout: 20000 });
+
+          async function enter(page, name, create) {
+            await page.goto(base + '/?mute=1', { waitUntil: 'domcontentloaded' });
+            await page.getByRole('button', { name: /jouer en ligne/i }).click();
+            if (create) await page.getByRole('button', { name: 'Créer un compte', exact: true }).click();
+            await required(page.getByRole('heading', { name: create ? 'Créer un compte' : 'Connexion', exact: true }));
+            assert.equal(await page.locator('form input').count(), 2);
+            await page.getByLabel('Identifiant', { exact: true }).fill(name);
+            await page.getByLabel('Mot de passe', { exact: true }).fill(password);
+            await page.getByRole('button', { name: create ? 'Créer mon compte' : 'Se connecter', exact: true }).click();
+            await required(page.getByText(/Root Café.*en ligne/));
+            const menu = page.getByRole('button', { name: /^Menu/ });
+            await required(menu);
+            assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+            await menu.click();
+            await required(page.getByRole('button', { name: 'Ma fiche', exact: true }));
+          }
+
+          try {
+            const a = await (await browser.newContext()).newPage();
+            if (process.argv[2] === 'reopen') {
+              await enter(a, 'RecetteDockerA', false);
+              await a.getByRole('button', { name: 'Ma fiche', exact: true }).click();
+              const sheet = a.getByRole('dialog', { name: 'Ma fiche' });
+              await required(sheet.getByText('Aucun duel enregistré dans le salon.', { exact: true }));
+              assert.equal(await sheet.getByLabel('Nom du personnage').inputValue(), title);
+              assert.equal(await sheet.getByRole('checkbox', { name: 'macOS', exact: true }).isChecked(), true);
+              assert.equal(await sheet.getByRole('checkbox', { name: 'Omarchy', exact: true }).isChecked(), true);
+              await sheet.getByRole('button', { name: 'Ouvrir l’atelier de commandes' }).click();
+              const workshop = a.getByRole('dialog', { name: 'Atelier de commandes', exact: true });
+              assert.equal(await workshop.getByLabel('Système', { exact: true }).inputValue(), 'affinities');
+              await workshop.getByRole('button', { name: 'Retour à ma fiche' }).click();
+              console.log('Affinités macOS + Omarchy conservées après recréation de l’instance.');
+              assert.equal(await sheet.getByRole('button', { name: 'Nino', exact: true }).getAttribute('aria-pressed'), 'true');
+              console.log('Reconnexion en navigateur : nom et avatar lus après recréation du conteneur.');
+            } else {
+              const b = await (await browser.newContext()).newPage();
+              await a.goto(base + '/?mute=1', { waitUntil: 'domcontentloaded' });
+              await a.getByRole('button', { name: /Atelier de commandes/i }).click();
+              await a.getByLabel('Système', { exact: true }).selectOption('macos');
+              await a.getByLabel('Niveau', { exact: true }).selectOption('Débutant');
+              await a.getByLabel('Ta commande', { exact: true }).fill('sw_vers');
+              await a.getByRole('button', { name: 'Valider', exact: true }).click();
+              await required(a.getByText(/^Pas encore/));
+              await a.getByLabel('Ta commande', { exact: true }).fill('sw_vers -productVersion');
+              await a.getByRole('button', { name: 'Valider', exact: true }).click();
+              await required(a.getByText('Correct.', { exact: true }));
+              await a.getByLabel('Parcours', { exact: true }).selectOption('defense');
+              await a.getByLabel('Système', { exact: true }).selectOption('omarchy');
+              await a.getByRole('button', { name: 'Voir la correction', exact: true }).click();
+              await required(a.getByText('id', { exact: true }));
+              await a.getByLabel('Ta commande', { exact: true }).fill('id');
+              await a.getByRole('button', { name: 'Valider', exact: true }).click();
+              await a.getByRole('button', { name: 'Ouvrir le Commande-Dex', exact: true }).click();
+              const dex = a.getByRole('region', { name: 'Commande-Dex', exact: true });
+              await required(dex.getByRole('button', { name: /sw_vers -productVersion/ }));
+              assert.equal(await dex.getByText('id', { exact: true }).count(), 0);
+              await dex.getByRole('button', { name: 'Un exemple', exact: true }).click();
+              await required(dex.getByRole('log').getByText(/^Fiche locale : Exemple de la fiche/));
+              await dex.getByLabel('Système du Dex', { exact: true }).selectOption('omarchy');
+              await required(dex.getByText('Aucune commande ne correspond aux filtres.', { exact: true }));
+              await dex.getByRole('button', { name: 'Bestiaire', exact: true }).click();
+              await required(dex.getByText('Fiche verrouillée', { exact: true }));
+              assert.equal(await dex.getByText('0 / 3 créatures découvertes', { exact: true }).count(), 1);
+
+              console.log('Atelier invité et Commande-Dex : exercice macOS acquis, correction Omarchy non comptée.');
+              await a.goto(base + '/?mute=1', { waitUntil: 'domcontentloaded' });
+              await a.getByRole('button', { name: /SOLO RAPIDE/i }).click();
+              await a.getByRole('button', { name: 'LANCER LE COMBAT', exact: true }).click();
+              const prompt = a.getByPlaceholder(/^ex: grep/);
+              await required(prompt);
+              for (let attempt = 0; attempt < 8; attempt++) {
+                if (await a.evaluate(() => (localStorage.getItem('kk2-commande-dex-v1') ?? '').includes('combat:linux:ls'))) break;
+                await a.waitForTimeout(500);
+                await prompt.fill('ls');
+                await prompt.press('Enter');
+              }
+              await a.goto(base + '/?mute=1', { waitUntil: 'domcontentloaded' });
+              await a.getByRole('button', { name: /Atelier de commandes/i }).click();
+              await a.getByRole('button', { name: 'Ouvrir le Commande-Dex', exact: true }).click();
+              await required(a.getByRole('region', { name: 'Commande-Dex', exact: true }).getByRole('button', { name: 'ls Combat local' }));
+              console.log('Une commande validée en vrai combat solo reste visible dans le Commande-Dex après navigation.');
+              await enter(a, 'RecetteDockerA', true);
+              await enter(b, 'RecetteDockerB', true);
+              await required(a.locator('canvas').first());
+              const shortcuts = a.getByRole('navigation', { name: 'Raccourcis du monde' });
+              await shortcuts.getByRole('button', { name: 'Inventaire', exact: true }).click();
+              await required(a.getByRole('dialog', { name: 'Inventaire', exact: true }).getByText('Équipement'));
+              await a.keyboard.press('Escape');
+              await shortcuts.getByRole('button', { name: 'KernelDex', exact: true }).click();
+              const worldDex = a.getByRole('dialog', { name: 'KernelDex', exact: true });
+              await required(worldDex.getByRole('button', { name: 'Retour au menu', exact: true }));
+              await worldDex.getByRole('button', { name: 'Retour au menu', exact: true }).click();
+              assert.equal(await a.getByRole('button', { name: 'KernelDex', exact: true }).evaluate(button => document.activeElement === button), true);
+              assert.equal(await a.evaluate(() => window.__kk2world.roomId), 'central_hall');
+              await a.getByRole('button', { name: 'Ma fiche', exact: true }).click();
+              const sheet = a.getByRole('dialog', { name: 'Ma fiche' });
+              await required(sheet.getByText('Aucun duel enregistré dans le salon.', { exact: true }));
+              await sheet.getByLabel('Nom du personnage').fill(title);
+              for (const width of [400, 1280]) {
+                await a.setViewportSize({ width, height: 800 });
+                const rail = sheet.getByRole('group', { name: 'Galerie horizontale des avatars' });
+                const layout = await rail.evaluate(node => ({
+                  scrollable: node.scrollWidth > node.clientWidth,
+                  rows: new Set([...node.querySelectorAll('button')].map(button => button.offsetTop)).size,
+                }));
+                assert.deepEqual(layout, { scrollable: true, rows: 1 });
+              }
+              await sheet.getByRole('button', { name: 'Avatar suivant', exact: true }).click();
+              await required(sheet.getByRole('button', { name: 'Nino', exact: true, pressed: true }));
+              const featured = sheet.getByRole('region', { name: 'Choisir un avatar de salon' }).locator('canvas').first();
+              await featured.waitFor({ state: 'visible', timeout: 15000 });
+              const visible = await featured.evaluate(canvas => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v, i) => i % 4 === 3 && v > 200));
+              assert.equal(visible, true);
+              console.log('Galerie horizontale vérifiée à 400 et 1280 px ; portrait détouré visible.');
+              await sheet.getByRole('checkbox', { name: 'macOS', exact: true }).check();
+              await sheet.getByRole('checkbox', { name: 'Omarchy', exact: true }).check();
+              await sheet.getByRole('button', { name: 'Enregistrer mon personnage', exact: true }).click();
+              await required(sheet.getByText('Personnage enregistré.', { exact: true }));
+              await required(sheet.getByText('Commandes réussies', { exact: true }));
+              await sheet.getByRole('button', { name: 'Fermer', exact: true }).click();
+              await b.getByRole('button', { name: /^Menu/ }).click();
+              const chat = a.getByRole('textbox', { name: 'Message dans le chat', exact: true });
+              await chat.fill('Test de synchronisation salon');
+              await chat.press('Enter');
+              await required(b.getByRole('button', { name: /Menu.*1 non lu/ }));
+              await b.getByRole('button', { name: /^Menu/ }).click();
+              const message = b.getByText(/:\s*Test de synchronisation salon$/);
+              await required(message);
+              await required(message.locator('..').getByText(title, { exact: true }));
+              console.log('Deux navigateurs : inscription simple, fiche privée, avatar et nom confirmés, nom vu dans le chat.');
+              await a.getByRole('button', { name: 'Expédition', exact: true }).click();
+              await required(a.getByText(/AVENTURE — Route 01/));
+              await a.getByRole('button', { name: 'QUITTER', exact: true }).click();
+              await required(a.getByText(/Root Café.*en ligne/));
+              assert.equal(await a.getByRole('button', { name: /^Menu/ }).getAttribute('aria-expanded'), 'false');
+              await a.setViewportSize({ width: 390, height: 820 });
+              const toggle = a.getByRole('button', { name: /^Menu/ });
+              const canvas = a.getByRole('main', { name: 'Monde du jeu' }).locator('canvas');
+              const initialBounds = await canvas.boundingBox();
+              await toggle.click();
+              assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+              const menuBounds = await a.locator('#world-menu').boundingBox();
+              assert.ok(menuBounds && menuBounds.x < 20 && menuBounds.width < 380 && menuBounds.y + menuBounds.height > 700);
+              assert.deepEqual(await canvas.boundingBox(), initialBounds);
+              await a.keyboard.press('Escape');
+              assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+              console.log('Menu fermé au départ, overlay mobile, Échap et décor immobile validés.');
+              console.log('Expédition ouverte au Champ de Bugs puis retour au Root Café.');
+
+            }
+          } finally {
+            await browser.close();
+          }
+          EOF
+          node /tmp/kk2-browser/check.mjs create
+          docker rm --force kk2-smoke >/dev/null
+          start
+          node /tmp/kk2-browser/check.mjs reopen

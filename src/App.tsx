@@ -1,5 +1,8 @@
+import { AdventureScreen } from './components/AdventureScreen';
+import { TrainingScreen } from './components/TrainingScreen';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
+import { PlayerSheet } from './components/world/PlayerSheet';
 import { CharacterSheetModal } from './components/CharacterSheetModal';
 import { HomeScreen } from './components/HomeScreen';
 import { LocalGame } from './components/LocalGame';
@@ -29,7 +32,7 @@ const EMPTY_SNAPSHOT: LobbySnapshot = {
 
 // home = accueil 4 entrées · solo = solo rapide (invité, sans profil) · auth = connexion/inscription
 // puis net (lobby/duel v1, ?mode=net) ou world (salon v2, ?mode=world, défaut après connexion)
-type Screen = 'home' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
+type Screen = 'home' | 'expedition' | 'training' | 'solo' | 'auth-world' | 'auth-net' | 'net' | 'world';
 
 // Session persistée : si un compte existe déjà, on reconnaît le joueur au rechargement
 // (token stocké en localStorage, jamais le mot de passe ; validé via /api/auth/me).
@@ -351,6 +354,7 @@ export default function App() {
         <HomeScreen
           profile={profile}
           onPlaySolo={() => setScreen('solo')}
+          onTraining={() => setScreen('training')}
           onAccount={() => setScreen('auth-world')}
           onOpenSettings={() => setSettingsOpen(true)}
         />
@@ -364,6 +368,14 @@ export default function App() {
     );
   }
 
+  if (screen === 'expedition' && token && user) {
+    return <AdventureScreen onExit={() => setScreen('world')} />;
+  }
+
+  if (screen === 'training') {
+    return <TrainingScreen onClose={() => setScreen('home')} />;
+  }
+
   if (screen === 'solo') {
     return <LocalGame profile={profile} onExitToHome={() => setScreen('home')} />;
   }
@@ -372,7 +384,7 @@ export default function App() {
 
   if (screen === 'auth-world' || screen === 'auth-net') {
     if (!token || !user) {
-      return <AuthScreen onAuthenticated={handleAuthenticated} />;
+      return <AuthScreen initialMode="login" onAuthenticated={handleAuthenticated} onBack={() => setScreen('home')} />;
     }
   }
 
@@ -384,22 +396,20 @@ export default function App() {
           token={token}
           user={user}
           onLogout={handleLogout}
+          sheetOpen={sheetOpen}
+          onOpenAdventure={() => setScreen('expedition')}
           onOpenSheet={() => setSheetOpen(true)}
-          onOpenSettings={() => setSettingsOpen(true)}
+          settings={settings}
+          onSettings={setSettings}
+          audioEnabled={audioEnabled}
+          onToggleAudio={handleToggleAudio}
         />
-        <CharacterSheetModal
-          open={sheetOpen}
+        {sheetOpen && <PlayerSheet
           token={token}
           user={user}
-          onUpdated={(updated) => setUser(updated)}
+          onUpdated={setUser}
           onClose={() => setSheetOpen(false)}
-        />
-        <SettingsModal
-          open={settingsOpen}
-          settings={settings}
-          onChange={setSettings}
-          onClose={() => setSettingsOpen(false)}
-        />
+        />}
       </>
     );
   }

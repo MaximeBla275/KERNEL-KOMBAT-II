@@ -89,3 +89,9 @@ Tuiles animées (LED, écrans, néons) : utiliser l'éditeur d'animation de tuil
 ## 8. Monde étendu « Parc » (16/12)
 
 Voir **`docs/FORMAT-MONDE-PARC-2026-12-16.md`** : parc extérieur, bâtiment central (salon `central_hall` + arène `arena`), temple Linux / temple Windows et leurs cathédrales. 7 nouveaux `roomId` ajoutés à l'enum `RoomId` (protocole) ; salles = simples fichiers `.tmj` + tilesets 32 px (`collides=true` préféré au calque collision). Outils : `tools/make_tileset.py` (planche → PNG+TSJ+revue), `tools/validate_world.py` (graphe des salles), `tools/import_planches.py` (import GAMMA par SHA-256 → `assets-src/`). Tests : `tests/worldFormat.test.ts`.
+
+### Objets de nourriture en ligne
+
+`food_shop` : point de comptoir, propriété texte `foodId`.
+`food_pickup` : point de ramassage, propriétés texte `foodId` et `item` (ID du catalogue dans `src/shared/world/food.ts`).
+Chaque `foodId` est unique dans le monde et ne doit pas être recyclé : il sert à mémoriser le ramassage sur le compte. Placer les points sur des cases praticables.

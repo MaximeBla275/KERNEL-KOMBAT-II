@@ -1,14 +1,18 @@
+import type { FoodInventory } from '../../src/shared/world/food.ts';
+import { normalizeTrainingSystems } from '../../src/shared/trainingAffinities.ts';
 // Comptes utilisateurs : stockage JSON persistant (DATA_DIR), hash scrypt, jetons HMAC signés.
 import crypto from 'crypto';
 import fs from 'fs';
 import type { FighterId, ShellPack, StageId } from '../../src/types/game.ts';
-import type { UserProfile } from '../../src/types/multiplayer.ts';
+import type { RecentTableMatch, UserProfile } from '../../src/types/multiplayer.ts';
 import { SESSION_SECRET, USERS_FILE } from '../config.ts';
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 
 export interface StoredUser extends UserProfile {
+  food?: FoodInventory;
   passwordHash: string; // salt:scryptHex
   createdAt: number;
+  recentTableMatches?: RecentTableMatch[];
 }
 
 export const VALID_AVATARS = new Set<FighterId>([
@@ -56,6 +60,7 @@ function loadUsersFromDisk(): StoredUser[] {
       // comptes d'avant la mission avatars : fallback displayName=username, avatar=chibi
       displayName: normalizeDisplayName(u.displayName, u.username),
       playerAvatarId: normalizePlayerAvatarId(u.playerAvatarId),
+      trainingSystems: normalizeTrainingSystems(u.trainingSystems),
     }));
   } catch {
     // Ne jamais prendre un fichier existant et illisible pour une base vide.
