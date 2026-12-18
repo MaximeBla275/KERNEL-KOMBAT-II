@@ -838,8 +838,8 @@
       "objects": [
         {
           "type": "spawn",
-          "x": 384,
-          "y": 480,
+          "x": 432,
+          "y": 448,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -1134,7 +1134,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "SANCTUAIRE DU SCRIPTEUR ULTIME — boss final (à venir)"
+              "value": "SANCTUAIRE DU SCRIPTEUR ULTIME — le dernier maître"
             }
           ],
           "id": 14

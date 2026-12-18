@@ -2,7 +2,7 @@ name: Recette Docker salon
 
 on:
   push:
-    branches: [tache/consolidation-17dec, tache/portraits-fiche, tache/atelier-commandes, tache/rpg-ceinture-routes, tache/rpg-cinq-grades]
+    branches: [tache/consolidation-17dec, tache/portraits-fiche, tache/atelier-commandes, tache/rpg-ceinture-routes, tache/rpg-cinq-grades, tache/rpg-recette-navigation]
   workflow_dispatch:
 
 permissions:

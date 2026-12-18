@@ -682,3 +682,5 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 ## Grades RPG — 18/12
 - [x] Cinq maîtres avec quêtes de chasse successives, accès vérifié côté serveur, progression et crédits atomiques, panneau Grades. Tux provisoire pour le Sanctuaire. Paramètres du combat gelés. Recette CI/Docker et navigateur à effectuer.
 - [ ] Réserve de scénario : [Pépinière narrative](PEPINIERE-NARRATIVE.md), à arbitrer après le remaster. Aucun système de combat supplémentaire.
+
+- [ ] Recette navigation RPG : spawn du Sanctuaire hors porte retour, couverture des 16 salles et trajet complet Hall → Sanctuaire → Hall. Voir [RECETTE-NAVIGATION-RPG](RECETTE-NAVIGATION-RPG.md). CI et recette réelle à faire.
