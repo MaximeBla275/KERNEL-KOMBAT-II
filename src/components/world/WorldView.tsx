@@ -5,6 +5,7 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   WorldSocket,
   worldWsUrl,
+  worldCloseMessage,
   type WorldPlayerMsg,
   type BattleStateMsg,
   type BattleEventMsg,
@@ -223,7 +224,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         setRoomName(roomId);
         setStatus('');
         serverOffsetRef.current = serverTime - Date.now();
-        if (welcomeBattle) { setPanel(null); setBattle(welcomeBattle); } // reprise d'un combat en cours
+        setBattle(welcomeBattle); // le serveur décide si un combat existe encore
+        if (welcomeBattle) setPanel(null);
         loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); setTick((t) => t + 1); });
       },
       onSnapshot: (roomId, players, chatLog) => {
@@ -268,9 +270,22 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           s.sendSit(ls.tableId, other);
         }
       },
-      onClose: () => {
+      onClose: (code) => {
         if (disposed) return;
         if (sockRef.current !== sock) return; // socket fantôme remplacé : on ignore
+        const terminal = worldCloseMessage(code);
+        if (terminal) {
+          sockRef.current = null;
+          keysRef.current.clear();
+          nearRef.current = null;
+          setNear(null);
+          setOnline(0);
+          setPanel(null);
+          setBattle(null);
+          setResult(null);
+          setStatus(terminal);
+          return;
+        }
         // Reconnexion auto avec backoff (redémarrage serveur, coupure réseau, Deploy) :
         // au welcome suivant, le serveur renvoie snapshot complet -> le monde se repeuple.
         setStatus('déconnecté — reconnexion…');

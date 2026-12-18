@@ -670,3 +670,6 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Candidat de recette à partir de `deploy/coolify` ffc5a4cc46fd6e828fbf82bc42ee5f1439d38f8d et de l'état de travail Root Café dbd4e4ed20591de75aa8b4c0f2e0b8bfeb2a7118. Conservation des 223 suppressions de sources déjà enregistrées sur deploy, sans toucher aux exports runtime. Recette CI et navigateur à effectuer sur le SHA résultant.
 - Priorités : stabilité réseau et sauvegardes, monde RPG original (exploration, inventaire, économie, rencontres), puis qualité visuelle. Le moteur de combat et ses paramètres restent figés jusqu'à validation du RPG. Les changements existants de découverte de commandes sont conservés.
 - Voir [plan de consolidation RPG](CONSOLIDATION-RPG.md). Pas de fusion ni déploiement sans GO opérateur.
+
+- [x] Recette isolée : CI #50235852457 sur 57369a035494d81ccb22002867684000d1b2d311, 544/544 tests, TypeScript et build validés. Recette réelle encore à faire.
+- [ ] Fiabilité monde : correction des fermetures définitives WebSocket, fin du ping-pong multi-onglet, tests ciblés en cours (voir PR de tâche).

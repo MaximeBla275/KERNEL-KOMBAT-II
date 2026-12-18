@@ -16,7 +16,7 @@ const { initUsers, getUsers, signToken, hashPassword } = await import('../server
 const { attachWebSocketServer } = await import('../server/net/ws.ts');
 const { resetWorldStateForTests } = await import('../server/net/worldWs.ts');
 const { getWorld } = await import('../server/world/world.ts');
-const { WorldSocket } = await import('../src/client/net/socket.ts');
+const { WorldSocket, worldCloseMessage } = await import('../src/client/net/socket.ts');
 
 let server: http.Server;
 let port: number;
@@ -32,6 +32,11 @@ function makeUser(username: string) {
 }
 
 function wait(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
+async function waitFor(predicate: () => boolean) {
+  const deadline = Date.now() + 10000;
+  while (!predicate() && Date.now() < deadline) await wait(40);
+  expect(predicate()).toBe(true);
+}
 
 beforeAll(async () => {
   initUsers();
@@ -52,6 +57,39 @@ afterAll(async () => {
 }, 30000);
 
 describe('client WorldSocket vs serveur D4', () => {
+  it('ne retente pas une session remplacée, invalide ou incompatible', () => {
+    for (const code of [4000, 4001, 4002, 4003]) expect(worldCloseMessage(code)).toBeTruthy();
+    for (const code of [1006, 1011, 1012, 4029]) expect(worldCloseMessage(code)).toBeNull();
+  });
+
+  it('remplacement du même compte : reçoit uniquement le vrai code 4003, le nouvel onglet reste connecté', async () => {
+    const user = makeUser('Onglets');
+    const codes: number[] = [];
+    const url = `ws://127.0.0.1:${port}/ws`;
+    const A = new WorldSocket(url, user.token, { onClose: code => codes.push(code) });
+    const B = new WorldSocket(url, user.token, {});
+    try {
+      A.connect();
+      await waitFor(() => A.userId === user.id);
+      B.connect();
+      await waitFor(() => codes.length > 0 && B.userId === user.id);
+      expect(codes).toEqual([4003]);
+      expect(worldCloseMessage(codes[0])).toMatch(/autre onglet/);
+      expect(getWorld().getPlayer(user.id)).not.toBeNull();
+    } finally { A.close(); B.close(); }
+  }, 15000);
+
+  it('jeton refusé : reçoit un seul code définitif 4001', async () => {
+    const codes: number[] = [];
+    const A = new WorldSocket(`ws://127.0.0.1:${port}/ws`, 'invalid-token-test', { onClose: code => codes.push(code) });
+    try {
+      A.connect();
+      await waitFor(() => codes.length > 0);
+      expect(codes).toEqual([4001]);
+      expect(worldCloseMessage(codes[0])).toMatch(/Session invalide/);
+    } finally { A.close(); }
+  }, 15000);
+
   it('hello -> welcome+snapshot, move -> delta chez l’autre, porte, leave à la déconnexion', async () => {
     const uA = makeUser('MondeA');
     const uB = makeUser('MondeB');
