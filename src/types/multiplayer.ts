@@ -1,3 +1,4 @@
+import type { AccountSettings } from '../shared/accountSettings';
 import type { TrainingSystem } from '../shared/trainingAffinities';
 /** Résultat privé d'un duel à une table du salon, du point de vue du joueur. */
 export interface RecentTableMatch {
@@ -29,6 +30,8 @@ export interface UserProfile {
   playerAvatarId?: string;
   /** Préférences d’entraînement ; aucun effet sur le duel. */
   trainingSystems?: TrainingSystem[];
+  /** Réglages privés de compte (jamais ajoutés au profil public). */
+  accountSettings?: AccountSettings;
 }
 
 export interface LobbyPlayer {

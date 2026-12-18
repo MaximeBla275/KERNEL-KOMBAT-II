@@ -2,12 +2,13 @@ import { randomUUID } from 'node:crypto';
 import type { Express } from 'express';
 import { z } from 'zod';
 import { createCpu } from '../../src/shared/combat/cpu.ts';
-import { nearFood, startFood, type FoodPoint } from '../../src/shared/world/food.ts';
+import { nearFood, startFood, rpgHp, withRpgHp, RPG_MAX_HP, RPG_RECOVERY_HP, type FoodPoint } from '../../src/shared/world/food.ts';
 import { HUNT_COOLDOWN_MS, ROUTE_MONSTERS } from '../../src/shared/world/hunt.ts';
 import { gradeAfterVictory, masterBlock, masterFor, normalizeGrade } from '../../src/shared/world/grades.ts';
 import { getUsers, normalizeShellPack, saveUsersToDisk, type StoredUser } from '../store/users.ts';
 import { TableBattle, type V2BattleEvent } from '../tables/battleRuntime.ts';
 import { getWorld } from '../world/world.ts';
+import { markHuntActive, clearHuntActive } from '../world/huntActivity.ts';
 import { getAuthUser } from './auth.ts';
 
 const id = z.string().regex(/^[a-z0-9-]{1,48}$/);
@@ -42,11 +43,19 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
     if (!gradeProgress) return false;
     const update = {
       gradeProgress,
-      food: { ...food, credits: food.credits + monster.reward },
+      food: withRpgHp({ ...food, credits: food.credits + monster.reward }, Math.max(1, run.body.rules.p1.hp)),
       huntWinsAt: { ...user.huntWinsAt, [run.point.monster]: time },
     };
     if (!saveUsersToDisk(getUsers().map(entry => entry === user ? { ...user, ...update } : entry))) return false;
     Object.assign(user, update);
+    return true;
+  }
+  function persistHealth(user: StoredUser, hp: number) {
+    const current = user.food ?? startFood();
+    if (rpgHp(current) === hp) return true;
+    const food = withRpgHp(current, hp);
+    if (!saveUsersToDisk(getUsers().map(entry => entry === user ? { ...user, food } : entry))) return false;
+    user.food = food;
     return true;
   }
   app.get('/api/hunt', (req, res) => {
@@ -62,10 +71,10 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
     if (!parsed.success) return res.status(400).json({ error: 'Action de combat invalide.' });
     const action = parsed.data;
     const time = now();
-    for (const [key, run] of active) if (time - run.touched > 90_000) active.delete(key);
+    for (const [key, run] of active) if (time - run.touched > 90_000) { active.delete(key); clearHuntActive(key); }
     let run = active.get(user.id);
     if (action.kind === 'leave') {
-      if (run?.body.battleId === action.battle) active.delete(user.id);
+      if (run?.body.battleId === action.battle) { active.delete(user.id); clearHuntActive(user.id); }
       return res.json({ ok: true });
     }
     const world = getWorld();
@@ -92,19 +101,22 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
           body: new TableBattle('route-' + point.id, 'datacenter',
             { userId: user.id, name: user.username, avatar: user.avatarId, shell: playerShell, isBot: false },
             { userId: cpuId, name: mob.name, avatar: mob.fighter, shell: mob.shell, isBot: true },
-            { now: time, battleId: randomUUID(), baseHp: 52, roundTimeSec: 45, roundsToWin: 1, maxRounds: 1 }),
+            { now: time, battleId: randomUUID(), baseHp: RPG_MAX_HP, roundTimeSec: 45, roundsToWin: 1, maxRounds: 1 }),
         };
+        run.body.rules.p1.hp = rpgHp(user.food ?? startFood());
         active.set(user.id, run);
+        markHuntActive(user.id);
       }
     } else if (!run || run.body.battleId !== action.battle) {
       return res.status(409).json({ error: 'Ce combat n’est plus actif.' });
     }
     if (!run || run.roomId !== room || !nearFood(player, run.point)) {
-      active.delete(user.id);
+      active.delete(user.id); clearHuntActive(user.id);
       return res.status(409).json({ error: 'Tu as quitté le combat.' });
     }
     const fight = run;
     fight.touched = time;
+    if (!fight.outcome) markHuntActive(user.id);
     const record = (events: V2BattleEvent[]) => {
       const visible = events.filter(e => e.k === 'hit' || e.k === 'jab' || e.k === 'round').at(-1);
       if (visible) { fight.event = visible; fight.seq++; }
@@ -115,7 +127,8 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
       if (tick.matchWinner !== null) {
         fight.outcome = tick.matchWinner === 1 && tick.matchReason === 'KO'
           ? pay(user, fight, time) ? 'won' : 'unpaid'
-          : 'lost';
+          : persistHealth(user, fight.body.rules.p1.hp <= 0 ? RPG_RECOVERY_HP : fight.body.rules.p1.hp) ? 'lost' : 'unpaid';
+        clearHuntActive(user.id);
       } else if (fight.body.phase === 'FIGHT') {
         if (time >= fight.nextCpu) {
           const cpu = createCpu('intern', ROUTE_MONSTERS[fight.point.monster].shell);
@@ -129,10 +142,16 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
         }
       }
     }
+    if (!fight.outcome) {
+      // Ne sauver que si les PV changent ; même registre atomique que l'inventaire.
+      const hp = fight.body.rules.p1.hp <= 0 ? RPG_RECOVERY_HP : fight.body.rules.p1.hp;
+      if (!persistHealth(user, hp)) return res.status(503).json({ error: 'Points de vie non enregistrés. Réessaie plus tard.' });
+    }
     return res.json({
       battle: fight.body.toV2State(), event: fight.event, seq: fight.seq, outcome: fight.outcome,
       reward: fight.outcome === 'won' ? ROUTE_MONSTERS[fight.point.monster].reward : 0,
-      ...(fight.outcome ? { inventory: user.food ?? startFood(), progress: normalizeGrade(user.gradeProgress) } : {}),
+      inventory: user.food ?? startFood(),
+      ...(fight.outcome ? { progress: normalizeGrade(user.gradeProgress) } : {}),
     });
   });
 }

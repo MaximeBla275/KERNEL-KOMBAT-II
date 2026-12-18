@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Coffee, Coins, PackageOpen, Sandwich } from 'lucide-react';
-import { CAFE_VENDOR, FOOD, FOOD_ATLAS, foodTile, resalePrice, type FoodId, type FoodInventory } from '../../shared/world/food';
+import { CAFE_VENDOR, FOOD, FOOD_ATLAS, foodTile, resalePrice, rpgHp, RPG_MAX_HP, type FoodId, type FoodInventory } from '../../shared/world/food';
 import './FoodPanel.css';
 
 const drinks = ['cafe', 'the', 'eau', 'jus'] as const;
@@ -19,8 +19,8 @@ function FoodIcon({ id }: { id: FoodId }) {
   }} />;
 }
 
-export function FoodPanel({ inventory, trade, pending = false, notice }: {
-  inventory?: FoodInventory; trade?: (kind: Trade, item: FoodId) => void; pending?: boolean; notice?: string;
+export function FoodPanel({ inventory, trade, consume, pending = false, notice }: {
+  inventory?: FoodInventory; trade?: (kind: Trade, item: FoodId) => void; consume?: (item: FoodId) => void; pending?: boolean; notice?: string;
 }) {
   const [mode, setMode] = useState<Trade>('acheter');
   const [recentSale, setRecentSale] = useState<FoodId>();
@@ -37,6 +37,7 @@ export function FoodPanel({ inventory, trade, pending = false, notice }: {
       </div>
       <span className="food-credits"><Coins size={16} aria-hidden="true" /><strong>{inventory.credits}</strong> crédits</span>
     </header>
+    {!trade && <div className="food-hint" role="status">Vie : {rpgHp(inventory)} / {RPG_MAX_HP} PV · {pending ? 'Soin en cours…' : notice || 'Récupère des PV en consommant un objet.'}</div>}
     {trade && <>
       <div className="food-trade" role="group" aria-label="Échanges avec le barista">
         <button type="button" aria-pressed={mode === 'acheter'} onClick={() => setMode('acheter')}>
@@ -72,6 +73,7 @@ export function FoodPanel({ inventory, trade, pending = false, notice }: {
               <div className="food-tray"><FoodIcon id={id} /></div>
               <strong className="food-name">{FOOD[id].name}</strong>
               {count > 0 && <span className="food-count" aria-label={`Quantité : ${count}`}>×{count}</span>}
+              {!trade && consume && <button type="button" className="food-buy" aria-label={`Consommer ${FOOD[id].name} (+${FOOD[id].heal} PV)`} disabled={pending || !count || rpgHp(inventory) >= RPG_MAX_HP} onClick={() => consume(id)}>+{FOOD[id].heal} PV · Consommer</button>}
               {trade && <>
                 <button type="button" className={'food-buy' + (buying ? '' : ' food-sell')}
                   aria-label={`${buying ? 'Acheter' : 'Vendre'} ${FOOD[id].name} pour ${credits}`}

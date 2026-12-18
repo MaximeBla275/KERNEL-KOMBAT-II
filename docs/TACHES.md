@@ -688,3 +688,7 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 ### [~] Root Café — cloisons et sols (`tache/rpg-salon-architecture`)
 - Base : lot remaster du salon, conserver les portes et les règles de combat.
 - Calque architecture visible et solide, sols zonés et tri de profondeur. Qualification CI + recette visuelle à réaliser.
+
+### [~] RPG — vie et réglages persistés (`tache/rpg-sauvegarde-soins`)
+- Préférences privées de compte, soin hors combat depuis inventaire, validation serveur et conservation après relecture du fichier.
+- Contrôler le volume /data de Coolify ; aucune modification de règles du duel.

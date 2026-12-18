@@ -1,3 +1,4 @@
+import { parseAccountSettings } from '../../src/shared/accountSettings.ts';
 import { DEX_CARDS } from '../../src/shared/commandDexCatalog.ts';
 import { buildDexMessages, isDexIntent, localDexReply } from '../../src/shared/dexTutor.ts';
 import { getNpcService } from '../npc/npcService.ts';
@@ -35,7 +36,7 @@ export function getAuthUser(req: Request): StoredUser | null {
 }
 
 function toAuthenticatedProfile(user: StoredUser) {
-  return { ...toPublicProfile(user), trainingSystems: normalizeTrainingSystems(user.trainingSystems) };
+  return { ...toPublicProfile(user), trainingSystems: normalizeTrainingSystems(user.trainingSystems), accountSettings: parseAccountSettings(user.accountSettings) };
 }
 
 export function registerAuthRoutes(app: Express): void {
@@ -149,6 +150,20 @@ export function registerAuthRoutes(app: Express): void {
     }
     const answer = await getNpcService().explainDex(user.id, buildDexMessages(card, intent));
     return res.json({ text: answer ?? localDexReply(card, intent), generated: Boolean(answer) });
+  });
+
+  // Les réglages de confort et de solo sont privés au compte, pas aux autres joueurs.
+  app.put('/api/account/settings', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const user = getAuthUser(req);
+    if (!user) return res.status(401).json({ error: 'Non authentifié' });
+    const accountSettings = parseAccountSettings(req.body);
+    if (!accountSettings) return res.status(400).json({ error: 'Réglages invalides.' });
+    if (!saveUsersToDisk(getUsers().map(entry => entry === user ? { ...user, accountSettings } : entry))) {
+      return res.status(503).json({ error: 'Réglages non enregistrés. Réessaie plus tard.' });
+    }
+    user.accountSettings = accountSettings;
+    return res.json(accountSettings);
   });
 
   // Update Character Sheet & Avatar

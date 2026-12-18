@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { TableBattleScreenV2 } from './TableBattleScreenV2';
 import type { V2Battle, V2Event } from './tableBattleV2';
-import type { FoodInventory } from '../../shared/world/food';
+import { rpgHp, RPG_MAX_HP, type FoodInventory } from '../../shared/world/food';
 import type { UserProfile } from '../../types/multiplayer';
 import { masterFor, type GradeProgress } from '../../shared/world/grades';
 import { hudButton } from './WorldHud';
@@ -86,12 +86,13 @@ export function RouteHuntScreen({ point, token, user, audioEnabled, onToggleAudi
         <div className="text-xs font-semibold uppercase tracking-wider text-emerald-300">{view?.battle.p2.name ?? 'Combat de route'}</div>
         <h2 className="mt-2 font-mono text-2xl font-bold text-slate-100">{error ? 'Combat interrompu' : won ? (master ? 'Grade obtenu !' : 'Victoire !') : view?.outcome === 'unpaid' ? 'Gain non sauvegardé' : view?.outcome === 'lost' ? 'Défaite' : 'Rencontre'}</h2>
         <p role="status" className="my-4 text-sm text-slate-200">{error || (won ? (master ? 'K.O. confirmé : ' + master.grade + (view?.progress?.completed === 5 ? '. Grade ultime atteint !' : '. Le prochain maître est débloqué.') : 'K.O. confirmé. Tes crédits sont disponibles au Root Café.')
-          : view?.outcome === 'unpaid' ? 'K.O. réussi, mais la sauvegarde des crédits a échoué.'
-          : view?.outcome === 'lost' ? 'Pas de K.O. victorieux : aucun crédit gagné.' : 'Le monstre se prépare…')}</p>
+          : view?.outcome === 'unpaid' ? 'La sauvegarde du résultat a échoué.'
+          : view?.outcome === 'lost' ? 'Pas de K.O. victorieux : aucun crédit gagné. Tu peux te soigner depuis ton inventaire.' : 'Le monstre se prépare…')}</p>
         {view?.inventory && <dl className="mb-5 grid grid-cols-2 gap-2">
           <div className="rounded border border-amber-700/70 bg-black/20 p-3"><dt className="text-xs text-slate-300">Gain</dt><dd className="mt-1 font-mono text-xl font-bold text-amber-300">+{view.reward}</dd></div>
           <div className="rounded border border-slate-600 bg-black/20 p-3"><dt className="text-xs text-slate-300">Portefeuille</dt><dd className="mt-1 font-mono text-xl font-bold">{view.inventory.credits}</dd></div>
         </dl>}
+        {view?.inventory && <p className="mb-4 text-sm text-emerald-300">Vie RPG : {rpgHp(view.inventory)} / {RPG_MAX_HP} PV</p>}
         <button type="button" className={hudButton + ' w-full justify-center'} onClick={close}>{finished ? 'Retour au monde' : 'Annuler la rencontre'}</button>
       </section>
     </div>;

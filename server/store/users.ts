@@ -1,3 +1,4 @@
+import { parseAccountSettings } from '../../src/shared/accountSettings.ts';
 import type { FoodInventory } from '../../src/shared/world/food.ts';
 import { normalizeTrainingSystems } from '../../src/shared/trainingAffinities.ts';
 // Comptes utilisateurs : stockage JSON persistant (DATA_DIR), hash scrypt, jetons HMAC signés.
@@ -63,6 +64,7 @@ function loadUsersFromDisk(): StoredUser[] {
       displayName: normalizeDisplayName(u.displayName, u.username),
       playerAvatarId: normalizePlayerAvatarId(u.playerAvatarId),
       trainingSystems: normalizeTrainingSystems(u.trainingSystems),
+      accountSettings: parseAccountSettings(u.accountSettings),
     }));
   } catch {
     // Ne jamais prendre un fichier existant et illisible pour une base vide.

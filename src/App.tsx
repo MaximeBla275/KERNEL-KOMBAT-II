@@ -11,6 +11,7 @@ import { RpgLobby } from './components/RpgLobby';
 import { WorldView } from './components/world/WorldView';
 import { soundEngine } from './engine/soundEngine';
 import { loadProfile } from './client/profile';
+import type { AccountSettings } from './shared/accountSettings';
 import { loadGameSettings, saveGameSettings } from './client/settingsStorage';
 import { SettingsModal } from './components/SettingsModal';
 import type { GameSettings } from './types/game';
@@ -78,6 +79,9 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Réglages persistés (dont volumes musique/SFX) — partagés avec le solo (même clé kk2.settings.v1).
   const [settings, setSettings] = useState<GameSettings>(() => loadGameSettings());
+  const [settingsNotice, setSettingsNotice] = useState('');
+  const accountSaveQueue = useRef<Promise<void>>(Promise.resolve());
+  const accountAudio = useRef(true);
   // ?mute=1 dans l'URL coupe le son au démarrage (pratique en local / accessibilité).
   const [audioEnabled, setAudioEnabled] = useState(
     () => !new URLSearchParams(window.location.search).has('mute')
@@ -281,9 +285,40 @@ export default function App() {
     };
   }, [token, refreshProfile, screen]);
 
+  function persistAccountSettings(authToken: string, prefs: AccountSettings) {
+    // Une file séquentielle empêche deux changements rapides de se réordonner côté serveur.
+    accountSaveQueue.current = accountSaveQueue.current.catch(() => {}).then(async () => {
+      if (tokenRef.current !== authToken) return;
+      try {
+        const res = await fetch('/api/account/settings', { method: 'PUT', headers: {
+          Authorization: `Bearer ${authToken}`, 'Content-Type': 'application/json',
+        }, body: JSON.stringify(prefs) });
+        if (!res.ok) throw new Error();
+        if (tokenRef.current === authToken) setSettingsNotice('');
+      } catch {
+        if (tokenRef.current === authToken) setSettingsNotice('Réglages locaux conservés, mais sauvegarde du compte indisponible. Réessaie.');
+      }
+    });
+  }
+
+  function restoreAccountSettings(profile: UserProfile) {
+    if (!profile.accountSettings) return;
+    accountAudio.current = profile.accountSettings.audioEnabled;
+    setSettings(profile.accountSettings.settings);
+    setAudioEnabled(profile.accountSettings.audioEnabled && !new URLSearchParams(window.location.search).has('mute'));
+  }
+
+  function handleSettingsChange(value: GameSettings) {
+    setSettings(value);
+    if (tokenRef.current) persistAccountSettings(tokenRef.current, { settings: value, audioEnabled: accountAudio.current });
+  }
+
   const handleAuthenticated = (newToken: string, newUser: UserProfile) => {
+    tokenRef.current = newToken;
     setToken(newToken);
     setUser(newUser);
+    restoreAccountSettings(newUser);
+    if (!newUser.accountSettings) persistAccountSettings(newToken, { settings, audioEnabled: accountAudio.current });
     saveSession(window.localStorage, newToken);
     soundEngine.setMusicTrack('select');
     // après connexion -> salon v2 (world) par défaut ; ?mode=net avait demandé le lobby v1
@@ -306,16 +341,18 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           if (data?.user) {
+            tokenRef.current = saved;
             setToken(saved);
             setUser(data.user);
+            restoreAccountSettings(data.user);
             // retour direct au salon, sauf si l'URL demande un autre mode
             const m = new URLSearchParams(window.location.search).get('mode');
             setScreen(m === 'net' ? 'net' : m === 'solo' ? 'solo' : 'world');
           } else {
             clearSession(window.localStorage);
           }
-        } else {
-          clearSession(window.localStorage); // token expiré/invalide
+        } else if (res.status === 401 || res.status === 403) {
+          clearSession(window.localStorage); // seulement un refus explicite, pas une panne 5xx
         }
       } catch {
         // serveur injoignable : on garde la session pour plus tard, écran d'accueil
@@ -335,6 +372,8 @@ export default function App() {
     }
     soundEngine.setMusicTrack('none');
     clearSession(window.localStorage);
+    tokenRef.current = null;
+    setSettingsNotice('');
     setToken(null);
     setUser(null);
     setSnapshot(EMPTY_SNAPSHOT);
@@ -345,7 +384,10 @@ export default function App() {
 
   const handleToggleAudio = () => {
     soundEngine.unlock();
-    setAudioEnabled((prev) => !prev);
+    const next = !audioEnabled;
+    setAudioEnabled(next);
+    accountAudio.current = next;
+    if (tokenRef.current) persistAccountSettings(tokenRef.current, { settings, audioEnabled: next });
   };
 
   if (screen === 'home') {
@@ -361,7 +403,7 @@ export default function App() {
         <SettingsModal
           open={settingsOpen}
           settings={settings}
-          onChange={setSettings}
+          onChange={handleSettingsChange}
           onClose={() => setSettingsOpen(false)}
         />
       </>
@@ -400,10 +442,11 @@ export default function App() {
           onOpenAdventure={() => setScreen('expedition')}
           onOpenSheet={() => setSheetOpen(true)}
           settings={settings}
-          onSettings={setSettings}
+          onSettings={handleSettingsChange}
           audioEnabled={audioEnabled}
           onToggleAudio={handleToggleAudio}
         />
+        {settingsNotice && <p role="alert" className="fixed bottom-2 right-2 z-50 max-w-sm rounded border border-amber-500 bg-slate-950 p-2 text-sm text-amber-200">{settingsNotice} <button type="button" className="underline" onClick={() => token && persistAccountSettings(token, { settings, audioEnabled: accountAudio.current })}>Réessayer</button></p>}
         {sheetOpen && <PlayerSheet
           token={token}
           user={user}
