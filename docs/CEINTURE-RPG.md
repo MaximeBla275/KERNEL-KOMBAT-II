@@ -27,3 +27,5 @@ Les victoires contre les créatures des routes financent les achats au café. Pa
 
 ## Remaster interface RPG
 Carte d'orientation de la ceinture, position actuelle, points de rencontre indiqués sur le plan local. Le poster historique reste consultable. Écran de fin de chasse : gain et solde du portefeuille issus de la réponse serveur. Aucun changement de TableBattle, des dégâts ou des commandes.
+
+Les quatre routes ont une identité visuelle différenciée à partir de l'atlas existant : Nord (sapins et statue), Est (arbres roses et fleurs), Sud (saules et verdure), Ouest (statues et piliers). Tracés, collisions, spawns et rencontres inchangés. Validation visuelle réelle encore nécessaire.
