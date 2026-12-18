@@ -8,8 +8,9 @@ import type { DifficultyLevel, GameSettings } from '../../types/game';
 import type { UserProfile } from '../../types/multiplayer';
 import { CommandDex } from '../CommandDex';
 import { HUNT_CREATURES, MASTERS, masterBlock, masterFor, type GradeProgress } from '../../shared/world/grades';
+import { rpgHp, RPG_MAX_HP, type FoodInventory } from '../../shared/world/food';
 import { ROUTE_MONSTERS } from '../../shared/world/hunt';
-import { Award, BookOpen, Compass, DoorOpen, Map, Package, Settings2, X } from 'lucide-react';
+import { Award, BookOpen, Compass, DoorOpen, Heart, Map, Package, Settings2, X } from 'lucide-react';
 
 export type WorldPanel = 'map' | 'inventory' | 'dex' | 'settings' | 'shop' | 'grades';
 export const hudButton = 'inline-flex items-center gap-2 rounded border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 hover:border-cyan-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300';
@@ -17,12 +18,33 @@ const panelTitles: Record<WorldPanel, string> = { map: 'Carte', inventory: 'Inve
 
 export function WorldHudActions({ setPanel }: { setPanel: (panel: WorldPanel) => void }) {
   return <nav aria-label="Raccourcis du monde" className="flex flex-wrap gap-2">
-    {([['inventory', Package], ['dex', BookOpen], ['map', Map], ['grades', Award], ['settings', Settings2]] as const).map(([id, Icon]) => (
+    {([['inventory', Package], ['dex', BookOpen], ['map', Map], ['grades', Award]] as const).map(([id, Icon]) => (
       <button key={id} type="button" className={hudButton} aria-haspopup="dialog" onClick={() => setPanel(id)}>
         <Icon size={15} aria-hidden="true" />{panelTitles[id]}
       </button>
     ))}
   </nav>;
+}
+
+export function WorldTopBar({ inventory, roomName, online, status, onSettings }: { inventory?: FoodInventory; roomName: string; online: number; status: string; onSettings: () => void }) {
+  const hp = inventory ? rpgHp(inventory) : undefined;
+  const percent = hp === undefined ? 0 : hp / RPG_MAX_HP * 100;
+  const color = percent <= 30 ? 'bg-red-500' : percent <= 60 ? 'bg-amber-400' : 'bg-emerald-500';
+  return <div className="absolute left-2 right-2 top-2 z-10 grid grid-cols-[minmax(0,1fr)_minmax(108px,220px)_minmax(0,1fr)] items-start gap-2 sm:left-4 sm:right-4 sm:top-4 sm:gap-4">
+    <p className="m-0 min-w-0 justify-self-start rounded border border-slate-600 bg-slate-950/95 px-2 py-1 text-[10px] text-amber-200 sm:px-2.5 sm:text-xs">
+      <span className="block truncate" title={roomName}>{roomName}</span>
+      <span className="block truncate text-slate-300">{online} en ligne{status && ' · ' + status}</span>
+    </p>
+    <div className="pointer-events-none rounded border border-slate-600 bg-slate-950/95 px-2 py-1.5 shadow-lg">
+      <div className="mb-1 flex items-center justify-between gap-1 text-xs font-bold tabular-nums text-slate-100"><Heart size={14} className="text-red-400" aria-hidden="true" /><span>{hp ?? '—'} / {RPG_MAX_HP} PV</span></div>
+      <div role="progressbar" aria-label="Vie RPG" aria-valuemin={0} aria-valuemax={RPG_MAX_HP} aria-valuenow={hp} className="h-2 overflow-hidden rounded-sm bg-slate-800">
+        <div className={'h-full transition-[width] duration-300 ' + color} style={{width: percent + '%'}} />
+      </div>
+    </div>
+    <button type="button" className={hudButton + ' justify-self-end !gap-1 sm:!gap-2'} aria-label="Réglages du jeu" aria-haspopup="dialog" onClick={onSettings}>
+      <Settings2 size={17} aria-hidden="true" /><span className="hidden sm:inline">Réglages</span>
+    </button>
+  </div>;
 }
 
 export function WorldHudDialog({ panel, onClose, children }: { panel: WorldPanel; onClose: () => void; children: ReactNode }) {

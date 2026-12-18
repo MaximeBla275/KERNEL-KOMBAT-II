@@ -2,18 +2,23 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import { WorldHudActions, WorldInventory, WorldRoomMap, WorldSettings } from '../src/components/world/WorldHud';
+import { WorldHudActions, WorldTopBar, WorldInventory, WorldRoomMap, WorldSettings } from '../src/components/world/WorldHud';
 import { parseTmj } from '../src/shared/world/tmj';
 import { DEFAULT_SETTINGS } from '../src/data/fightersAndStages';
 import type { UserProfile } from '../src/types/multiplayer';
 
 const noop = () => {};
 
-it('expose les cinq panneaux de jeu sans deuxième accès aux réglages', () => {
+it('garde quatre raccourcis dans le menu et les réglages en haut', () => {
   const html = renderToStaticMarkup(createElement(WorldHudActions, { setPanel: noop }));
   expect(html).toContain('Raccourcis du monde');
-  for (const name of ['Inventaire', 'KernelDex', 'Carte', 'Grades', 'Réglages du jeu']) expect(html).toContain(name);
-  expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(5);
+  for (const name of ['Inventaire', 'KernelDex', 'Carte', 'Grades']) expect(html).toContain(name);
+  expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(4);
+  expect(html).not.toContain('Réglages du jeu');
+  const top = renderToStaticMarkup(createElement(WorldTopBar, { inventory: { credits: 5, items: {}, claimed: [], hp: 12 }, roomName: 'Root Café', online: 1, status: '', onSettings: noop }));
+  expect(top).toContain('Réglages du jeu');
+  expect(top).toContain('12 / 52 PV');
+  expect(top).toContain('aria-valuenow="12"');
 });
 
 it('affiche la vraie salle, ses portes et le repère du joueur', () => {
