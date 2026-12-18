@@ -2,7 +2,7 @@ name: Recette Docker salon
 
 on:
   push:
-    branches: [tache/consolidation-17dec, tache/portraits-fiche, tache/atelier-commandes]
+    branches: [tache/consolidation-17dec, tache/portraits-fiche, tache/atelier-commandes, tache/rpg-ceinture-routes]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,9 @@ jobs:
           curl -fsS "$base/" >/dev/null
           curl -fsS "$base/assets/maps/central_hall.tmj" | jq -e '.tilesets[0].source == "tilesets/central_building.tsj"' >/dev/null
           curl -fsS "$base/assets/maps/tilesets/central_building.tsj" | jq -e '.tilewidth == 32' >/dev/null
+          for route in route_nord route_est route_sud route_ouest; do
+            curl -fsS "$base/assets/maps/$route.tmj" | jq -e --arg route "$route" '.width == 40 and .height == 28 and any(.properties[]; .name == "roomId" and .value == $route)' >/dev/null
+          done
           curl -fsS "$base/assets/sprites/root_cafe/sheet.png" --output /tmp/kk2-hall.png
           test "$(od -An -tx1 -N8 /tmp/kk2-hall.png | tr -d ' \n')" = 89504e470d0a1a0a
           curl -fsS "$base/assets/sprites/player_nino/sheet.png" --output /tmp/kk2-nino.png
