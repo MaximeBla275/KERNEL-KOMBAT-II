@@ -526,7 +526,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       const lastCol = Math.ceil((Math.round(camX) + CW) / map.tileW);
       const lastRow = Math.ceil((Math.round(camY) + CH) / map.tileH);
       for (const layer of map.layers) {
-        if (layer.name === 'collision') continue;
+        if (layer.name === 'collision' || layer.name === 'architecture') continue;
         for (let row = firstRow; row < Math.min(lastRow, layer.height); row++) {
           for (let col = firstCol; col < Math.min(lastCol, layer.width); col++) {
             const gid = layer.data[row * layer.width + col];
@@ -538,6 +538,41 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           }
         }
       }
+
+      // Panneaux de circulation au sol : derrière les acteurs, sans bloquer la marche.
+      for (const o of map.objects) {
+        if (o.type !== 'sign' || o.properties.wayfinding !== true) continue;
+        ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+        const label = String(o.properties.text ?? '');
+        const width = Math.min(o.width, ctx.measureText(label).width + 20);
+        const x = o.x + o.width / 2;
+        ctx.fillStyle = '#111c27'; ctx.fillRect(x - width / 2, o.y, width, o.height);
+        ctx.strokeStyle = '#9b825d'; ctx.strokeRect(x - width / 2 + .5, o.y + .5, width - 1, o.height - 1);
+        ctx.fillStyle = '#efc887'; ctx.fillText(label, x, o.y + 16);
+      }
+
+      // Une cellule de mur par emprise : les pieds du joueur et la base du mur
+      // partagent le même tri en profondeur, y compris les cloisons verticales.
+      const architecture = map.layers.find(l => l.name === 'architecture');
+      const wallCells: { x: number; y: number; gid: number }[] = [];
+      if (architecture) {
+        for (let row = Math.max(0, firstRow - 1); row < Math.min(lastRow + 1, architecture.height); row++) {
+          for (let col = Math.max(0, firstCol - 1); col < Math.min(lastCol + 1, architecture.width); col++) {
+            const gid = architecture.data[row * architecture.width + col];
+            if (gid) wallCells.push({ x: col * map.tileW, y: (row + 1) * map.tileH, gid });
+          }
+        }
+      }
+      const drawWall = (cell: { x: number; y: number; gid: number }) => {
+        const r = tileSrcRect(tsj, map.tilesetSources[0].firstgid, cell.gid);
+        const cap = tileSrcRect(tsj, map.tilesetSources[0].firstgid, 246);
+        if (!r || !cap) return;
+        const x = cell.x, y = cell.y - map.tileH, width = map.tileW;
+        // Face pierre et couronnement issus du tileset central_building.
+        ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, x, y - 6, width, map.tileH + 6);
+        ctx.drawImage(img, cap.sx, cap.sy + 8, cap.sw, 11, x, y - 15, width, 11);
+        ctx.fillStyle = 'rgba(0,0,0,.24)'; ctx.fillRect(x, cell.y - 3, width, 3);
+      };
 
       const foodSprite = foodImageRef.current;
       if (foodSprite?.complete && foodSprite.naturalWidth) {
@@ -584,7 +619,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
             .then((e) => { emprises.set(sheet, e); setTick((t) => t + 1); })
             .catch(() => { emprises.set(sheet, {}); });
         }
-        const z = emprises.get(sheet)?.[tag]?.z ?? 'y-sort';
+        const z = o.properties.renderLayer ?? emprises.get(sheet)?.[tag]?.z ?? 'y-sort';
         const item = { y: o.y, sheet, tag, x: o.x, o };
         (z === 'sol' ? solList : decorList).push(item);
       }
@@ -621,6 +656,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
 
       const players = [...sockNow.players.values()];
       const actors = [
+        ...wallCells.map((cell) => ({ y: cell.y, kind: 'wall' as const, cell })),
         ...decorList.map((d) => ({ y: d.y, kind: 'decor' as const, d })),
         ...npcList.map((n) => ({ y: n.y, kind: 'npc' as const, n })),
         ...monsters.map((point) => ({ y: point.y, kind: 'monster' as const, point })),
@@ -632,6 +668,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       ].sort((a, b) => a.y - b.y || (a.kind === 'player' && b.kind === 'player' ? (a.p.id === user.id ? 1 : -1) : 0));
 
       for (const a of actors) {
+        if (a.kind === 'wall') { drawWall(a.cell); continue; }
         if (a.kind === 'decor') { drawDecor(a.d); continue; }
         if (a.kind === 'monster') {
           const mob = ROUTE_MONSTERS[a.point.monster];

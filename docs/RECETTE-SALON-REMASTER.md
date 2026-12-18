@@ -6,3 +6,9 @@
 - La création de compte propose les avatars existants et le nom du personnage ; authentification et identité du combattant inchangées.
 - La touche E d'interaction ne doit pas être insérée dans le dialogue PNJ, y compris si maintenue.
 - Recette visuelle sur une instance candidate à effectuer avant promotion : échelles, intégration des sprites, accès aux trois tables, attente puis duel à deux clients, passage des deux portes, sélection d'avatar et dialogue PNJ.
+
+## Architecture intérieure — deuxième passe
+- Continuité nord/sud, parvis et portes conservées. Cloisons courtes et ouvertures larges : duels, comptoir, atelier et détente.
+- Calque architecture : murs de pierre/couronnement issus du tileset existant, collision commune au client et serveur, tri de profondeur par cellule. Sols zonés à partir des tuiles intérieures du même atlas ; aucun nouvel asset.
+- Test de parcours : toutes les cellules libres restent connectées, sièges / PNJ / comptoir libres. Les deux sorties latérales éventuelles ne sont pas créées : futures extensions.
+- Revoir le cadrage et la lisibilité en conditions réelles ; la façade extérieure et son volume arrondi restent à produire.

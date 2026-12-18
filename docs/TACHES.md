@@ -684,3 +684,7 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - [ ] Réserve de scénario : [Pépinière narrative](PEPINIERE-NARRATIVE.md), à arbitrer après le remaster. Aucun système de combat supplémentaire.
 
 - [ ] Recette navigation RPG : spawn du Sanctuaire hors porte retour, couverture des 16 salles et trajet complet Hall → Sanctuaire → Hall. Voir [RECETTE-NAVIGATION-RPG](RECETTE-NAVIGATION-RPG.md). CI et recette réelle à faire.
+
+### [~] Root Café — cloisons et sols (`tache/rpg-salon-architecture`)
+- Base : lot remaster du salon, conserver les portes et les règles de combat.
+- Calque architecture visible et solide, sols zonés et tri de profondeur. Qualification CI + recette visuelle à réaliser.

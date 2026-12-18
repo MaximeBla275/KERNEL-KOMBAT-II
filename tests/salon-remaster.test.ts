@@ -32,3 +32,22 @@ it('le serveur refuse un saut à travers une table après une pause réseau', ()
   p.x = 352; p.y = 432;
   expect(world.movePlayer(p.user.id, 352, 320, 'up', true, 2000).status).toBe('corrected');
 });
+
+it('le plan du café a des murs solides et tous les espaces praticables sont reliés', () => {
+  const walls = map.layers.find(l => l.name === 'architecture')!;
+  expect(walls.data.filter(Boolean).length).toBeGreaterThan(100);
+  walls.data.forEach((gid, i) => { if (gid) expect(collision[i], 'mur '+i).toBe(1); });
+  const start = 20 * map.width + 18;
+  const visited = new Set([start]), queue = [start];
+  for (let i = 0; i < queue.length; i++) {
+    const cell = queue[i], x = cell % map.width, y = Math.floor(cell / map.width);
+    for (const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+      const col = x+dx, row = y+dy, next = row * map.width + col;
+      if (col < 0 || col >= map.width || row < 0 || row >= map.height || visited.has(next)) continue;
+      if (!clientWalkable(map, collision, col*32+16, row*32+16)) continue;
+      visited.add(next); queue.push(next);
+    }
+  }
+  expect(visited.size).toBe(collision.filter(v => v === 0).length);
+  expect(map.objects.filter(o => o.type === 'door')).toHaveLength(2);
+});
