@@ -9,11 +9,11 @@ import type { UserProfile } from '../src/types/multiplayer';
 
 const noop = () => {};
 
-it('expose les quatre panneaux de jeu sans deuxième accès aux réglages', () => {
+it('expose les cinq panneaux de jeu sans deuxième accès aux réglages', () => {
   const html = renderToStaticMarkup(createElement(WorldHudActions, { setPanel: noop }));
   expect(html).toContain('Raccourcis du monde');
-  for (const name of ['Inventaire', 'KernelDex', 'Carte', 'Réglages du jeu']) expect(html).toContain(name);
-  expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(4);
+  for (const name of ['Inventaire', 'KernelDex', 'Carte', 'Grades', 'Réglages du jeu']) expect(html).toContain(name);
+  expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(5);
 });
 
 it('affiche la vraie salle, ses portes et le repère du joueur', () => {

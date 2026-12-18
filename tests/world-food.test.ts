@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { expect, it } from 'vitest';
+import { MASTERS, HUNT_CREATURES } from '../src/shared/world/grades';
 import { FOOD, applyFood, foodTile, nearFood, resalePrice, startFood } from '../src/shared/world/food';
 
 it('calcule le prix côté serveur, sans modifier l’état initial', () => {
@@ -205,6 +206,28 @@ it('relie achats, cueillette et combat de route, sans doubler les crédits', asy
     expect(await (await grade()).json()).toMatchObject({ completed: 1 });
     Object.assign(p, { roomId: 'temple_windows', x: second.x, y: second.y });
     expect(await (await hunt({ kind: 'start', point: second.id })).json()).toMatchObject({ error: expect.stringContaining('Quête à terminer') });
+    const golem = world.mapOf('parvis').food!.find(f => f.kind === 'monstre' && f.monster === 'golem-rouille')!;
+    const rooms = ['temple_windows', 'cathedrale_linux', 'cathedrale_windows', 'sanctuaire'] as const;
+    for (const [i, roomId] of rooms.entries()) {
+      const master = MASTERS[i + 1];
+      for (const creature of HUNT_CREATURES) {
+        const mob = creature === 'fantome-bsod' ? enemy : golem;
+        const mobRoom = creature === 'fantome-bsod' ? 'park' : 'parvis';
+        for (let j = 0; j < master.required[creature]; j++) {
+          clock += 60_001;
+          Object.assign(p, { roomId: mobRoom, x: mob.x, y: mob.y });
+          await win(mob.id);
+        }
+      }
+      const target = world.mapOf(roomId).food!.find(f => f.id === master.id)!;
+      Object.assign(p, { roomId, x: target.x, y: target.y });
+      const result = await win(target.id);
+      expect(result.result.progress).toEqual({ completed: i + 2, kills: { 'fantome-bsod': 0, 'golem-rouille': 0 } });
+      expect((await hunt({ kind: 'start', point: target.id })).status).toBe(409);
+      users.initUsers();
+      expect(await (await grade()).json()).toMatchObject({ completed: i + 2 });
+    }
+    expect(await (await grade()).json()).toEqual({ completed: 5, kills: { 'fantome-bsod': 0, 'golem-rouille': 0 } });
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));
