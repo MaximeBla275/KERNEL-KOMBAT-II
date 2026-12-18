@@ -1,0 +1,46 @@
+{
+  "items": {
+    "comptoir": {
+      "tuiles": [
+        5,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "machine_cafe": {
+      "tuiles": [
+        3,
+        3
+      ],
+      "z": "y-sort"
+    },
+    "vitrine": {
+      "tuiles": [
+        3,
+        3
+      ],
+      "z": "y-sort"
+    },
+    "arcade_double": {
+      "tuiles": [
+        5,
+        5
+      ],
+      "z": "y-sort"
+    },
+    "canape": {
+      "tuiles": [
+        4,
+        4
+      ],
+      "z": "y-sort"
+    },
+    "plante": {
+      "tuiles": [
+        2,
+        2
+      ],
+      "z": "y-sort"
+    }
+  }
+}

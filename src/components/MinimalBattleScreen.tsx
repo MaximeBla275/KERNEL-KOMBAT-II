@@ -25,6 +25,7 @@ import {
   UserProfile,
 } from '../types/multiplayer';
 import { FighterPortrait } from './FighterPortrait';
+import { HealthBar } from './battle/HealthBar';
 
 interface MinimalBattleScreenProps {
   me: UserProfile;
@@ -538,35 +539,15 @@ export function MinimalBattleScreen({
 
       {/* TOP OVERLAY: P1 HEALTH BAR | CENTER TIMER | P2 HEALTH BAR */}
       <div className="absolute top-0 inset-x-0 z-20 px-3 sm:px-6 pt-3 pointer-events-none">
-        <div className="max-w-7xl mx-auto grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-4">
+        <div className="max-w-7xl mx-auto grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-4">
           {/* PLAYER 1 BAR (LEFT) */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="border-2 border-amber-400 bg-slate-950/90 shrink-0 shadow-lg">
+            <div className="hidden sm:block border-2 border-amber-400 bg-slate-950/90 shrink-0 shadow-lg">
               <FighterPortrait fighterId={battle.p1.avatarId} size={46} />
             </div>
             <div className="flex-1 min-w-0">
-              <div
-                className={`relative h-6 sm:h-7 bg-[#1b070a] border-2 shadow-lg overflow-hidden ${
-                  p1HitFlash ? 'border-white' : 'border-amber-300'
-                }`}
-              >
-                {/* Trailing red drain bar */}
-                <div
-                  className="absolute inset-y-0 right-0 bg-red-600 transition-[width] duration-75"
-                  style={{ width: `${p1TrailPct}%` }}
-                />
-                {/* Actual yellow/green HP bar (drains toward center SF2-style) */}
-                <div
-                  className={`absolute inset-y-0 right-0 transition-[width] duration-150 ${
-                    p1Pct <= 25
-                      ? 'bg-gradient-to-l from-red-500 to-orange-400'
-                      : 'bg-gradient-to-l from-amber-300 via-yellow-400 to-lime-400'
-                  }`}
-                  style={{ width: `${p1Pct}%` }}
-                />
-                {/* Gloss stripe */}
-                <div className="absolute top-0 inset-x-0 h-1.5 bg-white/25" />
-              </div>
+              <HealthBar hp={battle.p1.hp} maxHp={battle.p1.maxHp} pct={p1Pct} trailPct={p1TrailPct}
+                side="left" hit={p1HitFlash} showValue />
 
               {/* Round Win Dots (no text!) */}
               <div className="flex items-center justify-end gap-1.5 mt-1.5">
@@ -600,27 +581,8 @@ export function MinimalBattleScreen({
           {/* PLAYER 2 BAR (RIGHT) */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex-1 min-w-0">
-              <div
-                className={`relative h-6 sm:h-7 bg-[#1b070a] border-2 shadow-lg overflow-hidden ${
-                  p2HitFlash ? 'border-white' : 'border-sky-300'
-                }`}
-              >
-                {/* Trailing red drain bar */}
-                <div
-                  className="absolute inset-y-0 left-0 bg-red-600 transition-[width] duration-75"
-                  style={{ width: `${p2TrailPct}%` }}
-                />
-                {/* Actual yellow/green HP bar (mirrored left-to-right from center) */}
-                <div
-                  className={`absolute inset-y-0 left-0 transition-[width] duration-150 ${
-                    p2Pct <= 25
-                      ? 'bg-gradient-to-r from-red-500 to-orange-400'
-                      : 'bg-gradient-to-r from-amber-300 via-yellow-400 to-lime-400'
-                  }`}
-                  style={{ width: `${p2Pct}%` }}
-                />
-                <div className="absolute top-0 inset-x-0 h-1.5 bg-white/25" />
-              </div>
+              <HealthBar hp={battle.p2.hp} maxHp={battle.p2.maxHp} pct={p2Pct} trailPct={p2TrailPct}
+                side="right" hit={p2HitFlash} showValue />
 
               {/* Round Win Dots */}
               <div className="flex items-center justify-start gap-1.5 mt-1.5">
@@ -636,15 +598,15 @@ export function MinimalBattleScreen({
                 ))}
               </div>
             </div>
-            <div className="border-2 border-sky-400 bg-slate-950/90 shrink-0 shadow-lg">
+            <div className="hidden sm:block border-2 border-sky-400 bg-slate-950/90 shrink-0 shadow-lg">
               <FighterPortrait fighterId={battle.p2.avatarId} size={46} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* SUBTLE ICON-ONLY CONTROLS (TOP CORNERS, ZERO TEXT) */}
-      <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5">
+      {/* COMMANDES SÉPARÉES DU HUD : aucun recouvrement des PV */}
+      <div className="absolute top-[4.5rem] right-3 z-30 sm:top-20 flex items-center gap-1.5">
         <button
           type="button"
           onClick={onToggleAudio}

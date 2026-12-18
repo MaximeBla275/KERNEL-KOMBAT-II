@@ -1,0 +1,63 @@
+{
+  "sources": {
+    "cafe.png": "f1b0784c5fb6f6bc8373f37e32d6a6340d35cbb810798b9fe9d2b717e3b47da2",
+    "duel.png": "840342b4d0d2fd19625faa10ef09c9280672fbee905f72d63634040a3999efc4"
+  },
+  "export": "public/assets/sprites/root_cafe",
+  "recadrages": {
+    "comptoir": {
+      "source": "cafe.png",
+      "pixels": [
+        20,
+        45,
+        326,
+        270
+      ]
+    },
+    "machine_cafe": {
+      "source": "cafe.png",
+      "pixels": [
+        580,
+        40,
+        825,
+        275
+      ]
+    },
+    "vitrine": {
+      "source": "cafe.png",
+      "pixels": [
+        850,
+        50,
+        1075,
+        277
+      ]
+    },
+    "arcade_double": {
+      "source": "duel.png",
+      "pixels": [
+        30,
+        70,
+        286,
+        260
+      ]
+    },
+    "canape": {
+      "source": "cafe.png",
+      "pixels": [
+        1220,
+        320,
+        1520,
+        530
+      ]
+    },
+    "plante": {
+      "source": "cafe.png",
+      "pixels": [
+        1300,
+        545,
+        1500,
+        738
+      ]
+    }
+  }
+}

@@ -4,6 +4,10 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { registerAuthRoutes } from './http/auth.ts';
+import { registerFoodRoutes } from './http/food.ts';
+import { registerExpeditionRoutes } from './http/expedition.ts';
+import { registerHuntRoutes } from './http/hunt.ts';
+import { registerHealthRoute } from './http/health.ts';
 import { attachWebSocketServer } from './net/ws.ts';
 import { IS_PROD, PORT } from './config.ts';
 import { initUsers } from './store/users.ts';
@@ -22,15 +26,14 @@ async function startServer() {
   app.use(express.json({ limit: '4kb' }));
 
   registerAuthRoutes(app);
+  registerFoodRoutes(app);
+  registerHuntRoutes(app);
+  registerExpeditionRoutes(app);
 
-  // Healthcheck for Coolify (déplacé dans auth.ts serait mieux ; conservé ici pour le health live)
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      onlinePlayers: lobbyPlayers.size,
-      matchActive: Boolean(getActiveBattleRuntime()),
-    });
-  });
+  registerHealthRoute(app, () => ({
+    onlinePlayers: lobbyPlayers.size,
+    matchActive: Boolean(getActiveBattleRuntime()),
+  }));
 
   const server = http.createServer(app);
   attachWebSocketServer(server);

@@ -1,27 +1,23 @@
-import { createElement } from 'react';
+import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, expect, it, vi } from 'vitest';
-import { AuthScreen } from '../src/components/AuthScreen';
-import { FIGHTERS } from '../src/data/fightersAndStages';
-import { PLAYER_AVATARS } from '../src/shared/playerAvatars';
+import { expect, it, vi } from 'vitest';
+import { AuthScreen } from '../src/components/AuthScreen.tsx';
 
-afterEach(() => vi.unstubAllGlobals());
+vi.mock('../src/engine/soundEngine', () => ({ soundEngine: {} }));
 
-it('création de compte : portrait + flèches, aucun combattant d\'arène dans la liste', () => {
-  vi.stubGlobal('window', {});
-  const html = renderToStaticMarkup(createElement(AuthScreen, { onAuthenticated: () => {} }));
-  // onglets connexion + création visibles
-  expect(html).toContain('Connexion');
-  expect(html).toContain('Créer un compte');
-  // flèches autour du portrait de profil
-  expect(html).toContain('Avatar précédent');
-  expect(html).toContain('Avatar suivant');
-  // aucun combattant d'arène proposé à la création de compte
-  for (const f of FIGHTERS) {
-    expect(html).not.toContain(f.name);
-    expect(html).not.toContain(f.fullName);
-  }
-  expect(html).not.toMatch(/combattant d'arène/i);
-  // les avatars de salon sont bien là (c'est la liste qui défile)
-  expect(html).toContain(PLAYER_AVATARS[0].name);
+it.each([
+  { mode: 'login', heading: 'Connexion', autocomplete: 'current-password' },
+  { mode: 'register', heading: 'Créer un compte', autocomplete: 'new-password' },
+] as const)('le parcours $mode affiche les champs adaptés au mode', ({ mode, heading, autocomplete }) => {
+  const html = renderToStaticMarkup(React.createElement(AuthScreen, { initialMode: mode, onAuthenticated: () => {}, onBack: () => {} }));
+  expect(html).toContain(`<h1 id="account-title"`);
+  expect(html).toContain(`>${heading}</h1>`);
+  expect(html).toContain('for="account-username"');
+  expect(html).toContain('for="account-password"');
+  expect(html).toContain(`autoComplete="${autocomplete}"`);
+  expect(html.match(/<input\b/g)).toHaveLength(mode === 'register' ? 3 : 2);
+  expect(html.includes('Choisir un avatar de salon')).toBe(mode === 'register');
+  expect(html.includes('account-display-name')).toBe(mode === 'register');
+  expect(html).not.toMatch(/CRÉER MON COMBATTANT|Camp &amp; Avatar|Pack Turbo/);
+  expect(html).toContain('Retour à l’accueil');
 });

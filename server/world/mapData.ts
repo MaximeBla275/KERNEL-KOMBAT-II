@@ -1,3 +1,4 @@
+import { foodPoint, type FoodPoint } from '../../src/shared/world/food.ts';
 // Lecture des cartes Tiled (.tmj) côté serveur : collisions, portes, tables, sièges, spawns.
 // Format : docs/CARTES.md. Toute carte mal faite produit une erreur claire (liste de problèmes).
 import fs from 'fs';
@@ -55,6 +56,7 @@ export interface MapData {
   tables: TableDef[];
   spawns: SpawnDef[];
   npcs: NpcDef[];
+  food?: FoodPoint[];
   signs: { x: number; y: number; w: number; h: number; text: string }[];
   boards: { x: number; y: number; w: number; h: number; board: string }[];
   arcades: { x: number; y: number; w: number; h: number; mode: string }[];
@@ -158,6 +160,7 @@ export function loadMap(roomId: string, mapsDir: string = DEFAULT_MAPS_DIR): Map
   const seats: SeatDef[] = [];
   const spawns: SpawnDef[] = [];
   const npcs: NpcDef[] = [];
+  const food: FoodPoint[] = [];
   const signs: MapData['signs'] = [];
   const boards: MapData['boards'] = [];
   const arcades: MapData['arcades'] = [];
@@ -167,6 +170,8 @@ export function loadMap(roomId: string, mapsDir: string = DEFAULT_MAPS_DIR): Map
   for (const o of objs) {
     const p = propsOf(o);
     const rect = { x: o.x, y: o.y, w: o.width ?? 0, h: o.height ?? 0 };
+    const edible = foodPoint(o.type ?? '', o.x, o.y, p);
+    if (edible) food.push(edible);
     switch (o.type) {
       case 'spawn':
         spawns.push({ spawnId: String(p.spawnId ?? ''), x: o.x, y: o.y });
@@ -246,6 +251,7 @@ export function loadMap(roomId: string, mapsDir: string = DEFAULT_MAPS_DIR): Map
     tables,
     spawns,
     npcs,
+    food,
     signs,
     boards,
     arcades,

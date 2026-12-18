@@ -34,6 +34,7 @@ interface BattleArenaProps {
   p1Name?: string;
   onOpenSettings: () => void;
   onExitToSelect: () => void;
+  expedition?: { initialHp: number; onHealth: (hp: number) => void };
   onMatchEnd: (summary: MatchSummaryData) => void;
 }
 
@@ -47,8 +48,9 @@ export function BattleArena({
   onOpenSettings,
   onExitToSelect,
   onMatchEnd,
+  expedition,
 }: BattleArenaProps) {
-  const loop = useBattleLoop({ p1Id, p2Id, stageId, mode, settings, onMatchEnd });
+  const loop = useBattleLoop({ p1Id, p2Id, stageId, mode, settings, onMatchEnd, expedition });
   const {
     simRef, hud, paused, setPaused,
     p1InputRef, p2InputRef,
@@ -162,6 +164,7 @@ export function BattleArena({
       setPaused={setPaused}
       onOpenSettings={onOpenSettings}
       onExitToSelect={onExitToSelect}
+      exitLabel={expedition ? 'Fuir le combat' : undefined}
       callTagAssist={callTagAssist}
       p1AssistReady={p1AssistReady}
       p1Partner={p1Partner}

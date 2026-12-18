@@ -102,7 +102,7 @@ afterAll(async () => {
 }, 30000);
 
 describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
-  it('deux joueurs se voient dans le hall, deltas, porte, isolation, déconnexion', async () => {
+  it('deux joueurs se voient au Root Café, deltas, porte, isolation, déconnexion', async () => {
     const uA = makeUser('AliceD4');
     const uB = makeUser('BobD4');
     const A = new TestClient(port);
@@ -113,16 +113,16 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
 
     // welcome + snapshot hall pour les deux
     const wA = await A.waitFor((m) => m.t === 'welcome');
-    expect(wA.d.roomId).toBe('hall');
+    expect(wA.d.roomId).toBe('central_hall');
     const snapA = await A.waitFor((m) => m.t === 'room:snapshot');
-    expect(snapA.d.roomId).toBe('hall');
+    expect(snapA.d.roomId).toBe('central_hall');
     // B reçoit un room:enter (son arrivée ou celle de A selon la course au hello)
     await B.waitFor((m) => m.t === 'room:enter');
     await B.waitFor((m) => m.t === 'room:snapshot');
 
     const world = getWorld();
-    // les deux sont bien dans le hall côté serveur
-    expect(world.snapshot('hall').players.map((p) => p.id).sort()).toEqual([uA.id, uB.id].sort());
+    // les deux sont bien au Root Café côté serveur
+    expect(world.snapshot('central_hall').players.map((p) => p.id).sort()).toEqual([uA.id, uB.id].sort());
     const pA = world.getPlayer(uA.id)!;
 
     // 1) A bouge -> B reçoit un room:delta contenant A
@@ -140,7 +140,7 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
     expect(corr.d.x).toBe(x0 + 40);
 
     // 3) mur -> room:correct (place A à côté d'un mur en white-box, puis move dans le mur)
-    const map = world.mapOf('hall');
+    const map = world.mapOf('central_hall');
     let wall: { x: number; y: number } | null = null;
     let free: { x: number; y: number } | null = null;
     outer: for (let ty = 0; ty < map.height && !wall; ty++) {
@@ -163,16 +163,16 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
     A.send('room:move', { x: wall!.x, y: wall!.y, dir: 'right', run: false });
     await A.waitFor((m) => m.t === 'room:correct' && m.d.x === free!.x);
 
-    // 4) porte : A sur la zone de la porte -> A passe dans linux_lab, B reçoit room:leave
-    const door = map.doors.find((d) => d.doorId === 'hall_south')!;
+    // 4) porte : A sur la zone de la porte -> A passe dans arena, B reçoit room:leave
+    const door = map.doors.find((d) => d.doorId === 'central_north')!;
     pA.x = door.rect.x + door.rect.w / 2;
     pA.y = door.rect.y + door.rect.h / 2;
-    A.send('room:door', { doorId: 'hall_south' });
-    const snapLab = await A.waitFor((m) => m.t === 'room:snapshot' && m.d.roomId === 'linux_lab');
-    expect(snapLab.d.tables.length).toBe(2);
+    A.send('room:door', { doorId: 'central_north' });
+    const snapLab = await A.waitFor((m) => m.t === 'room:snapshot' && m.d.roomId === 'arena');
+    expect(snapLab.d.tables.length).toBe(1);
     await B.waitFor((m) => m.t === 'room:leave' && m.d.id === uA.id);
 
-    // 5) isolation : A bouge dans linux_lab -> B (hall) ne reçoit aucun delta de A
+    // 5) isolation : A bouge dans arena -> B (hall) ne reçoit aucun delta de A
     const bCountBefore = B.msgs.filter((m) => m.t === 'room:delta').length;
     const pA2 = world.getPlayer(uA.id)!;
     pA2.lastMoveAt = Date.now() - 2000;
@@ -180,10 +180,10 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
     await new Promise((r) => setTimeout(r, 500));
     const bDeltasAfter = B.msgs.filter((m) => m.t === 'room:delta').length;
     expect(bDeltasAfter).toBe(bCountBefore); // aucun delta reçu par B
-    // A reçoit bien son propre delta (elle est dans linux_lab)
+    // A reçoit bien son propre delta (elle est dans arena)
     await A.waitFor((m) => m.t === 'room:delta' && m.d.p.some((e: unknown[]) => e[0] === uA.id));
 
-    // 6) déconnexion : B se déconnecte -> un 3e client dans le hall reçoit room:leave de B
+    // 6) déconnexion : B se déconnecte -> un 3e client au Root Café reçoit room:leave de B
     const uC = makeUser('CarolD4');
     const C = new TestClient(port);
     await C.open();
@@ -196,7 +196,7 @@ describe('D4 — monde multi-salles sur /ws (2 vrais clients)', () => {
     C.send('room:chat', { text: 'salut le hall' });
     const chatEcho = await C.waitFor((m) => m.t === 'room:chat' && m.d.text === 'salut le hall');
     expect(chatEcho.d.username).toBe('CarolD4');
-    // isolation : A est dans linux_lab, elle envoie un message -> C (hall) ne le reçoit PAS
+    // isolation : A est dans arena, elle envoie un message -> C (hall) ne le reçoit PAS
     const cChatCount = C.msgs.filter((m) => m.t === 'room:chat').length;
     const pA3 = world.getPlayer(uA.id)!;
     pA3.lastMoveAt = Date.now() - 2000;

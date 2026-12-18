@@ -1,3 +1,16 @@
+import type { AccountSettings } from '../shared/accountSettings';
+import type { TrainingSystem } from '../shared/trainingAffinities';
+/** Résultat privé d'un duel à une table du salon, du point de vue du joueur. */
+export interface RecentTableMatch {
+  id: string;
+  playedAt: number;
+  opponent: string;
+  roundsFor: number;
+  roundsAgainst: number;
+  outcome: 'win' | 'loss' | 'draw';
+  reason: 'KO' | 'TIME' | 'FORFEIT' | 'DISCONNECT';
+}
+
 import { CommandDomain, CommandOS, FighterId, ShellPack, StageId } from './game';
 
 export interface UserProfile {
@@ -15,6 +28,10 @@ export interface UserProfile {
   displayName?: string;
   /** Avatar de salon (catalogue playerAvatars) — optionnel, défaut chibi. */
   playerAvatarId?: string;
+  /** Préférences d’entraînement ; aucun effet sur le duel. */
+  trainingSystems?: TrainingSystem[];
+  /** Réglages privés de compte (jamais ajoutés au profil public). */
+  accountSettings?: AccountSettings;
 }
 
 export interface LobbyPlayer {

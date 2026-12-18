@@ -1,5 +1,7 @@
 // KERNEL KOMBAT II — Aventure solo (RPG simple) : logique PURE, testable sans DOM.
 // La carte est public/assets/maps/aventure.tmj (objets zone/trainer/boss/exit).
+import { z } from 'zod';
+import { RPG_MAX_HP, RPG_RECOVERY_HP } from './world/food';
 import type { FighterId } from '../types/game';
 
 /** Combattants sauvages possibles (hors boss). */
@@ -40,6 +42,7 @@ export const ADVENTURE_MAPS: Readonly<Record<string, { file: string; name: strin
 };
 
 export interface AdventureSave {
+  hp: number;
   battlesWon: number;
   battlesLost: number;
   bossDefeated: boolean;
@@ -52,6 +55,7 @@ export interface AdventureSave {
 }
 
 export const DEFAULT_ADVENTURE_SAVE: AdventureSave = {
+  hp: RPG_MAX_HP,
   battlesWon: 0,
   battlesLost: 0,
   bossDefeated: false,
@@ -60,6 +64,30 @@ export const DEFAULT_ADVENTURE_SAVE: AdventureSave = {
   y: 10 * 32,
   defeated: [],
 };
+
+const mapBounds = {
+  aventure: [960, 640],
+  aventure_parc: [1280, 832],
+  aventure_temple: [896, 576],
+} as const;
+
+export const adventureSaveSchema = z.strictObject({
+  hp: z.number().int().min(0).max(RPG_MAX_HP),
+  battlesWon: z.number().int().min(0).max(1_000_000),
+  battlesLost: z.number().int().min(0).max(1_000_000),
+  bossDefeated: z.boolean(),
+  mapId: z.enum(['aventure', 'aventure_parc', 'aventure_temple']),
+  x: z.number().int().min(0),
+  y: z.number().int().min(0),
+  defeated: z.array(z.string().regex(/^(trainer:(stallman|redhat|arch|debian|ballmer|explorer)|boss:gates)$/)).max(7),
+}).refine(save => {
+  const [w, h] = mapBounds[save.mapId];
+  return save.x < w && save.y < h && new Set(save.defeated).size === save.defeated.length;
+});
+
+export function resumeAdventure(save: AdventureSave): AdventureSave {
+  return save.hp === 0 ? { ...save, hp: RPG_RECOVERY_HP } : save;
+}
 
 export interface StorageLike {
   getItem(k: string): string | null;
@@ -73,8 +101,9 @@ export function loadAdventureSave(storage?: StorageLike): AdventureSave {
   try {
     const raw = JSON.parse(s.getItem(ADVENTURE_SAVE_KEY) ?? 'null');
     if (!raw || typeof raw !== 'object') return { ...DEFAULT_ADVENTURE_SAVE };
-    const mapId = typeof raw.mapId === 'string' && ADVENTURE_MAPS[raw.mapId] ? raw.mapId : 'aventure';
+    const mapId = typeof raw.mapId === 'string' && Object.hasOwn(ADVENTURE_MAPS, raw.mapId) ? raw.mapId : 'aventure';
     return {
+      hp: Number.isInteger(raw.hp) ? Math.min(RPG_MAX_HP, Math.max(0, raw.hp)) : RPG_MAX_HP,
       battlesWon: Math.max(0, Number(raw.battlesWon) || 0),
       battlesLost: Math.max(0, Number(raw.battlesLost) || 0),
       bossDefeated: raw.bossDefeated === true,

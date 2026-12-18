@@ -273,14 +273,14 @@ Case 48 × 64, perso visible ~32 × 48 (1 tuile de large, 1,5 de haut).
 | `walk_down`, `walk_up`, `walk_left`, `walk_right` | 6 chacune = 24 |
 | `run_down`, `run_up`, `run_left`, `run_right` | 6 chacune = 24 |
 | `idle_down`, `idle_up`, `idle_left`, `idle_right` | 4 chacune = 16 |
-| `sit_left`, `sit_right` (assis à la table) | 2 chacune = 4 |
-| `type_left`, `type_right` (tape au clavier en combat) | 4 chacune = 8 |
+| `sit_left`, `sit_right` (assis à la table) | 1 pose fixe par orientation = 2 |
 | `cheer` (spectateur qui applaudit) | 6 |
 | `emote_wave`, `emote_rage`, `emote_laugh`, `emote_gg` | 6 chacune = 24 |
 | `enter` (sort de l'ascenseur / arrive par une porte) | 6 |
-| `win_pose` / `lose_pose` (après un combat, sur le siège) | 6 + 4 |
 
-**Par perso : 122 frames. Pour 12 : 1 464 frames.** La couleur du joueur reste visible par un
+Pour le pilote Tux, partir des planches du mage violet déjà disponibles et compléter les poses assises seulement si nécessaire. Livrer le personnage seul, sur fond transparent, sans chaise ni table intégrées. Aligner le point d’appui sur l’assise côté gauche et côté droit. Pas de boucle, de pose de frappe au clavier, de victoire ou de défaite animée sur le siège, ni de transition dessinée assis/debout.
+
+**Par perso : 102 frames. Pour 12 : 1 224 frames.** La couleur du joueur reste visible par un
 élément recoloré en code (écharpe, badge) + l'étiquette de pseudo.
 
 ### 7.2 PNJ (personnages non joueurs)
@@ -385,6 +385,16 @@ clignotent) et `toit_du_campus` (boss final, nuit, orage). **Total : 6 décors.*
 
 ## 11. Récapitulatif
 
+### Règle de renouvellement des graphismes
+
+Les planches à fond violet réalisées pour KERNEL KOMBAT II sont la source de référence pour tous les lots graphiques : personnages (combat et salon), portraits, effets, PNJ, salles, arènes et interface. Traiter les remplacements par personnage ou famille de visuels, pas par échange global de fichiers. Si aucun équivalent violet ne couvre le même usage, conserver le visuel en place et noter précisément le dessin manquant. Ne pas supprimer les anciens visuels de secours avant la validation des remplaçants.
+
+- Récupérer et dédupliquer les nouvelles planches avant de découper. Conserver les originaux intacts dans le stock de sources ; ranger les nouveaux imports hors de `public/` (par exemple `assets-src/planches-violettes/AAAA-MM-JJ/`). Dans le suivi du lot, noter le fichier source, son empreinte, le visuel remplacé et les éléments manquants.
+- Sur les sprites et les éléments isolés, détourer uniquement l'aplat violet de fond : préserver le violet du sujet, ses contours et les effets voulus. Vérifier le résultat sur fond clair et sombre. Ne pas détourer automatiquement les décors ou écrans pleins où le violet fait partie du dessin.
+- Servir uniquement les exports utilisés par le jeu, avec leur atlas et manifeste quand il y en a. Vérifier ancrage, sens, animation et passage en jeu avant chaque remplacement. Dans le salon, l'assise reste fixe : une image par côté, chaise séparée.
+- Ne pas modifier le gameplay, la branche `deploy/coolify` ou la production dans un lot graphique.
+
+
 | Bloc | Frames / images |
 |---|---|
 | Intro du jeu (§ 2) | ~150 + 3 panoramas + police |
@@ -392,7 +402,7 @@ clignotent) et `toit_du_campus` (boss final, nuit, orage). **Total : 6 décors.*
 | Combattants, animations uniques (§ 4) + boss | ~890 + 45 |
 | Effets communs + effets de super (§ 5) | ~150 + 240 |
 | Portraits (§ 6) | 264 |
-| Monde : 12 avatars + PNJ + tuiles + objets (§ 7) | 1 464 + ~100 + ~900 + ~180 |
+| Monde : 12 avatars + PNJ + tuiles + objets (§ 7) | 1 224 + ~100 + ~900 + ~180 |
 | Décors de combat (§ 8) | 6 décors en couches + ~150 frames d'animation |
 | Interface (§ 9) | ~220 |
 | Écrans (§ 10) | ~30 illustrations |

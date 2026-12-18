@@ -17,7 +17,7 @@ Le poster est affiché dans le **Root Café** (mur est de `central_hall`, décor
 | Cathédrale du Noyau (sombre) | nord-ouest | `cathedrale_linux` | Cathédrale du Noyau |
 | Cathédrale du Système (dorée) | nord-est, Avenue du registre | `cathedrale_windows` | Cathédrale du Système |
 | Labo Linux — Route 01 (champ de bugs) | sud du hall | `linux_lab` | Labo Linux — Route 01 (champ de bugs) |
-| **Sanctuaire du Scripteur Ultime (BOSS FINAL)** | île flottante nord, au nord de la Cathédrale du Noyau | `sanctuaire` | Sanctuaire du Scripteur Ultime (boss final) — salle créée, boss en décor, combat à venir |
+| **Sanctuaire du Scripteur Ultime (BOSS FINAL)** | île flottante nord, au nord de la Cathédrale du Noyau | `sanctuaire` | Sanctuaire du Scripteur Ultime (boss final) — maître final Tux (sprite provisoire), défi du cinquième grade |
 | `aventure`, `aventure_parc`, `aventure_temple` | hors carte (donjon) | inchangé | inchangé |
 
 ## Ponts et routes (portes du jeu)

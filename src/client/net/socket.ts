@@ -46,7 +46,7 @@ export interface WorldSocketHandlers {
   onDelta?: () => void;
   onCorrect?: (x: number, y: number) => void;
   onError?: (code: string, msg: string) => void;
-  onClose?: () => void;
+  onClose?: (code: number) => void;
   // D5/E5 : tables et combats v2
   onTableUpdate?: (t: TableViewMsg) => void;
   onBattleStart?: (b: BattleStateMsg) => void;
@@ -55,6 +55,17 @@ export interface WorldSocketHandlers {
   onBattleEnd?: (d: BattleEndMsg) => void;
   // Lot C : réponse d'un PNJ
   onNpcSay?: (npcId: string, text: string, generated: boolean) => void;
+}
+
+/** Les refus définitifs ne doivent pas déclencher une nouvelle prise de session. */
+export function worldCloseMessage(code: number): string | null {
+  switch (code) {
+    case 4000:
+    case 4002: return 'Protocole incompatible — recharge la page.';
+    case 4001: return 'Session invalide ou expirée — reconnecte-toi.';
+    case 4003: return 'Session remplacée par un autre onglet — reconnecte-toi pour revenir.';
+    default: return null;
+  }
 }
 
 export class WorldSocket {
@@ -80,8 +91,9 @@ export class WorldSocket {
       this.send('hello', { token: this.token, protocol: PROTOCOL_VERSION, resume: false });
     };
     this.ws.onmessage = (ev) => this.onMessage(String(ev.data));
-    this.ws.onclose = () => this.handlers.onClose?.();
-    this.ws.onerror = () => this.handlers.onClose?.();
+    // Le navigateur émet close après error. Attendre le vrai code de fermeture,
+    // sinon une session remplacée peut être reconnectée avant d'être classée.
+    this.ws.onclose = (event) => this.handlers.onClose?.(event.code);
   }
 
   private send(t: string, d: unknown): void {
