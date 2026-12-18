@@ -154,7 +154,7 @@ it('relie achats, cueillette et combat de route, sans doubler les crédits', asy
     Object.assign(p, { roomId: 'central_hall', x: place.x, y: place.y });
     expect((await call(a, buy)).status).toBe(200); // le même solde paie le ramen
     users.initUsers();
-    expect(await (await call(a)).json()).toEqual({ credits: 5, items: { ramen: 3 }, claimed: ['parc-pomme'] });
+    expect(await (await call(a)).json()).toEqual({ credits: 5, items: { ramen: 3 }, claimed: ['parc-pomme'], hp: 43 });
     expect(await (await call(b)).json()).toEqual(startFood());
     Object.assign(p, { roomId: 'park', x: enemy.x, y: enemy.y });
     clock += 60_001;
@@ -180,7 +180,15 @@ it('relie achats, cueillette et combat de route, sans doubler les crédits', asy
     expect((await hunt({ kind: 'start', point: first.id })).status).toBe(409); // quête incomplète
     Object.assign(p, { roomId: 'temple_windows', x: second.x, y: second.y });
     expect((await hunt({ kind: 'start', point: second.id })).status).toBe(409); // ordre imposé
+    // Le parcours des cinq grades teste la progression, avec une réserve de soins
+    // de recette : le nouveau système de vie ne doit pas fausser les soldes attendus.
+    const stocked = users.getUsers().find(u => u.id === 'a')!;
+    stocked.food = { ...stocked.food!, items: { ramen: 99 } };
+    expect(users.saveUsersToDisk()).toBe(true);
     async function win(point: string) {
+      while (((await (await call(a)).json()).hp ?? 52) < 52) {
+        expect((await call(a, {kind:'consommer',item:'ramen'})).status).toBe(200);
+      }
       let state = await (await hunt({ kind: 'start', point })).json();
       const battle = state.battle.battleId;
       for (let i=0; i<20; i++){
