@@ -1,10 +1,9 @@
 {
   "perso": "julien",
   "sources": {
-    "marche": "Julien en sprites 16 bits-3.png",
-    "assise": "Planche de sprites 16 bits de Julien-4.png",
-    "arcade": "Julien, joueur d’arcade en pixel art-5.png",
-    "fiche": "Fiche modèle pixel art de Julien-1.png"
+    "marche_et_repos": "rpg_julien (bibliothèque V2)",
+    "assise": "julien-assis-debout.png",
+    "arcade": "julien-arcade.png"
   },
-  "note": "planches 17/12 déjà RGBA transparent (pas de fond keyé), cases 256x256, pieds ancrés en bas de case 256x352"
+  "note": "Échelle uniforme, pieds au bas de la case ; assise fixe, mobilier dessiné à part."
 }

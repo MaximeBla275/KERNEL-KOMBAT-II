@@ -1,10 +1,9 @@
 {
   "perso": "pauline",
   "sources": {
-    "marche": "Sprites de marche de Pauline-3.png",
-    "assise": "Pauline, joueuse d’arcade en sprites 16-bit-2.png",
-    "arcade": "Pauline, joueuse d’arcade en sprites 16 bits-5.png",
-    "fiche": "Pauline, avatar pixel art en 8 poses-1.png"
+    "marche_et_repos": "rpg_pauline (bibliothèque V2)",
+    "assise": "pauline-assis-debout.png",
+    "arcade": "pauline-arcade-v02.png"
   },
-  "note": "planches 17/12 déjà RGBA transparent (pas de fond keyé), cases 256x256, pieds ancrés en bas de case 256x352"
+  "note": "Échelle uniforme, pieds au bas de la case ; assise fixe, mobilier dessiné à part."
 }

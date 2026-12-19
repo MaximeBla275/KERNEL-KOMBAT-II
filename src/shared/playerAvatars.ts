@@ -22,10 +22,8 @@ export const PLAYER_AVATARS: readonly PlayerAvatarDef[] = [
   { id: 'sana', name: 'Sana', sheet: 'player_sana', portraitSheet: 'player_sana_portrait' },
   { id: 'mika', name: 'Mika', sheet: 'player_mika', portraitSheet: 'player_mika_portrait' },
   { id: 'enzo', name: 'Enzo', sheet: 'player_enzo', portraitSheet: 'player_enzo_portrait' },
-  // Yann-Loïc et le joueur d'arcade générique partagent le même modèle (planches 16/12) :
-  // Yann-Loïc a sa fiche portrait dédiée, le générique prend la planche idle comme portrait.
-  { id: 'yann_loic', name: 'Yann-Loïc', sheet: 'player_arcade', portraitSheet: 'player_yann_loic_portrait' },
-  { id: 'arcade', name: 'Joueur d’arcade', sheet: 'player_arcade', portraitSheet: 'player_arcade_portrait' },
+  { id: 'yann_loic', name: 'Yann-Loïc', sheet: 'player_yann_loic', portraitSheet: 'player_yann_loic_portrait' },
+  { id: 'arcade', name: 'Joueur d’arcade', sheet: 'salon_arcade', portraitSheet: 'player_arcade_portrait' },
   // Planches 17/12 (assets-src/planches-avatars/2026-12-17, déjà transparentes) :
   { id: 'jordy', name: 'Jordy', sheet: 'player_jordy', portraitSheet: 'player_jordy_portrait' },
   { id: 'julien', name: 'Julien', sheet: 'player_julien', portraitSheet: 'player_julien_portrait' },

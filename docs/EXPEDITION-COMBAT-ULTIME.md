@@ -9,3 +9,14 @@
 ## Recette
 
 Vérifier la liste de défis, le refus devant le boss à 0/6 et 5/6 (même après beaucoup de victoires sauvages), la persistance du compteur et le lancement du combat à 6/6. Vérifier également l'ancien écran de victoire. Utiliser uniquement des comptes et des sauvegardes jetables.
+
+### Recette commune du 19 décembre
+
+La branche `recette/root-cafe-casting-scenario-19dec` réunit le scénario de la PR #65 et les avatars du salon de la PR #63, à partir de la recette Root Café #55. La recette a utilisé Chromium, le build de production en local et un compte neuf dans un répertoire de données temporaire.
+
+1. Sélection de Yann-Loïc à l’inscription. Le navigateur a dessiné l’atlas dédié du salon, puis l’atlas d’exploration dans l’Expédition, à 0/6.
+2. Déplacement au clavier sur la Route 01 et dans le Parc. Victoires sur Stallman, Red Hat, Arch et Debian par saisie de commandes dans le terminal du jeu. Quitter et rouvrir l’Expédition a restauré le Parc à 4/6.
+3. Traversée de la porte du Temple Linux. Victoires sur Ballmer et Explorer, carnet à 6/6, puis victoire sur Bill Gates. La réponse de sauvegarde confirme les six défis, le boss vaincu, sept victoires et zéro défaite.
+4. Connexion au même compte depuis un navigateur vierge. L’Expédition affiche « AVENTURE TERMINÉE ! » et restaure le résultat. Zéro erreur JavaScript sur le parcours.
+
+`npm run check` réussit avec 612 tests. `python3 tools/validate_world.py` valide les 19 cartes. La qualification Docker et la vérification du SHA servi par Coolify restent à effectuer avant une promotion du candidat.

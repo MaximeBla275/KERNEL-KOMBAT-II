@@ -709,3 +709,4 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - Atlas RPG dédié issu des deux planches détourées de la bibliothèque V2. Pas de changement au salon, aux fiches ou au combat. Voir [le suivi personnage par personnage](SPRITES-RPG-PERSONNAGES.md).
 
 - [x] Expédition : dix avatars joueurs nommés contrôlés, deux génériques conservés ; voir [le suivi des sprites RPG](SPRITES-RPG-PERSONNAGES.md).
+- [x] Recette commune salon et Expédition sur `recette/root-cafe-casting-scenario-19dec` : avatar choisi, reprise à 4/6, six défis et Gates joués depuis un compte neuf, victoire retrouvée sur un navigateur vierge. Voir [le parcours vérifié](EXPEDITION-COMBAT-ULTIME.md#recette-commune-du-19-décembre).

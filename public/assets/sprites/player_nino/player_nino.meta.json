@@ -1,9 +1,9 @@
 {
   "perso": "nino",
   "sources": {
-    "marche": "Nino en marche, planche de sprites-2.png",
-    "assise": "Planche de sprites Nino, animation assise-5.png",
-    "arcade": "Nino en sprites d’arcade rétro-3.png"
+    "marche_et_repos": "rpg_nino (bibliothèque V2)",
+    "assise": "nino-assis-debout.png",
+    "arcade": "nino-arcade.png"
   },
-  "note": "fond magenta keyé, cases 256x352, pieds ancrés en bas de case"
+  "note": "Échelle uniforme, pieds au bas de la case ; assise fixe, mobilier dessiné à part."
 }

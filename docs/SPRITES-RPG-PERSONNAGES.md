@@ -48,3 +48,12 @@ Reproduire l’atlas avec `python3 tools/make_rpg_encounters.py`. Les sources ex
 - Source exacte : `2026-12-15_Héros au fedora rouge _ sprites RPG-14.png` · SHA-256 `0e2da03cd487e0f5ce4055ac2c5af7d0c8082e32de3c3f67baaa4b4b6d565433`.
 
 - Source exacte : `2026-12-15_Planche de sprites du ninja cybernétique-14.png` · SHA-256 `00e8455b7f4cf16a7835823f14a5e772ba4cb3cd84bffd98c087e3e1285aa701`.
+
+## Salon · Le casting joueur est distinct du casting combattant
+
+Les dix profils nommés utilisent leurs poses de marche et de repos du RPG, et leurs planches V2 pour l’assise et les gestes d’arcade. Les découpes anciennes pouvaient afficher une tête seule d’un côté (Enzo, Mika, générique) ou une assise trop grande (Nino, Sana). Les poses sont maintenant entières, à échelle constante et pieds ancrés au sol. L’assise reste **une seule image fixe par côté** ; seuls les gestes du mini-jeu sont animés.
+
+- Yann-Loïc a un atlas de salon propre ; le Joueur d’arcade conserve sa marche historique et utilise les poses entières du même modèle pour l’assise et la borne. Chibi reste le choix générique de secours.
+- Les portraits et la fiche ne sont pas redessinés par ce lot. Choix de compte et choix de combattant restent indépendants.
+- La génération se refait avec `python3 tools/make_salon_avatars_v2.py --sources DOSSIER_DES_ORIGINAUX` ; les empreintes des fichiers et les cadres sont dans [le registre salon](../tools/salon_avatar_sources.json). Les feuilles historiques de joueurs modernes sont remplacées, les originaux ne sont ni déplacés ni dupliqués.
+- Ordre de travail : **joueurs** (fiche, salon, Expédition) → **combattants** (rendu de terrain puis arène) → **monstres** (sprites, rencontres, récompenses et KernelDex). Les sept adversaires fixes de l’Expédition sont un premier lot visuel distinct, pas un recensement des monstres sauvages.
