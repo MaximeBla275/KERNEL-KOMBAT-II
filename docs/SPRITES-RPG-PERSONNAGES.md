@@ -16,8 +16,23 @@ Une entrée par personnage. Ne pas remplacer un portrait, un atlas du salon ou u
 - Origine : BIBLIOTHEQUE-PROPRE-V2 / 01-avatars-joueurs / nino. Les empreintes des fichiers nino-idle.png et nino-marche.png correspondent au registre V2 : 8d07a7457be6675a989d23c62c4f31c13dc5d78d223cc7c6fa4aff31ade1c154 et 82490b2618b891ce08a56b3e2c648b93f814d9839aefe4968f151574dd29c6d2. Les originaux restent dans la bibliothèque.
 - Générer : python3 tools/make_rpg_avatar.py --character nino --idle nino-idle.png --walk nino-marche.png. 20 cases 80×80, pieds à 76/80, repos fixe et quatre poses de marche par direction. Seules les franges magenta raccordées aux zones transparentes sont nettoyées ; les couleurs du personnage restent en place. Aucune régénération du dessin.
 
-## Ordre des prochains contrôles
+## 03–10 · Les autres profils nommés de l’Expédition
 
-1. **Sana**, puis **Mika** : comparer repos/marche et pieds avec leurs originaux détourés, un export à la fois. Ne pas rebrancher à l’aveugle les feuilles de portraits.
-2. **Stallman**, premier adversaire fixe de la Route 01 : comparer son rendu exploratoire avec la meilleure vraie feuille monde. L’animation de combat doit rester sur l’atlas d’arène.
-3. Puis les autres adversaires, un par un ; garder le meilleur visuel actuel si la source ne correspond pas au personnage.
+Les huit profils utilisent les originaux transparents de **BIBLIOTHEQUE-PROPRE-V2 / 01-avatars-joueurs**. Empreintes, zones de découpe et dimensions des originaux : [registre des poses](../tools/rpg_avatar_sources.json). Les sources ne sont pas redistribuées et les atlas du salon ne sont pas remplacés.
+
+| Personnage | Choix vérifié sur les planches |
+|---|---|
+| Sana | Le repos source est en 1774×887 ; mise à l’échelle assortie à la marche. |
+| Mika | Marche et repos de sa tenue turquoise, quatre orientations. |
+| Yann-Loïc | Ses planches dédiées remplacent le joueur d’arcade générique dans l’Expédition. |
+| Jordy | Repos et marche dédiés, même tenue. |
+| Julien | Repos et marche en quatre orientations, sans reprendre les cases portrait. |
+| Pauline | `marche-v02` : c’est une vraie marche, la première planche montre une course. |
+| Touria | `idle-v02` : les quatre directions sont en colonnes, l’export les remet en rangées. |
+| Nora | `marche-v02` : quatre poses de marche, cohérentes avec le repos. |
+
+Format commun : 20 poses 80×80, quatre directions, pieds à 76/80. Refaire avec `python3 tools/make_rpg_avatar.py --character ID --idle FICHIER_IDLE --walk FICHIER_MARCHE` (ID `yann_loic` pour Yann-Loïc). **Chibi** et **Joueur d’arcade** restent deux choix génériques existants, distincts des profils nommés.
+
+## Suite · Combattants
+
+Commencer par Stallman dans la Route 01 : comparer son rendu exploratoire avec sa feuille monde et conserver l’atlas d’arène pour le combat. Procéder adversaire par adversaire sans changer les règles.

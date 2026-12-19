@@ -17,17 +17,24 @@ SOURCES = {
         "walk": "82490b2618b891ce08a56b3e2c648b93f814d9839aefe4968f151574dd29c6d2",
     },
 }
+LIBRARY_POSES = json.loads(Path(__file__).with_name("rpg_avatar_sources.json").read_text(encoding="utf-8"))
 DIRS = ("down", "up", "left", "right")
 FRAME = 80
 FOOT = 76
 
 
 def open_source(path, character, role):
-    if hashlib.sha256(path.read_bytes()).hexdigest() != SOURCES[character][role]:
+    source = LIBRARY_POSES.get(character, {}).get(role)
+    expected_hash = source["sha256"] if source else SOURCES[character][role]
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
         raise ValueError(f"{role}: ce n’est pas la planche validée de la bibliothèque V2")
     im = Image.open(path)
-    if im.mode != "RGBA" or im.size != (1536, 1024) or im.getchannel("A").getextrema() != (0, 255):
-        raise ValueError(f"{role}: PNG 1536×1024 avec transparence requis")
+    expected_size = tuple(source["size"]) if source else (1536, 1024)
+    if im.mode != "RGBA" or im.size != expected_size:
+        raise ValueError(f"{role}: PNG RGBA {expected_size} requis")
+    low, high = im.getchannel("A").getextrema()
+    if low != 0 or high < 240:
+        raise ValueError(f"{role}: planche sans transparence exploitable")
     return im
 
 
@@ -39,8 +46,13 @@ def frame(im, x, y, col, row):
         raise ValueError(f"Pose mal cadrée ou vide : {col}/{row}")
     # L'alpha du dessin est conservé. La colonne Y n'est pas une grille uniforme
     # sur la marche : la première rangée dépasse y=256 de deux pixels.
-    sprite = slot.crop(bounds)
-    size = tuple(round(v * 0.31) for v in sprite.size)
+    return anchor(slot.crop(bounds), 0.31)
+
+
+def anchor(sprite, scale):
+    size = tuple(round(v * scale) for v in sprite.size)
+    if min(size) < 1 or size[0] > FRAME or size[1] > FOOT:
+        raise ValueError("La pose ne tient pas dans la case RPG")
     sprite = sprite.resize(size, Image.Resampling.NEAREST)
     result = Image.new("RGBA", (FRAME, FRAME))
     result.alpha_composite(sprite, ((FRAME - sprite.width) // 2, FOOT - sprite.height))
@@ -66,7 +78,7 @@ def remove_nino_matte(sprite):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--character", choices=SOURCES, default="enzo")
+    parser.add_argument("--character", choices=[*SOURCES, *LIBRARY_POSES], default="enzo")
     parser.add_argument("--idle", required=True, type=Path)
     parser.add_argument("--walk", required=True, type=Path)
     parser.add_argument("--out", type=Path)
@@ -78,8 +90,13 @@ def main():
     out = Image.new("RGBA", (FRAME * 5, FRAME * 4))
     tags, frames = {}, []
     for row, direction in enumerate(DIRS):
-        still = frame(idle, [0, 384, 768, 1152, 1536], [0, 260, 515, 772, 1024], 0, row)
-        steps = [frame(walk, [0, 310, 550, 795, 1030, 1270, 1536], [0, 269, 520, 765, 1024], col, row) for col in range(1, 5)]
+        if args.character in LIBRARY_POSES:
+            spec = LIBRARY_POSES[args.character]
+            still = anchor(idle.crop(spec["idle"]["poses"][row][0]), spec["idle"]["scale"])
+            steps = [anchor(walk.crop(box), spec["walk"]["scale"]) for box in spec["walk"]["poses"][row]]
+        else:
+            still = frame(idle, [0, 384, 768, 1152, 1536], [0, 260, 515, 772, 1024], 0, row)
+            steps = [frame(walk, [0, 310, 550, 795, 1030, 1270, 1536], [0, 269, 520, 765, 1024], col, row) for col in range(1, 5)]
         for col, sprite in enumerate([still, *steps]):
             x, y = col * FRAME, row * FRAME
             i = row * 5 + col

@@ -54,10 +54,14 @@ export function playerAvatarSheet(id: string | undefined | null): string {
   return getPlayerAvatar(id ?? undefined).sheet;
 }
 
+const EXPEDITION_ART: ReadonlySet<string> = new Set([
+  'enzo', 'nino', 'sana', 'mika', 'yann_loic', 'jordy', 'julien', 'pauline', 'touria', 'nora',
+]);
+
 /** Tient la liste des atlas contrôlés dans l’Expédition, sans modifier ceux du salon. */
 export function expeditionAvatarSheets(id: string | undefined | null): string[] {
   const avatar = getPlayerAvatar(id);
-  const primary = avatar.id === 'enzo' || avatar.id === 'nino' ? 'rpg_' + avatar.id : avatar.sheet;
+  const primary = EXPEDITION_ART.has(avatar.id) ? 'rpg_' + avatar.id : avatar.sheet;
   return [...new Set([primary, avatar.sheet, 'avatar_chibi'])];
 }
 

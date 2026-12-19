@@ -1,17 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { expeditionAvatarSheets, playerAvatarSheet } from '../src/shared/playerAvatars';
+import { PLAYER_AVATARS, expeditionAvatarSheets, playerAvatarSheet } from '../src/shared/playerAvatars';
 import { parseManifest, worldAvatarFrame } from '../src/shared/spritesManifest';
 
-it('donne leur planche RPG à Enzo et Nino sans changer son atlas du salon', () => {
-  expect(expeditionAvatarSheets('enzo')).toEqual(['rpg_enzo', 'player_enzo', 'avatar_chibi']);
-  expect(playerAvatarSheet('enzo')).toBe('player_enzo');
-  expect(expeditionAvatarSheets('nino')).toEqual(['rpg_nino', 'player_nino', 'avatar_chibi']);
-  expect(playerAvatarSheet('nino')).toBe('player_nino');
+const rpgIds = ['enzo', 'nino', 'sana', 'mika', 'yann_loic', 'jordy', 'julien', 'pauline', 'touria', 'nora'];
+const genericIds = ['arcade', 'chibi'];
+
+it('couvre tous les profils nommés, sans toucher aux atlas du salon ni aux deux génériques', () => {
+  expect([...rpgIds, ...genericIds].sort()).toEqual(PLAYER_AVATARS.map(a => a.id).sort());
+  for (const id of rpgIds) {
+    expect(expeditionAvatarSheets(id)).toEqual(['rpg_' + id, playerAvatarSheet(id), 'avatar_chibi']);
+  }
+  expect(playerAvatarSheet('yann_loic')).toBe('player_arcade');
+  expect(expeditionAvatarSheets('arcade')).toEqual(['player_arcade', 'avatar_chibi']);
+  expect(expeditionAvatarSheets('chibi')).toEqual(['avatar_chibi']);
   expect(expeditionAvatarSheets('inconnu')).toEqual(['avatar_chibi']);
 });
 
-it.each(['enzo', 'nino'])('%s : repos fixe et quatre poses de marche par direction, sur une vraie image RGBA', id => {
+it.each(rpgIds)('%s : repos fixe et quatre poses de marche par direction, sur une vraie image RGBA', id => {
   const dir = 'public/assets/sprites/rpg_' + id + '/';
   const atlas = parseManifest(JSON.parse(readFileSync(dir + 'rpg_' + id + '.json', 'utf8')));
   const png = readFileSync(dir + atlas.image);

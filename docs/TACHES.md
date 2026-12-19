@@ -707,3 +707,5 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 ### [x] RPG visuels 02 · Nino en exploration
 - Atlas RPG dédié issu des deux planches détourées de la bibliothèque V2. Pas de changement au salon, aux fiches ou au combat. Voir [le suivi personnage par personnage](SPRITES-RPG-PERSONNAGES.md).
+
+- [x] Expédition : dix avatars joueurs nommés contrôlés, deux génériques conservés ; voir [le suivi des sprites RPG](SPRITES-RPG-PERSONNAGES.md).
