@@ -1,4 +1,9 @@
 {
   "perso": "nora",
-  "note": "planches 17/12 RGBA transparentes, assis/arcade 6x2 @256x512 réduites 1/2"
+  "sources": {
+    "marche_et_repos": "rpg_nora (bibliothèque V2)",
+    "assise": "nora-assis-debout-v02.png",
+    "arcade": "nora-arcade.png"
+  },
+  "note": "Échelle uniforme, pieds au bas de la case ; assise fixe, mobilier dessiné à part."
 }

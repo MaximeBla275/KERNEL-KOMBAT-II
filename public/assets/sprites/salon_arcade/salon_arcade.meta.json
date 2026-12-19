@@ -1,0 +1,9 @@
+{
+  "perso": "arcade",
+  "sources": {
+    "marche_et_repos": "player_arcade (atlas historique)",
+    "assise": "yann-loic-assis-debout.png",
+    "arcade": "yann-loic-arcade.png"
+  },
+  "note": "Échelle uniforme, pieds au bas de la case ; assise fixe, mobilier dessiné à part."
+}

@@ -71,29 +71,37 @@ describe('normalizeDisplayName (pur)', () => {
 });
 
 describe('manifestes des avatars de salon (disque)', () => {
-  const worldSheets = ['player_nino', 'player_sana', 'player_mika', 'player_enzo', 'player_arcade', 'player_jordy', 'player_julien', 'player_pauline', 'player_touria', 'player_nora'];
-  it.each(worldSheets)('%s : 6x7 @256x352 avec les tags monde requis', (name) => {
-    const m = parseManifest(
-      JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.json`), 'utf-8'))
-    );
-    expect(m.frameW).toBe(256);
-    expect(m.frameH).toBe(352);
-    for (const tag of ['down', 'up', 'left', 'right', 'sit_left', 'sit_right', 'arcade_left', 'arcade_right']) {
-      expect(m.tags[tag], `tag ${tag}`).toBeDefined();
+  const worldSheets = PLAYER_AVATARS.filter(a => a.id !== 'chibi').map(a => a.sheet);
+  it.each(worldSheets)('%s : atlas complet de marche, repos, assise et arcade, sans partage de case', (name) => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.json`), 'utf-8')));
+    expect([m.frameW, m.frameH]).toEqual([96, 104]);
+    const used = new Set<number>();
+    for (const [mode, tags, count] of [
+      ['marche', ['down', 'up', 'left', 'right'], 4],
+      ['repos', ['idle_down', 'idle_up', 'idle_left', 'idle_right'], 1],
+      ['assis', ['sit_left', 'sit_right'], 1],
+      ['arcade', ['arcade_left', 'arcade_right'], 6],
+    ] as const) {
+      for (const name of tags) {
+        const tag = m.tags[name];
+        expect(tag, `${mode} : ${name}`).toBeDefined();
+        expect(tag.to - tag.from + 1).toBe(count);
+        for (let i = tag.from; i <= tag.to; i++) {
+          expect(used.has(i), `case partagée : ${name}`).toBe(false);
+          used.add(i);
+        }
+      }
     }
-    expect(m.tags.down.to - m.tags.down.from).toBe(5); // 6 frames de marche
-    expect(m.tags.sit_left.from).toBe(m.tags.sit_left.to); // assise fixe : 1 frame
-    expect(m.tags.sit_right.from).toBe(m.tags.sit_right.to);
+    expect(used.size).toBe(34);
   });
-  it.each(['player_nino_portrait', 'player_sana_portrait', 'player_mika_portrait', 'player_enzo_portrait', 'player_yann_loic_portrait', 'player_arcade_portrait', 'player_jordy_portrait', 'player_julien_portrait', 'player_pauline_portrait', 'player_touria_portrait'])(
-    '%s : tag portrait présent',
-    (name) => {
-      const m = parseManifest(
-        JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.json`), 'utf-8'))
-      );
-      expect(m.tags.portrait).toBeDefined();
-    }
-  );
+  it('ne réutilise plus le générique pour Yann-Loïc', () => {
+    expect(playerAvatarSheet('yann_loic')).toBe('player_yann_loic');
+    expect(playerAvatarSheet('arcade')).toBe('salon_arcade');
+  });
+  it.each(PLAYER_AVATARS.filter(a => a.id !== 'chibi').map(a => a.portraitSheet))('%s : tag portrait présent', (name) => {
+    const m = parseManifest(JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, name, `${name}.json`), 'utf-8')));
+    expect(m.tags.portrait).toBeDefined();
+  });
   it('worldAvatarFrame : assis = frame fixe indépendante du temps ; type = tag arcade animé', () => {
     const m = parseManifest(
       JSON.parse(fs.readFileSync(path.join(SPRITES_DIR, 'player_nino', 'player_nino.json'), 'utf-8'))

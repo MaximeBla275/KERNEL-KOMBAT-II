@@ -36,3 +36,12 @@ Format commun : 20 poses 80×80, quatre directions, pieds à 76/80. Refaire avec
 ## Suite · Combattants
 
 Commencer par Stallman dans la Route 01 : comparer son rendu exploratoire avec sa feuille monde et conserver l’atlas d’arène pour le combat. Procéder adversaire par adversaire sans changer les règles.
+
+## Salon · Le casting joueur est distinct du casting combattant
+
+Les dix profils nommés utilisent leurs poses de marche et de repos du RPG, et leurs planches V2 pour l’assise et les gestes d’arcade. Les découpes anciennes pouvaient afficher une tête seule d’un côté (Enzo, Mika, générique) ou une assise trop grande (Nino, Sana). Les poses sont maintenant entières, à échelle constante et pieds ancrés au sol. L’assise reste **une seule image fixe par côté** ; seuls les gestes du mini-jeu sont animés.
+
+- Yann-Loïc a un atlas de salon propre ; le Joueur d’arcade conserve sa marche historique et utilise les poses entières du même modèle pour l’assise et la borne. Chibi reste le choix générique de secours.
+- Les portraits et la fiche ne sont pas redessinés par ce lot. Choix de compte et choix de combattant restent indépendants.
+- La génération se refait avec `python3 tools/make_salon_avatars_v2.py --sources DOSSIER_DES_ORIGINAUX` ; les empreintes des fichiers et les cadres sont dans [le registre salon](../tools/salon_avatar_sources.json). Les feuilles historiques de joueurs modernes sont remplacées, les originaux ne sont ni déplacés ni dupliqués.
+- Ordre de travail : **joueurs** (fiche, salon, Expédition) → **combattants** (rendu de terrain puis arène) → **monstres** (sprites, rencontres, récompenses et KernelDex). Les sept adversaires fixes de l’Expédition sont un premier lot visuel distinct, pas un recensement des monstres sauvages.

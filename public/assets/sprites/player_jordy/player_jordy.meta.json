@@ -1,10 +1,9 @@
 {
   "perso": "jordy",
   "sources": {
-    "marche": "Planche de sprites pixel art de Jordy-4.png",
-    "assise": "Planche de sprites 16-bit de Jordy-3.png",
-    "arcade": "Jordy, planche de sprites 16-bit d’arcade-6.png",
-    "fiche": "Planche de sprites 16 bits de Jordy-1.png"
+    "marche_et_repos": "rpg_jordy (bibliothèque V2)",
+    "assise": "jordy-assis-debout.png",
+    "arcade": "jordy-arcade.png"
   },
-  "note": "planches 17/12 déjà RGBA transparent (pas de fond keyé), cases 256x256, pieds ancrés en bas de case 256x352"
+  "note": "Échelle uniforme, pieds au bas de la case ; assise fixe, mobilier dessiné à part."
 }

@@ -6,13 +6,13 @@ import { parseManifest, worldAvatarFrame } from '../src/shared/spritesManifest';
 const rpgIds = ['enzo', 'nino', 'sana', 'mika', 'yann_loic', 'jordy', 'julien', 'pauline', 'touria', 'nora'];
 const genericIds = ['arcade', 'chibi'];
 
-it('couvre tous les profils nommés, sans toucher aux atlas du salon ni aux deux génériques', () => {
+it('couvre tous les profils nommés, sans confondre les feuilles de l’Expédition et du salon', () => {
   expect([...rpgIds, ...genericIds].sort()).toEqual(PLAYER_AVATARS.map(a => a.id).sort());
   for (const id of rpgIds) {
     expect(expeditionAvatarSheets(id)).toEqual(['rpg_' + id, playerAvatarSheet(id), 'avatar_chibi']);
   }
-  expect(playerAvatarSheet('yann_loic')).toBe('player_arcade');
-  expect(expeditionAvatarSheets('arcade')).toEqual(['player_arcade', 'avatar_chibi']);
+  expect(playerAvatarSheet('yann_loic')).toBe('player_yann_loic');
+  expect(expeditionAvatarSheets('arcade')).toEqual(['salon_arcade', 'avatar_chibi']);
   expect(expeditionAvatarSheets('chibi')).toEqual(['avatar_chibi']);
   expect(expeditionAvatarSheets('inconnu')).toEqual(['avatar_chibi']);
 });
