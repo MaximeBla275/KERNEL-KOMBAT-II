@@ -414,7 +414,7 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
       const sh = sheetRef.current;
       if (sh) {
         const fi = worldAvatarFrame(sh.manifest, { dir: p.dir, anim: p.moving ? 'walk' : 'idle', now });
-        const modern = sh.manifest.name === 'rpg_enzo';
+        const modern = sh.manifest.name.startsWith('rpg_');
         const scale = (modern ? 54 : 44) / sh.manifest.frameH;
         const foot = modern ? 0.95 : 1;
         drawSpriteFrame(ctx, sh, fi, Math.round(p.x - (sh.manifest.frameW * scale) / 2), Math.round(p.y - sh.manifest.frameH * foot * scale), Math.round(sh.manifest.frameW * scale), Math.round(sh.manifest.frameH * scale));

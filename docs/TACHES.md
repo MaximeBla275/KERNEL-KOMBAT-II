@@ -704,3 +704,6 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 ### [x] RPG visuels 01 · Enzo en exploration
 - Nouveau sprite transparent de la bibliothèque V2, quatre directions, marche et repos testés dans l’Expédition depuis un vrai compte. Aucun changement de combattant, de collisions ou de règles. Voir [le suivi personnage par personnage](SPRITES-RPG-PERSONNAGES.md).
+
+### [x] RPG visuels 02 · Nino en exploration
+- Atlas RPG dédié issu des deux planches détourées de la bibliothèque V2. Pas de changement au salon, aux fiches ou au combat. Voir [le suivi personnage par personnage](SPRITES-RPG-PERSONNAGES.md).
