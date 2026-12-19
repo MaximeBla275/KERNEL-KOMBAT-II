@@ -19,3 +19,16 @@ Le dessin du 17 décembre donne la géographie et les noms, pas la grille de col
 - Le lecteur du navigateur charge le premier tileset d’une carte. Garder **un atlas par salle** pour ce lot ; si plusieurs familles de tuiles sont nécessaires, les réunir dans cet atlas, avec des GID vérifiés. Ne jamais coller le plan illustré comme sol jouable.
 - **Premier lot à jouer :** Café → Route 01 / Champ de Bugs → Parc → retour Café. Conserver les portes, la collision, les trois bornes, le solo direct et les musiques. Tester à deux navigateurs que le trajet isole les bonnes salles et qu’aucun seuil vert ne bloque le retour. Rejouer `python3 tools/validate_world.py` et la CI.
 - Ensuite : deux parcours de faction, puis Sanctuaire. La progression, les rencontres par commandes Linux/Windows et le boss restent des lots distincts ; les combats appartiennent au moteur existant et non aux décorations de carte.
+
+## Mobilier extérieur à placer
+
+Le Parc a déjà ses bancs, lampes, jardinières, fontaine et tables de pique-nique. La réserve extérieure contient aussi la table ronde et le parasol. Les nouvelles planches complètent ces pièces avec des profils et des accessoires destinés aux abords du Café, au parvis et aux haltes des routes.
+
+| Zone | Planche | Contenu |
+| --- | --- | --- |
+| Terrasse du Root Café | [terrasse-root-cafe.png](../assets-src/planches-violettes/2026-12-19/exterieur/terrasse-root-cafe.png) | Chaise bistrot et banc de profil, chevalet de menu, chauffage de terrasse, pare-vent et desserte à plateaux. |
+| Parvis et routes | [mobilier-parvis-routes.png](../assets-src/planches-violettes/2026-12-19/exterieur/mobilier-parvis-routes.png) | Range-vélos, station de réparation vélo, panneau directionnel, abri de repos, angle de garde-corps et borne de recharge. |
+
+Les planches PNG RGBA mesurent 1536 × 1024 px avec des cases de 256 × 256 et l’ancre bas-centre (128,236). La première rangée présente la variante orientée vers la droite ou le retour droit du meuble, la deuxième sa variante gauche. Les rangées 3 et 4 sont libres. L’[index](../assets-src/planches-violettes/2026-12-19/exterieur/INDEX.json) indique les cadres, empreintes et emprises au sol indicatives.
+
+Caler les collisions sur les bases lors du placement. Pour l’abri, laisser le seuil praticable et traiter le toit en profondeur de rendu. Pour l’angle de garde-corps, suivre les deux segments au sol. Vérifier les accès au Café et la largeur des passages sur les routes après placement.

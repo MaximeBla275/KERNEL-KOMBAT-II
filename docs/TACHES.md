@@ -689,6 +689,9 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 
 - [x] Dessiner les profils du mobilier et des accessoires latéraux. Deux planches sources RGBA, 24 variantes au total, avec coordonnées et SHA-256 dans [l’index des planches](../assets-src/planches-violettes/2026-12-19/root-cafe/INDEX.json).
 - [ ] Placer les sprites latéraux dans le Root Café, régler les emprises au pied des meubles et vérifier les passages et interactions. Voir [le suivi des dessins](DESSINS-RESTANTS-MONDE.md#root-café--planche-des-murs-gauche-et-droit).
+
+- [x] Dessiner le mobilier de terrasse, parvis et routes. Deux planches externes de 12 variantes chacune, avec [gabarit et emprises](PLAN-EXTERIEURS-ROOT-CAFE.md#mobilier-extérieur-à-placer).
+- [ ] Raccorder le mobilier extérieur aux cartes de la terrasse et des haltes, puis vérifier les collisions et passages.
 - Base : lot remaster du salon, conserver les portes et les règles de combat.
 - Calque architecture visible et solide, sols zonés et tri de profondeur. Qualification CI + recette visuelle à réaliser.
 
