@@ -16,6 +16,7 @@ export interface BattleHudProps {
   p2Id: FighterId;
   /** Pseudo du profil local (démo solo), prioritaire sur le nom du perso. */
   p1Name?: string;
+  p2Name?: string;
   p1Profile: FighterProfile;
   p2Profile: FighterProfile;
   stageProfile: StageProfile;
@@ -56,7 +57,7 @@ export interface BattleHudProps {
 
 export function BattleHud(props: BattleHudProps) {
   const {
-    p1Id, p2Id, p1Name, p1Profile, p2Profile, stageProfile, mode, settings, isBonusRack, hud, paused,
+    p1Id, p2Id, p1Name, p2Name, p1Profile, p2Profile, stageProfile, mode, settings, isBonusRack, hud, paused,
     setPaused, onOpenSettings, onExitToSelect, exitLabel, callTagAssist, p1AssistReady, p1Partner,
     p1HpPct, p1TrailPct, p2HpPct, p2TrailPct, p1OverheatLeft, p2OverheatLeft, canvasRef, simRef,
     p1InputRef, p2InputRef, p1Input, p2Input, p1Error, p2Error, p1Preview, p2Preview,
@@ -75,6 +76,7 @@ export function BattleHud(props: BattleHudProps) {
   }, [simRef]);
 
   const p1DisplayName = p1Name ?? p1Profile.name;
+  const p2DisplayName = p2Name ?? p2Profile.name;
   const strip = (preview: ParsedCommandResult | null, err: string | null) => (
     <TokenStrip preview={preview} err={err} />
   );
@@ -264,7 +266,7 @@ export function BattleHud(props: BattleHudProps) {
                     <span className="font-arcade text-[8px] text-red-400">FINAL BOSS</span>
                   )}
                   <span className="font-arcade text-[11px] text-sky-300 truncate">
-                    {isBonusRack ? 'RACK WINDOWS 42U' : p2Profile.name}
+                    {isBonusRack ? 'RACK WINDOWS 42U' : p2DisplayName}
                   </span>
                 </div>
               </div>
@@ -391,7 +393,7 @@ export function BattleHud(props: BattleHudProps) {
                 className="font-arcade text-[9px] tracking-wider"
                 style={{ color: isBonusRack ? '#60a5fa' : p2Profile.accentColor }}
               >
-                {isBonusRack ? 'WIN-SRV 42U · RACK BONUS' : `${p2Profile.name} · ${mode === 'versus' ? 'TERMINAL 2P' : 'TERMINAL CPU'}`}
+                {isBonusRack ? 'WIN-SRV 42U · RACK BONUS' : `${p2DisplayName} · ${mode === 'versus' ? 'TERMINAL 2P' : 'TERMINAL CPU'}`}
               </span>
             </div>
             {p2OverheatLeft > 0 && !isBonusRack && (
@@ -409,7 +411,7 @@ export function BattleHud(props: BattleHudProps) {
                 className="font-terminal text-xs font-bold shrink-0"
                 style={{ color: isBonusRack ? '#60a5fa' : p2Profile.accentColor }}
               >
-                {isBonusRack ? 'WIN42U' : p2Profile.name}
+                {isBonusRack ? 'WIN42U' : p2DisplayName}
               </span>
               <span
                 className="font-terminal text-xs font-bold shrink-0"

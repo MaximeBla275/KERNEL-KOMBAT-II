@@ -32,6 +32,8 @@ interface BattleArenaProps {
   settings: GameSettings;
   /** Pseudo du profil local (démo solo) affiché à la place du nom du perso. */
   p1Name?: string;
+  /** Nom de la créature en Expédition, distinct du modèle de combat réutilisé. */
+  p2Name?: string;
   onOpenSettings: () => void;
   onExitToSelect: () => void;
   expedition?: { initialHp: number; onHealth: (hp: number) => void };
@@ -45,6 +47,7 @@ export function BattleArena({
   mode,
   settings,
   p1Name,
+  p2Name,
   onOpenSettings,
   onExitToSelect,
   onMatchEnd,
@@ -153,6 +156,7 @@ export function BattleArena({
       p1Id={p1Id}
       p2Id={p2Id}
       p1Name={p1Name}
+      p2Name={p2Name}
       p1Profile={loop.p1Profile}
       p2Profile={loop.p2Profile}
       stageProfile={loop.stageProfile}

@@ -3,14 +3,61 @@
 import { z } from 'zod';
 import { RPG_MAX_HP, RPG_RECOVERY_HP } from './world/food';
 import type { FighterId } from '../types/game';
+import { BESTIARY_FIGHTERS } from './bestiary';
 
-/** Combattants sauvages possibles (hors boss). */
-export const WILD_FIGHTERS: readonly FighterId[] = [
-  'tux', 'stallman', 'redhat', 'arch', 'debian',
-  'ballmer', 'clippy', 'bsod', 'explorer', 'cortana',
+/** Créatures du bestiaire uniquement : les combattants du scénario ne sont pas tirés au hasard. */
+export const WILD_FIGHTERS: readonly FighterId[] = BESTIARY_FIGHTERS;
+export const BOSS_FIGHTER = 'gates' satisfies FighterId;
+export const ADVENTURE_TRIALS = [
+  { fighterId: 'stallman', name: 'Stallman', mapId: 'aventure' },
+  { fighterId: 'redhat', name: 'Red Hat', mapId: 'aventure' },
+  { fighterId: 'arch', name: 'Arch', mapId: 'aventure_parc' },
+  { fighterId: 'debian', name: 'Debian', mapId: 'aventure_parc' },
+  { fighterId: 'ballmer', name: 'Ballmer', mapId: 'aventure_temple' },
+  { fighterId: 'explorer', name: 'Explorer', mapId: 'aventure_temple' },
+] as const satisfies readonly { fighterId: FighterId; name: string; mapId: string }[];
+
+export type AdventureEncounterKind = 'wild' | 'trainer' | 'boss';
+type ChallengeKind = Exclude<AdventureEncounterKind, 'wild'>;
+const STORY_DEFEATED_KEYS = [
+  ...ADVENTURE_TRIALS.map(({ fighterId }) => `trainer:${fighterId}` as const),
+  `boss:${BOSS_FIGHTER}` as const,
 ];
+type ChallengeKey = typeof STORY_DEFEATED_KEYS[number];
 
-export const BOSS_FIGHTER: FighterId = 'gates';
+export function adventureTrialProgress(defeated: Iterable<string>) {
+  const keys = new Set(defeated);
+  const remaining = ADVENTURE_TRIALS.filter(({ fighterId }) => !keys.has(`trainer:${fighterId}`));
+  return {
+    completed: ADVENTURE_TRIALS.length - remaining.length,
+    total: ADVENTURE_TRIALS.length,
+    remaining,
+    unlocked: remaining.length === 0,
+  };
+}
+
+/** Les monstres ne peuvent pas débloquer le boss, même s'ils réutilisent son moteur de combat. */
+export function adventureChallenge(kind: ChallengeKind, id: string, defeated: ReadonlySet<string>):
+  { status: 'ready'; key: ChallengeKey; fighterId: FighterId } | { status: 'locked' | 'ignored' } {
+  if (kind === 'boss') {
+    const key = `boss:${BOSS_FIGHTER}` as const;
+    if (id !== BOSS_FIGHTER || defeated.has(key)) return { status: 'ignored' };
+    if (!adventureTrialProgress(defeated).unlocked) return { status: 'locked' };
+    return { status: 'ready', key, fighterId: BOSS_FIGHTER };
+  }
+  const trial = ADVENTURE_TRIALS.find(trial => trial.fighterId === id);
+  if (!trial) return { status: 'ignored' };
+  const key = `trainer:${trial.fighterId}` as const;
+  if (defeated.has(key)) return { status: 'ignored' };
+  return { status: 'ready', key, fighterId: trial.fighterId };
+}
+
+/** Appelée uniquement sur une victoire du joueur ; aucun crédit pour une fuite, un nul ou une défaite. */
+export function adventureVictoryKey(kind: AdventureEncounterKind, fighterId: FighterId, defeated: ReadonlySet<string>) {
+  if (kind === 'wild') return undefined;
+  const challenge = adventureChallenge(kind, fighterId, defeated);
+  return challenge.status === 'ready' ? challenge.key : undefined;
+}
 
 /** Probabilité de rencontre par pas dans les hautes herbes. */
 export const ENCOUNTER_CHANCE = 0.14;
@@ -79,7 +126,7 @@ export const adventureSaveSchema = z.strictObject({
   mapId: z.enum(['aventure', 'aventure_parc', 'aventure_temple']),
   x: z.number().int().min(0),
   y: z.number().int().min(0),
-  defeated: z.array(z.string().regex(/^(trainer:(stallman|redhat|arch|debian|ballmer|explorer)|boss:gates)$/)).max(7),
+  defeated: z.array(z.enum(STORY_DEFEATED_KEYS)).max(STORY_DEFEATED_KEYS.length),
 }).refine(save => {
   const [w, h] = mapBounds[save.mapId];
   return save.x < w && save.y < h && new Set(save.defeated).size === save.defeated.length;
