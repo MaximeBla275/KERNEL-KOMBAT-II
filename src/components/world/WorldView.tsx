@@ -84,8 +84,10 @@ function nearestDuelTable(map: ClientMap, p: { x: number; y: number }) {
 const WALK = 90;
 const RUN = 150;
 const SEND_HZ = 15;
-const NPC_H = 72;
-const AVATAR_H = 112; // hauteur d'affichage d'un avatar (px) — 3 tuiles, lisible à côté des props 256 px
+const VIEW_WIDTH = 960;
+const VIEW_HEIGHT = 600;
+const NPC_H = 68;
+const AVATAR_H = 80;
 
 export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure, sheetOpen = false, settings, onSettings, audioEnabled, onToggleAudio }: {
   token: string; user: UserProfile; onLogout: () => void; onOpenSheet?: () => void; onOpenAdventure?: () => void;
@@ -517,8 +519,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       if (!loaded) return;
       const { map, tsj, img, foodPoints, crops } = loaded;
       const cafe = map.roomId === 'central_hall';
-      const playerHeight = cafe ? 80 : AVATAR_H;
-      const npcHeight = cafe ? 68 : NPC_H;
+      const playerHeight = AVATAR_H;
+      const npcHeight = NPC_H;
       const inventory = foodRef.current;
       const visiblePoints = foodPoints.filter(p => p.kind !== 'ramassage' || !inventory?.claimed.includes(p.id));
       const nearest = meNow && !seatedNow && inventory
@@ -529,10 +531,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         nearRef.current = nearest;
         setNear(nearest);
       }
-      const desiredW = map.roomId === 'central_hall' ? 1280 : 960;
-      const desiredH = map.roomId === 'central_hall' ? 800 : 600;
-      if (canvas.width !== desiredW || canvas.height !== desiredH) { canvas.width = desiredW; canvas.height = desiredH; }
-      const CW = canvas.width, CH = canvas.height;
+      const CW = VIEW_WIDTH, CH = VIEW_HEIGHT;
       const camX = Math.max(0, Math.min(map.width * map.tileW - CW, selfRef.current.x - CW / 2));
       const camY = Math.max(0, Math.min(map.height * map.tileH - CH, selfRef.current.y - CH / 2));
 
@@ -894,7 +893,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         {panel === 'settings' && <WorldSettings settings={settings} onChange={onSettings} audioEnabled={audioEnabled} onToggleAudio={onToggleAudio} />}
       </WorldHudDialog>}
       <main aria-label="Monde du jeu" className="relative grid h-[100dvh] w-full min-w-0 place-items-center overflow-hidden bg-[#0b0e17] p-1 sm:p-2">
-        <canvas ref={canvasRef} width={960} height={600} className="h-auto w-[min(100%,160dvh)] max-w-full border border-slate-800 bg-black" style={{ imageRendering: 'pixelated' }} />
+        <canvas ref={canvasRef} width={VIEW_WIDTH} height={VIEW_HEIGHT} className="h-auto w-[min(100%,160dvh)] max-w-full border border-slate-800 bg-black" style={{ imageRendering: 'pixelated' }} />
         <WorldTopBar inventory={food} roomName={roomName} online={online} status={status}
           onSettings={() => { keysRef.current.clear(); setPanel('settings'); }} />
         {((near && !panel && !huntPoint && !battle && !result && !sheetOpen && !arcadeOpen && !npcDialog) || (foodNotice && !panel)) &&

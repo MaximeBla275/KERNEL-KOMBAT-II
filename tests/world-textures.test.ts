@@ -36,3 +36,24 @@ it('emploie les tuiles extérieures dans les zones de rencontre de la Route 01',
   expect(tile(4, 10)).toBe(31);
   expect(tile(3, 3)).not.toBe(31);
 });
+
+it('garde les accès du Parc sur des chemins de terre et les traversées sur des ponts', () => {
+  const map = parseTmj(read(join(maps, 'park.tmj')));
+  expect(map.tilesetSources[0].source).toBe('tilesets/campus-sol.tsj');
+  const ground = map.layers.find(l => l.name === 'ground')!;
+  const tile = (col: number, row: number) => ground.data[row * ground.width + col];
+  for (const [col, row] of [[20, 7], [5, 8], [33, 8], [7, 13], [32, 13], [10, 19], [29, 19]]) {
+    expect(tile(col, row)).toBeGreaterThanOrEqual(4);
+    expect(tile(col, row)).toBeLessThanOrEqual(19);
+  }
+  for (const col of [10, 29]) {
+    expect([tile(col, 21), tile(col, 22)]).toEqual([24, 24]);
+  }
+  const entrance = map.objects.find(o => o.type === 'door' && o.properties.targetRoom === 'central_hall')!;
+  const facade = map.objects.find(o => o.type === 'decor' && o.properties.tag === 'portail')!;
+  const returnSpawn = map.objects.find(o => o.type === 'spawn' && o.properties.spawnId === 'from_central')!;
+  expect(facade.x).toBeGreaterThan(entrance.x);
+  expect(facade.x).toBeLessThan(entrance.x + entrance.width);
+  expect(Math.abs(entrance.y + entrance.height - facade.y)).toBeLessThan(map.tileH);
+  expect(returnSpawn.y).toBeGreaterThan(facade.y + map.tileH);
+});

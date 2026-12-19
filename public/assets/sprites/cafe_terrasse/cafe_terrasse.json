@@ -1,0 +1,78 @@
+{
+  "name": "cafe_terrasse",
+  "image": "sheet.png",
+  "frameW": 256,
+  "frameH": 256,
+  "cols": 6,
+  "rows": 1,
+  "frames": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 1,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 2,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 3,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 4,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 5,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    }
+  ],
+  "tags": {
+    "banc_de_profil_droite": {
+      "from": 0,
+      "to": 0
+    },
+    "chaise_bistrot_gauche": {
+      "from": 1,
+      "to": 1
+    },
+    "chevalet_menu_droite": {
+      "from": 2,
+      "to": 2
+    },
+    "chauffage_terrasse_droite": {
+      "from": 3,
+      "to": 3
+    },
+    "desserte_plateaux_gauche": {
+      "from": 4,
+      "to": 4
+    },
+    "pare_vent_gauche": {
+      "from": 5,
+      "to": 5
+    }
+  }
+}

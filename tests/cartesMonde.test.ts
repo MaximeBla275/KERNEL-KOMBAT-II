@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { parseTmj } from '../src/shared/world/tmj.ts';
+import { readFloorFootprint } from '../src/shared/world/floorCollision.ts';
 import { loadAllMaps, validateMaps } from '../server/world/mapData.ts';
 import { RoomId } from '../src/shared/protocol/messages.ts';
 
@@ -53,11 +54,15 @@ describe('cartes du monde Parc', () => {
 
 describe('décors des cartes du monde (17/12)', () => {
 
-  it('chaque objet decor référence une sheet servie et un tag de manifeste valide', () => {
+  it('chaque objet decor a une emprise seule valide ou référence un sprite servi', () => {
     const SPR = path.resolve(__dirname, '..', 'public', 'assets', 'sprites');
     for (const f of fs.readdirSync(MAPS).filter((x) => x.endsWith('.tmj'))) {
       const map = parseTmj(JSON.parse(fs.readFileSync(path.join(MAPS, f), 'utf-8')));
       for (const o of map.objects.filter((x) => x.type === 'decor')) {
+        if (o.properties.sheet === undefined && o.properties.tag === undefined) {
+          expect(readFloorFootprint(o.type, o.x, o.y, o.properties), f).not.toBeNull();
+          continue;
+        }
         const sheet = String(o.properties.sheet);
         const tag = String(o.properties.tag);
         const dir = path.join(SPR, sheet);

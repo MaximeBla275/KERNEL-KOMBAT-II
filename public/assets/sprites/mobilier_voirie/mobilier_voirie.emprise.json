@@ -1,0 +1,52 @@
+{
+  "items": {
+    "range_velos_droite": {
+      "tuiles": [
+        1,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "atelier_velo_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "borne_recharge_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "garde_corps_angle_gauche": {
+      "tuiles": [
+        2,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "panneau_directionnel_droite": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "abri_de_repos_gauche": {
+      "tuiles": [
+        2,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    }
+  }
+}

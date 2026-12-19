@@ -481,6 +481,8 @@ toutes les tailles). Prompts : `PROMPTS.md` § 9.
 
 ## 12. Branchement dans le code
 
+Pour le mobilier de profil du Root Café, voir [le gabarit et les orientations](DESSINS-RESTANTS-MONDE.md#root-café--planche-des-murs-gauche-et-droit) et [l’index des cases](../assets-src/planches-violettes/2026-12-19/root-cafe/INDEX.json). Les sources RGBA suivent le gabarit du mobilier du salon, avec une ancre bas-centre à (128,236) et un point de fixation distinct pour les accessoires suspendus.
+
 1. Export Aseprite : PNG + JSON (tags = noms de la colonne « Tag »).
 2. Remplacer `tools/bake_fighter_sprites.py` par un script qui lit les JSON d'Aseprite et génère
    `src/data/fighterSprites.ts` (fin du détourage et de la détection de grille).

@@ -1,0 +1,13 @@
+{
+  "name": "campus_sol",
+  "type": "tileset",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "columns": 24,
+  "tilecount": 24,
+  "spacing": 0,
+  "margin": 0,
+  "image": "campus-sol.png",
+  "imagewidth": 768,
+  "imageheight": 32
+}

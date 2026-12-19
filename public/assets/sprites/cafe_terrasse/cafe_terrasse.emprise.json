@@ -1,0 +1,52 @@
+{
+  "items": {
+    "banc_de_profil_droite": {
+      "tuiles": [
+        1,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "chaise_bistrot_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "chevalet_menu_droite": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "chauffage_terrasse_droite": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "desserte_plateaux_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "pare_vent_gauche": {
+      "tuiles": [
+        1,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    }
+  }
+}

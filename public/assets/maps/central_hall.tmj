@@ -6681,32 +6681,32 @@
             {
               "name": "sheet",
               "type": "string",
-              "value": "mobilier_salon"
+              "value": "cafe_mobilier_lateral"
             },
             {
               "name": "tag",
               "type": "string",
-              "value": "fauteuil"
+              "value": "fauteuil_mur_gauche"
             },
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 65
+              "value": 47
             },
             {
               "name": "renderCrop",
               "type": "string",
-              "value": "0,78,250,149"
+              "value": "67,64,123,172"
             },
             {
               "name": "solidWidth",
               "type": "int",
-              "value": 56
+              "value": 39
             },
             {
               "name": "solidDepth",
               "type": "int",
-              "value": 40
+              "value": 30
             }
           ],
           "id": 56
@@ -6723,32 +6723,32 @@
             {
               "name": "sheet",
               "type": "string",
-              "value": "mobilier_salon"
+              "value": "cafe_mobilier_lateral"
             },
             {
               "name": "tag",
               "type": "string",
-              "value": "fauteuil"
+              "value": "fauteuil_mur_droit"
             },
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 65
+              "value": 47
             },
             {
               "name": "renderCrop",
               "type": "string",
-              "value": "0,78,250,149"
+              "value": "67,64,123,172"
             },
             {
               "name": "solidWidth",
               "type": "int",
-              "value": 56
+              "value": 39
             },
             {
               "name": "solidDepth",
               "type": "int",
-              "value": 40
+              "value": 30
             }
           ],
           "id": 57
@@ -7064,32 +7064,32 @@
             {
               "name": "sheet",
               "type": "string",
-              "value": "objets_arcade"
+              "value": "cafe_mobilier_lateral"
             },
             {
               "name": "tag",
               "type": "string",
-              "value": "rack_serveur"
+              "value": "rack_serveur_mur_droit"
             },
             {
               "name": "renderWidth",
               "type": "int",
-              "value": 52
+              "value": 40
             },
             {
               "name": "renderCrop",
               "type": "string",
-              "value": "44,0,152,255"
+              "value": "72,20,112,216"
             },
             {
               "name": "solidWidth",
               "type": "int",
-              "value": 44
+              "value": 34
             },
             {
               "name": "solidDepth",
               "type": "int",
-              "value": 38
+              "value": 30
             }
           ],
           "id": 65
@@ -7681,9 +7681,482 @@
               "value": true
             }
           ]
+        },
+        {
+          "id": 85,
+          "name": "",
+          "type": "decor",
+          "x": 51,
+          "y": 215,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "hublot_mur_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 43
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "55,44,147,192"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "",
+          "type": "decor",
+          "x": 45,
+          "y": 340,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "applique_mur_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "64,134,128,102"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "",
+          "type": "decor",
+          "x": 68,
+          "y": 440,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "banquette_mur_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 56
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "53,20,150,216"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 44
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 34
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "",
+          "type": "decor",
+          "x": 58,
+          "y": 558,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "etagere_tasses_livres_mur_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 58
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "24,109,208,127"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "",
+          "type": "decor",
+          "x": 55,
+          "y": 743,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "plaque_cafe_mur_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 52
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "36,112,184,124"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "",
+          "type": "decor",
+          "x": 52,
+          "y": 848,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "jardiniere_mur_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 45
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "48,72,160,164"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "",
+          "type": "decor",
+          "x": 1485,
+          "y": 176,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "hublot_mur_droit"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 43
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "55,44,147,192"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "name": "",
+          "type": "decor",
+          "x": 1491,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "applique_mur_droit"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "64,134,128,102"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 93,
+          "name": "",
+          "type": "decor",
+          "x": 1470,
+          "y": 400,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "banquette_mur_droit"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 56
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "53,20,150,216"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 44
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 34
+            }
+          ]
+        },
+        {
+          "id": 94,
+          "name": "",
+          "type": "decor",
+          "x": 1485,
+          "y": 537,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "jardiniere_mur_droit"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 44
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "48,72,160,164"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 95,
+          "name": "",
+          "type": "decor",
+          "x": 1481,
+          "y": 614,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "cafe_mobilier_lateral"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "etagere_tasses_livres_mur_droit"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 52
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "24,109,208,127"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
         }
       ]
     }
   ],
-  "nextobjectid": 85
+  "nextobjectid": 96
 }

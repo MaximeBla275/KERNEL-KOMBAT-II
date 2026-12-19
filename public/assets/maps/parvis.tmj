@@ -8,7 +8,7 @@
   "tileheight": 32,
   "infinite": false,
   "nextlayerid": 6,
-  "nextobjectid": 101,
+  "nextobjectid": 108,
   "properties": [
     {
       "name": "roomId",
@@ -24,6 +24,11 @@
       "name": "music",
       "type": "string",
       "value": "lounge"
+    },
+    {
+      "name": "furnitureCollision",
+      "type": "string",
+      "value": "precise"
     }
   ],
   "tilesets": [
@@ -19870,6 +19875,247 @@
               "name": "spawnId",
               "type": "string",
               "value": "from_route_ouest"
+            }
+          ]
+        },
+        {
+          "id": 101,
+          "name": "",
+          "type": "decor",
+          "x": 1376,
+          "y": 816,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "mobilier_voirie"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "range_velos_droite"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 57
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "41,81,174,155"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 50
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 37
+            }
+          ]
+        },
+        {
+          "id": 102,
+          "name": "",
+          "type": "decor",
+          "x": 1440,
+          "y": 802,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "mobilier_voirie"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "atelier_velo_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 37
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "63,23,131,213"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 25
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 103,
+          "name": "",
+          "type": "decor",
+          "x": 1728,
+          "y": 808,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "mobilier_voirie"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "borne_recharge_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 39
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "74,65,109,171"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 24
+            }
+          ]
+        },
+        {
+          "id": 104,
+          "name": "",
+          "type": "decor",
+          "x": 1824,
+          "y": 1008,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sheet",
+              "type": "string",
+              "value": "mobilier_voirie"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "value": "garde_corps_angle_gauche"
+            },
+            {
+              "name": "renderWidth",
+              "type": "int",
+              "value": 68
+            },
+            {
+              "name": "renderCrop",
+              "type": "string",
+              "value": "30,116,197,120"
+            },
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 105,
+          "name": "Garde-corps, traverse",
+          "type": "decor",
+          "x": 1810,
+          "y": 990,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": false,
+          "properties": [
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 45
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": 106,
+          "name": "Garde-corps, retour",
+          "type": "decor",
+          "x": 1840,
+          "y": 997,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": false,
+          "properties": [
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 17
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": 107,
+          "name": "Garde-corps, pied",
+          "type": "decor",
+          "x": 1851,
+          "y": 1008,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": false,
+          "properties": [
+            {
+              "name": "solidWidth",
+              "type": "int",
+              "value": 14
+            },
+            {
+              "name": "solidDepth",
+              "type": "int",
+              "value": 12
             }
           ]
         }

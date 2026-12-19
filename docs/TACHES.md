@@ -686,6 +686,12 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - [ ] Recette navigation RPG : spawn du Sanctuaire hors porte retour, couverture des 16 salles et trajet complet Hall → Sanctuaire → Hall. Voir [RECETTE-NAVIGATION-RPG](RECETTE-NAVIGATION-RPG.md). CI et recette réelle à faire.
 
 ### [~] Root Café — cloisons et sols (`tache/rpg-salon-architecture`)
+
+- [x] Dessiner les profils du mobilier et des accessoires latéraux. Deux planches sources RGBA, 24 variantes au total, avec coordonnées et SHA-256 dans [l’index des planches](../assets-src/planches-violettes/2026-12-19/root-cafe/INDEX.json).
+- [x] Placer les sprites latéraux dans le Root Café et régler les emprises au pied des meubles. Les tests de la carte couvrent le comptoir, les passages et les six sièges de duel. Voir [le suivi des dessins](DESSINS-RESTANTS-MONDE.md#root-café--planche-des-murs-gauche-et-droit).
+
+- [x] Dessiner le mobilier de terrasse, parvis et routes. Deux planches externes de 12 variantes chacune, avec [gabarit et emprises](PLAN-EXTERIEURS-ROOT-CAFE.md#mobilier-extérieur-à-placer).
+- [x] Raccorder le mobilier extérieur au Parc, au Parvis et à la Route 04. Les emprises suivent les bases et les graphes de navigation des salles restent praticables.
 - Base : lot remaster du salon, conserver les portes et les règles de combat.
 - Calque architecture visible et solide, sols zonés et tri de profondeur. Qualification CI + recette visuelle à réaliser.
 

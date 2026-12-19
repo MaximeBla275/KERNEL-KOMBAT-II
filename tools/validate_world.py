@@ -15,7 +15,7 @@ import argparse, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAPS = os.path.join(ROOT, 'public', 'assets', 'maps')
 
-KNOWN_TYPES = {'spawn', 'door', 'table', 'seat', 'table_screen', 'npc', 'arcade', 'board', 'sign', 'ambient', 'decor', 'zone', 'trainer', 'boss', 'exit', 'landmark', 'food_shop', 'food_pickup', 'route_monster'}
+KNOWN_TYPES = {'spawn', 'door', 'table', 'seat', 'table_screen', 'npc', 'arcade', 'board', 'sign', 'ambient', 'decor', 'zone', 'trainer', 'boss', 'exit', 'landmark', 'food_shop', 'food_pickup', 'route_monster', 'wild_spawn'}
 ZONES = {'outdoor', 'building', 'temple', 'cathedral'}
 
 
@@ -109,6 +109,12 @@ def main():
                 spawns.append(p.get('spawnId', ''))
                 if is_blocked(o.get('x', 0), o.get('y', 0)):
                     errors.append(f'{room_id}: spawn {p.get("spawnId")!r} sur case bloquee')
+            elif t == 'wild_spawn':
+                creature = p.get('creatureId')
+                if not isinstance(creature, str) or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', creature):
+                    errors.append(f'{room_id}: wild_spawn sans creatureId valide')
+                if is_blocked(o.get('x', 0), o.get('y', 0)):
+                    errors.append(f'{room_id}: wild_spawn {creature!r} sur case bloquee')
             elif t == 'door':
                 doors.append((p.get('doorId'), p.get('targetRoom'), p.get('targetSpawn')))
                 # régression : une porte doit avoir au moins une case voisine non bloquée

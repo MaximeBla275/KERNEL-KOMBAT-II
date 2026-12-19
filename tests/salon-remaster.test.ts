@@ -58,7 +58,8 @@ it('le mobilier est cadré sur sa silhouette et la collision suit les emprises a
   const decor = map.objects.filter(o => o.type === 'decor');
   const byTag = (tag: string) => decor.filter(o => o.properties.tag === tag);
   expect(byTag('arcade_double').map(o => o.properties.renderWidth)).toEqual([128, 128, 128]);
-  expect(byTag('fauteuil').map(o => o.properties.renderWidth)).toEqual([65, 65]);
+  expect(byTag('fauteuil_mur_gauche').map(o => o.properties.renderWidth)).toEqual([47]);
+  expect(byTag('fauteuil_mur_droit').map(o => o.properties.renderWidth)).toEqual([47]);
   expect(byTag('lanterne_murale').map(o => o.properties.renderWidth)).toEqual([16, 16, 16, 16]);
   for (const o of decor) {
     const { sheet, tag, renderCrop, solidWidth, solidDepth } = o.properties;

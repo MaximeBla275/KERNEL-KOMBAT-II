@@ -1,0 +1,116 @@
+{
+  "items": {
+    "hublot_mur_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "applique_mur_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "banquette_mur_gauche": {
+      "tuiles": [
+        1,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "etagere_tasses_livres_mur_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "plaque_cafe_mur_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "jardiniere_mur_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "hublot_mur_droit": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "applique_mur_droit": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "banquette_mur_droit": {
+      "tuiles": [
+        1,
+        2
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "jardiniere_mur_droit": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "etagere_tasses_livres_mur_droit": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "fauteuil_mur_gauche": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "fauteuil_mur_droit": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    },
+    "rack_serveur_mur_droit": {
+      "tuiles": [
+        1,
+        1
+      ],
+      "ancre": "bas-centre",
+      "z": "y-sort"
+    }
+  }
+}

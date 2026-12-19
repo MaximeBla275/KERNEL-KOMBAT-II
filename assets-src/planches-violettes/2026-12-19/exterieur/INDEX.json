@@ -1,0 +1,57 @@
+{
+  "format": "PNG RGBA",
+  "gabarit": {
+    "largeur": 1536,
+    "hauteur": 1024,
+    "colonnes": 6,
+    "rangees": 4,
+    "case": [
+      256,
+      256
+    ]
+  },
+  "ancre_bas_centre": [
+    128,
+    236
+  ],
+  "origine_coordonnees": "Coin haut gauche de la case en pixels. Le cadre donne x, y, largeur, hauteur.",
+  "source": "Dessins générés pour KERNEL KOMBAT II, palette du mobilier extérieur du 17 décembre 2026.",
+  "planches": [
+    {
+      "fichier": "terrasse-root-cafe.png",
+      "sha256": "29a2c192de07a8ec113a032b66410dba7e28a5249ea47c700ea9a11dbb038a93",
+      "sprites": [
+        {"tag": "chaise_bistrot_droite", "case": [0, 0], "cadre": [66, 62, 125, 174], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "banc_de_profil_droite", "case": [1, 0], "cadre": [57, 53, 143, 183], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "chevalet_menu_droite", "case": [2, 0], "cadre": [54, 85, 148, 151], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "chauffage_terrasse_droite", "case": [3, 0], "cadre": [74, 18, 109, 218], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "pare_vent_droite", "case": [4, 0], "cadre": [39, 99, 178, 137], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "desserte_plateaux_droite", "case": [5, 0], "cadre": [73, 67, 111, 169], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "chaise_bistrot_gauche", "case": [0, 1], "cadre": [66, 62, 125, 174], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "banc_de_profil_gauche", "case": [1, 1], "cadre": [57, 53, 143, 183], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "chevalet_menu_gauche", "case": [2, 1], "cadre": [54, 85, 148, 151], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "chauffage_terrasse_gauche", "case": [3, 1], "cadre": [74, 18, 109, 218], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "pare_vent_gauche", "case": [4, 1], "cadre": [39, 99, 178, 137], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "desserte_plateaux_gauche", "case": [5, 1], "cadre": [73, 67, 111, 169], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]}
+      ]
+    },
+    {
+      "fichier": "mobilier-parvis-routes.png",
+      "sha256": "babd33a81a25161a4157965d3155ba49eb23efd90149c6189886fa0717c86ee7",
+      "sprites": [
+        {"tag": "range_velos_droite", "case": [0, 0], "cadre": [41, 81, 174, 155], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "atelier_velo_droite", "case": [1, 0], "cadre": [63, 23, 131, 213], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "panneau_directionnel_droite", "case": [2, 0], "cadre": [61, 24, 135, 212], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "abri_de_repos_droite", "case": [3, 0], "cadre": [20, 42, 216, 194], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [2, 2]},
+        {"tag": "garde_corps_angle_droite", "case": [4, 0], "cadre": [30, 116, 197, 120], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [2, 2]},
+        {"tag": "borne_recharge_droite", "case": [5, 0], "cadre": [74, 65, 109, 171], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "range_velos_gauche", "case": [0, 1], "cadre": [41, 81, 174, 155], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "atelier_velo_gauche", "case": [1, 1], "cadre": [63, 23, 131, 213], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "panneau_directionnel_gauche", "case": [2, 1], "cadre": [61, 24, 135, 212], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "abri_de_repos_gauche", "case": [3, 1], "cadre": [20, 42, 216, 194], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [2, 2]},
+        {"tag": "garde_corps_angle_gauche", "case": [4, 1], "cadre": [30, 116, 197, 120], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [2, 2]},
+        {"tag": "borne_recharge_gauche", "case": [5, 1], "cadre": [74, 65, 109, 171], "ancre": [128, 236], "emprise_sol_tuiles_indicative": [1, 1]}
+      ]
+    }
+  ]
+}

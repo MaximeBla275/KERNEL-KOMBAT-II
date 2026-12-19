@@ -1,0 +1,78 @@
+{
+  "name": "mobilier_voirie",
+  "image": "sheet.png",
+  "frameW": 256,
+  "frameH": 256,
+  "cols": 6,
+  "rows": 1,
+  "frames": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 1,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 2,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 3,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 4,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "i": 5,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    }
+  ],
+  "tags": {
+    "range_velos_droite": {
+      "from": 0,
+      "to": 0
+    },
+    "atelier_velo_gauche": {
+      "from": 1,
+      "to": 1
+    },
+    "borne_recharge_gauche": {
+      "from": 2,
+      "to": 2
+    },
+    "garde_corps_angle_gauche": {
+      "from": 3,
+      "to": 3
+    },
+    "panneau_directionnel_droite": {
+      "from": 4,
+      "to": 4
+    },
+    "abri_de_repos_gauche": {
+      "from": 5,
+      "to": 5
+    }
+  }
+}
