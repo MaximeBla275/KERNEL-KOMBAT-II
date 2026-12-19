@@ -63,6 +63,7 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mapRef = useRef<{ map: ClientMap; tsj: ReturnType<typeof parseTsj>; img: HTMLImageElement } | null>(null);
   const sheetRef = useRef<Awaited<ReturnType<typeof loadSpriteSheet>> | null>(null);
+  const encounterArtRef = useRef<NonNullable<typeof sheetRef.current> | null>(null);
   const opponentsRef = useRef(new Map<string, NonNullable<typeof sheetRef.current>>());
   const posRef = useRef({ x: 2 * 32, y: 10 * 32, dir: 'down' as 'up' | 'down' | 'left' | 'right', moving: false });
   const keysRef = useRef(new Set<string>());
@@ -190,16 +191,20 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
         im.onerror = reject;
         im.src = `/assets/maps/${tsRef.source.replace(/[^/]+$/, tsj.image)}`;
       });
-      for (const o of map.objects) {
-        if (o.type !== 'trainer' && o.type !== 'boss') continue;
-        const fighterId = String(o.properties.fighterId);
-        const name = FIGHTER_MANIFEST_SHEET[fighterId as FighterId];
-        if (name && !opponentsRef.current.has(fighterId)) {
-          void loadSpriteSheet(name).then(sprite => {
-            if (alive) opponentsRef.current.set(fighterId, sprite);
-          }).catch(() => { /* Le repère reste visible si la planche ne peut pas charger. */ });
+      void loadSpriteSheet('rpg_rencontres').catch(() => null).then(atlas => {
+        if (!alive) return;
+        encounterArtRef.current = atlas;
+        for (const o of map.objects) {
+          if (o.type !== 'trainer' && o.type !== 'boss') continue;
+          const fighterId = String(o.properties.fighterId);
+          const name = FIGHTER_MANIFEST_SHEET[fighterId as FighterId];
+          if (name && !Object.hasOwn(atlas?.manifest.tags ?? {}, fighterId) && !opponentsRef.current.has(fighterId)) {
+            void loadSpriteSheet(name).then(sprite => {
+              if (alive) opponentsRef.current.set(fighterId, sprite);
+            }).catch(() => { /* Le repère reste visible si aucune planche ne peut charger. */ });
+          }
         }
-      }
+      });
       if (!alive) return;
       mapRef.current = { map, tsj, img };
       // position : spawn visé (transition), sinon sauvegarde (1er chargement), sinon spawn default
@@ -383,13 +388,17 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
         } else if (o.type === 'trainer' || o.type === 'boss') {
           const fighterId = String(o.properties.fighterId);
           const defeated = defeatedRef.current.has(`${o.type}:${fighterId}`);
-          const sprite = opponentsRef.current.get(fighterId);
-          const idle = sprite?.manifest.tags.idle;
+          const encounterArt = encounterArtRef.current;
+          const mapPose = encounterArt && Object.hasOwn(encounterArt.manifest.tags, fighterId)
+            ? encounterArt.manifest.tags[fighterId] : undefined;
+          const sprite = mapPose ? encounterArt : opponentsRef.current.get(fighterId);
+          const idle = mapPose ?? sprite?.manifest.tags.idle;
           if (sprite && idle) {
-            const h = o.type === 'boss' ? 64 : 48;
+            const h = o.type === 'boss' ? 64 : mapPose ? 54 : 48;
             const w = Math.round(h * sprite.manifest.frameW / sprite.manifest.frameH);
             ctx.globalAlpha = defeated ? .55 : 1;
-            drawSpriteFrame(ctx, sprite, idle.from, Math.round(o.x + (o.width - w) / 2), Math.round(o.y + o.height - h), w, h);
+            const foot = mapPose ? Math.round(h * .95) : h;
+            drawSpriteFrame(ctx, sprite, idle.from, Math.round(o.x + (o.width - w) / 2), Math.round(o.y + o.height - foot), w, h);
             ctx.globalAlpha = 1;
           } else {
             ctx.fillStyle = defeated ? 'rgba(148,163,184,0.25)' : 'rgba(251,191,36,0.35)';

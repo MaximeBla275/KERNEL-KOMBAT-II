@@ -33,6 +33,18 @@ Les huit profils utilisent les originaux transparents de **BIBLIOTHEQUE-PROPRE-V
 
 Format commun : 20 poses 80×80, quatre directions, pieds à 76/80. Refaire avec `python3 tools/make_rpg_avatar.py --character ID --idle FICHIER_IDLE --walk FICHIER_MARCHE` (ID `yann_loic` pour Yann-Loïc). **Chibi** et **Joueur d’arcade** restent deux choix génériques existants, distincts des profils nommés.
 
-## Suite · Combattants
+## Suite · Combattants des cartes de l’Expédition
 
-Commencer par Stallman dans la Route 01 : comparer son rendu exploratoire avec sa feuille monde et conserver l’atlas d’arène pour le combat. Procéder adversaire par adversaire sans changer les règles.
+Les sept adversaires visibles sur les cartes ont maintenant une pose de monde de face, entière et alignée au sol. L’atlas de combat ne sert plus que de secours sur la carte ; il reste inchangé pour le combat, le bestiaire et l’arène. Les combats sauvages et les autres modes ne sont pas modifiés.
+
+| Carte | Adversaires | Origine de la pose |
+|---|---|---|
+| Route 01 | Stallman, Red Hat | `stallman_world` ; première case de la planche RPG du héros au fedora rouge (fond violet) |
+| Parc du monde | Arch, Debian | première case de la planche du ninja cybernétique n°14 (fond violet) ; `debian_world` |
+| Temple Linux | Ballmer, Explorer, Bill Gates | première pose de face de leurs atlas `*_world` ; l’hoverboard de Gates reste visible |
+
+Reproduire l’atlas avec `python3 tools/make_rpg_encounters.py`. Les sources existantes restent intactes, comme les seuils de déclenchement et les sauvegardes. Aucun secret ajouté à la sélection.
+
+- Source exacte : `2026-12-15_Héros au fedora rouge _ sprites RPG-14.png` · SHA-256 `0e2da03cd487e0f5ce4055ac2c5af7d0c8082e32de3c3f67baaa4b4b6d565433`.
+
+- Source exacte : `2026-12-15_Planche de sprites du ninja cybernétique-14.png` · SHA-256 `00e8455b7f4cf16a7835823f14a5e772ba4cb3cd84bffd98c087e3e1285aa701`.
