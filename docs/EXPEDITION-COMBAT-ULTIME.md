@@ -19,4 +19,4 @@ La branche `recette/root-cafe-casting-scenario-19dec` réunit le scénario de la
 3. Traversée de la porte du Temple Linux. Victoires sur Ballmer et Explorer, carnet à 6/6, puis victoire sur Bill Gates. La réponse de sauvegarde confirme les six défis, le boss vaincu, sept victoires et zéro défaite.
 4. Connexion au même compte depuis un navigateur vierge. L’Expédition affiche « AVENTURE TERMINÉE ! » et restaure le résultat. Zéro erreur JavaScript sur le parcours.
 
-`npm run check` réussit avec 612 tests. `python3 tools/validate_world.py` valide les 19 cartes. La qualification Docker et la vérification du SHA servi par Coolify restent à effectuer avant une promotion du candidat.
+`npm run check` couvre 612 tests. `python3 tools/validate_world.py` valide les 19 cartes. Le test HTTP de bout en bout de `world-food.test.ts` dispose de 20 secondes pour parcourir les cinq grades et vérifier les écritures disque sous charge en CI. La qualification Docker et la vérification du SHA servi par Coolify restent à effectuer avant une promotion du candidat.

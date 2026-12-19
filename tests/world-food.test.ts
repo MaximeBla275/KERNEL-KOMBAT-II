@@ -42,7 +42,8 @@ it('relie les produits à l’atlas transparent 8×6 du jeu', () => {
   expect(foodTile('pomme')).toEqual([2, 5]);
 });
 
-it('relie achats, cueillette et combat de route, sans doubler les crédits', async () => {
+// Ce parcours couvre aussi les cinq grades, sur plusieurs centaines de requêtes HTTP locales et écritures disque.
+it('relie achats, cueillette et combat de route, sans doubler les crédits', { timeout: 20_000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'kk-food-api-'));
   process.env.DATA_DIR = dir;
   process.env.SESSION_SECRET = 'test-local-food';
