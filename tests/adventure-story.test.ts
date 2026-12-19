@@ -52,7 +52,7 @@ it('le sixième défi ouvre le boss à la reprise et aucune rencontre ne se vali
 });
 
 it('les rencontres au hasard sont des créatures du bestiaire, pas des défis', () => {
-  expect(WILD_FIGHTERS).toEqual(BESTIARY.map(c => c.fighterId));
+  expect(WILD_FIGHTERS).toEqual(BESTIARY.filter(c => !c.artTag).map(c => c.fighterId));
   expect(WILD_FIGHTERS).not.toContain(BOSS_FIGHTER);
   expect(adventureTrialProgress(['wild:explorer', 'trainer:stadium', 'boss:gates', 'trainer:arch', 'trainer:arch']).completed).toBe(1);
 });

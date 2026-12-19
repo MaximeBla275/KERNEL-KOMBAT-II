@@ -34,6 +34,7 @@ interface BattleArenaProps {
   p1Name?: string;
   /** Nom de la créature en Expédition, distinct du modèle de combat réutilisé. */
   p2Name?: string;
+  opponentSkin?: string;
   onOpenSettings: () => void;
   onExitToSelect: () => void;
   expedition?: { initialHp: number; onHealth: (hp: number) => void };
@@ -48,12 +49,13 @@ export function BattleArena({
   settings,
   p1Name,
   p2Name,
+  opponentSkin,
   onOpenSettings,
   onExitToSelect,
   onMatchEnd,
   expedition,
 }: BattleArenaProps) {
-  const loop = useBattleLoop({ p1Id, p2Id, stageId, mode, settings, onMatchEnd, expedition });
+  const loop = useBattleLoop({ p1Id, p2Id, stageId, mode, settings, onMatchEnd, expedition, opponentSkin });
   const {
     simRef, hud, paused, setPaused,
     p1InputRef, p2InputRef,

@@ -1,3 +1,4 @@
+import { loadSpriteSheet } from '../../engine/spriteManifestLoader';
 import { recordCombatDiscovery } from '../../client/commandDex';
 // Boucle de jeu 60 fps + VFX + délégation du combat au moteur pur rules.ts.
 // Toute la logique (PV, dégâts, super, surchauffe, bouclier, chrono, rounds,
@@ -38,6 +39,7 @@ export interface BattleLoopOptions {
   stageId: StageId;
   mode: GameMode;
   settings: GameSettings;
+  opponentSkin?: string;
   expedition?: { initialHp: number; onHealth: (hp: number) => void };
   onMatchEnd: (summary: MatchSummaryData) => void;
 }
@@ -50,10 +52,22 @@ export function useBattleLoop({
   settings,
   onMatchEnd,
   expedition,
+  opponentSkin,
 }: BattleLoopOptions) {
   const isBonusRack = mode === 'bonus_rack';
   const p1Profile = getFighterById(p1Id);
   const p2Profile = getFighterById(p2Id);
+  const skinRef = useRef<{ sheet: Awaited<ReturnType<typeof loadSpriteSheet>>; tag: string } | undefined>(undefined);
+  useEffect(() => {
+    skinRef.current = undefined;
+    if (!opponentSkin) return;
+    let active = true;
+    void loadSpriteSheet('rpg_creatures').then(sheet => {
+      const pose = Object.hasOwn(sheet.manifest.tags, opponentSkin) ? sheet.manifest.tags[opponentSkin] : undefined;
+      if (active && pose) skinRef.current = { sheet, tag: opponentSkin };
+    }).catch(() => { /* Le modèle de combat d’origine reste disponible. */ });
+    return () => { active = false; };
+  }, [opponentSkin]);
   const stageProfile = getStageById(stageId);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1002,6 +1016,7 @@ export function useBattleLoop({
               camX: sim.camX,
               p1: sim.p1,
               p2: sim.p2,
+              opponentSkin: skinRef.current,
               assists: sim.assists,
               isBonusRack,
               rackHp: sim.rackHp,

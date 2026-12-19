@@ -1,4 +1,4 @@
-import { BESTIARY, findCreature } from '../shared/bestiary';
+import { BESTIARY, findCreature, findCreatureById } from '../shared/bestiary';
 import type { FighterId } from '../types/game';
 import { DEX_CARDS, DEX_FAMILIES } from '../shared/commandDexCatalog';
 import type { CommandOS } from '../types/game';
@@ -48,4 +48,10 @@ export function recordCombatDiscovery(os: CommandOS, validatedText: string, stor
 export function recordCreatureDiscovery(fighterId: FighterId, storage = storageIfAvailable()) {
   const creature = findCreature(fighterId);
   if (creature) discover('monstre:' + creature.id, storage);
+}
+
+/** Les monstres de carte ont leur ID, même s’ils partagent un modèle de combat. */
+export function recordRouteCreatureDiscovery(id: string, storage = storageIfAvailable()) {
+  const creature = findCreatureById(id);
+  if (creature?.artTag) discover('monstre:' + creature.id, storage);
 }

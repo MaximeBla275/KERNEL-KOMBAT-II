@@ -1,5 +1,5 @@
-import { recordCreatureDiscovery } from '../client/commandDex';
-import { findCreature } from '../shared/bestiary';
+import { recordCreatureDiscovery, recordRouteCreatureDiscovery } from '../client/commandDex';
+import { findCreature, findRouteCreature, type RouteCreature } from '../shared/bestiary';
 // Écran AVENTURE (RPG simple, solo) : on marche sur la carte aventure.tmj, les hautes
 // herbes (objets `zone`) déclenchent des combats sauvages contre l'IA existante,
 // les `trainer` lancent des duels fixes, le `boss` (gates) termine l'aventure.
@@ -52,22 +52,27 @@ interface BattleState {
   kind: AdventureEncounterKind;
   p2Id: FighterId;
   label: string;
+  creature?: RouteCreature;
 }
 
 const CW = 960;
 const CH = 640;
 const SPEED = 130; // px/s
 const PLAYER_R = 10;
+const CREATURE_REACH = 34;
 
 export function AdventureScreen({ onExit, onSave, onReload, initialSave, player, status }: AdventureScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mapRef = useRef<{ map: ClientMap; tsj: ReturnType<typeof parseTsj>; img: HTMLImageElement } | null>(null);
   const sheetRef = useRef<Awaited<ReturnType<typeof loadSpriteSheet>> | null>(null);
+  const creatureArtRef = useRef<NonNullable<typeof sheetRef.current> | null>(null);
   const encounterArtRef = useRef<NonNullable<typeof sheetRef.current> | null>(null);
   const opponentsRef = useRef(new Map<string, NonNullable<typeof sheetRef.current>>());
   const posRef = useRef({ x: 2 * 32, y: 10 * 32, dir: 'down' as 'up' | 'down' | 'left' | 'right', moving: false });
   const keysRef = useRef(new Set<string>());
   const lastEncounterRef = useRef(0);
+  const nearbyCreature = useRef<RouteCreature | null>(null);
+  const [approachable, setApproachable] = useState<RouteCreature | null>(null);
   const [save, setSave] = useState<AdventureSave>(() => resumeAdventure(initialSave));
   const saveRef = useRef(save);
   const writeRef = useRef(onSave);
@@ -175,6 +180,33 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
     return () => { alive = false; };
   }, [avatarId]);
 
+  function nearbySpawn() {
+    const map = mapRef.current?.map;
+    if (!map) return null;
+    const pos = posRef.current;
+    let bestDistance = CREATURE_REACH;
+    let best: RouteCreature | null = null;
+    for (const o of map.objects) {
+      if (o.type !== 'wild_spawn') continue;
+      const creature = findRouteCreature(o.properties.creatureId);
+      const distance = Math.hypot(pos.x - o.x, pos.y - o.y);
+      if (creature && distance <= bestDistance) { bestDistance = distance; best = creature; }
+    }
+    return best;
+  }
+
+  function startVisibleFight() {
+    if (battleRef.current || leavingRef.current || saveRef.current.bossDefeated ||
+        Date.now() - lastEncounterRef.current <= ENCOUNTER_COOLDOWN_MS) return;
+    const creature = nearbySpawn();
+    if (!creature) return;
+    const battle: BattleState = { kind: 'wild', p2Id: creature.fighterId, label: creature.name, creature };
+    keysRef.current.clear();
+    startHp.current = resumeAdventure(saveRef.current).hp;
+    battleRef.current = battle;
+    setBattle(battle);
+  }
+
   // Chargement de la carte (une par mapId de l'aventure)
   useEffect(() => {
     let alive = true;
@@ -192,6 +224,11 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
         im.onerror = reject;
         im.src = `/assets/maps/${tsRef.source.replace(/[^/]+$/, tsj.image)}`;
       });
+      if (map.objects.some(o => o.type === 'wild_spawn')) {
+        void loadSpriteSheet('rpg_creatures').then(sheet => {
+          if (alive) creatureArtRef.current = sheet;
+        }).catch(() => { /* Le repère et son nom restent visibles sans sprite. */ });
+      }
       void loadSpriteSheet('rpg_rencontres').catch(() => null).then(atlas => {
         if (!alive) return;
         encounterArtRef.current = atlas;
@@ -253,6 +290,7 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
         if (m) {
           const ex = m.map.objects.find((o) => o.type === 'exit' && resolveExit(o.properties).kind === 'quit');
           if (ex && pointInRect(p.x, p.y, ex)) void leaveRef.current();
+          else if (!e.repeat) startVisibleFight();
         }
       }
     };
@@ -315,6 +353,11 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
 
       // rencontres / triggers
       const nowMs = Date.now();
+      const near = nowMs - lastEncounterRef.current > ENCOUNTER_COOLDOWN_MS ? nearbySpawn() : null;
+      if (nearbyCreature.current !== near) {
+        nearbyCreature.current = near;
+        setApproachable(near);
+      }
       if (suppressedFight.current && !m.map.objects.some(o => `${o.type}:${o.properties.fighterId}` === suppressedFight.current && pointInRect(p.x, p.y, o))) suppressedFight.current = null;
       for (const o of m.map.objects) {
         if (o.type === 'exit') {
@@ -327,7 +370,7 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
             return;
           }
         } else if (o.type === 'zone' && o.properties.encounter === 'wild') {
-          if (p.moving && pointInRect(p.x, p.y, o) && nowMs - lastEncounterRef.current > ENCOUNTER_COOLDOWN_MS) {
+          if (!near && p.moving && pointInRect(p.x, p.y, o) && nowMs - lastEncounterRef.current > ENCOUNTER_COOLDOWN_MS) {
             lastEncounterRef.current = nowMs;
             if (rollEncounter(Math.random)) {
               const f = pickWildFighter(Math.random);
@@ -390,7 +433,26 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
       // Terrain extérieur : les hautes herbes sont de vraies tuiles. Dans le temple,
       // la teinte indique encore les zones dangereuses sur la pierre.
       for (const o of m.map.objects) {
-        if (o.type === 'zone' && m.map.roomId === 'aventure_temple') {
+        if (o.type === 'wild_spawn') {
+          const creature = findRouteCreature(o.properties.creatureId);
+          if (!creature) continue;
+          if (o.x + offsetX < -40 || o.x + offsetX > CW + 40 || o.y + offsetY < -20 || o.y + offsetY > CH + 58) continue;
+          const art = creatureArtRef.current;
+          const pose = art?.manifest.tags[creature.artTag];
+          ctx.fillStyle = '#0b1325';
+          ctx.beginPath();
+          ctx.ellipse(o.x, o.y, 13, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          if (art && pose) drawSpriteFrame(ctx, art, pose.from, o.x - 26, o.y - 49, 52, 52);
+          else {
+            ctx.fillStyle = '#86efac';
+            ctx.fillRect(o.x - 7, o.y - 14, 14, 14);
+          }
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#bbf7d0';
+          ctx.font = 'bold 10px monospace';
+          ctx.fillText(creature.name, o.x, o.y - 49);
+        } else if (o.type === 'zone' && m.map.roomId === 'aventure_temple') {
           ctx.fillStyle = 'rgba(74, 222, 128, 0.18)';
           ctx.fillRect(o.x, o.y, o.width, o.height);
         } else if (o.type === 'trainer' || o.type === 'boss') {
@@ -449,7 +511,8 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
     const b = battleRef.current;
     if (!b) return;
     battleRef.current = null;
-    if (b.kind === 'wild') recordCreatureDiscovery(b.p2Id);
+    if (b.creature) recordRouteCreatureDiscovery(b.creature.id);
+    else if (b.kind === 'wild') recordCreatureDiscovery(b.p2Id);
     lastEncounterRef.current = Date.now();
     keysRef.current.clear();
     setBattle(null);
@@ -535,6 +598,7 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
         settings={settings}
         p1Name={player.displayName ?? player.username}
         p2Name={battle.kind === 'wild' ? battle.label : undefined}
+        opponentSkin={battle.creature?.artTag}
         expedition={{ initialHp: startHp.current, onHealth: hp => { checkpoint({ hp: Math.floor(hp) }); } }}
         onOpenSettings={() => setSettingsOpen(true)}
         onExitToSelect={() => {
@@ -590,6 +654,10 @@ export function AdventureScreen({ onExit, onSave, onReload, initialSave, player,
       </details>
       {saveNotice}
       {errorLoading && <p role="alert">La carte n’a pas pu être chargée. La sauvegarde reste intacte.</p>}
+      {approachable && <button type="button" onClick={startVisibleFight}
+          className="rounded border border-emerald-500/60 bg-emerald-950 px-3 py-1 text-xs text-emerald-100">
+        Affronter {approachable.name} (E)
+      </button>}
       <canvas ref={canvasRef} width={CW} height={CH} className="border border-slate-700 bg-black max-w-full" style={{ imageRendering: 'pixelated' }} />
       <p className="text-xs font-terminal text-slate-300 bg-slate-950/80 border border-slate-800 px-3 py-2 w-full max-w-[960px]">
         {msg}

@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { readCommandDex } from '../client/commandDex';
 import { DEX_CARDS } from '../shared/commandDexCatalog';
 import { detectDexIntent, localDexReply, type DexIntent } from '../shared/dexTutor';
-import { BESTIARY } from '../shared/bestiary';
+import { BESTIARY, type Creature } from '../shared/bestiary';
 import { FIGHTER_MANIFEST_SHEET } from '../engine/spriteSheetLoader';
 import { loadSpriteSheet } from '../engine/spriteManifestLoader';
 import { tagFrames } from '../shared/spritesManifest';
-import type { FighterId } from '../types/game';
 import { TRAINING_SYSTEMS } from '../shared/trainingAffinities';
 
 type Card = typeof DEX_CARDS[number];
@@ -15,22 +14,22 @@ const panel = 'min-w-0 rounded-lg border border-slate-600 bg-slate-950/60 p-4';
 const guidePanel = 'flex min-w-0 flex-col gap-3 rounded-lg border border-cyan-500/60 bg-slate-950 p-4';
 const tabButton = 'rounded-t-md border border-slate-600 px-4 py-2 text-sm font-bold text-slate-200 hover:text-white aria-pressed:border-amber-300 aria-pressed:bg-amber-300 aria-pressed:text-slate-950';
 
-function CreatureSprite({ fighterId, className }: { fighterId: FighterId; className: string }) {
+function CreatureSprite({ creature, className }: { creature: Creature; className: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const name = FIGHTER_MANIFEST_SHEET[fighterId];
+    const name = creature.artTag ? 'rpg_creatures' : FIGHTER_MANIFEST_SHEET[creature.fighterId];
     const ctx = ref.current?.getContext('2d');
     if (!name || !ctx) return;
     let active = true;
     ctx.clearRect(0, 0, 128, 128);
     void loadSpriteSheet(name).then(({ manifest, image }) => {
-      const idle = tagFrames(manifest, 'idle')[0];
+      const idle = tagFrames(manifest, creature.artTag ?? 'idle')[0];
       if (!active || !idle) return;
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(image, idle.x, idle.y, idle.w, idle.h, 0, 0, 128, 128);
     }).catch(() => { /* Le nom et le contenu de la fiche restent lisibles. */ });
     return () => { active = false; };
-  }, [fighterId]);
+  }, [creature]);
 
   return <canvas ref={ref} aria-hidden="true" width={128} height={128} className={'pixel-canvas block aspect-square ' + className} />;
 }
@@ -147,7 +146,7 @@ export function CommandDex({ token, onBack, backLabel = 'Retour aux exercices' }
                 const known = ids.has('monstre:' + item.id);
                 return <li key={item.id}>
                   <button type="button" aria-pressed={creatureId === item.id} onClick={() => setCreatureId(item.id)} className="flex min-h-14 w-full items-center gap-2 rounded border border-slate-600 px-2 py-1 text-left text-sm hover:border-cyan-300 aria-pressed:border-amber-300 aria-pressed:bg-amber-400/10">
-                    {known ? <CreatureSprite fighterId={item.fighterId} className="w-10 shrink-0" /> : <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded bg-slate-800 font-mono text-lg text-slate-400">?</span>}
+                    {known ? <CreatureSprite creature={item} className="w-10 shrink-0" /> : <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded bg-slate-800 font-mono text-lg text-slate-400">?</span>}
                     {known ? item.name : 'Créature inconnue ' + (index + 1)}
                   </button>
                 </li>;
@@ -157,7 +156,7 @@ export function CommandDex({ token, onBack, backLabel = 'Retour aux exercices' }
           {unlocked ? (
             <article className={panel + ' space-y-3'}>
               <div className="grid place-items-center rounded border border-cyan-900 bg-[radial-gradient(ellipse_at_bottom,#12324b,transparent_72%)]">
-                <CreatureSprite fighterId={unlocked.fighterId} className="w-full max-w-48" />
+                <CreatureSprite creature={unlocked} className="w-full max-w-48" />
               </div>
               <p className="font-mono text-xs font-bold uppercase text-emerald-300">Combattue · {unlocked.location}</p>
               <h3 className="font-mono text-xl font-black text-white">{unlocked.name}</h3>

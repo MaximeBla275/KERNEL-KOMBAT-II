@@ -139,6 +139,7 @@ export interface RenderSceneState {
   camX: number; // dynamic camera parallax offset (-36..+36)
   p1: FighterCombatState;
   p2: FighterCombatState;
+  opponentSkin?: CreatureSkin;
   assists: AssistSpriteVfx[];
   isBonusRack: boolean;
   rackHp: number;
@@ -812,11 +813,14 @@ export function drawFighterSpriteById(
   }
 }
 
+type CreatureSkin = { sheet: Parameters<typeof drawSpriteFrame>[1]; tag: string };
+
 export function drawFighter(
   ctx: CanvasRenderingContext2D,
   state: FighterCombatState,
   time: number,
-  nowMs: number
+  nowMs: number,
+  skin?: CreatureSkin,
 ) {
   ctx.save();
   ctx.translate(Math.round(state.x), GROUND_Y);
@@ -873,7 +877,7 @@ export function drawFighter(
               : 'idle';
   // H2 pilote : atlas 128 px piloté par manifeste (poses déjà directionnelles, K.O. déjà couché
   // dans la planche -> pas de rotation ni de translation de pose). Secours = atlas 96 px.
-  const manifestAnim = getManifestAnimFrame(state.fighterId, sheetAnim, time);
+  const manifestAnim = skin ? null : getManifestAnimFrame(state.fighterId, sheetAnim, time);
   if (!manifestAnim) {
     if (isKo) {
       ctx.translate(0, -10);
@@ -886,7 +890,15 @@ export function drawFighter(
       ctx.translate(6, 0);
     }
   }
-  if (manifestAnim) {
+  if (skin) {
+    ctx.save();
+    if (flashWhite) ctx.filter = 'brightness(2.2)';
+    const suffix = isKo || isHit ? '_hit' : isShielding ? '_guard' : isAttacking ? '_attack' : isJab ? '_jab' : '';
+    const frames = skin.sheet.manifest.tags;
+    const pose = frames[skin.tag + suffix] ?? frames[skin.tag];
+    if (pose) drawSpriteFrame(ctx, skin.sheet, pose.from, -55, -103 + breath, 110, 110);
+    ctx.restore();
+  } else if (manifestAnim) {
     ctx.save();
     if (flashWhite) {
       ctx.filter = 'brightness(2.2)';
@@ -1706,7 +1718,7 @@ export function renderBattleScene(ctx: CanvasRenderingContext2D, scene: RenderSc
   if (scene.isBonusRack) {
     drawWindowsServerRack(ctx, scene.rackHp, scene.rackMaxHp, scene.time, scene.rackHitFlash, scene.rackShake);
   } else {
-    drawFighter(ctx, scene.p2, scene.time, nowMs);
+    drawFighter(ctx, scene.p2, scene.time, nowMs, scene.opponentSkin);
   }
 
   // 5. Projectiles, Particles & Floating Damage/Callout Text
