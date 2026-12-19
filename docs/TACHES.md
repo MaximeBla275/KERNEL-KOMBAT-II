@@ -686,6 +686,9 @@ A1 → A3 → C1 → C3 → C4/C5 ─────────────┐
 - [ ] Recette navigation RPG : spawn du Sanctuaire hors porte retour, couverture des 16 salles et trajet complet Hall → Sanctuaire → Hall. Voir [RECETTE-NAVIGATION-RPG](RECETTE-NAVIGATION-RPG.md). CI et recette réelle à faire.
 
 ### [~] Root Café — cloisons et sols (`tache/rpg-salon-architecture`)
+
+- [x] Dessiner les profils du mobilier et des accessoires latéraux. Deux planches sources RGBA, 24 variantes au total, avec coordonnées et SHA-256 dans [l’index des planches](../assets-src/planches-violettes/2026-12-19/root-cafe/INDEX.json).
+- [ ] Placer les sprites latéraux dans le Root Café, régler les emprises au pied des meubles et vérifier les passages et interactions. Voir [le suivi des dessins](DESSINS-RESTANTS-MONDE.md#root-café--planche-des-murs-gauche-et-droit).
 - Base : lot remaster du salon, conserver les portes et les règles de combat.
 - Calque architecture visible et solide, sols zonés et tri de profondeur. Qualification CI + recette visuelle à réaliser.
 

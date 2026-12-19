@@ -1,0 +1,57 @@
+{
+  "format": "PNG RGBA",
+  "gabarit": {
+    "largeur": 1536,
+    "hauteur": 1024,
+    "colonnes": 6,
+    "rangees": 4,
+    "case": [
+      256,
+      256
+    ]
+  },
+  "ancre_bas_centre": [
+    128,
+    236
+  ],
+  "origine_coordonnees": "Coin haut gauche de la case en pixels. Les rectangles emploient des bornes droites et basses exclusives.",
+  "source": "Dessins générés pour KERNEL KOMBAT II, palette de public/assets/sprites/root_cafe/sheet.png.",
+  "planches": [
+    {
+      "fichier": "murs-lateraux.png",
+      "sha256": "3fd12a594f94448aa59ca7772137adda8596c94d4601b3323480a0efd8745994",
+      "sprites": [
+        {"tag": "banquette_mur_gauche", "case": [0, 0], "cadre": [53, 20, 150, 216], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "etagere_tasses_livres_mur_gauche", "case": [1, 0], "cadre": [24, 109, 208, 127], "ancre": [128, 236], "fixation_murale": [35, 180], "emprise_sol_tuiles_indicative": null},
+        {"tag": "applique_mur_gauche", "case": [2, 0], "cadre": [64, 134, 128, 102], "ancre": [128, 236], "fixation_murale": [76, 184], "emprise_sol_tuiles_indicative": null},
+        {"tag": "hublot_mur_gauche", "case": [3, 0], "cadre": [55, 44, 147, 192], "ancre": [128, 236], "fixation_murale": [64, 136], "emprise_sol_tuiles_indicative": null},
+        {"tag": "plaque_cafe_mur_gauche", "case": [4, 0], "cadre": [36, 112, 184, 124], "ancre": [128, 236], "fixation_murale": [46, 173], "emprise_sol_tuiles_indicative": null},
+        {"tag": "jardiniere_mur_gauche", "case": [5, 0], "cadre": [48, 72, 160, 164], "ancre": [128, 236], "fixation_murale": [57, 105], "emprise_sol_tuiles_indicative": null},
+        {"tag": "banquette_mur_droit", "case": [0, 1], "cadre": [53, 20, 150, 216], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "etagere_tasses_livres_mur_droit", "case": [1, 1], "cadre": [24, 109, 208, 127], "ancre": [128, 236], "fixation_murale": [220, 180], "emprise_sol_tuiles_indicative": null},
+        {"tag": "applique_mur_droit", "case": [2, 1], "cadre": [64, 134, 128, 102], "ancre": [128, 236], "fixation_murale": [179, 184], "emprise_sol_tuiles_indicative": null},
+        {"tag": "hublot_mur_droit", "case": [3, 1], "cadre": [55, 44, 147, 192], "ancre": [128, 236], "fixation_murale": [192, 136], "emprise_sol_tuiles_indicative": null},
+        {"tag": "plaque_cafe_mur_droit", "case": [4, 1], "cadre": [36, 112, 184, 124], "ancre": [128, 236], "fixation_murale": [209, 173], "emprise_sol_tuiles_indicative": null},
+        {"tag": "jardiniere_mur_droit", "case": [5, 1], "cadre": [48, 72, 160, 164], "ancre": [128, 236], "fixation_murale": [198, 105], "emprise_sol_tuiles_indicative": null}
+      ]
+    },
+    {
+      "fichier": "arcade-laterale.png",
+      "sha256": "8568461f43de166130e10382056761b385fcc080da3b542c51eaff4e826cd83f",
+      "sprites": [
+        {"tag": "borne_arcade_mur_gauche", "case": [0, 0], "cadre": [72, 16, 113, 220], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "fauteuil_mur_gauche", "case": [1, 0], "cadre": [67, 64, 123, 172], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "canape_mur_gauche", "case": [2, 0], "cadre": [70, 44, 116, 192], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "bibliotheque_mur_gauche", "case": [3, 0], "cadre": [72, 16, 112, 220], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "jukebox_mur_gauche", "case": [4, 0], "cadre": [66, 28, 125, 208], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "rack_serveur_mur_gauche", "case": [5, 0], "cadre": [72, 20, 112, 216], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "borne_arcade_mur_droit", "case": [0, 1], "cadre": [72, 16, 113, 220], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "fauteuil_mur_droit", "case": [1, 1], "cadre": [67, 64, 123, 172], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "canape_mur_droit", "case": [2, 1], "cadre": [70, 44, 116, 192], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 2]},
+        {"tag": "bibliotheque_mur_droit", "case": [3, 1], "cadre": [72, 16, 112, 220], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "jukebox_mur_droit", "case": [4, 1], "cadre": [66, 28, 125, 208], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]},
+        {"tag": "rack_serveur_mur_droit", "case": [5, 1], "cadre": [72, 20, 112, 216], "ancre": [128, 236], "fixation_murale": null, "emprise_sol_tuiles_indicative": [1, 1]}
+      ]
+    }
+  ]
+}

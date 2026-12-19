@@ -19,7 +19,7 @@ et `pnj_campus` n’ont pas été essayées dans les prochains lieux.
 
 ## Root Café : planche des murs gauche et droit
 
-Les objets de face déjà intégrés restent en place. Il manque des **vues de profil ou de trois-quarts dans la même perspective que le salon**, pour meubler les murs latéraux sans donner l’impression que le meuble flotte ou coupe le passage.
+Les six objets muraux ont chacun un profil orienté vers le centre du salon. La planche [murs-lateraux.png](../assets-src/planches-violettes/2026-12-19/root-cafe/murs-lateraux.png) les couvre dans l’ordre du tableau. La planche [arcade-laterale.png](../assets-src/planches-violettes/2026-12-19/root-cafe/arcade-laterale.png) ajoute les profils de la borne, du fauteuil, du canapé, de la bibliothèque, du jukebox et du rack serveur. Les deux planches sont prêtes à découper pour le placement dans la carte.
 
 | Priorité | Objet | Variantes à dessiner |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ Les objets de face déjà intégrés restent en place. Il manque des **vues de p
 | 2 | Cadre, affiche ou plaque Root Café | Gauche et droite ; ne pas inverser le texte ou le logo en miroir. |
 | 2 | Jardinière murale | Deux attaches latérales, feuilles vers l’intérieur de la salle. |
 
-**Gabarit :** PNG 1536×1024, grille 6×4 de 256×256. Même ordre des six objets sur les deux premières rangées : rangée 1 = **mur gauche, visible depuis le centre à droite** ; rangée 2 = **mur droit, visible depuis le centre à gauche**. Rangées 3 et 4 libres pour variantes ou halo. Alpha transparent préféré, magenta pur en secours, pas de décor ni de mur peint derrière le sprite. Même palette bois/laiton que le café.
+**Gabarit.** PNG RGBA 1536×1024, grille 6×4 de 256×256. Rangée 1 pour le mur gauche avec l’avant du meuble orienté à droite. Rangée 2 pour le mur droit avec l’avant à gauche. Rangées 3 et 4 transparentes. Le pictogramme de la plaque garde son orientation sur les deux rangées.
 
-**Placement et collision :** indiquer le point de fixation des objets suspendus (aucune collision au sol). Garder les pieds et la base du banc lisibles, cible bas-centre (128,236), et noter son emprise réelle au sol ; elle seule doit bloquer. Ne pas élargir le dessin jusqu’aux portes ou aux zones de siège. Vérifier les planches de la bibliothèque avant de redessiner.
+**Placement et collision.** L’[index des planches](../assets-src/planches-violettes/2026-12-19/root-cafe/INDEX.json) donne le cadre utile, l’ancre bas-centre (128,236), les points de fixation muraux et les emprises indicatives. Les fixations murales laissent le sol libre. Pour le mobilier au sol, ajuster la collision à la base réellement dessinée en vérifiant en jeu l’accès aux portes, aux sièges et aux bornes.
 
 ## Déjà dessinés : ne pas refaire
 
