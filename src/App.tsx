@@ -3,6 +3,7 @@ import { TrainingScreen } from './components/TrainingScreen';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
 import { t } from './shared/content/i18n';
+import { keepPrivateLines } from './client/privateLines';
 import { PlayerSheet } from './components/world/PlayerSheet';
 import { CharacterSheetModal } from './components/CharacterSheetModal';
 import { HomeScreen } from './components/HomeScreen';
@@ -193,7 +194,7 @@ export default function App() {
 
           case 'lobby:snapshot': {
             const snap = msg.data as LobbySnapshot;
-            setSnapshot(snap);
+            setSnapshot((prev) => ({ ...snap, chat: keepPrivateLines(prev.chat, snap.chat) }));
             setActiveBattle(snap.activeBattle ?? null);
             if (!snap.activeBattle) {
               setIsSpectating(false);
@@ -271,7 +272,7 @@ export default function App() {
           const text = t(event.code === 4004 ? 'mod.close_banned' : 'mod.close_kicked');
           setSnapshot((prev) => ({
             ...prev, activeBattle: null,
-            chat: [...prev.chat, { id: `close-${event.code}`, userId: 'system', username: 'ARÈNE', color: '#facc15', text, timestamp: Date.now(), isSystem: true }],
+            chat: [...prev.chat, { id: `mod-close-${Date.now()}`, userId: 'system', username: 'ARÈNE', color: '#facc15', text, timestamp: Date.now(), isSystem: true }],
           }));
           return;
         }

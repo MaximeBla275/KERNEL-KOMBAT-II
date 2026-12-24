@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { worldCloseMessage } from '../src/client/net/socket';
 import { ChatLines } from '../src/components/moderation/ChatLines';
 import { ModerationBanners, PlayerActions, PlayerList } from '../src/components/moderation/ModerationLayer';
+import { keepPrivateLines } from '../src/client/privateLines';
 import { pickPlayer } from '../src/components/moderation/pickPlayer';
 import type { ModStateMsg } from '../src/client/net/socket';
 
@@ -71,6 +72,16 @@ describe('bandeaux', () => {
     expect(worldCloseMessage(4004)).toContain('suspendu');
     expect(worldCloseMessage(4005)).toContain('Expulsé');
     expect(worldCloseMessage(1006)).toBeNull();
+  });
+});
+
+describe('salon v1', () => {
+  it('garde les réponses privées quand un instantané remplace le chat', () => {
+    const at = (id: string, timestamp: number) => ({ id, timestamp });
+    const ids = (previous: ReturnType<typeof at>[], next: ReturnType<typeof at>[]) => keepPrivateLines(previous, next).map(({ id }) => id);
+    expect(ids([at('msg-1', 1), at('mod-a', 2), at('msg-2', 3)], [at('msg-1', 1), at('msg-2', 3), at('msg-3', 4)])).toEqual(['msg-1', 'mod-a', 'msg-2', 'msg-3']);
+    expect(ids([at('msg-1', 1)], [at('msg-2', 2)])).toEqual(['msg-2']);
+    expect(ids(Array.from({ length: 30 }, (_, i) => at(`mod-${i}`, i)), [])).toHaveLength(20);
   });
 });
 

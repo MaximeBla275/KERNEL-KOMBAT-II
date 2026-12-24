@@ -316,6 +316,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           setNear(null);
           setOnline(0);
           setPanel(null);
+          mod.setView(null); // le motif est dans un bandeau, sous une fenêtre ouverte
           setHuntPoint(null);
           setBattle(null);
           setResult(null);
@@ -889,7 +890,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   function openPlayerMenu(e: React.MouseEvent<HTMLCanvasElement>) {
     const sock = sockRef.current;
     const map = sock && mapsRef.current.get(sock.roomId)?.map;
-    if (!sock || !map || overlaysOpen || battle) return;
+    if (!sock || !map || overlaysOpen || battle || result || arcadeOpen || npcDialog) return;
     const drawn = [...sock.players.values()].filter((p) => p.id !== user.id).map((p) => {
       const seat = p.seat && map.objects.find((o) => o.type === 'seat' && String(o.properties.tableId) === String(p.seat!.tableId) && Number(o.properties.side) === p.seat!.side);
       return { x: seat ? seat.x : p.x, y: seat ? seat.y : p.y, id: p.id, username: p.name, displayName: p.displayName };
