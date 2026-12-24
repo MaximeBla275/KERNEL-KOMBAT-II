@@ -297,6 +297,18 @@ export function useBattleLoop({
     []
   );
 
+  // À la reprise, rend le clavier au terminal dès que son champ est utilisable.
+  const p1Locked = hud.p1.overheatUntil > hud.nowMs;
+  const refocusRef = useRef(false);
+  useEffect(() => {
+    if (paused) {
+      refocusRef.current = true;
+    } else if (refocusRef.current && !p1Locked) {
+      refocusRef.current = false;
+      p1InputRef.current?.focus();
+    }
+  }, [paused, p1Locked]);
+
   const applyDamageToTarget = useCallback(
     (
       attackerSide: 'p1' | 'p2',
@@ -495,6 +507,7 @@ export function useBattleLoop({
   // Execute a full validated command on Enter! — la logique vient de rules.ts.
   const executeCommand = useCallback(
     (side: 'p1' | 'p2', rawText: string, _usedGrimoire: boolean, typingDurationMs?: number) => {
+      if (pausedRef.current) return;
       const sim = simRef.current;
       const rules = rulesRef.current;
       if (sim.phase !== 'FIGHT' || rules.phase !== 'FIGHT') return;
@@ -657,6 +670,7 @@ export function useBattleLoop({
   // Trigger Tag Striker Assist (just like "ASSIST: LINUS!" in screenshot 3!)
   const callTagAssist = useCallback(
     (side: 'p1' | 'p2') => {
+      if (pausedRef.current) return;
       const sim = simRef.current;
       if (sim.phase !== 'FIGHT') return;
       const now = Date.now();
@@ -719,6 +733,7 @@ export function useBattleLoop({
   // directHit(side) délègue au moteur pur (applyDirectHit) : mêmes règles que le jab de saisie.
   const directHit = useCallback(
     (side: 'p1' | 'p2') => {
+      if (pausedRef.current) return;
       const rules = rulesRef.current;
       const res = applyDirectHit(rules, side, Date.now());
       for (const ev of res.events) {
@@ -1184,6 +1199,7 @@ export function useBattleLoop({
   // Frappe en direct d'un côté (humain ou CPU) : délègue les jabs à rules.ts.
   const applyTypingFor = useCallback(
     (side: 'p1' | 'p2', text: string) => {
+      if (pausedRef.current) return;
       const rules = rulesRef.current;
       const sim = simRef.current;
       if (rules.phase !== 'FIGHT' || sim.phase !== 'FIGHT') return;

@@ -360,7 +360,7 @@ export function BattleHud(props: BattleHudProps) {
                 value={p1Input}
                 onChange={(e) => handleP1Change(e.target.value)}
                 onKeyDown={handleP1KeyDown}
-                disabled={p1OverheatLeft > 0}
+                disabled={paused || p1OverheatLeft > 0}
                 placeholder={
                   p1OverheatLeft > 0
                     ? 'Surchauffe CPU... refroidissement...'
@@ -374,7 +374,7 @@ export function BattleHud(props: BattleHudProps) {
               />
               <button
                 type="submit"
-                disabled={p1OverheatLeft > 0 || !p1Input.trim()}
+                disabled={paused || p1OverheatLeft > 0 || !p1Input.trim()}
                 className="px-2.5 py-1 bg-amber-400 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-arcade text-[9px] shrink-0 transition-colors"
               >
                 EXEC
@@ -414,8 +414,9 @@ export function BattleHud(props: BattleHudProps) {
               </div>
             )}
             <div className="flex items-center gap-2">
+              {/* Nom long (Linus « Kernel Panic ») : coupé sur téléphone pour laisser la place à la commande. */}
               <span
-                className="font-terminal text-xs font-bold shrink-0"
+                className="font-terminal text-xs font-bold shrink-0 max-w-[5.5rem] truncate sm:max-w-none"
                 style={{ color: isBonusRack ? '#60a5fa' : p2Profile.accentColor }}
               >
                 {isBonusRack ? rack.host : p2DisplayName}
@@ -441,7 +442,7 @@ export function BattleHud(props: BattleHudProps) {
                     type="text"
                     value={p2Input}
                     onChange={(e) => handleP2Change(e.target.value)}
-                    disabled={p2OverheatLeft > 0}
+                    disabled={paused || p2OverheatLeft > 0}
                     placeholder="Tab pour jouer 2P..."
                     autoComplete="off"
                     spellCheck={false}
@@ -449,7 +450,7 @@ export function BattleHud(props: BattleHudProps) {
                   />
                   <button
                     type="submit"
-                    disabled={p2OverheatLeft > 0 || !p2Input.trim()}
+                    disabled={paused || p2OverheatLeft > 0 || !p2Input.trim()}
                     className="px-2.5 py-1 bg-sky-400 hover:bg-sky-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-arcade text-[9px] shrink-0"
                   >
                     EXEC

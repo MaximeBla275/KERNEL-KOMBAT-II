@@ -175,6 +175,63 @@ describe('rack du parcours', () => {
   });
 });
 
+describe('pause', () => {
+  /** Lance le combat, puis met en pause une fois la frappe ouverte. */
+  function pausedGame(options: Partial<BattleLoopOptions> & { p2Id: FighterId }) {
+    const game = open(options);
+    game.run(1700);
+    expect(game.loop.simRef.current.phase).toBe('FIGHT');
+    game.loop.setPaused(true);
+    game.run(32);
+    return game;
+  }
+
+  it('aucune attaque du joueur ne passe : commande, frappe, coup direct ou renfort', () => {
+    const game = pausedGame({ p2Id: 'gates', ...arcade(6) });
+    const { rulesRef, simRef } = game.loop;
+    const before = rulesRef.current.p2.hp;
+    game.loop.executeCommand('p1', STRONG[0], false, 5000);
+    expect(rulesRef.current.p2.hp).toBe(before);
+    game.loop.applyTypingFor('p1', 'ls ');
+    expect(rulesRef.current.p2.hp).toBe(before);
+    game.loop.directHit('p1');
+    expect(rulesRef.current.p2.hp).toBe(before);
+    game.loop.callTagAssist('p1');
+    expect(simRef.current.assists).toHaveLength(0);
+    expect(simRef.current.projectiles).toHaveLength(0);
+    expect(simRef.current.p1.score).toBe(700);
+
+    game.loop.setPaused(false);
+    game.run(16);
+    game.loop.executeCommand('p1', STRONG[0], false, 5000);
+    expect(rulesRef.current.p2.hp).toBeLessThan(before);
+  });
+
+  it('le rack ne prend rien non plus', () => {
+    const game = pausedGame({ p2Id: 'cortana', mode: 'bonus_rack', stageId: 'windows_rack', ...arcade(2, 'linus', { phase: 'bonus' }) });
+    game.loop.executeCommand('p1', STRONG[0], false, 5000);
+    expect(game.loop.simRef.current.projectiles).toHaveLength(0);
+  });
+
+  it('à la reprise, le terminal retrouve le focus, même après une surchauffe', () => {
+    const game = open({ p2Id: 'gates', ...arcade(6) });
+    game.run(1700);
+    const focus = vi.fn();
+    game.loop.p1InputRef.current = { focus } as unknown as HTMLInputElement;
+    game.loop.rulesRef.current.p1.overheatUntil = clock + 500;
+    game.loop.mirrorRules();
+    game.run(100);
+    game.loop.setPaused(true);
+    game.run(100);
+    expect(focus).not.toHaveBeenCalled();
+    game.loop.setPaused(false);
+    game.run(100);
+    expect(focus).not.toHaveBeenCalled(); // champ encore bloqué par la surchauffe
+    game.run(400);
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('sans option', () => {
   it('le combat libre garde ses réglages, son IA et son résumé', () => {
     const game = open({ p2Id: 'gates', settings: { ...DEFAULT_SETTINGS, baseHp: 200, difficulty: 'intern' } });
