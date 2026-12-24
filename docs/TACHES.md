@@ -346,7 +346,7 @@ Format de chaque tâche :
 - **À faire** : scénario de `TEXTES.md` § 2 (12 étapes, Mannequin, variantes Windows), passable, proposé à la première partie.
 - **Fini quand** : un nouveau joueur va du début à la fin du tuto sans rester bloqué ; « Passer » fonctionne à chaque étape.
 
-### [~] J3 · Parcours du mode Arcade — branche `tache/J3-mode-arcade` (commits 423a440, 1197909, d44ce67)
+### [~] J3 · Parcours du mode Arcade — branche `tache/J3-mode-arcade` (commits 1035e20, 1d50173, 14046c9 ; corrections 246ef6a, 97a51a3, 919c84d)
 - **Dépend de** : F1
 - **À faire** : `ARCADE.md` : ordre des adversaires par camp, rivaux du même camp, courbe de difficulté,
   niveau bonus, score, continues, récompenses, fins (texte + illustration provisoire).

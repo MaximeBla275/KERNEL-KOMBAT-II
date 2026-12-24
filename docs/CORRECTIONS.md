@@ -114,8 +114,8 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
 - [ ] 🟠 **Rack bonus libre impossible à finir** (relevé pendant J3) : le chrono affiche 99 s et repart à 99 s à
   chaque frappe, car `mirrorRules` recopie celui du moteur ; après 140 dégâts, le moteur croit le round fini
   et refuse les commandes alors qu'il reste des PV au rack. Le rack du mode Arcade n'est pas touché.
-- [ ] 🟡 **La pause solo n'arrête pas le chrono** : `rules.ts` compte le temps réel, donc la durée de la pause est
-  retirée du round à la reprise.
+- [ ] 🟡 **La pause solo n'arrête pas vraiment le chrono** : l'affichage se fige, mais `rules.ts` compte le temps réel.
+  Mesuré : 20 s de pause retirent 20 s au round dès la reprise.
 - [ ] 🟡 **Le renfort F1 affiche -14 sans enlever de PV** hors rack : le coup n'est pas transmis à `rules.ts`.
 - [ ] 🟡 **Le son réglé depuis le solo ne change pas tout de suite** : seul `App.tsx` configure le moteur audio.
 
