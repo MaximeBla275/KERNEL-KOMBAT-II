@@ -293,6 +293,31 @@ function endRound(state: BattleState, winner: Winner, reason: 'KO' | 'TIME', now
   events.push({ k: 'round', winner, reason });
 }
 
+/** Gagnant du match si la manche terminée est décisive, sinon null (il reste une manche à jouer). */
+function matchOutcome(state: BattleState): Winner | null {
+  if (state.p1.rounds >= state.opts.roundsToWin) return 'p1';
+  if (state.p2.rounds >= state.opts.roundsToWin) return 'p2';
+  return state.round >= state.opts.maxRounds ? 'draw' : null;
+}
+
+/** Vrai dès la fin de la manche décisive : le résultat est acquis, même avant l'événement 'match'. */
+export function isMatchDecided(state: BattleState): boolean {
+  return state.phase === 'MATCH_OVER' || (state.phase === 'ROUND_END' && matchOutcome(state) !== null);
+}
+
+/**
+ * Reprise après une pause : décale les échéances absolues de la durée de pause
+ * (chrono du round, fin de round, surchauffes encore actives au moment de la pause).
+ */
+export function resumeAfterPause(state: BattleState, pausedAt: number, now: number): void {
+  const pausedMs = Math.max(0, now - pausedAt);
+  state.roundStartedAt += pausedMs;
+  if (state.roundEndsAt > 0) state.roundEndsAt += pausedMs;
+  for (const fighter of [state.p1, state.p2]) {
+    if (fighter.overheatUntil > pausedAt) fighter.overheatUntil += pausedMs;
+  }
+}
+
 /**
  * Fait avancer le temps : chrono du round, transitions ROUND_END → FIGHT / MATCH_OVER.
  * Appelé régulièrement par l'appelant (serveur : 1 Hz, solo : requestAnimationFrame).
@@ -312,11 +337,8 @@ export function tick(state: BattleState, now: number): RulesResult {
       state.timerSec = remaining;
     }
   } else if (state.phase === 'ROUND_END' && now >= state.roundEndsAt) {
-    const p1Won = state.p1.rounds >= state.opts.roundsToWin;
-    const p2Won = state.p2.rounds >= state.opts.roundsToWin;
-    const maxRounds = state.round >= state.opts.maxRounds;
-    if (p1Won || p2Won || maxRounds) {
-      const winner: Winner = p1Won ? 'p1' : p2Won ? 'p2' : 'draw';
+    const winner = matchOutcome(state);
+    if (winner !== null) {
       state.phase = 'MATCH_OVER';
       state.winnerSide = winner;
       state.banner = winner === 'draw' ? 'MATCH NUL !' : `VICTOIRE : ${winner.toUpperCase()} !`;

@@ -66,6 +66,9 @@ const tableEmit: TableEmit = {
   broadcastRoom(roomId, t, d) {
     broadcastRoom(getWorld(), roomId, t, d);
   },
+  removePlayer(userId) {
+    removeFromWorld(getWorld(), userId);
+  },
 };
 
 /** TableManager singleton, (ré)initialisé si le monde a été rechargé (tests). */
@@ -150,12 +153,17 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     for (const [otherWs, other] of sessions) {
       if (other.userId === user.id && otherWs !== ws) {
         send(otherWs, 'error', { code: 'REPLACED', msg: 'Reconnexion depuis un autre onglet' });
-        sessions.delete(otherWs);
+        // D6 : en plein duel, le nouvel onglet reprend la place sans coupure ; sinon l'ancien
+        // onglet quitte le monde comme à une fermeture (siège rendu, pas de double en salle)
+        if (getTables().battleStateFor(user.id)) sessions.delete(otherWs);
+        else handleV2Close(otherWs);
         otherWs.close(4003, 'replaced');
       }
     }
     const world = getWorld();
-    const player = world.addPlayer(
+    // D6 : un combattant retrouve sa salle, sa place et son siège, quel que soit `resume`
+    const resumed = getTables().reconnect(user.id, now);
+    const player = resumed ?? world.addPlayer(
       {
         id: user.id,
         name: user.username,
@@ -176,6 +184,8 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
       battle: getTables().battleStateFor(user.id), // reprise d'un combat en cours (resume)
     });
     send(ws, 'room:snapshot', world.snapshot(player.roomId));
+    getTables().sendPauseTo(user.id); // adversaire coupé : délai restant pour ce nouvel onglet
+    if (resumed) return true; // jamais parti de la salle : rien à annoncer
     broadcastRoom(world, player.roomId, 'room:enter', world.snapshot(player.roomId).players.find((p) => p.id === user.id));
     broadcastRoom(world, player.roomId, 'world:notice', {
       text: `${normalizeDisplayName(user.displayName, user.username)} a rejoint la salle`,
@@ -355,24 +365,33 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
   }
 }
 
+/** Retire un joueur du monde et prévient sa salle. */
+function removeFromWorld(world: World, userId: string): void {
+  const leaving = world.getPlayer(userId);
+  const removed = world.removePlayer(userId);
+  if (removed) {
+    broadcastRoom(world, removed.roomId, 'room:leave', { id: userId });
+    broadcastRoom(world, removed.roomId, 'world:notice', {
+      text: `${leaving?.user.displayName ?? 'Un joueur'} s'est déconnecté de la salle`,
+    });
+  }
+}
+
 /** Appelé à la fermeture de la socket : retire le joueur du monde. Retourne true si c'était une session v2. */
 export function handleV2Close(ws: WebSocket): boolean {
   const session = sessions.get(ws);
   if (!session) return false;
   sessions.delete(ws);
+  // D6 : coupure en plein combat -> pause, le joueur garde sa place le temps de revenir
+  if (getTables().disconnect(session.userId, Date.now())) return true;
   const world = getWorld();
   const leaving = world.getPlayer(session.userId);
-  // D5 : libère le siège éventuel (annule un compte à rebours, termine un combat en cours)
+  // D5 : libère le siège éventuel (annule un compte à rebours)
   const seatTableId = leaving?.seat?.tableId ?? null;
   if (leaving?.seat) world.standPlayer(session.userId);
   if (seatTableId) getTables().afterSeatChange(session.userId, seatTableId, Date.now());
-  const removed = world.removePlayer(session.userId);
-  if (removed) {
-    broadcastRoom(world, removed.roomId, 'room:leave', { id: session.userId });
-    broadcastRoom(world, removed.roomId, 'world:notice', {
-      text: `${leaving?.user.displayName ?? 'Un joueur'} s'est déconnecté de la salle`,
-    });
-  }
+  getTables().dropSpectator(session.userId);
+  removeFromWorld(world, session.userId);
   return true;
 }
 

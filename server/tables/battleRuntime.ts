@@ -6,6 +6,8 @@ import {
   applyExecute,
   applyTyping,
   createBattle,
+  isMatchDecided,
+  resumeAfterPause,
   tick as tickRules,
   type BattleEvent as RulesEvent,
   type BattleState as RulesState,
@@ -42,6 +44,13 @@ export interface FighterInfo {
 }
 
 export type V2Side = 1 | 2;
+
+/** Pause en cours : un combattant coupé, attendu jusqu'à `graceUntil` (D6). */
+export interface BattlePause {
+  side: V2Side;
+  startedAt: number;
+  graceUntil: number;
+}
 
 function sideToRules(side: V2Side): 'p1' | 'p2' {
   return side === 1 ? 'p1' : 'p2';
@@ -109,6 +118,8 @@ export class TableBattle {
    * de manche : l'événement 'match' arrive dans un tick ultérieur, sans événement 'round'. */
   private readonly commandHits: Record<V2Side, number> = { 1: 0, 2: 0 };
   private lastRoundReason: 'KO' | 'TIME' | null = null;
+  private readonly connected: Record<V2Side, boolean> = { 1: true, 2: true };
+  private currentPause: BattlePause | null = null;
 
   constructor(
     tableId: string,
@@ -155,8 +166,47 @@ export class TableBattle {
       rounds: f.rounds,
       prompt: f.prompt,
       isBot: info.isBot,
-      connected: true,
+      connected: this.connected[side],
     };
+  }
+
+  get pause(): BattlePause | null {
+    return this.currentPause;
+  }
+
+  isConnected(side: V2Side): boolean {
+    return this.connected[side];
+  }
+
+  /**
+   * D6 : un combattant est coupé. Le combat se met en pause, sauf si la manche décisive
+   * est déjà terminée : le résultat est acquis et le match finit normalement.
+   */
+  disconnect(side: V2Side, now: number, graceMs: number): void {
+    this.connected[side] = false;
+    if (this.currentPause || isMatchDecided(this.rules)) return;
+    this.currentPause = { side, startedAt: now, graceUntil: now + graceMs };
+  }
+
+  /** D6 : le combattant est revenu. Retourne la durée de la pause levée (0 s'il n'y en avait pas). */
+  reconnect(side: V2Side, now: number): number {
+    this.connected[side] = true;
+    const pause = this.currentPause;
+    if (!pause || pause.side !== side) return 0;
+    this.currentPause = null;
+    const pausedMs = Math.max(0, now - pause.startedAt);
+    resumeAfterPause(this.rules, pause.startedAt, now);
+    // la durée de frappe mesurée ne compte pas la pause
+    for (const s of [1, 2] as const) {
+      const startedAt = this.firstTypeAt[s];
+      if (startedAt !== null) this.firstTypeAt[s] = startedAt + pausedMs;
+    }
+    return pausedMs;
+  }
+
+  private v2Phase(): V2BattleState['phase'] {
+    if (this.currentPause && this.rules.phase !== 'MATCH_OVER') return 'PAUSED';
+    return this.rules.phase === 'FIGHT' ? 'FIGHT' : this.rules.phase === 'ROUND_END' ? 'ROUND_END' : 'MATCH_OVER';
   }
 
   /** État complet protocole v2 (battle:start / battle:state). */
@@ -167,7 +217,7 @@ export class TableBattle {
       stageId: this.stageId as V2StageId,
       round: this.rules.round,
       timer: this.rules.timerSec,
-      phase: this.rules.phase === 'FIGHT' ? 'FIGHT' : this.rules.phase === 'ROUND_END' ? 'ROUND_END' : 'MATCH_OVER',
+      phase: this.v2Phase(),
       banner: this.rules.banner,
       p1: this.toV2Fighter(1),
       p2: this.toV2Fighter(2),
@@ -196,7 +246,7 @@ export class TableBattle {
   /** battle:type — le serveur mesure lui-même la durée de frappe. */
   applyType(userId: string, text: string, now: number): V2BattleEvent[] {
     const side = this.sideOf(userId);
-    if (!side) return [];
+    if (!side || this.currentPause) return [];
     if (text.trim().length > 0 && this.firstTypeAt[side] === null) this.firstTypeAt[side] = now;
     const res = applyTyping(this.rules, sideToRules(side), text, now);
     return this.convert(res).events;
@@ -205,7 +255,7 @@ export class TableBattle {
   /** battle:exec (Entrée) — durée de frappe mesurée côté serveur. */
   applyExec(userId: string, text: string, now: number): V2BattleEvent[] {
     const side = this.sideOf(userId);
-    if (!side) return [];
+    if (!side || this.currentPause) return [];
     const typingDurationMs = this.firstTypeAt[side] !== null ? now - this.firstTypeAt[side]! : undefined;
     this.firstTypeAt[side] = null;
     const res = applyExecute(this.rules, sideToRules(side), text, now, typingDurationMs);
@@ -219,6 +269,7 @@ export class TableBattle {
    * dans un tick ultérieur de la fin de manche : le motif vient de lastRoundReason).
    */
   tick(now: number): { events: V2BattleEvent[]; matchWinner: 1 | 2 | 0 | null; matchReason: 'KO' | 'TIME' | null } {
+    if (this.currentPause) return { events: [], matchWinner: null, matchReason: null };
     const res = tickRules(this.rules, now);
     return this.convert(res);
   }
