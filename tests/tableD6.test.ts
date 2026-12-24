@@ -392,3 +392,18 @@ describe('D6 — coupure en plein combat', () => {
     }
   });
 });
+
+describe('abandon une fois le match décidé', () => {
+  it.each([
+    { who: 'le vainqueur', leaver: A },
+    { who: 'le perdant', leaver: B },
+  ])('$who part avant l’écran de résultat : le K.O. reste acquis', ({ leaver }) => {
+    const h = startDuel(SHORT);
+    h.mgr.battleExec(A, KO_CMD, T0 + 500);
+    expect(h.mgr.battleForfeit(leaver, T0 + 600).ok).toBe(true);
+    expect(got(h, B, 'battle:end')).toEqual([]);
+    run(h, T0 + 700, T0 + 6000);
+    expect(got(h, B, 'battle:end')).toMatchObject([{ winner: 1, reason: 'KO' }]);
+    expect([profile(A).wins, profile(A).losses, profile(B).wins, profile(B).losses]).toEqual([1, 0, 0, 1]);
+  });
+});

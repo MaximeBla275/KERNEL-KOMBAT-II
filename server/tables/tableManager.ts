@@ -9,7 +9,7 @@ import type { PlayerState, World, TableViewData } from '../world/world.ts';
 import type { TableDef } from '../world/mapData.ts';
 import { TableBattle, type BattlePause, type FighterInfo, type V2BattleState, type V2BattleEvent, type V2Side } from './battleRuntime.ts';
 import { getUsers, saveUsersToDisk, VALID_STAGES } from '../store/users.ts';
-import type { BattleOptions } from '../../src/shared/combat/rules.ts';
+import { isMatchDecided, type BattleOptions } from '../../src/shared/combat/rules.ts';
 import type { StageId } from '../../src/types/game.ts';
 
 /** Câblage réseau fourni par worldWs.ts (pas d'import ws ici). */
@@ -553,6 +553,8 @@ export class TableManager {
   battleForfeit(userId: string, now: number): { ok: boolean; reason?: string } {
     const rt = this.battleOfFighter(userId);
     if (!rt?.battle) return { ok: false, reason: 'pas en combat' };
+    // Manche décisive déjà jouée : partir avant l'écran de résultat ne change pas le vainqueur.
+    if (isMatchDecided(rt.battle.rules)) return { ok: true };
     const loser = rt.battle.sideOf(userId)!;
     this.endBattle(rt, loser === 1 ? 2 : 1, 'FORFEIT', now);
     return { ok: true };
