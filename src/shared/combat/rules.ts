@@ -18,6 +18,7 @@ export interface BattleFighterState {
   shield: number;
   rounds: number;
   prompt: string; // frappe en cours (live prompt)
+  boss?: boolean; // version boss du perso (mode Arcade), transmise au parser
 }
 
 export interface BattleOptions {
@@ -75,6 +76,7 @@ export interface RulesResult {
 export interface BattleFighterInit {
   fighterId: FighterId;
   shell: ShellPack;
+  boss?: boolean;
 }
 
 function sanitize(text: string, maxLen: number): string {
@@ -93,6 +95,7 @@ function makeFighter(init: BattleFighterInit, baseHp: number): BattleFighterStat
     shield: 0,
     rounds: 0,
     prompt: '',
+    ...(init.boss ? { boss: true } : {}),
   };
 }
 
@@ -210,6 +213,7 @@ export function applyExecute(
     recentCommands: state.lastCmds[side],
     lastCommandOs: state.lastOs[side],
     superFull: actor.super >= BATTLE.SUPER_THRESHOLD,
+    ...(actor.boss ? { boss: true } : {}),
   });
 
   if (!parsed.valid) {

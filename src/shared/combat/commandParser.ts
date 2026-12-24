@@ -157,6 +157,8 @@ export interface ParseOptions {
   recentCommands?: string[];
   lastCommandOs?: CommandOS | null;
   superFull?: boolean;
+  /** Version boss d'un perso (Linus « Kernel Panic ») : même bonus sur tous les domaines que Gates. */
+  boss?: boolean;
 }
 
 export function parseCommand(rawInput: string, options: ParseOptions): ParsedCommandResult {
@@ -422,8 +424,9 @@ export function parseCommand(rawInput: string, options: ParseOptions): ParsedCom
   }
 
   const attackScale = 0.8 + fighter.stats.attack * 0.032;
-  const affinityBonus = fighter.affinity === domain || Boolean(fighter.isBoss);
-  const affinityScale = fighter.isBoss ? 1.12 : affinityBonus ? 1.15 : 1.0;
+  const isBoss = Boolean(fighter.isBoss || options.boss);
+  const affinityBonus = fighter.affinity === domain || isBoss;
+  const affinityScale = isBoss ? 1.12 : affinityBonus ? 1.15 : 1.0;
   if (affinityBonus && domain !== 'monitoring') {
     breakdown.push(`Affinité +15%`);
   }

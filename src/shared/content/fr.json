@@ -299,5 +299,152 @@
   "maintenance": "Maintenance dans {n} minutes. Termine ton combat !",
   "error": {
     "generic": "Oups, kernel panic. Réessaie dans un instant."
+  },
+  "arcade": {
+    "title": "MODE ARCADE",
+    "menu": {
+      "open": "Mode Arcade",
+      "resume": "Mode Arcade · en cours",
+      "free": "Combat libre vs IA"
+    },
+    "boss_name": "LINUS « KERNEL PANIC »",
+    "back": "RETOUR",
+    "home": "ACCUEIL",
+    "level": {
+      "label": "Difficulté",
+      "easy": "Facile",
+      "normal": "Normal",
+      "hard": "Difficile"
+    },
+    "setup": {
+      "intro": "7 combats, un rack bonus et un boss. Tu as 3 crédits pour continuer.",
+      "rules": "Règles fixes : 2 rounds gagnants, 99 secondes, 140 PV, vitesse normale.",
+      "fighter": "Ton combattant",
+      "cleared": "terminé",
+      "shell": "Ton pack de commandes",
+      "start": "COMMENCER",
+      "saved_title": "PARTIE EN COURS",
+      "saved_line": "{perso} · {niveau} · combat {n}/{total} · score {score}",
+      "saved_ending": "{perso} · {niveau} · parcours terminé · score {score}",
+      "resume": "REPRENDRE",
+      "erase_note": "Commencer une nouvelle partie efface celle en cours."
+    },
+    "records": {
+      "title": "RECORDS SUR CET APPAREIL",
+      "empty": "Aucun score pour le moment.",
+      "endings": "Fins débloquées : {n}/{total}",
+      "rank": "Rang",
+      "fighter": "Perso",
+      "level": "Difficulté",
+      "fights": "Combats",
+      "continues": "Continues",
+      "score": "Score"
+    },
+    "vs": {
+      "regular": "COMBAT {n}/{total}",
+      "rival": "COMBAT {n}/{total} — RIVAL",
+      "boss": "COMBAT {n}/{total} — BOSS FINAL",
+      "place": "Lieu : {lieu}",
+      "go": "COMBATTRE"
+    },
+    "status": {
+      "score": "Score",
+      "credits": "Crédits",
+      "level": "Difficulté"
+    },
+    "fight": {
+      "quit": "Quitter la partie",
+      "phase2": "PHASE 2",
+      "special": "ATTAQUE SPÉCIALE",
+      "settings_note": "Partie Arcade en cours : les règles du combat sont fixes et ne se changent pas ici."
+    },
+    "result": {
+      "title": "VICTOIRE",
+      "subtitle": "Combat {n}/{total} gagné contre {adversaire}",
+      "detail": "Détail du score",
+      "fight_total": "Total du combat",
+      "run_total": "Score de la partie",
+      "next": "COMBAT SUIVANT",
+      "to_bonus": "NIVEAU BONUS",
+      "to_ending": "VOIR LA FIN"
+    },
+    "score": {
+      "damage": "Dégâts infligés : {n}",
+      "time": "Secondes restantes : {n}",
+      "perfect": "Rounds PERFECT : {n}",
+      "four_stars": "Coups 4★ : {n}",
+      "super": "Super combos : {n}",
+      "no_overheat": "Combat gagné sans surchauffe",
+      "no_syntax_error": "Aucune erreur de syntaxe",
+      "boss": "Boss battu sans continuer"
+    },
+    "continue": {
+      "title": "CONTINUER ?",
+      "lost": "{adversaire} a gagné le combat {n}/{total}.",
+      "warning": "Continuer rejoue ce combat et remet le score à 0.",
+      "timer": "Secondes restantes pour continuer",
+      "accept": "CONTINUER ({n} crédits)",
+      "accept_last": "CONTINUER (dernier crédit)",
+      "decline": "ABANDONNER"
+    },
+    "game_over": {
+      "title": "GAME OVER",
+      "reached": "Défaite au combat {n}/{total} contre {adversaire}.",
+      "score": "Score final : {score}",
+      "best": "Meilleur score sur cet appareil !",
+      "again": "NOUVELLE PARTIE"
+    },
+    "bonus": {
+      "title": "NIVEAU BONUS",
+      "target_windows": "Rack Windows 42U",
+      "target_linux": "Rack Linux 42U",
+      "rules": "Fais tomber le rack en {n} secondes. Pas de surchauffe : tape aussi vite que tu peux.",
+      "rules_stars": "Une commande 4★ fait sauter un serveur entier.",
+      "go": "DÉTRUIRE LE RACK",
+      "timer": "BONUS {n}S",
+      "banner": "BONUS STAGE!",
+      "banner_windows": "DÉTRUIS LE RACK WINDOWS EN {n} S !",
+      "banner_linux": "DÉTRUIS LE RACK LINUX EN {n} S !",
+      "server_down": "SERVEUR HS !",
+      "down": "RACK DOWN!",
+      "down_in": "EN {n} S !",
+      "survived_windows": "LE RACK WINDOWS A SURVÉCU…",
+      "survived_linux": "LE RACK LINUX A SURVÉCU…",
+      "result": "{n} % du rack détruit",
+      "points": "Bonus : {points} points",
+      "next": "COMBAT SUIVANT"
+    },
+    "rack_linux": {
+      "name": "RACK LINUX 42U",
+      "terminal": "LINUX-SRV 42U · RACK BONUS",
+      "host": "LINUX42U",
+      "prompt": "root@linux42u:~#",
+      "state_ok": "ÉTAT : NOYAU STABLE",
+      "state_broken": "ÉTAT : KERNEL PANIC !",
+      "log_ok": "Mise à jour des paquets en cours (99 %)...",
+      "log_broken": "Kernel panic - not syncing: Fatal exception",
+      "log_down": "*** SYSTEM HALTED ***"
+    },
+    "endings": {
+      "linus": "Le boss vaincu, Linus rentre chez lui, ouvre sa boîte mail et trouve 4 000 patchs en attente. Il soupire, se fait un café et répond au premier : « Non. » Le noyau est entre de bonnes mains.",
+      "tux": "Tux plante un drapeau sur le toit du campus. Dans le monde entier, les serveurs se mettent à ronronner. On dit que le pingouin n'a jamais aimé le chaud ; il ne le dira à personne, mais ce soir, il a eu chaud.",
+      "stallman": "Stallman monte sur la tour, prend le micro et commence un discours sur la liberté du logiciel. Il dure encore. Les spectateurs, émus, ont fini par apporter des sandwichs.",
+      "redhat": "Le chapeau rouge se pose sur le bureau du boss. Un nouveau contrat de support est signé : vingt ans, mises à jour comprises. L'agent disparaît dans l'ombre. Il reviendra pour la version suivante.",
+      "arch": "Arch a gagné. Il le mentionne dans les dix secondes, puis met à jour son système. Trois paquets cassent. Il les répare en sifflotant. C'était, au fond, le vrai combat.",
+      "debian": "Debian s'assoit sur le toit et médite jusqu'au lever du soleil. Il ne célèbre pas sa victoire tout de suite : il la teste d'abord pendant deux ans, puis la déclare stable.",
+      "ballmer": "Ballmer saute sur la scène, il transpire, il crie, il danse. Le public crie avec lui. Le lendemain, on ne retrouve plus aucune chaise dans tout le campus. Personne n'ose demander.",
+      "clippy": "Clippy est de retour. Sur tous les écrans du monde, une petite fenêtre s'ouvre : « On dirait que vous avez été vaincu. Voulez-vous de l'aide ? » Cette fois, personne ne la ferme.",
+      "bsod": "L'écran bleu s'étend, d'écran en écran, jusqu'au dernier. Puis, pour la première fois de son existence, BSOD affiche un smiley qui sourit. Le monde redémarre, un peu plus serein.",
+      "explorer": "Explorer brandit le sablier. La victoire s'affiche… lentement… 97 %… 98 %… 99 %… Elle s'affichera. Il est patient. Il a toujours été patient.",
+      "cortana": "Cortana analyse le combat, l'adversaire, la planète. Conclusion : elle est la meilleure. Elle envoie le rapport de télémétrie à tout le monde, en copie, et en majuscules.",
+      "gates": "Le dernier pingouin tombé, Bill G8s contemple la ville depuis son exosquelette. Tout lui appartient. Il ouvre un tableur pour compter. La tâche lui prend plusieurs vies. Il trouve ça très satisfaisant.",
+      "kernel_panic": "Les flammes s'éteignent. Linus se relève, essuie ses lunettes et dit : « Bon match. Mais ton code est toujours mauvais. » Il tend la main. Cette fois, on la serre."
+    },
+    "ending": {
+      "title": "FIN DE {perso}",
+      "score": "Score final : {score}",
+      "next": "SUITE",
+      "done": "TERMINER"
+    }
   }
 }
