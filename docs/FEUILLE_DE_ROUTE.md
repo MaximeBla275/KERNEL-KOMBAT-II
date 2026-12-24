@@ -3,7 +3,7 @@
 > On arrive, on se connecte, on apparaît dans un **monde vu de dessus style RPG 16/32 bits** à
 > plusieurs salles ; deux joueurs qui s'assoient à une **table de combat** lancent la partie ;
 > le **solo** reste jouable, hors ligne ou depuis les bornes d'arcade du monde.
-> En ligne sur `https://kernel-kombat-ii.duckdns.org` (un seul service Coolify).
+> En ligne sur `https://www.kernel-kombat-ii.duckdns.org` (un seul service Coolify).
 
 ## Les documents
 
@@ -52,7 +52,7 @@ Les lettres renvoient aux blocs de `TACHES.md`.
 | # | Étape | Tâches | Résultat visible |
 |---|---|---|---|
 | 0 | **Dépôt d'aplomb** | A1 A2 A3 A4 | un clone neuf compile, la CI est verte |
-| 1 | **Service Coolify sûr** (v1) | B1 B2 | le jeu actuel tourne proprement sur `kernel-kombat-ii.duckdns.org` |
+| 1 | **Service Coolify sûr** (v1) | B1 B2 | le jeu actuel tourne proprement sur `www.kernel-kombat-ii.duckdns.org` |
 | 2 | **Moteur de combat commun** | C1 → C6 | solo et en ligne donnent exactement les mêmes dégâts, testés |
 | 3 | **Serveur v2** : salles, tables, reconnexion | D1 → D6 | plusieurs combats en même temps, reprise après coupure |
 | 4 | **Monde vu de dessus** | E1 → E6 | on se promène dans 7 salles, on s'assoit, on combat |

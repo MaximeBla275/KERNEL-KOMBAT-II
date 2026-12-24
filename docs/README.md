@@ -32,7 +32,7 @@ Commencer par la **Vision**, puis aller directement à la partie qui te concerne
 | [MODERATION.md](MODERATION.md) | Rôles, sanctions, commandes de modération, filtres, anti-triche, règles de conduite. |
 | [DONNEES_PERSONNELLES.md](DONNEES_PERSONNELLES.md) | Ce qu'on garde sur les joueurs, mot de passe oublié, suppression de compte. |
 | [LICENCE.md](LICENCE.md) | Choisir la licence du code et des images (décision à prendre). |
-| [RESEAU.md](RESEAU.md) | Le multijoueur actuel, le déploiement Coolify et le domaine `kernel-kombat-ii.duckdns.org`. |
+| [RESEAU.md](RESEAU.md) | Le multijoueur actuel, le déploiement Coolify et le domaine `www.kernel-kombat-ii.duckdns.org`. |
 | [../COOLIFY.md](../COOLIFY.md) | La fiche courte de création du service sur Coolify. |
 
 ## Fabriquer les graphismes et les sons

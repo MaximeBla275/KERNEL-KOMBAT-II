@@ -127,4 +127,4 @@ Le perso choisi à l'inscription est aussi **l'avatar dans le monde** (version c
 - Le monde est **vivant** : PNJ, objets animés, combats visibles de loin, musique par salle.
 - **Zéro triche** possible sur les dégâts (serveur qui fait autorité).
 - **Reconnexion** sans perdre son combat après une micro-coupure.
-- Déployé en un seul service sur Coolify : `https://kernel-kombat-ii.duckdns.org`.
+- Déployé en un seul service sur Coolify : `https://www.kernel-kombat-ii.duckdns.org`.

@@ -71,6 +71,9 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   Normal pour la V1, à faire évoluer (voir `RESEAU.md` § Évolutions).
 - [ ] 🟡 Les 3 messages `auth`, `lobby:*`, `battle:*` sont validés « à la main ». 👉 un petit schéma par
   message (zod ou fonctions de validation) dans un fichier partagé client/serveur.
+- [x] 🟠 **`/api/health` annonçait 0 joueur et aucun match** pour tout le monde v2 : seul le salon v1 était compté.
+- [ ] 🟠 **`https://kernel-kombat-ii.duckdns.org` (sans `www`) a un certificat invalide** (constaté le 24/12/2026).
+  👉 ajouter ce domaine dans Coolify, ou ne diffuser que l'adresse en `www.`.
 - [ ] 🟡 Le stage `windows_rack` (bonus) est exclu du réseau : c'est voulu ? le noter dans le code.
 - [x] 🟡 Mot de passe minimum 4 caractères : passer à 8.
 - [x] 🟡 La table `authAttempts` n'est jamais vidée (fuite mémoire lente). 👉 nettoyage toutes les minutes.
