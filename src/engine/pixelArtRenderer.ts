@@ -146,6 +146,8 @@ export interface RenderSceneState {
   rackMaxHp: number;
   rackHitFlash: number;
   rackShake: number;
+  /** Habillage du rack bonus ; Windows par défaut. */
+  rackTheme?: 'windows' | 'linux';
   projectiles: ProjectileVfx[];
   particles: ParticleVfx[];
   floatingTexts: FloatingTextVfx[];
@@ -685,8 +687,10 @@ export function drawWindowsServerRack(
   maxHp: number,
   time: number,
   hitFlash: number,
-  shake: number
+  shake: number,
+  theme: 'windows' | 'linux' = 'windows'
 ) {
+  const isLinux = theme === 'linux';
   const ratio = Math.max(0, hp / Math.max(1, maxHp));
   const rx = 316 + (shake > 0 ? Math.round((Math.random() - 0.5) * shake * 8) : 0);
   const ry = GROUND_Y - 102;
@@ -696,7 +700,7 @@ export function drawWindowsServerRack(
 
   if (ratio <= 0) {
     drawOutlinedRect(ctx, rx + 4, GROUND_Y - 26, 64, 26, '#334155', '#090b12');
-    px(ctx, rx + 10, GROUND_Y - 22, 22, 8, '#1d4ed8');
+    px(ctx, rx + 10, GROUND_Y - 22, 22, 8, isLinux ? '#15803d' : '#1d4ed8');
     px(ctx, rx + 42, GROUND_Y - 18, 16, 12, '#0f172a');
     px(ctx, rx + 8, GROUND_Y - 48, 6, 24, '#475569');
     px(ctx, rx + 56, GROUND_Y - 38, 6, 16, '#475569');
@@ -714,18 +718,31 @@ export function drawWindowsServerRack(
   drawOutlinedRect(ctx, rx + tilt, ry, 72, 100, bodyColor, '#090b12');
   px(ctx, rx + 4 + tilt, ry + 4, 64, 92, '#1e293b');
 
-  // 4-pane Windows Logo Header
+  // En-tête : quatre carreaux pour Windows, une invite « > _ » pour Linux
   px(ctx, rx + 6 + tilt, ry + 6, 60, 10, '#0f172a');
-  px(ctx, rx + 10 + tilt, ry + 8, 3, 3, '#ef4444');
-  px(ctx, rx + 14 + tilt, ry + 8, 3, 3, '#22c55e');
-  px(ctx, rx + 10 + tilt, ry + 12, 3, 3, '#3b82f6');
-  px(ctx, rx + 14 + tilt, ry + 12, 3, 3, '#facc15');
+  if (isLinux) {
+    px(ctx, rx + 10 + tilt, ry + 8, 2, 2, '#4ade80');
+    px(ctx, rx + 12 + tilt, ry + 10, 2, 2, '#4ade80');
+    px(ctx, rx + 10 + tilt, ry + 12, 2, 2, '#4ade80');
+    px(ctx, rx + 15 + tilt, ry + 13, 4, 1, '#4ade80');
+  } else {
+    px(ctx, rx + 10 + tilt, ry + 8, 3, 3, '#ef4444');
+    px(ctx, rx + 14 + tilt, ry + 8, 3, 3, '#22c55e');
+    px(ctx, rx + 10 + tilt, ry + 12, 3, 3, '#3b82f6');
+    px(ctx, rx + 14 + tilt, ry + 12, 3, 3, '#facc15');
+  }
   px(ctx, rx + 22 + tilt, ry + 10, 38, 3, '#94a3b8');
 
   const isBsod = ratio <= 0.55;
   const bsodBlink = isBsod && Math.sin(time * 16) > -0.4;
   drawOutlinedRect(ctx, rx + 8 + tilt, ry + 20, 56, 30, '#090b12', '#475569');
-  if (isBsod) {
+  if (isLinux) {
+    // Terminal : lignes vertes, puis rouges quand le noyau panique
+    px(ctx, rx + 10 + tilt, ry + 22, 52, 26, '#020617');
+    for (let l = 0; l < 5; l++) {
+      px(ctx, rx + 13 + tilt, ry + 25 + l * 4, 16 + ((l * 13) % 28), 2, isBsod ? (bsodBlink ? '#f87171' : '#991b1b') : '#4ade80');
+    }
+  } else if (isBsod) {
     px(ctx, rx + 10 + tilt, ry + 22, 52, 26, bsodBlink ? '#0050ef' : '#0036a8');
     px(ctx, rx + 14 + tilt, ry + 25, 2, 2, '#ffffff');
     px(ctx, rx + 14 + tilt, ry + 30, 2, 2, '#ffffff');
@@ -1716,7 +1733,7 @@ export function renderBattleScene(ctx: CanvasRenderingContext2D, scene: RenderSc
   // 4. Fighters / Windows Server Rack
   drawFighter(ctx, scene.p1, scene.time, nowMs);
   if (scene.isBonusRack) {
-    drawWindowsServerRack(ctx, scene.rackHp, scene.rackMaxHp, scene.time, scene.rackHitFlash, scene.rackShake);
+    drawWindowsServerRack(ctx, scene.rackHp, scene.rackMaxHp, scene.time, scene.rackHitFlash, scene.rackShake, scene.rackTheme);
   } else {
     drawFighter(ctx, scene.p2, scene.time, nowMs, scene.opponentSkin);
   }

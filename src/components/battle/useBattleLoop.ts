@@ -7,13 +7,18 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getFighterById, getStageById } from '../../data/fightersAndStages';
 import { previewCommand } from '../../shared/combat/commandParser';
 import { createCpu } from '../../shared/combat/cpu';
+import { BATTLE } from '../../shared/combat/constants';
 import {
   applyDirectHit,
   applyExecute,
   applyTyping,
   createBattle,
   tick as tickRules,
+  type RulesResult,
 } from '../../shared/combat/rules';
+import { createArcadeCpu, type ArcadeCpu } from '../../shared/arcadeRun/cpu';
+import { createTally, liveLines, rackPercent, rackPoints, tallyEvents, totalPoints } from '../../shared/arcadeRun/score';
+import { t } from '../../shared/content/i18n';
 import { DEFAULT_LOCAL_KEYMAP, keyToSide, loadLocalKeymap, type LocalKeymap } from '../../shared/controls/localKeymap';
 import { CANVAS_W, CANVAS_H, getDomainColor, GROUND_Y, renderBattleScene } from '../../engine/pixelArtRenderer';
 import { soundEngine } from '../../engine/soundEngine';
@@ -32,6 +37,7 @@ import type {
 import { createSim, type BattleSim, type HudSnapshot } from './sim';
 import type { MatchSummaryData } from '../BattleArena';
 import { RPG_MAX_HP } from '../../shared/world/food';
+import type { ArcadeBattleOptions } from './arcadeOptions';
 
 export interface BattleLoopOptions {
   p1Id: FighterId;
@@ -41,8 +47,13 @@ export interface BattleLoopOptions {
   settings: GameSettings;
   opponentSkin?: string;
   expedition?: { initialHp: number; onHealth: (hp: number) => void };
+  /** Parcours du mode Arcade. Sans cette option, la boucle garde son comportement habituel. */
+  arcade?: ArcadeBattleOptions;
   onMatchEnd: (summary: MatchSummaryData) => void;
 }
+
+/** PV du moteur derrière le rack : il ne doit jamais tomber avant le rack lui-même. */
+const RACK_DUMMY_HP = 1_000_000;
 
 export function useBattleLoop({
   p1Id,
@@ -53,8 +64,12 @@ export function useBattleLoop({
   onMatchEnd,
   expedition,
   opponentSkin,
+  arcade,
 }: BattleLoopOptions) {
   const isBonusRack = mode === 'bonus_rack';
+  const arcadeFight = arcade?.kind === 'fight' ? arcade : undefined;
+  const arcadeRack = arcade?.kind === 'rack' ? arcade : undefined;
+  const rackSeconds = arcadeRack?.seconds ?? 45;
   const p1Profile = getFighterById(p1Id);
   const p2Profile = getFighterById(p2Id);
   const skinRef = useRef<{ sheet: Awaited<ReturnType<typeof loadSpriteSheet>>; tag: string } | undefined>(undefined);
@@ -96,13 +111,20 @@ export function useBattleLoop({
   function initialSim() {
     const sim = createSim(p1Id, p2Id, expedition ? RPG_MAX_HP : settings.baseHp, settings.roundTimeSec, isBonusRack);
     if (expedition) sim.p1.displayHp = sim.p1.hp = expedition.initialHp;
+    if (arcade) sim.p1.score = arcade.baseScore;
+    if (arcadeFight) sim.p2.hp = sim.p2.maxHp = sim.p2.displayHp = arcadeFight.cpu.hp;
+    if (arcadeRack) {
+      sim.roundTimeLeft = rackSeconds;
+      sim.bannerText = t('arcade.bonus.banner');
+      sim.bannerSubtext = t(`arcade.bonus.banner_${arcadeRack.theme}`, { n: rackSeconds });
+    }
     return sim;
   }
 
   // HUD snapshot state synced at ~25Hz for crisp dynamic bars without starving 60fps canvas
   const [hud, setHud] = useState<HudSnapshot>(() => ({
     round: 1,
-    timer: isBonusRack ? 45 : settings.roundTimeSec === 0 ? 99 : settings.roundTimeSec,
+    timer: isBonusRack ? rackSeconds : settings.roundTimeSec === 0 ? 99 : settings.roundTimeSec,
     p1: initialSim().p1,
     p2: initialSim().p2,
     rackHp: 240,
@@ -121,6 +143,8 @@ export function useBattleLoop({
 
   const settingsRef = useRef(settings);
   const cpuBrainRef = useRef<ReturnType<typeof createCpu> | null>(null);
+  const [arcadeCpu] = useState(() => (arcadeFight ? createArcadeCpu(arcadeFight.cpu, p2Id, settings.p2Shell) : null));
+  const tallyRef = useRef(createTally());
   settingsRef.current = settings;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -141,7 +165,7 @@ export function useBattleLoop({
     (() => {
       const battle = createBattle(
         { fighterId: p1Id, shell: settings.p1Shell },
-        { fighterId: p2Id, shell: settings.p2Shell },
+        { fighterId: p2Id, shell: settings.p2Shell, boss: arcadeFight?.boss },
         {
           now: Date.now(),
           baseHp: expedition ? RPG_MAX_HP : settings.baseHp,
@@ -151,6 +175,7 @@ export function useBattleLoop({
         }
       );
       if (expedition) battle.p1.hp = expedition.initialHp;
+      if (arcade) battle.p2.hp = battle.p2.maxHp = arcadeFight ? arcadeFight.cpu.hp : RACK_DUMMY_HP;
       return battle;
     })()
   );
@@ -176,13 +201,32 @@ export function useBattleLoop({
       expeditionRef.current.onHealth(rules.p1.hp);
     }
     sim.round = rules.round;
-    sim.roundTimeLeft = rules.timerSec;
-  }, []);
+    // Le rack du parcours a son propre chrono : celui du moteur ne tourne pas pendant le bonus.
+    if (!arcadeRack) sim.roundTimeLeft = rules.timerSec;
+  }, [arcadeRack]);
+
+  // Mode Arcade : relève les événements du moteur pour le score, sans toucher au combat.
+  const track = useCallback((run: () => RulesResult): RulesResult => {
+    if (!arcadeFight) return run();
+    const rules = rulesRef.current;
+    const sim = simRef.current;
+    const before = { p1: rules.p1.hp, p2: rules.p2.hp };
+    const res = run();
+    if (res.events.length > 0) {
+      tallyEvents(tallyRef.current, res.events, before, { p1: rules.p1.hp, p2: rules.p2.hp }, rules.timerSec);
+      sim.p1.score = arcadeFight.baseScore + totalPoints(liveLines(tallyRef.current));
+    }
+    return res;
+  }, [arcadeFight]);
+
+  const arcadeSummary = () => (arcade
+    ? { arcade: { tally: { ...tallyRef.current }, rackPct: rackPercent(simRef.current.rackHp, simRef.current.rackMaxHp) } }
+    : {});
 
   // Start proper arcade battle music
   useEffect(() => {
     soundEngine.unlock();
-    if (p2Id === 'gates' && !isBonusRack) {
+    if (arcadeFight ? arcadeFight.finalBoss : p2Id === 'gates' && !isBonusRack) {
       soundEngine.setMusicTrack('boss');
     } else if (
       settings.p1Shell === 'linux_turbo' ||
@@ -282,7 +326,8 @@ export function useBattleLoop({
         sim.rackHitFlash = 0.16;
         sim.rackShake = isLiveJab ? 0.45 : stars >= 3 ? 1.5 : 0.85;
         sim.screenShake = Math.max(sim.screenShake, isLiveJab ? 0.2 : stars >= 3 ? 1.1 : 0.5);
-        sim.p1.score += dmg * 120;
+        if (arcadeRack) sim.p1.score = arcadeRack.baseScore + rackPoints(rackPercent(sim.rackHp, sim.rackMaxHp));
+        else sim.p1.score += dmg * 120;
         sim.totalP1Damage += dmg;
         if (dmg > sim.highestHit) sim.highestHit = dmg;
         if (!isLiveJab) {
@@ -301,8 +346,21 @@ export function useBattleLoop({
         );
         soundEngine.hitImpact(isLiveJab ? 1 : stars);
 
+        // Mode Arcade : une commande 4★ fait sauter un serveur entier (effet seulement).
+        if (arcadeRack && !isLiveJab && stars === 4 && sim.rackHp > 0) {
+          soundEngine.koBoom();
+          spawnFloatingText(350, GROUND_Y - 134, t('arcade.bonus.server_down'), '#fb923c', 1.1);
+          for (let d = 0; d < 14; d++) {
+            sim.particles.push({
+              x: 348, y: GROUND_Y - 60, vx: (Math.random() - 0.2) * 190, vy: -60 - Math.random() * 120,
+              size: 4 + Math.random() * 4, color: d % 3 === 0 ? '#facc15' : '#475569',
+              life: 1.2, maxLife: 1.2, gravity: 240, shape: 'debris',
+            });
+          }
+        }
+
         // BSOD threshold trigger!
-        if (!sim.rackBsodTriggered && sim.rackHp <= sim.rackMaxHp * 0.55 && sim.rackHp > 0) {
+        if (arcadeRack?.theme !== 'linux' && !sim.rackBsodTriggered && sim.rackHp <= sim.rackMaxHp * 0.55 && sim.rackHp > 0) {
           sim.rackBsodTriggered = true;
           soundEngine.bsodCrash();
           spawnFloatingText(350, GROUND_Y - 122, 'BSOD :(', '#60a5fa', 1.2, 'CRITICAL_PROCESS_DIED');
@@ -333,9 +391,9 @@ export function useBattleLoop({
           }
           sim.p1.pose = 'victory';
           sim.phase = 'MATCH_DONE';
-          sim.bannerText = 'RACK DETRUIT!';
-          const elapsed = Math.max(1, Math.round((45 - sim.roundTimeLeft) * 10) / 10);
-          sim.bannerSubtext = `BSOD TOTAL EN ${elapsed}s!`;
+          const elapsed = Math.max(1, Math.round((rackSeconds - sim.roundTimeLeft) * 10) / 10);
+          sim.bannerText = arcadeRack ? t('arcade.bonus.down') : 'RACK DETRUIT!';
+          sim.bannerSubtext = arcadeRack ? t('arcade.bonus.down_in', { n: elapsed }) : `BSOD TOTAL EN ${elapsed}s!`;
           window.setTimeout(() => {
             onMatchEnd({
               winner: 'p1',
@@ -350,6 +408,7 @@ export function useBattleLoop({
               p1Damage: sim.totalP1Damage,
               p1Commands: sim.totalP1Commands,
               highestHit: sim.highestHit,
+              ...arcadeSummary(),
             });
           }, 2200);
         }
@@ -393,7 +452,7 @@ export function useBattleLoop({
       );
       soundEngine.hitImpact(isLiveJab ? 1 : stars);
     },
-    [isBonusRack, spawnFloatingText, spawnHitParticles]
+    [isBonusRack, arcadeRack, spawnFloatingText, spawnHitParticles]
   );
   // Trigger a live micro-jab / clash while the player is actively typing tokens!
   const triggerLiveTypingClash = useCallback(
@@ -452,7 +511,8 @@ export function useBattleLoop({
         return;
       }
 
-      const res = applyExecute(rules, side, rawText, now, typingDurationMs);
+      const perfects = tallyRef.current.perfectRounds;
+      const res = track(() => applyExecute(rules, side, rawText, now, typingDurationMs));
 
       for (const ev of res.events) {
         if (ev.k === 'syntax') {
@@ -544,12 +604,13 @@ export function useBattleLoop({
           sim.phaseTimer = 2.2;
           sim.bannerText = rules.banner ?? (ev.reason === 'KO' ? 'K.O.!' : 'TIME OVER!');
           sim.bannerSubtext = ev.winner === 'draw' ? 'ÉGALITÉ !' : `${getFighterById(winnerF!.fighterId).name} REMPORTE LA MANCHE ${rules.round}!`;
+          if (arcadeFight && ev.winner === 'p1' && tallyRef.current.perfectRounds > perfects) sim.bannerSubtext = t('battle.perfect');
         }
       }
 
       mirrorRules();
     },
-    [isBonusRack, spawnFloatingText, mirrorRules]
+    [isBonusRack, spawnFloatingText, mirrorRules, arcadeFight, track]
   );
 
   // Mode bonus rack : mini-jeu à part (le rack a ses propres PV, hors rules.ts).
@@ -699,6 +760,42 @@ export function useBattleLoop({
     };
   }, [mode, directHit]);
 
+  // IA du mode Arcade : cadence, pauses et phase 2 viennent du tableau de docs/ARCADE.md § 4.
+  const stepArcadeCpu = useCallback((cpu: ArcadeCpu, nowMs: number) => {
+    const sim = simRef.current;
+    const rules = rulesRef.current;
+    if (rules.phase !== 'FIGHT') return;
+    const actions = cpu.step(nowMs, {
+      hp: rules.p2.hp, maxHp: rules.p2.maxHp, shield: rules.p2.shield, super: rules.p2.super,
+      overheated: rules.p2.overheatUntil > nowMs, foeHp: rules.p1.hp, foeShield: rules.p1.shield,
+    }, Math.random);
+    for (const action of actions) {
+      if (action.k === 'phase2') {
+        soundEngine.koBoom();
+        sim.screenShake = Math.max(sim.screenShake, 1.4);
+        spawnFloatingText(sim.p2.x, GROUND_Y - 130, t('arcade.fight.phase2'), '#f87171', 1.3);
+      } else if (action.k === 'special') {
+        // La jauge pleine déclenche le super combo normal du moteur : aucun dégât ajouté ici.
+        rules.p2.super = BATTLE.SUPER_THRESHOLD;
+        setP2Input('');
+        applyTyping(rules, 'p2', '', nowMs);
+        spawnFloatingText(sim.p2.x, GROUND_Y - 112, t('arcade.fight.special'), '#facc15', 1.1);
+      } else if (action.k === 'type') {
+        setP2Input(action.text);
+        sim.p2.isTyping = true;
+        sim.p2.typingCharge = Math.min(1, action.text.length / 25);
+        const res = track(() => applyTyping(rules, 'p2', action.text, nowMs));
+        for (const ev of res.events) {
+          if (ev.k === 'jab') triggerLiveTypingClash('p2', ev.domain, ev.os);
+        }
+      } else {
+        setP2Input('');
+        executeCommand('p2', action.cmd, false, action.durationMs);
+      }
+    }
+    if (actions.length > 0) mirrorRules();
+  }, [executeCommand, mirrorRules, spawnFloatingText, track, triggerLiveTypingClash]);
+
   // MAIN 60FPS GAME & RENDER LOOP
   useEffect(() => {
     let rafId = 0;
@@ -735,13 +832,14 @@ export function useBattleLoop({
             sim.rackStartTime = nowMs;
             sim.cpuCooldownUntil = nowMs + 1600;
             rulesRef.current.roundStartedAt = nowMs;
+            arcadeCpu?.startRound(nowMs);
             mirrorRules();
           }
         } else if (sim.phase === 'FIGHT') {
           // Chrono + rounds + égalité : le moteur pur rules.ts fait autorité.
           if (!isBonusRack) {
             const prevPhase = rulesRef.current.phase;
-            const res = tickRules(rulesRef.current, nowMs);
+            const res = track(() => tickRules(rulesRef.current, nowMs));
             mirrorRules();
             sim.roundTimeLeft = rulesRef.current.timerSec;
             for (const ev of res.events) {
@@ -776,6 +874,7 @@ export function useBattleLoop({
                   p1Damage: sim.totalP1Damage,
                   p1Commands: sim.totalP1Commands,
                   highestHit: sim.highestHit,
+                  ...arcadeSummary(),
                 });
               }
             }
@@ -799,7 +898,7 @@ export function useBattleLoop({
               if (isBonusRack) {
                 sim.phase = 'MATCH_DONE';
                 sim.bannerText = 'TIME OVER!';
-                sim.bannerSubtext = 'LE RACK WINDOWS A SURVECU...';
+                sim.bannerSubtext = arcadeRack ? t(`arcade.bonus.survived_${arcadeRack.theme}`) : 'LE RACK WINDOWS A SURVECU...';
                 window.setTimeout(() => {
                   onMatchEnd({
                     winner: 'p2',
@@ -814,6 +913,7 @@ export function useBattleLoop({
                     p1Damage: sim.totalP1Damage,
                     p1Commands: sim.totalP1Commands,
                     highestHit: sim.highestHit,
+                    ...arcadeSummary(),
                   });
                 }, 1800);
               }
@@ -821,7 +921,9 @@ export function useBattleLoop({
           }
 
           // CPU AI Real-Time Live Typing & Dynamic Combat (in 1P Arcade mode)
-          if (mode === 'arcade' && !isBonusRack && sim.p2.overheatUntil <= nowMs) {
+          if (arcadeCpu) {
+            stepArcadeCpu(arcadeCpu, nowMs);
+          } else if (mode === 'arcade' && !isBonusRack && sim.p2.overheatUntil <= nowMs) {
             if (!sim.cpuTargetCmd && nowMs >= sim.cpuCooldownUntil) {
               const brain = createCpu(settingsRef.current.difficulty, settingsRef.current.p2Shell);
               cpuBrainRef.current = brain;
@@ -881,6 +983,7 @@ export function useBattleLoop({
                 p1Damage: sim.totalP1Damage,
                 p1Commands: sim.totalP1Commands,
                 highestHit: sim.highestHit,
+                ...arcadeSummary(),
               });
             }
           }
@@ -1023,6 +1126,7 @@ export function useBattleLoop({
               rackMaxHp: sim.rackMaxHp,
               rackHitFlash: sim.rackHitFlash,
               rackShake: sim.rackShake,
+              rackTheme: arcadeRack?.theme,
               projectiles: sim.projectiles,
               particles: sim.particles,
               floatingTexts: sim.floatingTexts,
@@ -1071,6 +1175,9 @@ export function useBattleLoop({
     stageId,
     triggerLiveTypingClash,
     mirrorRules,
+    arcadeCpu,
+    stepArcadeCpu,
+    track,
   ]);
 
 
@@ -1080,13 +1187,13 @@ export function useBattleLoop({
       const rules = rulesRef.current;
       const sim = simRef.current;
       if (rules.phase !== 'FIGHT' || sim.phase !== 'FIGHT') return;
-      const res = applyTyping(rules, side, text, Date.now());
+      const res = track(() => applyTyping(rules, side, text, Date.now()));
       for (const ev of res.events) {
         if (ev.k === 'jab') triggerLiveTypingClash(side, ev.domain, ev.os);
       }
       mirrorRules();
     },
-    [triggerLiveTypingClash, mirrorRules]
+    [triggerLiveTypingClash, mirrorRules, track]
   );
 
   return {

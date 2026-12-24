@@ -8,6 +8,9 @@ import { soundEngine } from '../engine/soundEngine';
 import type { FighterId, GameMode, GameSettings, StageId } from '../types/game';
 import { useBattleLoop } from './battle/useBattleLoop';
 import { BattleHud } from './battle/BattleHud';
+import { t } from '../shared/content/i18n';
+import type { ArcadeBattleOptions, ArcadeBattleSummary } from './battle/arcadeOptions';
+import { arcadeRackLabels } from './battle/rackLabels';
 
 export interface MatchSummaryData {
   winner: 'p1' | 'p2' | 'draw';
@@ -22,6 +25,8 @@ export interface MatchSummaryData {
   p1Damage: number;
   p1Commands: number;
   highestHit: number;
+  /** Relevé du combat, présent seulement dans le parcours du mode Arcade. */
+  arcade?: ArcadeBattleSummary;
 }
 
 interface BattleArenaProps {
@@ -38,6 +43,8 @@ interface BattleArenaProps {
   onOpenSettings: () => void;
   onExitToSelect: () => void;
   expedition?: { initialHp: number; onHealth: (hp: number) => void };
+  /** Parcours du mode Arcade ; l'objet doit rester le même pendant tout le combat. */
+  arcade?: ArcadeBattleOptions;
   onMatchEnd: (summary: MatchSummaryData) => void;
 }
 
@@ -54,8 +61,9 @@ export function BattleArena({
   onExitToSelect,
   onMatchEnd,
   expedition,
+  arcade,
 }: BattleArenaProps) {
-  const loop = useBattleLoop({ p1Id, p2Id, stageId, mode, settings, onMatchEnd, expedition, opponentSkin });
+  const loop = useBattleLoop({ p1Id, p2Id, stageId, mode, settings, onMatchEnd, expedition, opponentSkin, arcade });
   const {
     simRef, hud, paused, setPaused,
     p1InputRef, p2InputRef,
@@ -170,7 +178,10 @@ export function BattleArena({
       setPaused={setPaused}
       onOpenSettings={onOpenSettings}
       onExitToSelect={onExitToSelect}
-      exitLabel={expedition ? 'Fuir le combat' : undefined}
+      exitLabel={expedition ? 'Fuir le combat' : arcade ? t('arcade.fight.quit') : undefined}
+      finalBoss={arcade?.kind === 'fight' ? arcade.finalBoss : undefined}
+      rackLabels={arcade?.kind === 'rack' ? arcadeRackLabels(arcade.theme, arcade.seconds) : undefined}
+      linuxRack={arcade?.kind === 'rack' && arcade.theme === 'linux'}
       callTagAssist={callTagAssist}
       p1AssistReady={p1AssistReady}
       p1Partner={p1Partner}

@@ -10,6 +10,7 @@ import { HudSuperBar, HudDigits, HudAnnonce } from './HudSprites';
 import type { BattleSim } from './sim';
 import { TokenStrip } from './BattleTerminals';
 import type { HudSnapshot } from './sim';
+import { FREE_RACK_LABELS, type RackLabels } from './rackLabels';
 
 export interface BattleHudProps {
   p1Id: FighterId;
@@ -29,6 +30,11 @@ export interface BattleHudProps {
   onOpenSettings: () => void;
   onExitToSelect: () => void;
   exitLabel?: string;
+  /** Mention FINAL BOSS ; par défaut, celle du perso adverse. */
+  finalBoss?: boolean;
+  rackLabels?: RackLabels;
+  /** Rack Linux : le portrait Windows est masqué. */
+  linuxRack?: boolean;
   callTagAssist: (side: 'p1' | 'p2') => void;
   p1AssistReady: boolean;
   p1Partner: FighterProfile;
@@ -62,6 +68,7 @@ export function BattleHud(props: BattleHudProps) {
     p1HpPct, p1TrailPct, p2HpPct, p2TrailPct, p1OverheatLeft, p2OverheatLeft, canvasRef, simRef,
     p1InputRef, p2InputRef, p1Input, p2Input, p1Error, p2Error, p1Preview, p2Preview,
     handleP1Change, handleP1Submit, handleP1KeyDown, handleP2Change, handleP2Submit,
+    finalBoss = Boolean(p2Profile.isBoss), rackLabels: rack = FREE_RACK_LABELS, linuxRack = false,
   } = props;
 
   // Lot HUD 16/12 : annonces image (annonces_*) suivant le banner du sim
@@ -95,7 +102,7 @@ export function BattleHud(props: BattleHudProps) {
             {exitLabel ?? 'Personnages'}
           </button>
           <span className="font-arcade text-[10px] text-amber-300 hidden sm:inline">
-            STAGE: {stageProfile.name}
+            STAGE: {isBonusRack && props.rackLabels ? rack.name : stageProfile.name}
           </span>
         </div>
 
@@ -227,7 +234,7 @@ export function BattleHud(props: BattleHudProps) {
             )}
           </div>
           <div className="font-arcade text-[10px] text-slate-300">
-            {isBonusRack ? 'BONUS 45S' : `ROUND ${hud.round}`}
+            {isBonusRack ? rack.timer : `ROUND ${hud.round}`}
           </div>
           <div className="text-[10px] font-terminal text-slate-400 text-center">
             {SHELL_PACK_META[settings.p1Shell].shortLabel} · {settings.gameSpeed}x
@@ -237,7 +244,7 @@ export function BattleHud(props: BattleHudProps) {
         {/* PLAYER 2 / CPU / WINDOWS RACK HUD */}
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-row-reverse">
-            <div className="hidden sm:block border-2 border-sky-400 bg-slate-950 shrink-0">
+            <div className={`hidden ${linuxRack ? '' : 'sm:block'} border-2 border-sky-400 bg-slate-950 shrink-0`}>
               <FighterPortrait
                 fighterId={isBonusRack ? 'windows_rack' : p2Id}
                 size={52}
@@ -262,11 +269,11 @@ export function BattleHud(props: BattleHudProps) {
                     ))}
                 </div>
                 <div className="flex items-center gap-2 min-w-0">
-                  {p2Profile.isBoss && !isBonusRack && (
+                  {finalBoss && !isBonusRack && (
                     <span className="font-arcade text-[8px] text-red-400">FINAL BOSS</span>
                   )}
                   <span className="font-arcade text-[11px] text-sky-300 truncate">
-                    {isBonusRack ? 'RACK WINDOWS 42U' : p2DisplayName}
+                    {isBonusRack ? rack.name : p2DisplayName}
                   </span>
                 </div>
               </div>
@@ -292,8 +299,8 @@ export function BattleHud(props: BattleHudProps) {
                 >
                   {isBonusRack
                     ? hud.rackHp <= hud.rackMaxHp * 0.55
-                      ? 'ETAT: BSOD CRITIQUE!'
-                      : 'ETAT: WINDOWS SERVER 2025'
+                      ? rack.stateBroken
+                      : rack.stateOk
                     : settings.maxChain === 99
                       ? 'CHAIN: ∞'
                       : p2OverheatLeft > 0
@@ -393,7 +400,7 @@ export function BattleHud(props: BattleHudProps) {
                 className="font-arcade text-[9px] tracking-wider"
                 style={{ color: isBonusRack ? '#60a5fa' : p2Profile.accentColor }}
               >
-                {isBonusRack ? 'WIN-SRV 42U · RACK BONUS' : `${p2DisplayName} · ${mode === 'versus' ? 'TERMINAL 2P' : 'TERMINAL CPU'}`}
+                {isBonusRack ? rack.terminal : `${p2DisplayName} · ${mode === 'versus' ? 'TERMINAL 2P' : 'TERMINAL CPU'}`}
               </span>
             </div>
             {p2OverheatLeft > 0 && !isBonusRack && (
@@ -411,21 +418,21 @@ export function BattleHud(props: BattleHudProps) {
                 className="font-terminal text-xs font-bold shrink-0"
                 style={{ color: isBonusRack ? '#60a5fa' : p2Profile.accentColor }}
               >
-                {isBonusRack ? 'WIN42U' : p2DisplayName}
+                {isBonusRack ? rack.host : p2DisplayName}
               </span>
               <span
                 className="font-terminal text-xs font-bold shrink-0"
                 style={{ color: isBonusRack ? '#60a5fa' : SHELL_PACK_META[settings.p2Shell].color }}
               >
-                {isBonusRack ? 'C:\\WIN42U>' : SHELL_PACK_META[settings.p2Shell].prompt}
+                {isBonusRack ? rack.prompt : SHELL_PACK_META[settings.p2Shell].prompt}
               </span>
               {isBonusRack ? (
                 <div className="flex-1 text-xs font-terminal text-sky-300 truncate">
                   {hud.rackHp <= 0
-                    ? '*** SYSTEM HALTED — HARDWARE DESTROYED ***'
+                    ? rack.logDown
                     : hud.rackHp <= hud.rackMaxHp * 0.55
-                      ? 'STOP CODE: CRITICAL_PROCESS_DIED (0x000000EF)'
-                      : 'Windows Update: Configuration en cours (99%)...'}
+                      ? rack.logBroken
+                      : rack.logOk}
                 </div>
               ) : mode === 'versus' ? (
                 <>
@@ -500,7 +507,7 @@ export function BattleHud(props: BattleHudProps) {
           } else if (/TIME/i.test(banner)) {
             sheet = 'annonces_combat';
             tag = 'time_over';
-          } else if (/DETRUIT|VICTOIRE|GAGN/i.test(banner)) {
+          } else if (/DETRUIT|RACK DOWN|VICTOIRE|GAGN/i.test(banner)) {
             sheet = 'annonces_match';
             tag = 'you_win';
           }

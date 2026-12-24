@@ -8,11 +8,13 @@ interface SettingsModalProps {
   settings: GameSettings;
   onChange: (next: GameSettings) => void;
   onClose: () => void;
+  /** Partie Arcade en cours : les règles du combat sont fixées, cette phrase les remplace. */
+  combatLockedNote?: string;
 }
 
 const SHELL_PACKS: ShellPack[] = ['linux', 'linux_turbo', 'windows', 'windows_turbo'];
 
-export function SettingsModal({ open, settings, onChange, onClose }: SettingsModalProps) {
+export function SettingsModal({ open, settings, onChange, onClose, combatLockedNote }: SettingsModalProps) {
   if (!open) return null;
 
   const update = (patch: Partial<GameSettings>) => {
@@ -55,6 +57,9 @@ export function SettingsModal({ open, settings, onChange, onClose }: SettingsMod
         </div>
 
         <div className="p-5 space-y-6 max-h-[78vh] overflow-y-auto">
+          {combatLockedNote ? (
+            <p className="text-xs text-slate-300">{combatLockedNote}</p>
+          ) : (<>
           {/* Global Shell Pack */}
           <div>
             <div className="text-xs font-semibold text-slate-300 mb-2">
@@ -244,6 +249,8 @@ export function SettingsModal({ open, settings, onChange, onClose }: SettingsMod
               ))}
             </div>
           </div>
+
+          </>)}
 
           {/* Audio & Visual Toggles */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
