@@ -1,21 +1,25 @@
 import { TrainingScreen } from '../TrainingScreen';
 import { TRAINING_SYSTEMS, normalizeTrainingSystems } from '../../shared/trainingAffinities';
 import React, { useEffect, useRef, useState } from 'react';
+import { AccountPanel } from './AccountPanel';
 import { PlayerAvatarPicker } from '../PlayerAvatarPicker';
 import { DEFAULT_PLAYER_AVATAR_ID, DISPLAY_NAME_MAX } from '../../shared/playerAvatars';
 import type { RecentTableMatch, UserProfile } from '../../types/multiplayer';
 
-export function PlayerSheet({ token, user, onClose, onUpdated }: {
+export function PlayerSheet({ token, user, onClose, onUpdated, onToken, onDeleted }: {
   token: string;
   user: UserProfile;
   onClose: () => void;
   onUpdated?: (profile: UserProfile) => void;
+  onToken?: (token: string) => void;
+  onDeleted?: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState(user);
   const [displayName, setDisplayName] = useState(user.displayName ?? user.username);
   const [avatar, setAvatar] = useState(user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
   const [affinities, setAffinities] = useState(() => normalizeTrainingSystems(user.trainingSystems));
+  const [codesLeft, setCodesLeft] = useState<number | null>(null);
   const [showTraining, setShowTraining] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -39,7 +43,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error('Profil indisponible');
-        const data = await response.json() as { user?: UserProfile; recentTableMatches?: RecentTableMatch[] };
+        const data = await response.json() as { user?: UserProfile; recentTableMatches?: RecentTableMatch[]; recoveryCodesLeft?: number };
         if (data.user?.id !== user.id) throw new Error('Profil invalide');
         if (controller.signal.aborted) return;
         setProfile(data.user);
@@ -47,6 +51,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
         setAvatar(data.user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
         setAffinities(normalizeTrainingSystems(data.user.trainingSystems));
         setMatches(Array.isArray(data.recentTableMatches) ? data.recentTableMatches : []);
+        setCodesLeft(typeof data.recoveryCodesLeft === 'number' ? data.recoveryCodesLeft : null);
         setState('ready');
       } catch {
         if (!controller.signal.aborted) setState('unavailable');
@@ -175,6 +180,8 @@ export function PlayerSheet({ token, user, onClose, onUpdated }: {
       )}
       {state === 'loading' && <p role="status" className="mt-3 text-xs text-slate-400">Actualisation des scores…</p>}
       {state === 'unavailable' && <p role="status" className="mt-3 text-xs text-amber-300">Actualisation impossible : dernières valeurs connues.</p>}
+      {onToken && onDeleted && <AccountPanel token={token} username={user.username} codesLeft={codesLeft}
+        onCodesLeft={setCodesLeft} onToken={onToken} onDeleted={onDeleted} />}
       </>}
     </dialog>
   );

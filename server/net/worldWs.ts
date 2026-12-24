@@ -355,6 +355,15 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
   }
 }
 
+/** Session révoquée (mot de passe changé, compte supprimé) : ferme la connexion au monde. */
+export function closeWorldSockets(userId: string): void {
+  for (const [ws, session] of sessions) {
+    if (session.userId !== userId) continue;
+    sendError(ws, 'AUTH', 'Session invalide');
+    ws.close(4001, 'auth');
+  }
+}
+
 /** Appelé à la fermeture de la socket : retire le joueur du monde. Retourne true si c'était une session v2. */
 export function handleV2Close(ws: WebSocket): boolean {
   const session = sessions.get(ws);

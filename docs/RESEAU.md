@@ -43,7 +43,8 @@ Le **mode SOLO** n'utilise pas du tout le réseau : tout tourne dans le navigate
 1. Le client appelle `POST /api/auth/register` ou `/api/auth/login` avec `{ username, password }`.
 2. Le serveur vérifie le mot de passe (hachage **scrypt** + sel, comparaison à temps constant).
 3. Il renvoie un **jeton** : `base64url({uid, exp}) + "." + signature HMAC-SHA256(SESSION_SECRET)`,
-   valable **7 jours**.
+   valable **7 jours**. Il porte aussi un numéro de session : changer le mot de passe, utiliser un code
+   de secours ou supprimer le compte invalide tous les anciens jetons et ferme les WebSockets ouverts (code 4001).
 4. Le client garde le jeton **en mémoire** (pas dans le navigateur → perdu au F5).
 5. Ce jeton sert pour l'API (`Authorization: Bearer <jeton>`) et pour ouvrir le WebSocket
    (premier message `auth`).

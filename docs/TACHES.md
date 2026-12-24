@@ -314,19 +314,21 @@ Format de chaque tâche :
   à l'inscription (case obligatoire), bandeaux muet / avertissement / annonce.
 - **Fini quand** : scénario à 2 navigateurs : A ignore B → A ne voit plus B ; B signale A → un modérateur connecté est prévenu.
 
-### [ ] I4 · Codes de secours et mot de passe oublié
+### [~] I4 · Codes de secours et mot de passe oublié (branche `tache/I4-I5-compte-recuperable`)
+- **Livré** : 8 codes à l'inscription, « Mot de passe oublié ? », régénération depuis Ma fiche → Mon compte. **Reste** : `/resetpass`, qui dépend des rôles (I1). Un compte créé avant ce lot n'a pas de code : il en crée depuis Mon compte.
 - **Dépend de** : B1
 - **À faire** : 8 codes à l'inscription (affichés une fois, téléchargeables, hachés en base),
   « Mot de passe oublié ? », régénération, `/resetpass` admin (`DONNEES_PERSONNELLES.md` § 3).
 - **Fini quand** : tests : un code ne sert qu'une fois ; un mauvais code est refusé et compte comme échec de connexion.
 
-### [ ] I5 · « Mon compte » : télécharger mes données, supprimer mon compte
+### [x] I5 · « Mon compte » : télécharger mes données, supprimer mon compte (branche `tache/I4-I5-compte-recuperable`)
 - **Dépend de** : I4
 - **À faire** : export JSON, changement de mot de passe, suppression avec confirmation
   `sudo rm -rf mon-compte`, désactivation immédiate et effacement à J+7, « joueur supprimé » dans l'historique.
 - **Fini quand** : tests : compte supprimé → connexion impossible ; reconnexion avant J+7 → compte restauré.
 
-### [ ] I6 · Page Confidentialité, durées de conservation, sécurité des connexions
+### [~] I6 · Page Confidentialité, durées de conservation, sécurité des connexions
+- **Livré avec I4/I5** : 10 échecs par compte → 15 min d'attente. **Reste** : page Confidentialité et purge des journaux.
 - **Dépend de** : I5
 - **À faire** : page « Confidentialité » (texte de `DONNEES_PERSONNELLES.md` § 7) sur le site et dans le
   menu ; purge automatique (IP > 7 jours, journaux > 1 an) ; 10 échecs de connexion par compte → 15 min d'attente ;

@@ -26,6 +26,11 @@ import {
 } from '../store/users.ts';
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 import { refreshWorldUser } from '../net/worldWs.ts';
+import { t } from '../../src/shared/content/i18n.ts';
+import { registerAccountRoutes, updateUser } from './account.ts';
+import { LoginGuard } from './loginGuard.ts';
+import { createRecovery } from '../store/recovery.ts';
+import { purgeDeletedAccounts } from '../store/deletion.ts';
 
 export function getAuthUser(req: Request): StoredUser | null {
   const authHeader = req.headers.authorization || '';
@@ -41,6 +46,7 @@ function toAuthenticatedProfile(user: StoredUser) {
 
 export function registerAuthRoutes(app: Express): void {
   // Simple in-memory rate limiter for auth routes
+  const guard = new LoginGuard();
   const authAttempts = new Map<string, { count: number; resetAt: number }>();
   // Purge des entrées expirées toutes les minutes (évite une fuite mémoire lente).
   setInterval(() => {
@@ -48,6 +54,7 @@ export function registerAuthRoutes(app: Express): void {
     for (const [ip, rec] of authAttempts.entries()) {
       if (rec.resetAt < now) authAttempts.delete(ip);
     }
+    guard.sweep(now);
   }, 60_000).unref();
   const authRateLimit = (req: Request, res: Response, next: NextFunction) => {
     const ip = req.ip || 'unknown';
@@ -63,6 +70,8 @@ export function registerAuthRoutes(app: Express): void {
     rec.count += 1;
     return next();
   };
+
+  registerAccountRoutes(app, { rateLimit: authRateLimit, guard, getAuthUser, toProfile: toAuthenticatedProfile });
 
   // Register account (Username + Password + Character Sheet)
   app.post('/api/auth/register', authRateLimit, (req, res) => {
@@ -90,10 +99,12 @@ export function registerAuthRoutes(app: Express): void {
         error: 'Le mot de passe doit contenir entre 8 et 64 caractères.',
       });
     }
+    purgeDeletedAccounts(Date.now());
     if (getUsers().some((u) => u.username.toLowerCase() === username.toLowerCase())) {
       return res.status(409).json({ error: 'Ce nom d\'utilisateur est déjà pris.' });
     }
 
+    const { codes: recoveryCodes, stored: recovery } = createRecovery();
     const newUser: StoredUser = {
       id: `usr_${crypto.randomBytes(8).toString('hex')}`,
       username,
@@ -109,6 +120,7 @@ export function registerAuthRoutes(app: Express): void {
       createdAt: Date.now(),
       displayName,
       playerAvatarId,
+      recovery,
     };
     if (!saveUsersToDisk([...getUsers(), newUser])) {
       return res.status(503).json({ error: 'Le compte n’a pas été enregistré. Réessaie plus tard.' });
@@ -116,19 +128,32 @@ export function registerAuthRoutes(app: Express): void {
     getUsers().push(newUser);
 
     const token = signToken(newUser.id);
-    return res.status(201).json({ token, user: toAuthenticatedProfile(newUser) });
+    // Seule occasion de lire les codes en clair : le serveur n'en garde que l'empreinte.
+    res.set('Cache-Control', 'no-store');
+    return res.status(201).json({ token, user: toAuthenticatedProfile(newUser), recoveryCodes });
   });
 
   // Login with Username + Password
   app.post('/api/auth/login', authRateLimit, (req, res) => {
     const username = sanitizeText(req.body?.username, 18);
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const now = Date.now();
+    const wait = guard.waitMinutes(username, now);
+    if (wait > 0) return res.status(429).json({ error: t('auth.too_many', { n: wait }) });
+    purgeDeletedAccounts(now);
     const user = getUsers().find((u) => u.username.toLowerCase() === username.toLowerCase());
     if (!user || !verifyPassword(password, user.passwordHash)) {
+      guard.fail(username, now);
       return res.status(401).json({ error: 'Nom d\'utilisateur ou mot de passe incorrect.' });
     }
+    guard.succeed(username);
+    // Se reconnecter dans les 7 jours annule la suppression demandée.
+    const restored = user.deletionRequestedAt !== undefined;
+    if (restored && !updateUser(user, { deletionRequestedAt: undefined })) {
+      return res.status(503).json({ error: t('account.not_saved') });
+    }
     const token = signToken(user.id);
-    return res.json({ token, user: toAuthenticatedProfile(user) });
+    return res.json({ token, user: toAuthenticatedProfile(user), ...(restored ? { restored } : {}) });
   });
 
   // Current profile
@@ -136,7 +161,8 @@ export function registerAuthRoutes(app: Express): void {
     const user = getAuthUser(req);
     if (!user) return res.status(401).json({ error: 'Non authentifié' });
     res.set('Cache-Control', 'no-store');
-    return res.json({ user: toAuthenticatedProfile(user), recentTableMatches: user.recentTableMatches ?? [] });
+    return res.json({ user: toAuthenticatedProfile(user), recentTableMatches: (user.recentTableMatches ?? []).map(({ opponentId: _private, ...match }) => match),
+      recoveryCodesLeft: user.recovery?.hashes.length ?? 0 });
   });
 
   app.post('/api/commande-dex/expliquer', async (req, res) => {

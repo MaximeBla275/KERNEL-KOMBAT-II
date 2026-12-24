@@ -11,6 +11,7 @@ import { registerHealthRoute } from './http/health.ts';
 import { attachWebSocketServer } from './net/ws.ts';
 import { IS_PROD, PORT } from './config.ts';
 import { initUsers } from './store/users.ts';
+import { purgeDeletedAccounts } from './store/deletion.ts';
 import { getActiveBattleRuntime } from './net/battle.ts';
 import { lobbyPlayers } from './net/state.ts';
 
@@ -19,6 +20,8 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   initUsers();
+  purgeDeletedAccounts(Date.now());
+  setInterval(() => purgeDeletedAccounts(Date.now()), 60 * 60_000).unref();
 
   const app = express();
   // Derrière Coolify (Traefik), req.ip doit refléter le vrai client, pas le proxy.

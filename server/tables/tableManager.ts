@@ -342,7 +342,7 @@ export class TableManager {
         losses: (u.losses ?? 0) + Number(winner !== 0 && winner !== side),
         commandsRun: (u.commandsRun ?? 0) + commandsRun,
         recentTableMatches: [{
-          id: battle.battleId, playedAt: now, opponent: opponent.name,
+          id: battle.battleId, playedAt: now, opponent: opponent.name, opponentId: opponent.userId,
           roundsFor: ours, roundsAgainst: theirs,
           outcome, reason,
         }, ...history].slice(0, 20),

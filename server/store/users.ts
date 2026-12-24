@@ -17,6 +17,11 @@ export interface StoredUser extends UserProfile {
   passwordHash: string; // salt:scryptHex
   createdAt: number;
   recentTableMatches?: RecentTableMatch[];
+  recovery?: import('./recovery.ts').StoredRecovery;
+  /** Augmente à chaque changement de mot de passe : les anciens jetons deviennent invalides. */
+  sessionVersion?: number;
+  /** Date de demande de suppression ; effacement définitif 7 jours plus tard. */
+  deletionRequestedAt?: number;
 }
 
 export const VALID_AVATARS = new Set<FighterId>([
@@ -113,9 +118,13 @@ export function verifyPassword(password: string, stored: string): boolean {
   return crypto.timingSafeEqual(derived, keyBuf);
 }
 
+function sessionVersionOf(userId: string): number {
+  return usersCache.find((u) => u.id === userId)?.sessionVersion ?? 0;
+}
+
 export function signToken(userId: string): string {
   const payload = Buffer.from(
-    JSON.stringify({ uid: userId, exp: Date.now() + 1000 * 60 * 60 * 24 * 7 })
+    JSON.stringify({ uid: userId, v: sessionVersionOf(userId), exp: Date.now() + 1000 * 60 * 60 * 24 * 7 })
   ).toString('base64url');
   const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
   return `${payload}.${sig}`;
@@ -133,9 +142,11 @@ export function verifyToken(token: string | undefined): string | null {
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8')) as {
       uid: string;
+      v?: number; // absent des jetons émis avant les sessions révocables
       exp: number;
     };
     if (!data.uid || data.exp < Date.now()) return null;
+    if ((data.v ?? 0) !== sessionVersionOf(data.uid)) return null;
     return data.uid;
   } catch {
     return null;

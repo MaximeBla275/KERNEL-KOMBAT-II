@@ -325,6 +325,13 @@ export default function App() {
     setScreen((s) => (s === 'auth-net' ? 'net' : 'world'));
   };
 
+  /** Mot de passe changé : le serveur a révoqué l'ancien jeton et en donne un nouveau. */
+  const handleTokenRenewed = (newToken: string) => {
+    tokenRef.current = newToken;
+    setToken(newToken);
+    saveSession(window.localStorage, newToken);
+  };
+
   // Reconnaissance auto : session enregistrée -> /api/auth/me -> entrée directe au salon
   const [sessionChecked, setSessionChecked] = useState(false);
   useEffect(() => {
@@ -451,6 +458,8 @@ export default function App() {
           token={token}
           user={user}
           onUpdated={setUser}
+          onToken={handleTokenRenewed}
+          onDeleted={() => { setSheetOpen(false); handleLogout(); }}
           onClose={() => setSheetOpen(false)}
         />}
       </>
