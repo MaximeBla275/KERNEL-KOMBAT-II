@@ -40,7 +40,7 @@ async function json(url: string, method: string, body?: unknown, token?: string)
   });
 }
 
-const player = { username: 'CompteRecette', password: 'mot-de-passe-de-test', avatarId: 'tux', title: 'Recette' };
+const player = { username: 'CompteRecette', password: 'mot-de-passe-de-test', avatarId: 'tux', title: 'Recette', rulesAccepted: true };
 
 beforeAll(start);
 afterAll(async () => {

@@ -13,12 +13,16 @@ import { IS_PROD, PORT } from './config.ts';
 import { initUsers } from './store/users.ts';
 import { getActiveBattleRuntime } from './net/battle.ts';
 import { lobbyPlayers } from './net/state.ts';
+import { registerModerationRoutes } from './moderation/http.ts';
+import { initModeration, startModerationUpkeep } from './moderation/service.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function startServer() {
   initUsers();
+  initModeration();
+  startModerationUpkeep();
 
   const app = express();
   // Derrière Coolify (Traefik), req.ip doit refléter le vrai client, pas le proxy.
@@ -26,6 +30,7 @@ async function startServer() {
   app.use(express.json({ limit: '4kb' }));
 
   registerAuthRoutes(app);
+  registerModerationRoutes(app);
   registerFoodRoutes(app);
   registerHuntRoutes(app);
   registerExpeditionRoutes(app);

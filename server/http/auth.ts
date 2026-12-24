@@ -26,12 +26,16 @@ import {
 } from '../store/users.ts';
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 import { refreshWorldUser } from '../net/worldWs.ts';
+import { t } from '../../src/shared/content/i18n.ts';
+import { displayNameProblem, profileTextProblem, usernameProblem, usernameTaken } from '../moderation/names.ts';
+import { banMessage, recordLogin } from '../moderation/service.ts';
+import { canSignUp, recordSignUp } from '../moderation/signupLimit.ts';
 
 export function getAuthUser(req: Request): StoredUser | null {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
   const uid = verifyToken(token);
-  if (!uid) return null;
+  if (!uid || banMessage(uid, Date.now())) return null; // un banni ne garde aucun accès avec son ancien jeton
   return getUsers().find((u) => u.id === uid) ?? null;
 }
 
@@ -90,8 +94,19 @@ export function registerAuthRoutes(app: Express): void {
         error: 'Le mot de passe doit contenir entre 8 et 64 caractères.',
       });
     }
-    if (getUsers().some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+    if (usernameTaken(username)) {
       return res.status(409).json({ error: 'Ce nom d\'utilisateur est déjà pris.' });
+    }
+    const now = Date.now();
+    const problem = usernameProblem(username, now)
+      ?? (displayName === username ? null : displayNameProblem(displayName, now))
+      ?? profileTextProblem(title, now) ?? profileTextProblem(bio, now);
+    if (problem) return res.status(400).json({ error: problem });
+    if (req.body?.rulesAccepted !== true) {
+      return res.status(400).json({ error: t('conduct.required') });
+    }
+    if (!canSignUp(req.ip, now)) {
+      return res.status(429).json({ error: t('auth.signup_limit') });
     }
 
     const newUser: StoredUser = {
@@ -106,14 +121,17 @@ export function registerAuthRoutes(app: Express): void {
       wins: 0,
       losses: 0,
       commandsRun: 0,
-      createdAt: Date.now(),
+      createdAt: now,
       displayName,
       playerAvatarId,
+      rulesAcceptedAt: now,
+      lastLoginAt: now,
     };
     if (!saveUsersToDisk([...getUsers(), newUser])) {
       return res.status(503).json({ error: 'Le compte n’a pas été enregistré. Réessaie plus tard.' });
     }
     getUsers().push(newUser);
+    recordSignUp(req.ip, now);
 
     const token = signToken(newUser.id);
     return res.status(201).json({ token, user: toAuthenticatedProfile(newUser) });
@@ -123,10 +141,16 @@ export function registerAuthRoutes(app: Express): void {
   app.post('/api/auth/login', authRateLimit, (req, res) => {
     const username = sanitizeText(req.body?.username, 18);
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    const user = getUsers().find((u) => u.username.toLowerCase() === username.toLowerCase());
+    const named = (name: string | undefined) => name?.toLowerCase() === username.toLowerCase();
+    // Après un renommage forcé, l'ancien pseudo sert encore à se connecter pour en choisir un autre.
+    const user = getUsers().find((u) => named(u.username)) ?? getUsers().find((u) => named(u.renamedFrom));
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return res.status(401).json({ error: 'Nom d\'utilisateur ou mot de passe incorrect.' });
     }
+    // Après le mot de passe seulement : la suspension d'un compte ne regarde que son titulaire.
+    const banned = banMessage(user.id, Date.now());
+    if (banned) return res.status(403).json({ error: banned });
+    recordLogin(user, Date.now());
     const token = signToken(user.id);
     return res.json({ token, user: toAuthenticatedProfile(user) });
   });
@@ -192,6 +216,13 @@ export function registerAuthRoutes(app: Express): void {
       updated.color = req.body.color;
     }
     if (VALID_SHELLS.has(req.body?.preferredShell)) updated.preferredShell = req.body.preferredShell;
+    // Seuls les textes modifiés sont contrôlés : un ancien profil reste enregistrable.
+    const now = Date.now();
+    const problem = (updated.displayName !== user.displayName && updated.displayName !== user.username
+      ? displayNameProblem(updated.displayName ?? '', now, user) : null)
+      ?? (updated.title !== user.title ? profileTextProblem(updated.title, now) : null)
+      ?? (updated.bio !== user.bio ? profileTextProblem(updated.bio, now) : null);
+    if (problem) return res.status(400).json({ error: problem });
 
     if (!saveUsersToDisk(getUsers().map((entry) => entry === user ? updated : entry))) {
       return res.status(503).json({ error: 'Le profil n’a pas été enregistré. Réessaie plus tard.' });
