@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { adventureSaveSchema, DEFAULT_ADVENTURE_SAVE, loadAdventureSave, type AdventureSave } from '../shared/adventure';
+import { t } from '../shared/content/i18n';
 import type { UserProfile } from '../types/multiplayer';
 import { AdventureScreen } from './AdventureScreen';
 
 type Snapshot = { revision: number; save: AdventureSave | null };
 const url = '/api/account/expedition';
 
-export function Expedition({ token, user, onExit }: { token: string; user: UserProfile; onExit: () => void }) {
+export function Expedition({ token, user, onExit, onSessionLost }: {
+  token: string; user: UserProfile; onExit: () => void;
+  /** Session révoquée ou expirée : plus aucune sauvegarde possible, il faut se reconnecter. */
+  onSessionLost: () => void;
+}) {
+  const [expired, setExpired] = useState(false);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [retry, setRetry] = useState(0);
   const [message, setMessage] = useState('');
@@ -23,6 +29,10 @@ export function Expedition({ token, user, onExit }: { token: string; user: UserP
     blocked.current = false;
     fetch(url, { signal: abort.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + token } })
       .then(async r => {
+        if (r.status === 401) {
+          if (!abort.signal.aborted) setExpired(true);
+          return;
+        }
         if (!r.ok) throw Error();
         const data = await r.json() as Snapshot;
         if (abort.signal.aborted) return;
@@ -53,6 +63,11 @@ export function Expedition({ token, user, onExit }: { token: string; user: UserP
           setMessage('Cette partie a changé dans un autre onglet. Recharge la sauvegarde du compte avant de continuer.');
           return false;
         }
+        if (r.status === 401) {
+          blocked.current = true;
+          setExpired(true);
+          return false;
+        }
         if (!r.ok) throw Error();
         revision.current = (await r.json() as Snapshot).revision;
         setMessage('');
@@ -63,6 +78,14 @@ export function Expedition({ token, user, onExit }: { token: string; user: UserP
       }
     });
     return queue.current;
+  }
+
+  if (expired) {
+    return <section className="mx-auto max-w-lg space-y-4 p-6 text-slate-100">
+      <h1>Expédition</h1>
+      <p role="alert">{t('account.session_expired')}</p>
+      <button type="button" autoFocus className="rounded bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950" onClick={onSessionLost}>{t('account.sign_in_again')}</button>
+    </section>;
   }
 
   return <>

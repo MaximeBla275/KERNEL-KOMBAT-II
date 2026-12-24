@@ -153,7 +153,7 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
 
 - [ ] 🔴 **Aucune modération** : pas de signalement, pas de muet, pas de bannissement, pas de filtre.
   👉 `MODERATION.md`, tâches I1 à I3.
-- [ ] 🟠 **Pas de récupération de compte ni de suppression** : un mot de passe oublié = compte perdu ;
+- [x] 🟠 **Pas de récupération de compte ni de suppression** : un mot de passe oublié = compte perdu ;
   impossible de supprimer son compte. 👉 `DONNEES_PERSONNELLES.md`, tâches I4 à I6.
 - [ ] 🟠 **Pas de fichier `LICENSE`** : le code est visible mais pas réutilisable légalement. 👉 décision dans `LICENCE.md`, tâche L1.
 - [ ] 🟠 **Déplacements du salon lus avec `event.key`** : sur AZERTY, A va à gauche et W monte ;

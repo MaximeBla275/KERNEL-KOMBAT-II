@@ -5,6 +5,8 @@ export interface RecentTableMatch {
   id: string;
   playedAt: number;
   opponent: string;
+  /** Privé au serveur : sert à effacer le nom d'un compte supprimé. */
+  opponentId?: string;
   roundsFor: number;
   roundsAgainst: number;
   outcome: 'win' | 'loss' | 'draw';

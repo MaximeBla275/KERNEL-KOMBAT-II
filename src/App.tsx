@@ -183,6 +183,8 @@ export default function App() {
           }
 
           case 'auth:error': {
+            clearSession(window.localStorage);
+            setScreen('auth-net');
             setToken(null);
             setUser(null);
             setActiveBattle(null);
@@ -325,6 +327,14 @@ export default function App() {
     setScreen((s) => (s === 'auth-net' ? 'net' : 'world'));
   };
 
+  /** Mot de passe changé : le serveur a révoqué l'ancien jeton et en donne un nouveau. */
+  const handleTokenRenewed = (newToken: string, previous: string) => {
+    if (tokenRef.current !== previous) return; // déconnecté pendant la requête : ne pas rouvrir la session
+    tokenRef.current = newToken;
+    setToken(newToken);
+    saveSession(window.localStorage, newToken);
+  };
+
   // Reconnaissance auto : session enregistrée -> /api/auth/me -> entrée directe au salon
   const [sessionChecked, setSessionChecked] = useState(false);
   useEffect(() => {
@@ -411,7 +421,8 @@ export default function App() {
   }
 
   if (screen === 'expedition' && token && user) {
-    return <Expedition token={token} user={user} onExit={() => setScreen('world')} />;
+    return <Expedition token={token} user={user} onExit={() => setScreen('world')}
+      onSessionLost={() => { handleLogout(); setScreen('auth-world'); }} />;
   }
 
   if (screen === 'training') {
@@ -451,6 +462,8 @@ export default function App() {
           token={token}
           user={user}
           onUpdated={setUser}
+          onToken={handleTokenRenewed}
+          onDeleted={() => { setSheetOpen(false); handleLogout(); }}
           onClose={() => setSheetOpen(false)}
         />}
       </>

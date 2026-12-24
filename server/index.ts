@@ -12,12 +12,15 @@ import { attachWebSocketServer } from './net/ws.ts';
 import { IS_PROD, PORT } from './config.ts';
 import { initUsers } from './store/users.ts';
 import { readLiveState } from './net/live.ts';
+import { purgeDeletedAccounts } from './store/deletion.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function startServer() {
   initUsers();
+  purgeDeletedAccounts(Date.now());
+  setInterval(() => purgeDeletedAccounts(Date.now()), 60 * 60_000).unref();
 
   const app = express();
   // Derrière Coolify (Traefik), req.ip doit refléter le vrai client, pas le proxy.

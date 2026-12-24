@@ -4,8 +4,17 @@ import { DEFAULT_PLAYER_AVATAR_ID } from '../shared/playerAvatars';
 import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import type { UserProfile } from '../types/multiplayer';
+import { t } from '../shared/content/i18n';
+import { RecoveryCodes } from './RecoveryCodes';
 
-export type AuthMode = 'login' | 'register';
+export type AuthMode = 'login' | 'register' | 'recover';
+
+/** Compte prêt, mais une information doit être lue avant d'entrer dans le jeu. */
+interface PendingEntry { token: string; user: UserProfile; codes: string[] | null }
+
+const ENDPOINTS: Record<AuthMode, string> = {
+  login: '/api/auth/login', register: '/api/auth/register', recover: '/api/auth/recover',
+};
 
 interface AuthScreenProps {
   initialMode: AuthMode;
@@ -17,15 +26,19 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
   const [mode, setMode] = useState(initialMode);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [pending, setPending] = useState<PendingEntry | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [playerAvatarId, setPlayerAvatarId] = useState(DEFAULT_PLAYER_AVATAR_ID);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const isRegister = mode === 'register';
+  const isRecover = mode === 'recover';
 
-  function switchMode() {
-    setMode(isRegister ? 'login' : 'register');
+  function switchMode(next: AuthMode) {
+    setMode(next);
     setPassword('');
+    setCode('');
     setError(null);
   }
 
@@ -36,10 +49,12 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch(isRegister ? '/api/auth/register' : '/api/auth/login', {
+      const res = await fetch(ENDPOINTS[mode], {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username.trim(), password, ...(isRegister ? { displayName: displayName.trim(), playerAvatarId } : {}) }),
+        body: JSON.stringify(isRecover
+          ? { username: username.trim(), code, newPassword: password }
+          : { username: username.trim(), password, ...(isRegister ? { displayName: displayName.trim(), playerAvatarId } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -51,7 +66,9 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
         return;
       }
       soundEngine.menuSelect();
-      onAuthenticated(data.token, data.user);
+      const codes = Array.isArray(data.recoveryCodes) ? data.recoveryCodes as string[] : null;
+      if (codes || data.restored) setPending({ token: data.token, user: data.user, codes });
+      else onAuthenticated(data.token, data.user);
     } catch {
       setError('Impossible de joindre le serveur. Réessaie.');
     } finally {
@@ -60,6 +77,8 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
   }
 
   const field = 'w-full bg-[#080c15] border border-slate-600 rounded px-3 py-2.5 text-sm text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400';
+
+  const enter = () => { if (pending) onAuthenticated(pending.token, pending.user); };
 
   return (
     <main
@@ -70,8 +89,15 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
       <section className={`relative w-full min-w-0 ${isRegister ? 'max-w-2xl' : 'max-w-sm'} bg-[#101626] border border-slate-700 shadow-2xl rounded-lg p-5 sm:p-7`} aria-labelledby="account-title">
         <p className="font-arcade text-[10px] text-amber-400 mb-3">KERNEL KOMBAT II</p>
         <h1 id="account-title" className="text-xl font-semibold mb-5">
-          {isRegister ? 'Créer un compte' : 'Connexion'}
+          {pending ? t(pending.codes ? 'account.codes_title' : 'account.restored_title') : isRegister ? 'Créer un compte' : isRecover ? t('account.recover_title') : 'Connexion'}
         </h1>
+        {pending ? (pending.codes
+          ? <RecoveryCodes codes={pending.codes} username={pending.user.username} onDone={enter} />
+          : <div className="space-y-4">
+            <p role="status" className="text-sm text-slate-200">{t('account.restored_help')}</p>
+            <button type="button" autoFocus onClick={enter} className="w-full rounded py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold">{t('account.continue')}</button>
+          </div>
+        ) : <>
         <form onSubmit={handleSubmit} className="space-y-4" aria-busy={loading}>
           <div>
             <label htmlFor="account-username" className="block text-sm font-semibold mb-1">Identifiant</label>
@@ -81,13 +107,20 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
               className={field} />
             {isRegister && <p id="account-id-help" className="mt-1 text-xs text-slate-300">3 à 18 lettres sans accent, chiffres, tirets ou underscores.</p>}
           </div>
+          {isRecover && <div>
+            <label htmlFor="account-recovery-code" className="block text-sm font-semibold mb-1">{t('account.recover_code')}</label>
+            <input id="account-recovery-code" name="code" type="text" required maxLength={40} placeholder="KK-XXXX-XXXX"
+              value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+              aria-describedby="account-code-help" className={`${field} font-mono`} />
+            <p id="account-code-help" className="mt-1 text-xs text-slate-300">{t('account.recover_help')}</p>
+          </div>}
           <div>
-            <label htmlFor="account-password" className="block text-sm font-semibold mb-1">Mot de passe</label>
-            <input id="account-password" name="password" type="password" required minLength={isRegister ? 8 : undefined} maxLength={64}
+            <label htmlFor="account-password" className="block text-sm font-semibold mb-1">{isRecover ? t('account.new_password') : 'Mot de passe'}</label>
+            <input id="account-password" name="password" type="password" required minLength={mode === 'login' ? undefined : 8} maxLength={64}
               value={password} onChange={(e) => setPassword(e.target.value)}
-              autoComplete={isRegister ? 'new-password' : 'current-password'} aria-describedby={isRegister ? 'account-password-help' : undefined}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-describedby={mode === 'login' ? undefined : 'account-password-help'}
               className={field} />
-            {isRegister && <p id="account-password-help" className="mt-1 text-xs text-slate-300">Au moins 8 caractères.</p>}
+            {mode !== 'login' && <p id="account-password-help" className="mt-1 text-xs text-slate-300">Au moins 8 caractères.</p>}
           </div>
 
           {isRegister && <>
@@ -102,17 +135,21 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
           {error && <p role="alert" className="bg-red-950/70 border border-red-500/60 px-3 py-2 text-sm text-red-200">{error}</p>}
 
           <button type="submit" disabled={loading} className="w-full rounded py-3 bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 font-semibold">
-            {loading ? 'Un instant…' : isRegister ? 'Créer mon compte' : 'Se connecter'}
+            {loading ? 'Un instant…' : isRegister ? 'Créer mon compte' : isRecover ? t('account.recover_submit') : 'Se connecter'}
           </button>
         </form>
         <div className="mt-5 grid gap-3 text-center text-sm">
-          <button type="button" disabled={loading} onClick={switchMode} className="text-sky-300 underline underline-offset-4 disabled:opacity-60">
-            {isRegister ? 'J’ai déjà un compte' : 'Créer un compte'}
+          {mode === 'login' && <button type="button" disabled={loading} onClick={() => switchMode('recover')} className="text-sky-300 underline underline-offset-4 disabled:opacity-60">
+            {t('account.forgot')}
+          </button>}
+          <button type="button" disabled={loading} onClick={() => switchMode(mode === 'login' ? 'register' : 'login')} className="text-sky-300 underline underline-offset-4 disabled:opacity-60">
+            {mode === 'login' ? 'Créer un compte' : isRegister ? 'J’ai déjà un compte' : 'Se connecter'}
           </button>
           <button type="button" disabled={loading} onClick={onBack} className="text-slate-300 underline underline-offset-4 disabled:opacity-60">
             Retour à l’accueil
           </button>
         </div>
+        </>}
       </section>
     </main>
   );

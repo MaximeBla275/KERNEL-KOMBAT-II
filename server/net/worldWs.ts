@@ -425,6 +425,20 @@ export function startWorldDeltaLoop(): void {
   deltaTimer.unref?.();
 }
 
+/**
+ * Session révoquée (mot de passe changé, compte supprimé) : le joueur quitte le monde tout de suite,
+ * sans attendre que son navigateur réponde à la fermeture.
+ */
+export function closeWorldSockets(userId: string): void {
+  for (const [ws, session] of sessions) {
+    if (session.userId !== userId) continue;
+    sendError(ws, 'AUTH', 'Session invalide');
+    ws.close(4001, 'auth');
+    handleV2Close(ws);
+    setTimeout(() => ws.terminate(), 2_000).unref();
+  }
+}
+
 /** Pour les tests : réinitialise le monde, le gestionnaire de tables et les sessions. */
 export function resetWorldStateForTests(tableOptions?: TableManagerOptions): void {
   sessions.clear();

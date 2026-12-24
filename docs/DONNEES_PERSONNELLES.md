@@ -45,6 +45,11 @@ Comme on ne garde pas d'e-mail, la récupération se fait par **codes de secours
 
 Option future : e-mail **facultatif** pour la récupération, seulement si les joueurs le demandent.
 
+> **État** : codes, régénération, export, mot de passe et suppression sont livrés (`server/http/account.ts`).
+> `/resetpass` attend les rôles de modération. Les échecs de connexion et les codes refusés partagent la même
+> limite : 10 échecs par compte → 15 minutes d'attente. Pendant ce blocage, un code de secours valide et une
+> session déjà ouverte restent utilisables : un inconnu ne peut pas priver le propriétaire de son compte.
+
 ## 4. Les droits de chaque joueur (dans le menu Profil → « Mon compte »)
 
 | Droit | Bouton | Effet |
