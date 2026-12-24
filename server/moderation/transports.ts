@@ -60,6 +60,11 @@ export function notifyUser(userId: string, notice: Notice): boolean {
   return reached;
 }
 
+/** Pour le salon v1 seulement, dont le client n'a pas les fenêtres du monde. */
+export function notifyLobby(userId: string, notice: Notice): void {
+  for (const [transport, ws] of connections(userId)) if (!transport.state) transport.notice(ws, notice);
+}
+
 export function notifyEveryone(notice: Notice): void {
   for (const [transport, ws] of connections()) transport.notice(ws, notice);
 }

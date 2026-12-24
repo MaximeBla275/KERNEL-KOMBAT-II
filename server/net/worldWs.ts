@@ -19,7 +19,7 @@ import { getUsers, sanitizeText, toPublicProfile, verifyToken, type StoredUser }
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 import { getNpcService, npcIsNearby } from '../npc/npcService.ts';
 import { ignoreFromMenu, reportFromMenu } from '../moderation/messages.ts';
-import { banMessage, moderateChat, viewFor, welcomeUser } from '../moderation/service.ts';
+import { banMessage, ignores, moderateChat, viewFor, welcomeUser } from '../moderation/service.ts';
 import { CLOSE_BANNED, registerTransport } from '../moderation/transports.ts';
 
 export const WORLD_ENTRY_ROOM = 'central_hall'; // Root Café
@@ -33,6 +33,7 @@ export function refreshWorldUser(user: StoredUser): void {
   const world = getWorld();
   const p = world.getPlayer(user.id);
   if (!p) return;
+  const before = { name: p.user.displayName, avatar: p.user.playerAvatar };
   world.updateUser(user.id, {
     name: user.username,
     displayName: normalizeDisplayName(user.displayName, user.username),
@@ -42,9 +43,10 @@ export function refreshWorldUser(user: StoredUser): void {
     title: user.title,
   });
   broadcastRoom(world, p.roomId, 'room:snapshot', world.snapshot(p.roomId));
+  if (before.name === p.user.displayName && before.avatar === p.user.playerAvatar) return;
   broadcastRoom(world, p.roomId, 'world:notice', {
     text: `${normalizeDisplayName(user.displayName, user.username)} a changé de nom ou d'avatar`,
-  });
+  }, user.id);
 }
 const MAX_VIOLATIONS_10S = 3;
 const DELTA_HZ = 10;
@@ -89,13 +91,14 @@ function sendError(ws: WebSocket, code: 'AUTH' | 'PROTOCOL' | 'RATE' | 'INVALID'
   send(ws, 'error', { code, msg, ...(s !== undefined ? { s } : {}) });
 }
 
-/** Diffuse à tous les clients v2 dont le joueur est dans la salle. */
-function broadcastRoom(world: World, roomId: string, t: string, d: unknown): void {
+/** Diffuse à tous les clients v2 dont le joueur est dans la salle, sauf à ceux qui ignorent `authorId`. */
+function broadcastRoom(world: World, roomId: string, t: string, d: unknown, authorId?: string): void {
   const payload = JSON.stringify({ t, d });
   for (const [ws, session] of sessions) {
     if (ws.readyState !== ws.OPEN) continue;
     const p = world.getPlayer(session.userId);
     if (!p || p.roomId !== roomId) continue;
+    if (authorId !== undefined && ignores(session.userId, authorId)) continue;
     const view = viewFor(session.userId, t, d); // sans les messages des joueurs ignorés
     if (view !== undefined) ws.send(view === d ? payload : JSON.stringify({ t, d: view }));
   }
@@ -207,7 +210,7 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     broadcastRoom(world, player.roomId, 'room:enter', world.snapshot(player.roomId).players.find((p) => p.id === user.id));
     broadcastRoom(world, player.roomId, 'world:notice', {
       text: `${normalizeDisplayName(user.displayName, user.username)} a rejoint la salle`,
-    });
+    }, user.id);
     return true;
   }
 
@@ -409,7 +412,7 @@ export function handleV2Close(ws: WebSocket): boolean {
     broadcastRoom(world, removed.roomId, 'room:leave', { id: session.userId });
     broadcastRoom(world, removed.roomId, 'world:notice', {
       text: `${leaving?.user.displayName ?? 'Un joueur'} s'est déconnecté de la salle`,
-    });
+    }, session.userId);
   }
   return true;
 }

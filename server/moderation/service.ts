@@ -8,20 +8,21 @@ import {
 } from '../../src/shared/moderation/chatGuard.ts';
 import { parseChatCommand } from '../../src/shared/moderation/commands.ts';
 import { containsLink } from '../../src/shared/moderation/links.ts';
-import { REPORT_CONTEXT_SIZE, type ReportReason } from '../../src/shared/moderation/reports.ts';
+import { REPORT_CONTEXT_SIZE, singleLine, type ReportReason } from '../../src/shared/moderation/reports.ts';
 import type { Role } from '../../src/shared/moderation/roles.ts';
 import { banText, muteText } from '../../src/shared/moderation/sanctionText.ts';
 import { maskForbiddenWords } from '../../src/shared/moderation/textFilter.ts';
 import { runCommand } from './commands.ts';
 import { applyAdminUsernames, roleOf } from './roles.ts';
 import { activeBan, activeMute, getJournal, maintainJournal, reloadJournal, updateJournal } from './store.ts';
-import { connectedUserIds, eachTransport, notifyUser, sendState, type ModerationState, type RoomMessage } from './transports.ts';
+import { connectedUserIds, eachTransport, notifyLobby, notifyUser, sendState, type ModerationState, type RoomMessage } from './transports.ts';
 import { getWordFilter, reloadWords } from './words.ts';
 
 export const TIME_ZONE = 'Europe/Paris';
 const CHAT_MAX = 140;
 const MAX_IGNORED = 200;
-const LOGIN_SAVE_MS = 3_600_000;
+const LOGIN_SAVE_MS = 60_000;
+const MAX_REPORTS = 500;
 const REPORT_LIMITS = [{ windowMs: 10 * 60_000, max: 5 }, { windowMs: 86_400_000, max: 20 }];
 
 /** Auteur d'une décision ; le filtre automatique n'est pas un compte. */
@@ -56,11 +57,21 @@ export function banMessage(userId: string, now: number): string | null {
   return ban && banText(ban.until, ban.reason, TIME_ZONE);
 }
 
-/** Date de dernière connexion pour /whois ; écrite au plus une fois par heure. */
+let loginSave: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Date de dernière connexion pour /whois. Écrire users.json est synchrone et bloquerait tout le
+ * monde à chaque arrivée : les connexions d'une même minute partagent une seule écriture. Un arrêt
+ * brutal peut donc perdre une minute de dates, sans conséquence.
+ */
 export function recordLogin(user: StoredUser, now: number): void {
-  const stale = now - (user.lastLoginAt ?? 0) > LOGIN_SAVE_MS;
   user.lastLoginAt = now;
-  if (stale) saveUsersToDisk();
+  if (loginSave) return;
+  loginSave = setTimeout(() => {
+    loginSave = null;
+    saveUsersToDisk();
+  }, LOGIN_SAVE_MS);
+  loginSave.unref();
 }
 
 export function moderationState(user: StoredUser, now: number): ModerationState {
@@ -84,6 +95,7 @@ export function refreshState(user: StoredUser, now: number): void {
 export function welcomeUser(user: StoredUser, now: number): void {
   recordLogin(user, now);
   refreshState(user, now);
+  if (user.renamedFrom !== undefined) notifyLobby(user.id, { kind: 'error', text: t('mod.rename_in_world') });
   const warnings = getJournal().players[user.id]?.warnings ?? [];
   for (const message of warnings) notifyUser(user.id, { kind: 'warning', text: t('mod.warned', { message }) });
   if (warnings.length) updateJournal(now, (data) => { delete data.players[user.id].warnings; });
@@ -121,7 +133,11 @@ export function moderateChat(userId: string, text: string, now: number): string 
   }
   const mute = activeMute(userId, now);
   if (mute) return refuse(muteText(mute.until, mute.reason, now, TIME_ZONE));
-  if (user.renamedFrom !== undefined) return refuse(t('mod.rename_first'));
+  if (user.renamedFrom !== undefined) {
+    refuse(t('mod.rename_first'));
+    notifyLobby(userId, { kind: 'error', text: t('mod.rename_in_world') });
+    return null;
+  }
 
   // Un modérateur est soumis aux filtres, mais pas au muet automatique.
   const exempt = roleOf(user) !== 'player';
@@ -177,14 +193,21 @@ export function fileReport(reporter: StoredUser, target: StoredUser, reason: Rep
   if (REPORT_LIMITS.some(({ windowMs, max }) => mine.filter((report) => now - report.at < windowMs).length >= max)) {
     return t('mod.report_limit');
   }
+  // Un second signalement n'apprendrait rien de plus tant que le premier attend une réponse.
+  if (mine.some((report) => report.targetId === target.id && report.status === 'open')) return t('mod.report_pending');
+  // À la limite, un signalement déjà traité laisse sa place ; un signalement en attente, jamais.
+  const full = getJournal().reports.length >= MAX_REPORTS;
+  const replaced = full ? getJournal().reports.findIndex((report) => report.status !== 'open') : -1;
+  if (full && replaced < 0) return t('mod.report_limit');
   const context = roomHistory(reporter.id);
   const id = getJournal().nextReportId;
   const saved = updateJournal(now, (data) => {
     data.nextReportId = id + 1;
+    if (replaced >= 0) data.reports.splice(replaced, 1);
     data.reports.push({
       id, at: now, reporterId: reporter.id, reporterName: reporter.username,
       targetId: target.id, targetName: target.username,
-      reason, details, room: context.room, messages: context.messages, status: 'open',
+      reason, details: singleLine(details).replace(/[«»]/g, '"'), room: context.room, messages: context.messages, status: 'open',
     });
   });
   for (const userId of connectedUserIds()) {
@@ -201,9 +224,13 @@ export function fileReport(reporter: StoredUser, target: StoredUser, reason: Rep
 function roomHistory(userId: string): { room: string; messages: RoomMessage[] } {
   for (const transport of eachTransport()) {
     const found = transport.history(userId);
-    if (found) return { room: found.room, messages: found.messages.slice(-REPORT_CONTEXT_SIZE) };
+    if (found) return { room: found.room, messages: found.messages.slice(-REPORT_CONTEXT_SIZE).map((m) => ({ ...m, text: singleLine(m.text) })) };
   }
   return { room: '', messages: [] };
+}
+
+export function ignores(viewerId: string, authorId: string): boolean {
+  return findUser(viewerId)?.ignored?.includes(authorId) ?? false;
 }
 
 /**

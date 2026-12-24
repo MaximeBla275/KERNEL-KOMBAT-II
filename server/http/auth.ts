@@ -28,7 +28,9 @@ import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/
 import { refreshWorldUser } from '../net/worldWs.ts';
 import { t } from '../../src/shared/content/i18n.ts';
 import { displayNameProblem, profileTextProblem, usernameProblem, usernameTaken } from '../moderation/names.ts';
+import { createRateLimit } from '../moderation/rateLimit.ts';
 import { banMessage, recordLogin } from '../moderation/service.ts';
+import { activeMute } from '../moderation/store.ts';
 import { canSignUp, recordSignUp } from '../moderation/signupLimit.ts';
 
 export function getAuthUser(req: Request): StoredUser | null {
@@ -190,10 +192,16 @@ export function registerAuthRoutes(app: Express): void {
     return res.json(accountSettings);
   });
 
+  const profileEdits = createRateLimit(15, 60_000);
+  const nameChanges = createRateLimit(3, 10 * 60_000);
+
   // Update Character Sheet & Avatar
   app.patch('/api/profile', (req, res) => {
     const user = getAuthUser(req);
     if (!user) return res.status(401).json({ error: 'Non authentifié' });
+    const now = Date.now();
+    if (!profileEdits.allowed(user.id, now)) return res.status(429).json({ error: t('mod.profile_limit') });
+    profileEdits.record(user.id, now);
 
     const updated = { ...user };
     const trainingSystems: unknown = req.body?.trainingSystems;
@@ -216,9 +224,15 @@ export function registerAuthRoutes(app: Express): void {
       updated.color = req.body.color;
     }
     if (VALID_SHELLS.has(req.body?.preferredShell)) updated.preferredShell = req.body.preferredShell;
+    // Un nom ou un titre s'affiche chez toute la salle : ce serait un moyen d'écrire malgré le muet.
+    const renamed = updated.displayName !== (user.displayName ?? user.username);
+    if ((renamed || updated.title !== user.title || updated.bio !== user.bio)
+      && (user.renamedFrom !== undefined || activeMute(user.id, now))) {
+      return res.status(403).json({ error: t(user.renamedFrom !== undefined ? 'mod.profile_rename_first' : 'mod.profile_muted') });
+    }
+    if (renamed && !nameChanges.allowed(user.id, now)) return res.status(429).json({ error: t('mod.name_limit') });
     // Seuls les textes modifiés sont contrôlés : un ancien profil reste enregistrable.
-    const now = Date.now();
-    const problem = (updated.displayName !== user.displayName && updated.displayName !== user.username
+    const problem = (renamed && updated.displayName !== user.username
       ? displayNameProblem(updated.displayName ?? '', now, user) : null)
       ?? (updated.title !== user.title ? profileTextProblem(updated.title, now) : null)
       ?? (updated.bio !== user.bio ? profileTextProblem(updated.bio, now) : null);
@@ -228,6 +242,7 @@ export function registerAuthRoutes(app: Express): void {
       return res.status(503).json({ error: 'Le profil n’a pas été enregistré. Réessaie plus tard.' });
     }
     Object.assign(user, updated);
+    if (renamed) nameChanges.record(user.id, now);
 
     // Update live lobby sprite immediately!
     const live = lobbyPlayers.get(user.id);

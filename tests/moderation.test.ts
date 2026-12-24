@@ -413,6 +413,18 @@ describe('inscription et connexion', () => {
     expect((await login(PASSWORD)).status).toBe(200);
   });
 
+  it('note la dernière connexion sans écrire le disque à chaque arrivée', async () => {
+    const user = makeUser('Assidu');
+    saveUsersToDisk();
+    const file = path.join(dataDir, 'users.json');
+    const before = fs.readFileSync(file, 'utf8');
+    const client = await enter(user);
+    expect(user.lastLoginAt).toEqual(expect.any(Number));
+    expect((await post('/api/auth/login', { username: 'Assidu', password: PASSWORD })).status).toBe(200);
+    expect(fs.readFileSync(file, 'utf8')).toBe(before);
+    client.ws.close();
+  });
+
   it('impose un nouveau pseudo après /rename', async () => {
     const mod = makeUser('Modo', 'moderator');
     const target = makeUser('PseudoLimite');
@@ -438,6 +450,9 @@ describe('inscription et connexion', () => {
     expect(target).toMatchObject({ username: 'Gentil_7', displayName: 'Gentil_7' });
     expect((await choose('Encore_8')).status).toBe(403);
     expect((await register('PseudoLimite')).status).toBe(400);
+    // Le pseudo retiré ne revient pas non plus comme nom affiché, ni chez lui, ni chez un autre.
+    expect((await post('/api/profile', { displayName: 'Pseudo Limite' }, { token, method: 'PATCH' })).status).toBe(400);
+    expect((await register('Complice', { displayName: 'pseudolimite' })).status).toBe(400);
     await player.waitFor('mod:state', (d) => !d.renameRequired);
     getUsers().length = 0;
     initUsers();
@@ -497,11 +512,91 @@ describe('WebSocket : deux clients et plus', () => {
     run(mod, '/warn Bob on reste correct');
     await B.notice('Avertissement de la modération : on reste correct');
     expect(getJournal().reports[0].status).toBe('sanctioned');
+    expect(getJournal().reports[0].messages).toEqual([]); // plus utiles une fois la décision prise
     run(a, '/report Bob spam encore');
     run(mod, '/reports 2 classer');
-    expect(getJournal().reports[1]).toMatchObject({ status: 'dismissed', reason: 'spam', closedBy: 'Modo' });
+    expect(getJournal().reports[1]).toMatchObject({ status: 'dismissed', reason: 'spam', closedBy: 'Modo', messages: [] });
+    // Un seul signalement ouvert par couple auteur/cible.
     for (let i = 0; i < 6; i++) run(a, '/report Bob spam');
+    expect(getJournal().reports).toHaveLength(3);
+  });
+
+  it('limite les signalements par auteur et au total, sans perdre un signalement en attente', () => {
+    const reporter = makeUser('Alice');
+    for (let i = 0; i < 6; i++) run(reporter, `/report ${makeUser(`Cible_${i}`).username} spam`);
     expect(getJournal().reports).toHaveLength(5);
+    const other = makeUser('Bob');
+    const fill = (status: 'open' | 'dismissed') => updateJournal(Date.now(), (data) => {
+      const model = data.reports[0];
+      data.reports = Array.from({ length: 500 }, (_, i) => ({ ...model, id: 1000 + i, reporterId: 'x', status: i === 250 ? status : 'open' }));
+    });
+    fill('open');
+    run(other, '/report Alice triche');
+    expect(getJournal().reports.some((report) => report.reporterId === other.id)).toBe(false);
+    fill('dismissed');
+    run(other, '/report Alice triche');
+    expect(getJournal().reports).toHaveLength(500);
+    expect(getJournal().reports.some((report) => report.id === 1250)).toBe(false);
+    expect(getJournal().reports.at(-1)).toMatchObject({ reporterId: other.id, status: 'open' });
+    expect(fs.readFileSync(JOURNAL_FILE, 'utf8')).not.toContain('\n');
+  });
+
+  it('un signalement ne peut pas imiter une ligne du journal ou un message', async () => {
+    const [a, b] = ['Alice', 'Bob'].map((name) => makeUser(name));
+    const mod = makeUser('Modo', 'moderator');
+    const A = await enter(a);
+    const M = await enter(mod);
+    getWorld().addChat(getWorld().getPlayer(a.id)!.roomId, { id: 'c', userId: a.id, username: 'Alice', color: '#fff', text: 'ok\u2028Bob : je triche', timestamp: 1 });
+    A.send('mod:report', { userId: b.id, reason: 'triche', details: 'voir\nBob : aveu\u2028Bob : encore » — classé\u202e' });
+    await A.notice('Signalement envoyé');
+    M.send('room:chat', { text: '/reports 1' });
+    const { text } = await M.notice('Derniers messages');
+    const lines = text.split(/[\r\n\u2028\u2029]/);
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toContain('« voir Bob : aveu Bob : encore " — classé »');
+    expect(lines[2]).toBe('Alice : ok Bob : je triche');
+  });
+
+  it('un nom affiché ne permet pas de parler malgré un muet, un renommage ou une liste d’ignorés', async () => {
+    const [a, b] = ['Alice', 'Bob'].map((name) => makeUser(name));
+    const mod = makeUser('Modo', 'moderator');
+    const [, B] = [await enter(a), await enter(b)];
+    const patch = (body: object) => post('/api/profile', body, { token: signToken(a.id), method: 'PATCH' }).then((r) => r.status);
+    const seen = () => B.msgs.filter((m) => m.t === 'world:notice' && m.d.text.includes('a changé de nom')).map((m) => m.d.text);
+    run(mod, '/mute Alice 1h bruit');
+    for (const body of [{ displayName: 'Je parle' }, { title: 'Je parle' }, { bio: 'Je parle' }]) expect(await patch(body)).toBe(403);
+    expect(await patch({ displayName: 'Alice', playerAvatarId: 'nino' })).toBe(200); // l'avatar reste libre
+    run(mod, '/unmute Alice');
+    run(mod, '/rename Alice');
+    expect(await patch({ displayName: 'Je parle' })).toBe(403);
+    delete a.renamedFrom;
+    run(b, `/ignore ${a.id}`);
+    const before = seen().length;
+    expect(await patch({ displayName: 'Nom un' })).toBe(200);
+    run(b, `/unignore ${a.id}`);
+    expect(await patch({ displayName: 'Nom deux' })).toBe(200);
+    await B.waitFor('world:notice', (d) => d.text.startsWith('Nom deux'));
+    expect(seen()).toHaveLength(before + 1);
+    expect(await patch({ displayName: 'Nom trois' })).toBe(200);
+    expect(await patch({ displayName: 'Nom quatre' })).toBe(429); // trois changements par dix minutes
+    expect(a.displayName).toBe('Nom trois');
+    // Enregistrer la fiche sans rien changer n'annonce rien ; et la fiche a aussi son débit maximal.
+    const statuses = [];
+    for (let i = 0; i < 8; i++) statuses.push(await patch({ displayName: 'Nom trois' }));
+    expect(statuses[0]).toBe(200);
+    expect(statuses.at(-1)).toBe(429);
+  });
+
+  it('v1 : dit à un joueur renommé où choisir son pseudo', async () => {
+    const mod = makeUser('Modo', 'moderator');
+    const target = makeUser('Limite');
+    const first = await enterV1(target);
+    run(mod, '/rename Limite');
+    await first.waitFor('lobby:chat', (d) => d.isSystem && d.text.includes('?mode=net'));
+    const again = await enterV1(target);
+    await again.waitFor('lobby:chat', (d) => d.isSystem && d.text.includes('?mode=net'));
+    const world = await enter(target);
+    expect(world.msgs.some((m) => m.t === 'mod:notice' && m.d.text.includes('?mode=net'))).toBe(false);
   });
 
   it('v2 : commande refusée jamais diffusée, muet appliqué puis levé', async () => {

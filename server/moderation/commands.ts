@@ -5,13 +5,13 @@ import { t } from '../../src/shared/content/i18n.ts';
 import {
   COMMAND_NAMES, COMMAND_ROLES, commandsFor, parseDuration, takeArgument, type ChatCommand, type CommandName,
 } from '../../src/shared/moderation/commands.ts';
-import { REPORT_DETAILS_MAX, reportReasonFrom } from '../../src/shared/moderation/reports.ts';
+import { REPORT_DETAILS_MAX, reportReasonFrom, singleLine } from '../../src/shared/moderation/reports.ts';
 import { canSanction, hasRole } from '../../src/shared/moderation/roles.ts';
 import { banText, formatDateTime } from '../../src/shared/moderation/sanctionText.ts';
 import { roleOf } from './roles.ts';
 import { actorOf, applyMute, fileReport, refreshState, setIgnored, TIME_ZONE } from './service.ts';
 import { activeBan, activeMute, getJournal, updateJournal, type LogEntry, type Report, type Sanction } from './store.ts';
-import { CLOSE_BANNED, CLOSE_KICKED, connectedUserIds, disconnectUser, eachTransport, notifyEveryone, notifyUser } from './transports.ts';
+import { CLOSE_BANNED, CLOSE_KICKED, connectedUserIds, disconnectUser, eachTransport, notifyEveryone, notifyLobby, notifyUser } from './transports.ts';
 
 const MODERATOR_BAN_MAX_MS = 30 * 86_400_000; // au-delà, un « 365d » contournerait la règle « définitif : admin »
 const REPORTS_SHOWN = 10;
@@ -86,12 +86,18 @@ function logLine(actor: StoredUser, target: StoredUser | null, action: LogEntry[
   };
 }
 
+/** Les messages ne servent qu'à décider : on ne les garde pas après la clôture. */
+function closeReport(report: Report, status: 'dismissed' | 'sanctioned', actor: StoredUser): void {
+  report.status = status;
+  report.closedBy = actor.username;
+  report.messages = [];
+}
+
 /** Une sanction répond aux signalements en attente contre ce joueur. */
 function settleReports(reports: Report[], target: StoredUser, actor: StoredUser): void {
   for (const report of reports) {
     if (report.targetId !== target.id || report.status !== 'open') continue;
-    report.status = 'sanctioned';
-    report.closedBy = actor.username;
+    closeReport(report, 'sanctioned', actor);
   }
 }
 
@@ -214,6 +220,7 @@ const handlers: Record<CommandName, Handler> = {
     for (const transport of eachTransport()) transport.renamed(target);
     refreshState(target, now);
     notifyUser(target.id, { kind: 'error', text: t('mod.renamed', { pseudo: username }) });
+    notifyLobby(target.id, { kind: 'error', text: t('mod.rename_in_world') });
     return savedText(saved, t('mod.rename_done', { ancien: previousName, pseudo: username }));
   },
 
@@ -231,8 +238,7 @@ const handlers: Record<CommandName, Handler> = {
     if (rest.toLowerCase() === 'classer') {
       const saved = updateJournal(now, (data) => {
         const entry = data.reports.find(({ id }) => id === report.id)!;
-        entry.status = 'dismissed';
-        entry.closedBy = user.username;
+        closeReport(entry, 'dismissed', user);
       });
       return savedText(saved, t('mod.reports_closed', { id: report.id }));
     }
@@ -251,7 +257,7 @@ const handlers: Record<CommandName, Handler> = {
       date: sanction.until === null ? t('mod.forever') : date(sanction.until), motif: sanction.reason, auteur: sanction.byName,
     });
     return [
-      t('mod.whois_name', { pseudo: target.username, nom: target.displayName ?? target.username, role: t(`mod.roles.${roleOf(target)}`) }),
+      t('mod.whois_name', { pseudo: target.username, nom: singleLine(target.displayName ?? target.username), role: t(`mod.roles.${roleOf(target)}`) }),
       `id : ${target.id}`,
       t('mod.whois_dates', {
         creation: date(target.createdAt),
@@ -284,9 +290,11 @@ const handlers: Record<CommandName, Handler> = {
 };
 
 function reportLine(report: Report): string {
+  // Les guillemets marquent ce qui vient du joueur ; fileReport retire ceux qu'il aurait tapés.
+  const details = report.details && `« ${report.details} »`;
   return t('mod.reports_line', {
     id: report.id, pseudo: report.targetName, auteur: report.reporterName, date: date(report.at),
-    motif: [t(`mod.reasons.${report.reason}`), report.details].filter(Boolean).join(' — '),
+    motif: [t(`mod.reasons.${report.reason}`), details].filter(Boolean).join(' — '),
   });
 }
 

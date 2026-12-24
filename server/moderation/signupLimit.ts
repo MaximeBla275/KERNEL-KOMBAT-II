@@ -1,9 +1,8 @@
 // Comptes en série (docs/MODERATION.md § 5) : 3 inscriptions réussies par adresse et par heure.
 // Adresses gardées en mémoire une heure au plus, jamais écrites ni journalisées.
-const WINDOW_MS = 3_600_000;
-const MAX_SIGNUPS = 3;
+import { createRateLimit } from './rateLimit.ts';
 
-const signups = new Map<string, number[]>();
+const signups = createRateLimit(3, 3_600_000);
 
 /** En IPv6 un foyer possède tout un /64 : on compte par préfixe, sinon la limite ne sert à rien. */
 export function networkKey(ip: string | undefined): string {
@@ -17,14 +16,9 @@ export function networkKey(ip: string | undefined): string {
 }
 
 export function canSignUp(ip: string | undefined, now: number): boolean {
-  for (const [key, stamps] of signups) {
-    const kept = stamps.filter((at) => now - at < WINDOW_MS);
-    if (kept.length) signups.set(key, kept); else signups.delete(key);
-  }
-  return (signups.get(networkKey(ip))?.length ?? 0) < MAX_SIGNUPS;
+  return signups.allowed(networkKey(ip), now);
 }
 
 export function recordSignUp(ip: string | undefined, now: number): void {
-  const key = networkKey(ip);
-  signups.set(key, [...(signups.get(key) ?? []), now]);
+  signups.record(networkKey(ip), now);
 }

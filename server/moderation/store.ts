@@ -97,7 +97,7 @@ function save(data: Journal): boolean {
     fs.mkdirSync(MODERATION_DIR, { recursive: true });
     scratch = fs.mkdtempSync(JOURNAL_FILE + '.tmp-');
     const tmp = path.join(scratch, 'journal.json');
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { encoding: 'utf-8', mode: 0o600, flag: 'wx', flush: true });
+    fs.writeFileSync(tmp, JSON.stringify(data), { encoding: 'utf-8', mode: 0o600, flag: 'wx', flush: true });
     fs.renameSync(tmp, JOURNAL_FILE);
     return true;
   } catch {

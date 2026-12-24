@@ -12,8 +12,13 @@ import { getWordFilter } from './words.ts';
 const SYSTEM_NAMES = new Set(['systeme', 'system', 'arene', 'moderation']);
 
 /** « B.o.s.s » et « boss » se lisent pareil : on compare sans ponctuation, accent ni casse. */
-const bare = (name: string) => foldText(name).replace(/[^\p{L}\p{N}]/gu, '');
+const bare = (name: string) => foldText(name).replace(/[^\p{L}\p{N}]/gu, '') || name;
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+/** Pseudo retiré par la modération depuis moins d'un an : refusé à tout le monde, partout. */
+function wasRemoved(name: string): boolean {
+  return getJournal().log.some((entry) => entry.previousName !== undefined && bare(entry.previousName) === bare(name));
+}
 
 function isStaffName(name: string, self?: StoredUser): boolean {
   const key = bare(name);
@@ -28,7 +33,7 @@ export function usernameProblem(username: string, now: number): string | null {
     || SYSTEM_NAMES.has(bare(username))
     // Un pseudo d'ADMIN_USERNAMES sans compte est réservé ; même réponse pour ne pas le révéler.
     || isStaffName(username)
-    || getJournal().log.some((entry) => entry.action === 'rename' && same(entry.previousName ?? '', username));
+    || wasRemoved(username);
   return refused ? t('auth.name_refused') : null;
 }
 
@@ -44,7 +49,7 @@ export function displayNameProblem(name: string, now: number, self?: StoredUser)
   const taken = getUsers().some((user) => user !== self && same(user.username, name));
   const renamed = self && getJournal().log.some((entry) => entry.action === 'rename'
     && entry.targetId === self.id && same(entry.previousDisplayName ?? '', name));
-  return taken || renamed || SYSTEM_NAMES.has(bare(name)) || isStaffName(name, self) ? t('auth.display_name_refused') : null;
+  return taken || renamed || wasRemoved(name) || SYSTEM_NAMES.has(bare(name)) || isStaffName(name, self) ? t('auth.display_name_refused') : null;
 }
 
 /** Titre et présentation : visibles des autres joueurs, donc mêmes mots et mêmes liens interdits. */
