@@ -88,7 +88,7 @@ export class WorldSocket {
   connect(): void {
     this.ws = new WebSocket(this.url);
     this.ws.onopen = () => {
-      this.send('hello', { token: this.token, protocol: PROTOCOL_VERSION, resume: false });
+      this.send('hello', { token: this.token, protocol: PROTOCOL_VERSION, resume: true });
     };
     this.ws.onmessage = (ev) => this.onMessage(String(ev.data));
     // Le navigateur émet close après error. Attendre le vrai code de fermeture,

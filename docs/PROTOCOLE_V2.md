@@ -54,8 +54,12 @@ sequenceDiagram
 
 - Pas de `hello` sous 5 s → fermeture.
 - Même compte ouvert ailleurs → l'ancienne connexion reçoit `error {code:"REPLACED"}` puis est fermée.
+  Pendant un duel, le nouvel onglet reprend le combat sans pause ni défaite ; hors combat, l'ancien
+  onglet quitte sa table et sa salle comme à une déconnexion.
 - `resume: true` : si le joueur était en combat il y a moins de 10 s, `welcome.battle` contient
-  l'état et il reprend sa place.
+  l'état et il reprend sa salle, sa place et son siège. Le serveur fait de même avec `resume: false`,
+  pour qu'un ancien client ne perde pas son duel. Si `welcome.battle` est en `PAUSED` (adversaire
+  coupé), `battle:event disconnect` suit avec le délai restant.
 
 ## 4. Client → serveur
 
@@ -120,7 +124,7 @@ type BattleState = {
   battleId: BattleId; tableId: TableId; stageId: StageId;
   round: number; timer: number;                     // secondes restantes
   phase: "COUNTDOWN" | "FIGHT" | "ROUND_END" | "PAUSED" | "MATCH_OVER";
-  banner: string | null;
+  banner: string | null;                            // début de manche : null après 1,5 s de combat
   p1: FighterState; p2: FighterState;
 };
 
@@ -152,9 +156,14 @@ et l'utilise pour afficher `overheatUntil`, `graceUntil` et le chrono sans déri
 
 | Situation | Comportement |
 |---|---|
-| Coupure en plein combat | `battle:event disconnect`, phase PAUSED, chrono arrêté, 10 s pour revenir ; sinon `battle:end reason DISCONNECT`, victoire à l'autre |
-| Coupure dans le monde | le joueur disparaît de la salle après 10 s (pas tout de suite, pour les micro-coupures) |
-| Les 2 joueurs coupés | combat annulé, aucune stat |
+| Coupure en plein combat | `battle:event disconnect`, phase PAUSED, chrono et surchauffes gelés, `battle:type` et `battle:exec` ignorés, 10 s pour revenir ; sinon `battle:end reason DISCONNECT`, victoire à l'autre |
+| Coupures répétées | au plus 10 s par coupure et 30 s de pause cumulées par combattant et par match ; `graceUntil` annonce le plus petit des deux restes. Seul le temps réellement passé en pause compte, au seul joueur coupé. Budget épuisé : une nouvelle coupure donne aussitôt `battle:end reason DISCONNECT`, sans pause. La revanche remet le budget à neuf |
+| Retour à temps | `battle:event reconnect` puis `battle:state` : `overheatUntil` est décalé de la durée de la pause |
+| Coupure après la manche décisive (`ROUND_END`) | pas de pause : le résultat est acquis, `battle:end` garde son motif `KO` ou `TIME` |
+| Forfait pendant une pause | victoire du joueur coupé, `reason FORFEIT` |
+| Coupure pendant le compte à rebours ou le résultat | le siège est libéré tout de suite |
+| Coupure dans le monde | cible : le joueur disparaît de la salle après 10 s (pas tout de suite, pour les micro-coupures) ; **aujourd'hui il disparaît tout de suite** |
+| Les 2 joueurs coupés | combat annulé dès que la deuxième connexion tombe, aucune stat ni historique ; les spectateurs reçoivent `battle:end` avec `winner: 0` et `reason DISCONNECT` |
 | Égalité au chrono | round nul ; si match nul : `winner: 0` |
 | Message inconnu ou invalide | ignoré + `error INVALID` ; 20 en 1 min → déconnexion |
 | Joueur qui change de salle pendant qu'il est dans une file d'attente | retiré de la file |

@@ -154,11 +154,19 @@ Format de chaque tâche :
   pendant le compte à rebours l'annule ; la file d'attente fait tourner les joueurs.
   ✅ lot 1 : `tests/tableManager.test.ts` (12 tests) + `tests/tableD5.test.ts` (3 tests WS, 2 clients).
 
-### [ ] D6 · Reconnexion et pause
+### [~] D6 · Reconnexion et pause — **duel fait** (branche `tache/D6-reconnexion-duel`)
 - **Dépend de** : D5
 - **À faire** : grâce de 10 s (combat en PAUSED), `resume` dans `hello`, forfait sinon ;
   joueur du monde gardé 10 s.
+- **Fait** : combattant coupé = siège et place gardés, phase PAUSED, chrono, surchauffes et durée de
+  frappe gelés, coups refusés ; retour sous 10 s = reprise au même état depuis `welcome.battle`, sinon
+  victoire de l'autre (`DISCONNECT`) ; 30 s de pause au plus par joueur et par match ; les deux coupés = combat annulé sans statistique ; second onglet
+  pendant un duel = le combat continue ; manche décisive déjà finie = résultat gardé ; bandeau de pause
+  côté client, nouvel essai de connexion chaque seconde pendant un duel.
+- **Reste** : garder 10 s un joueur coupé **hors combat** (il quitte la salle tout de suite) ;
+  recette en navigateur à deux joueurs (bandeau, reprise après F5).
 - **Fini quand** : test : couper un client 5 s puis revenir → combat repris, mêmes PV.
+  ✅ `tests/tableD6.test.ts` (temps simulé) + `tests/tableD6Ws.test.ts` (vrais clients WebSocket).
 
 ### [ ] D7 · Stockage SQLite + classement
 - **Dépend de** : D5

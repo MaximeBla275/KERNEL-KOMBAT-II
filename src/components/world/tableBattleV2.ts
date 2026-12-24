@@ -14,7 +14,7 @@ const PHASE_MAP: Record<V2Battle['phase'], NetBattleState['phase']> = {
   COUNTDOWN: 'COUNTDOWN',
   FIGHT: 'FIGHT',
   ROUND_END: 'ROUND_END',
-  PAUSED: 'ROUND_END', // pas de PAUSED dans ce lot : affichage défensif
+  PAUSED: 'PAUSED',
   MATCH_OVER: 'MATCH_OVER',
 };
 
@@ -64,6 +64,48 @@ export function v2BattleToNet(
     p1: v2FighterToNet(b.p1, opts.serverOffsetMs),
     p2: v2FighterToNet(b.p2, opts.serverOffsetMs),
     spectatorCount: opts.spectatorCount,
+  };
+}
+
+/** Bandeau de pause : joueur attendu et secondes restantes, null si le combat n'est pas en pause. */
+export function pauseNotice(
+  b: V2Battle,
+  graceUntil: number | null,
+  serverNow: number
+): { pseudo: string; n: number } | null {
+  const absent = [b.p1, b.p2].find((f) => !f.connected);
+  if (b.phase !== 'PAUSED' || !absent || graceUntil === null) return null;
+  return { pseudo: absent.name, n: Math.max(0, Math.ceil((graceUntil - serverNow) / 1000)) };
+}
+
+/**
+ * Abandon d'un duel. Hors ligne, `send` se perd : on retient le duel quitté pour renvoyer le
+ * forfait au retour, sans rouvrir l'arène, jusqu'à son battle:end.
+ */
+export function createForfeit(send: () => void) {
+  let left: V2Battle | null = null;
+  const isLeft = (b: V2Battle | null) => b !== null && b.battleId === left?.battleId;
+  return {
+    isLeft,
+    leave(battle: V2Battle): void {
+      left = battle;
+      send();
+    },
+    /** Combat reçu dans welcome -> combat à afficher (null si c'est le duel abandonné). */
+    resume(battle: V2Battle | null): V2Battle | null {
+      if (isLeft(battle)) {
+        send();
+        return null;
+      }
+      left = null;
+      return battle;
+    },
+    /** battle:end : rend le duel abandonné (noms du résultat) et l'oublie. */
+    end(): V2Battle | null {
+      const battle = left;
+      left = null;
+      return battle;
+    },
   };
 }
 

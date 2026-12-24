@@ -84,7 +84,7 @@ export interface NetBattleState {
   stageId: StageId;
   round: number;
   timerSec: number;
-  phase: 'COUNTDOWN' | 'FIGHT' | 'ROUND_END' | 'MATCH_OVER';
+  phase: 'COUNTDOWN' | 'FIGHT' | 'ROUND_END' | 'PAUSED' | 'MATCH_OVER'; // PAUSED : duel v2 seulement
   bannerText: string | null;
   p1: NetBattleFighter;
   p2: NetBattleFighter;

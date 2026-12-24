@@ -70,6 +70,21 @@ describe('applyTyping — les jabs', () => {
     expect(s.p2.hp).toBe(before);
   });
 
+  it('le live prompt garde son espace final, sans changer un seul coup', () => {
+    const spaced = newBattle();
+    const trimmed = newBattle();
+    for (const text of ['ls ', 'ls -la ', 'ls -la | ', 'ls -la | grep ', 'ls -la | grep  ', '   ', ' ']) {
+      const a = applyTyping(spaced, 'p1', text, T0);
+      const b = applyTyping(trimmed, 'p1', text.trim(), T0);
+      expect(spaced.p1.prompt).toBe(text);
+      expect(a.events).toEqual(b.events);
+      expect(spaced.p2.hp).toBe(trimmed.p2.hp);
+      expect(spaced.lastTokCount).toEqual(trimmed.lastTokCount);
+    }
+    applyTyping(spaced, 'p1', `ls\n${'x'.repeat(200)}`, T0);
+    expect(spaced.p1.prompt).toBe(`ls${'x'.repeat(118)}`); // toujours nettoyé et tronqué
+  });
+
   it('le live prompt est mis à jour', () => {
     let s = newBattle();
     s = applyTyping(s, 'p1', 'sudo apt', T0).state;

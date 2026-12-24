@@ -48,6 +48,7 @@ function makeHarness(opts: TableManagerOptions = OPTS): Harness {
   const emit: TableEmit = {
     sendToUser: (userId, t, d) => sent.push({ to: userId, t, d }),
     broadcastRoom: (roomId, t, d) => rooms.push({ roomId, t, d }),
+    removePlayer: (userId) => { world.removePlayer(userId); },
   };
   const mgr = initTableManager(world, emit, opts);
   return { world, mgr, sent, rooms };

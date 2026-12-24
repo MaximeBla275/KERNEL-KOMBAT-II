@@ -1,36 +1,43 @@
 // D5 — état des tables du monde v2 et machine à états (ARCHITECTURE.md § 4.3) :
 //   Libre -> UnAssis -> CompteARebours -> Combat -> Resultat -> (revanche | libre)
+//   D6 : Combat <-> Pause quand un combattant est coupé (10 s pour revenir).
 // Logique pure et testable : aucun WebSocket ici, le câblage est dans worldWs.ts
 // via l'interface TableEmit. Le temps est toujours passé en paramètre (tick(now)).
 // Le combat lui-même est délégué à TableBattle (battleRuntime.ts) qui enveloppe
 // le moteur pur src/shared/combat/rules.ts — un seul moteur de règles.
-import type { World, TableViewData } from '../world/world.ts';
+import type { PlayerState, World, TableViewData } from '../world/world.ts';
 import type { TableDef } from '../world/mapData.ts';
-import { TableBattle, type FighterInfo, type V2BattleState, type V2BattleEvent, type V2Side } from './battleRuntime.ts';
+import { TableBattle, type BattlePause, type FighterInfo, type V2BattleState, type V2BattleEvent, type V2Side } from './battleRuntime.ts';
 import { getUsers, saveUsersToDisk, VALID_STAGES } from '../store/users.ts';
-import type { BattleOptions } from '../../src/shared/combat/rules.ts';
+import { isMatchDecided, type BattleOptions } from '../../src/shared/combat/rules.ts';
 import type { StageId } from '../../src/types/game.ts';
 
 /** Câblage réseau fourni par worldWs.ts (pas d'import ws ici). */
 export interface TableEmit {
   sendToUser(userId: string, t: string, d: unknown): void;
   broadcastRoom(roomId: string, t: string, d: unknown): void;
+  /** D6 : retire du monde un combattant hors ligne dont le combat est terminé. */
+  removePlayer(userId: string): void;
 }
 
 export interface TableManagerOptions {
   countdownMs?: number; // défaut 3000 (3-2-1)
   resultMs?: number; // fenêtre de revanche après battle:end, défaut 20000
+  graceMs?: number; // délai de retour d'un combattant coupé, défaut 10000
+  pauseBudgetMs?: number; // pause cumulée par combattant et par match, défaut 30000
   battleOptions?: BattleOptions; // surcharge pour les tests (HP/rounds plus courts)
 }
 
 export const COUNTDOWN_MS = 3000;
 export const RESULT_MS = 20_000;
+export const GRACE_MS = 10_000;
+export const PAUSE_BUDGET_MS = 30_000;
 /** Rayon d'assise autour du siège (px). Le client déclenche à ≤ 110 px du centre
  * de la table (PROTOCOLE_V2.md § 4) : on accepte aussi cette zone pour rester cohérent. */
 export const SIT_SEAT_PX = 48;
 export const SIT_TABLE_PX = 110;
 
-export type TablePhase = 'FREE' | 'WAITING' | 'COUNTDOWN' | 'FIGHT' | 'RESULT';
+export type TablePhase = 'FREE' | 'WAITING' | 'COUNTDOWN' | 'FIGHT' | 'PAUSED' | 'RESULT';
 
 interface TableRuntime {
   tableId: string;
@@ -49,6 +56,8 @@ export class TableManager {
   private readonly tables = new Map<string, TableRuntime>();
   private readonly countdownMs: number;
   private readonly resultMs: number;
+  private readonly graceMs: number;
+  private readonly pauseBudgetMs: number;
   private readonly battleOptions?: BattleOptions;
 
   constructor(
@@ -58,6 +67,8 @@ export class TableManager {
   ) {
     this.countdownMs = options.countdownMs ?? COUNTDOWN_MS;
     this.resultMs = options.resultMs ?? RESULT_MS;
+    this.graceMs = options.graceMs ?? GRACE_MS;
+    this.pauseBudgetMs = options.pauseBudgetMs ?? PAUSE_BUDGET_MS;
     this.battleOptions = options.battleOptions;
     for (const map of world.maps.values()) {
       for (const t of map.tables) {
@@ -178,7 +189,7 @@ export class TableManager {
     if (p.roomId !== this.roomOf(tableId)) return { ok: false, reason: 'table dans une autre salle' };
     if (def.kind === 'bot') return { ok: false, reason: 'table bot : lot suivant (table:bot)' };
     const rt = this.rt(tableId);
-    if (rt && (rt.phase === 'FIGHT' || rt.phase === 'COUNTDOWN')) {
+    if (rt && (rt.phase === 'FIGHT' || rt.phase === 'PAUSED' || rt.phase === 'COUNTDOWN')) {
       return { ok: false, reason: 'combat déjà lancé à cette table' };
     }
     if (p.seat) return { ok: false, reason: 'déjà assis à une table' };
@@ -213,6 +224,8 @@ export class TableManager {
   stand(userId: string, now: number): { ok: boolean; reason?: string } {
     const p = this.world.getPlayer(userId);
     if (!p || !p.seat) return { ok: false, reason: 'pas assis' };
+    const deny = this.standDenyReason(userId);
+    if (deny) return { ok: false, reason: deny };
     const tableId = p.seat.tableId;
     this.world.standPlayer(userId);
     this.afterSeatChange(userId, tableId, now);
@@ -220,8 +233,9 @@ export class TableManager {
   }
 
   /**
-   * Re-évalue une table après un changement de siège (sit/stand/déconnexion).
+   * Re-évalue une table après un changement de siège (sit/stand/déconnexion hors combat).
    * C'est ici que le compte à rebours démarre (2 sièges) ou s'annule (< 2 sièges).
+   * La coupure d'un combattant en plein combat passe par `disconnect` (D6).
    */
   afterSeatChange(userId: string, tableId: string | null, now: number): void {
     if (!tableId) return;
@@ -254,13 +268,6 @@ export class TableManager {
       rt.battle = null;
       rt.countdownValue = null;
       this.broadcastUpdate(tableId);
-      return;
-    }
-    if (rt.phase === 'FIGHT' && rt.battle && rt.battle.sideOf(userId) !== null) {
-      // un combattant a quitté (déconnexion) en plein combat : forfait immédiat
-      const loser = rt.battle.sideOf(userId)!;
-      const winner: V2Side = loser === 1 ? 2 : 1;
-      this.endBattle(rt, winner, 'DISCONNECT', now);
       return;
     }
     this.broadcastUpdate(tableId);
@@ -311,6 +318,9 @@ export class TableManager {
   private endBattle(rt: TableRuntime, winner: V2Side | 0, reason: 'KO' | 'TIME' | 'FORFEIT' | 'DISCONNECT', now: number): void {
     const battle = rt.battle;
     if (!battle) return;
+    // D6 : un combattant encore hors ligne à la fin du combat perd sa place
+    const offline = ([1, 2] as const).filter((side) => !battle.isConnected(side)).map((side) => battle.fighterInfo(side).userId);
+    for (const userId of offline) this.world.standPlayer(userId);
     // force la fin côté moteur (utile pour FORFEIT / DISCONNECT en phase FIGHT)
     if (battle.phase !== 'MATCH_OVER') {
       battle.rules.phase = 'MATCH_OVER';
@@ -374,6 +384,7 @@ export class TableManager {
     rt.resultEndsAt = now + this.resultMs;
     rt.rematch.clear();
     this.broadcastUpdate(rt.tableId);
+    for (const userId of offline) this.emit.removePlayer(userId);
   }
 
   /** Libère la table en fin de fenêtre de résultat (personne n'a demandé la revanche). */
@@ -410,6 +421,7 @@ export class TableManager {
           }
         }
       } else if (rt.phase === 'FIGHT' && rt.battle) {
+        if (rt.battle.clearRoundBanner(now)) this.sendBattle(rt, 'battle:state', rt.battle.toV2State());
         if (now - rt.lastBattleTickAt >= 1000) {
           rt.lastBattleTickAt = now;
           const { events, matchWinner, matchReason } = rt.battle.tick(now);
@@ -417,24 +429,99 @@ export class TableManager {
           this.sendBattle(rt, 'battle:state', rt.battle.toV2State());
           if (matchWinner !== null) this.endBattle(rt, matchWinner, matchReason ?? 'KO', now);
         }
+      } else if (rt.phase === 'PAUSED' && rt.battle?.pause && now >= rt.battle.pause.graceUntil) {
+        this.endBattle(rt, rt.battle.pause.side === 1 ? 2 : 1, 'DISCONNECT', now);
       } else if (rt.phase === 'RESULT' && now >= rt.resultEndsAt) {
         this.releaseTable(rt, now);
       }
     }
   }
 
+  /* ---------- coupure et retour d'un combattant (D6) ---------- */
+
+  /**
+   * Coupure réseau. Retourne true si le joueur était en plein combat : la table gère alors
+   * sa présence (siège gardé, ou retrait du monde si le combat est annulé ou perdu).
+   */
+  disconnect(userId: string, now: number): boolean {
+    const rt = this.battleOfFighter(userId);
+    if (!rt?.battle) return false;
+    const battle = rt.battle;
+    const side = battle.sideOf(userId)!;
+    battle.disconnect(side, now, this.graceMs, this.pauseBudgetMs);
+    if (battle.pause && !battle.isConnected(1) && !battle.isConnected(2)) {
+      this.cancelBattle(rt);
+      return true;
+    }
+    if (battle.pause && now >= battle.pause.graceUntil) {
+      // budget de pause épuisé : défaite immédiate, sans nouvelle pause
+      this.endBattle(rt, side === 1 ? 2 : 1, 'DISCONNECT', now);
+      return true;
+    }
+    if (battle.pause) {
+      rt.phase = 'PAUSED';
+      this.sendBattle(rt, 'battle:event', this.pauseEvent(battle.pause));
+    }
+    this.sendBattle(rt, 'battle:state', battle.toV2State());
+    this.broadcastUpdate(rt.tableId);
+    return true;
+  }
+
+  /** Retour (ou second onglet) d'un combattant : rend le joueur gardé en salle, null s'il n'est pas en combat. */
+  reconnect(userId: string, now: number): PlayerState | null {
+    const rt = this.battleOfFighter(userId);
+    if (!rt?.battle) return null;
+    const battle = rt.battle;
+    const side = battle.sideOf(userId)!;
+    if (!battle.isConnected(side)) {
+      rt.lastBattleTickAt += battle.reconnect(side, now);
+      if (rt.phase === 'PAUSED') {
+        rt.phase = 'FIGHT';
+        this.sendBattle(rt, 'battle:event', { k: 'reconnect', side });
+      }
+      this.sendBattle(rt, 'battle:state', battle.toV2State());
+      this.broadcastUpdate(rt.tableId);
+    }
+    return this.world.getPlayer(userId);
+  }
+
+  private pauseEvent(pause: BattlePause): V2BattleEvent {
+    return { k: 'disconnect', side: pause.side, graceUntil: pause.graceUntil };
+  }
+
+  /** Renvoie la pause en cours à un combattant qui vient d'ouvrir un autre onglet (après welcome). */
+  sendPauseTo(userId: string): void {
+    const pause = this.battleOfFighter(userId)?.battle?.pause;
+    if (pause) this.emit.sendToUser(userId, 'battle:event', this.pauseEvent(pause));
+  }
+
+  /** Les deux combattants sont coupés : combat annulé, sans statistique ni historique. */
+  private cancelBattle(rt: TableRuntime): void {
+    const battle = rt.battle!;
+    const fighters = ([1, 2] as const).map((side) => battle.fighterInfo(side).userId);
+    // seuls les spectateurs sont encore là : winner 0 + DISCONNECT referme leur écran
+    this.sendBattle(rt, 'battle:end', { battleId: battle.battleId, winner: 0, reason: 'DISCONNECT' });
+    for (const userId of fighters) this.world.standPlayer(userId);
+    rt.phase = 'FREE';
+    rt.battle = null;
+    rt.rematch.clear();
+    this.broadcastUpdate(rt.tableId);
+    for (const userId of fighters) this.emit.removePlayer(userId);
+  }
+
   /* ---------- messages de combat ---------- */
 
+  /** Table où ce joueur se bat, combat en pause compris. */
   private battleOfFighter(userId: string): TableRuntime | null {
     for (const rt of this.tables.values()) {
-      if (rt.battle && rt.phase === 'FIGHT' && rt.battle.sideOf(userId) !== null) return rt;
+      if (rt.battle && (rt.phase === 'FIGHT' || rt.phase === 'PAUSED') && rt.battle.sideOf(userId) !== null) return rt;
     }
     return null;
   }
 
   battleType(userId: string, text: string, now: number): void {
     const rt = this.battleOfFighter(userId);
-    if (!rt?.battle) return;
+    if (!rt?.battle || rt.phase === 'PAUSED') return;
     const events = rt.battle.applyType(userId, text, now);
     this.emitEvents(rt, events);
     this.sendBattle(rt, 'battle:state', rt.battle.toV2State());
@@ -442,7 +529,7 @@ export class TableManager {
 
   battleExec(userId: string, text: string, now: number): void {
     const rt = this.battleOfFighter(userId);
-    if (!rt?.battle) return;
+    if (!rt?.battle || rt.phase === 'PAUSED') return;
     const events = rt.battle.applyExec(userId, text, now);
     this.emitEvents(rt, events);
     this.sendBattle(rt, 'battle:state', rt.battle.toV2State());
@@ -466,6 +553,8 @@ export class TableManager {
   battleForfeit(userId: string, now: number): { ok: boolean; reason?: string } {
     const rt = this.battleOfFighter(userId);
     if (!rt?.battle) return { ok: false, reason: 'pas en combat' };
+    // Manche décisive déjà jouée : partir avant l'écran de résultat ne change pas le vainqueur.
+    if (isMatchDecided(rt.battle.rules)) return { ok: true };
     const loser = rt.battle.sideOf(userId)!;
     this.endBattle(rt, loser === 1 ? 2 : 1, 'FORFEIT', now);
     return { ok: true };
@@ -493,12 +582,20 @@ export class TableManager {
     if (p.roomId !== this.roomOf(tableId)) return { ok: false, reason: 'table dans une autre salle' };
     if (watch) rt.spectators.add(userId);
     else rt.spectators.delete(userId);
-    if (watch && rt.battle && rt.phase === 'FIGHT') {
+    if (watch && rt.battle && (rt.phase === 'FIGHT' || rt.phase === 'PAUSED')) {
+      if (rt.battle.pause) this.emit.sendToUser(userId, 'battle:event', this.pauseEvent(rt.battle.pause));
       this.emit.sendToUser(userId, 'battle:state', rt.battle.toV2State());
     }
     this.broadcastUpdate(tableId);
     void now;
     return { ok: true };
+  }
+
+  /** Un joueur quitte le jeu : il ne compte plus parmi les spectateurs. */
+  dropSpectator(userId: string): void {
+    for (const rt of this.tables.values()) {
+      if (rt.spectators.delete(userId)) this.broadcastUpdate(rt.tableId);
+    }
   }
 
   /** File d'attente : pas dans ce lot (D5 lot 2). */

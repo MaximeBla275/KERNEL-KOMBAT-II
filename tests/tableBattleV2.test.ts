@@ -1,8 +1,12 @@
 // Tests de l'adaptateur v2 -> v1 (src/components/world/tableBattleV2.ts) :
 // le parcours table -> arène v2 réutilise MinimalBattleScreen via ces conversions pures.
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { v2BattleToNet, v2EventToNet, v2FighterToNet, captureBattleEnd, type V2Battle, type V2Event } from '../src/components/world/tableBattleV2.ts';
+import { TableBattleScreenV2 } from '../src/components/world/TableBattleScreenV2.tsx';
+import { createForfeit, pauseNotice, v2BattleToNet, v2EventToNet, v2FighterToNet, captureBattleEnd, type V2Battle, type V2Event } from '../src/components/world/tableBattleV2.ts';
 import { parseServerMessage } from '../src/shared/protocol/messages.ts';
+import { t } from '../src/shared/content/i18n.ts';
 
 function v2Battle(over: Partial<V2Battle> = {}): V2Battle {
   return {
@@ -89,9 +93,61 @@ describe('adaptateur v2 -> v1 (tableBattleV2)', () => {
     expect(capDraw.p2Name).toBe('Bob');
   });
 
-  it('PAUSED (pas dans ce lot) se replie sur ROUND_END côté affichage', () => {
-    const net = v2BattleToNet(v2Battle({ phase: 'PAUSED' }), { spectatorCount: 0, serverOffsetMs: 0 });
-    expect(net.phase).toBe('ROUND_END');
+  it('PAUSED reste une pause : ni saisie, ni pose de victoire après une manche gagnée', () => {
+    const b = v2Battle({ phase: 'PAUSED' });
+    const net = v2BattleToNet({ ...b, p1: { ...b.p1, rounds: 1 } }, { spectatorCount: 0, serverOffsetMs: 0 });
+    expect(net.phase).toBe('PAUSED');
+    expect(net.winnerSide).toBeUndefined();
+  });
+
+  it('createForfeit : seul le duel abandonné est refermé, un autre s’ouvre et l’oublie', () => {
+    let sent = 0;
+    const forfeit = createForfeit(() => { sent++; });
+    const left = v2Battle();
+    const other = v2Battle({ battleId: 'b_1765800000001_b2e4' });
+    expect(forfeit.resume(left)).toBe(left); // rien d'abandonné : reprise normale
+    forfeit.leave(left);
+    expect(sent).toBe(1);
+    expect(forfeit.isLeft(other)).toBe(false);
+    expect(forfeit.resume(other)).toBe(other);
+    expect(forfeit.isLeft(left)).toBe(false);
+    forfeit.leave(left);
+    expect(forfeit.resume(null)).toBeNull(); // déjà terminé côté serveur : aucun forfait en trop
+    expect(sent).toBe(2);
+    expect(forfeit.end()).toBeNull();
+  });
+
+  it('pauseNotice : nom du joueur coupé et secondes restantes, seulement pendant la pause', () => {
+    const b = v2Battle();
+    const cut = { ...b, phase: 'PAUSED' as const, p2: { ...b.p2, connected: false } };
+    const notice = pauseNotice(cut, 20_000, 12_400)!;
+    expect(notice).toEqual({ pseudo: 'Bob', n: 8 });
+    expect(t('battle.paused', notice)).toBe('Bob a perdu la connexion… reprise dans 8 s');
+    expect(pauseNotice(cut, 20_000, 25_000)!.n).toBe(0);
+    expect(pauseNotice(cut, null, 12_400)).toBeNull();
+    expect(pauseNotice(b, 20_000, 12_400)).toBeNull();
+  });
+
+  it('l’arène affiche le bandeau de pause, bloque la saisie et la reprend là où elle en était', () => {
+    const b = v2Battle();
+    const render = (battle: V2Battle, offline = false) => renderToStaticMarkup(createElement(TableBattleScreenV2, {
+      me: { id: b.p1.userId } as never, battle, lastEvent: null, eventSeq: 0, serverOffsetMs: 0,
+      graceUntil: Date.now() + 60_000, offline, audioEnabled: false,
+      onToggleAudio() {}, onTyping() {}, onExecute() {}, onLeave() {},
+    }));
+    const playing = render(b);
+    expect(playing).not.toContain('role="status"');
+    expect(playing).not.toContain('disabled=""');
+    expect(playing).toContain('value="sudo ap"');
+    const paused = render({ ...b, phase: 'PAUSED', p2: { ...b.p2, connected: false } });
+    expect(paused).toContain('Bob a perdu la connexion… reprise dans 60 s');
+    expect(paused).toContain('disabled=""');
+    // l'arène et son bandeau passent au-dessus de la barre et du menu du monde (z-10)
+    expect(paused).toMatch(/^<div class="fixed inset-0 z-20">/);
+    expect(paused.indexOf('role="status"')).toBeGreaterThan(paused.indexOf('<canvas'));
+    const offline = render(b, true);
+    expect(offline).toContain('Connexion perdue… reconnexion en cours');
+    expect(offline).toContain('disabled=""');
   });
 
   it('v2EventToNet : jab -> attaque live, hit -> attaque complète, syntax -> invalide', () => {

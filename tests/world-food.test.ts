@@ -161,6 +161,12 @@ it('relie achats, cueillette et combat de route, sans doubler les crédits', { t
     clock += 60_001;
     const retry = await (await hunt(start)).json();
     expect(retry.battle.battleId).not.toBe(battle);
+    // la bannière de début de manche s'efface après 1,5 s, comme en duel
+    const banner = async () => (await (await hunt({ kind: 'poll', battle: retry.battle.battleId })).json()).battle.banner;
+    clock += 1499;
+    expect(await banner()).toMatch(/^ROUND 1/);
+    clock += 1;
+    expect(await banner()).toBeNull();
     await hunt({ kind: 'leave', battle: retry.battle.battleId });
     expect((await hunt({ kind: 'poll', battle: retry.battle.battleId })).status).toBe(409);
     expect((await call(a, { kind: 'accepter-livraison', point: place.id })).status).toBe(400);
