@@ -189,6 +189,7 @@ Jouable depuis Solo rapide → **Mode Arcade**. Logique dans `src/shared/arcadeR
 | Dégâts comptés au score | PV réellement perdus par l'adversaire |
 | Combat perdu | ses dégâts, 4★, supers et rounds gagnés comptent ; les bonus « sans surchauffe » et « sans erreur » exigent la victoire |
 | Match nul | compte comme une défaite |
+| Fin du chrono | le round va à celui qui garde la plus grande part de ses PV : 70/140 perd contre 100/182 |
 | Partie quittée ou page rechargée | gardée sur l'appareil ; le combat ou le bonus interrompu se rejoue depuis son début |
 
 ### Écarts et manques

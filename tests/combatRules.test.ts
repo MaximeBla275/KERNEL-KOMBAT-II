@@ -212,6 +212,19 @@ describe('tick — chrono et rounds', () => {
     expect(r.events.some((e) => e.k === 'round' && e.winner === 'p1' && e.reason === 'TIME')).toBe(true);
   });
 
+  it('au chrono, des PV maximums différents se comparent en proportion', () => {
+    const finish = (p1Hp: number, p2Hp: number) => {
+      const s = createBattle({ fighterId: 'linus', shell: 'linux' }, { fighterId: 'gates', shell: 'windows' }, { now: T0 });
+      s.p2.maxHp = 182;
+      s.p1.hp = p1Hp;
+      s.p2.hp = p2Hp;
+      return tick(s, T0 + BATTLE.ROUND_TIME_SEC * 1000 + 1).events.find((e) => e.k === 'round');
+    };
+    expect(finish(140, 182)).toMatchObject({ winner: 'draw' });
+    expect(finish(130, 140)).toMatchObject({ winner: 'p1' }); // 93 % contre 77 %
+    expect(finish(70, 100)).toMatchObject({ winner: 'p2' }); // 50 % contre 55 %
+  });
+
   it('égalité au chrono = round nul (draw), personne ne marque', () => {
     let s = newBattle();
     s.p1.hp = 60;

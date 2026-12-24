@@ -116,6 +116,7 @@ Total **99** → ★★★★ → base 5 + 99 × 0,42 = 46,6 → bornée à **44
 | Contre | être touché remet à zéro sa propre série et sa surchauffe | idem |
 | Bouclier | max 3 charges ; chaque charge réduit un coup de 30 % | idem |
 | Super | +14 + 5 × étoiles par commande ; à 100 avec une commande ≥ 3★ → super combo, jauge remise à 0 | idem |
+| Fin du chrono | le round va au joueur qui garde la plus grande **part** de ses PV (PV restants ÷ PV max) ; avec des PV max égaux, c'est celui qui a le plus de PV | idem ; seule l'IA du mode Arcade a des PV max différents |
 | Égalité au chrono | round nul, match nul après 3 rounds sans 2 victoires (`winnerSide: 'draw'`) | idem |
 | Assist (renfort) | — | **F1** : le partenaire attaque (14 dégâts), recharge 10 s ⚠ absent en ligne |
 | Vitesse du jeu | ×1 | réglable ×1 / ×1,25 / ×1,5 |

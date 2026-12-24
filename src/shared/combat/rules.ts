@@ -308,8 +308,10 @@ export function tick(state: BattleState, now: number): RulesResult {
     const elapsed = Math.floor((now - state.roundStartedAt) / 1000);
     const remaining = state.opts.roundTimeSec - elapsed;
     if (remaining <= 0) {
-      const winner: Winner =
-        state.p1.hp === state.p2.hp ? 'draw' : state.p1.hp > state.p2.hp ? 'p1' : 'p2';
+      // Part de vie restante, en produits croisés : identique aux PV bruts quand les maximums sont égaux.
+      const p1Share = state.p1.hp * state.p2.maxHp;
+      const p2Share = state.p2.hp * state.p1.maxHp;
+      const winner: Winner = p1Share === p2Share ? 'draw' : p1Share > p2Share ? 'p1' : 'p2';
       state.timerSec = 0;
       endRound(state, winner, 'TIME', now, events);
     } else {
