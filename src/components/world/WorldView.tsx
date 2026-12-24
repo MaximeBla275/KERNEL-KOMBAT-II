@@ -904,7 +904,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         {panel === 'dex' && <WorldDex token={token} onClose={() => setPanel(null)} />}
         {panel === 'settings' && <WorldSettings settings={settings} onChange={onSettings} audioEnabled={audioEnabled} onToggleAudio={onToggleAudio} />}
       </WorldHudDialog>}
-      <main aria-label="Monde du jeu" className="relative grid h-[100dvh] w-full min-w-0 place-items-center overflow-hidden bg-[#0b0e17] p-1 sm:p-2">
+      {/* pendant un combat, ni clic ni focus clavier dans le monde caché derrière l'arène */}
+      <main aria-label="Monde du jeu" inert={battle !== null || huntPoint !== null} className="relative grid h-[100dvh] w-full min-w-0 place-items-center overflow-hidden bg-[#0b0e17] p-1 sm:p-2">
         <canvas ref={canvasRef} width={960} height={600} className="h-auto w-[min(100%,160dvh)] max-w-full border border-slate-800 bg-black" style={{ imageRendering: 'pixelated' }} />
         <WorldTopBar inventory={food} roomName={roomName} online={online} status={status}
           onSettings={() => { keysRef.current.clear(); setPanel('settings'); }} />

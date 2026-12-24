@@ -99,6 +99,10 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   accent dans cette police, ou police de repli pour les accents.
 - [ ] 🟠 **Aperçu du perso sur l'écran de sélection** : dessiné en blocs par le code (ancien rendu),
   pas avec les sprites. 👉 utiliser le sprite `idle` (ou le grand portrait de sélection).
+- [x] 🟠 **Bannière « ROUND 1 — FIGHT! » affichée pendant toute la manche** (duels v2 et combats de
+  route). Elle s'efface après 1,5 s de combat, à chaque manche ; celles de fin restent.
+- [x] 🟠 **Barre et menu du monde par-dessus l'arène** : ils cachaient les jauges, le chrono et le
+  terminal. L'arène couvre maintenant le monde, qui ne reçoit plus ni clic ni focus (`inert`).
 - [ ] 🟠 **Combattants trop petits dans l'arène** (~70 px sur un écran de 900) : à revoir avec le
   passage aux cases de 128 px (`SPRITES.md` § 1).
 - [ ] 🟡 **Décors avec du texte incrusté** (« SUDO FIST », « ROUND 1 » sur les bords) : refaire

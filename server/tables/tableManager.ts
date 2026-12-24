@@ -421,6 +421,7 @@ export class TableManager {
           }
         }
       } else if (rt.phase === 'FIGHT' && rt.battle) {
+        if (rt.battle.clearRoundBanner(now)) this.sendBattle(rt, 'battle:state', rt.battle.toV2State());
         if (now - rt.lastBattleTickAt >= 1000) {
           rt.lastBattleTickAt = now;
           const { events, matchWinner, matchReason } = rt.battle.tick(now);

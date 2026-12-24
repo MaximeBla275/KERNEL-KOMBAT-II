@@ -124,7 +124,7 @@ type BattleState = {
   battleId: BattleId; tableId: TableId; stageId: StageId;
   round: number; timer: number;                     // secondes restantes
   phase: "COUNTDOWN" | "FIGHT" | "ROUND_END" | "PAUSED" | "MATCH_OVER";
-  banner: string | null;
+  banner: string | null;                            // début de manche : null après 1,5 s de combat
   p1: FighterState; p2: FighterState;
 };
 

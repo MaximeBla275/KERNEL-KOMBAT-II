@@ -124,6 +124,7 @@ export function registerHuntRoutes(app: Express, now = Date.now, rand = Math.ran
     if (!fight.outcome) {
       const tick = fight.body.tick(time);
       record(tick.events);
+      fight.body.clearRoundBanner(time);
       if (tick.matchWinner !== null) {
         fight.outcome = tick.matchWinner === 1 && tick.matchReason === 'KO'
           ? pay(user, fight, time) ? 'won' : 'unpaid'

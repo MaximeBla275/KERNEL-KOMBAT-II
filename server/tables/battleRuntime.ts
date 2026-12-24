@@ -45,6 +45,9 @@ export interface FighterInfo {
 
 export type V2Side = 1 | 2;
 
+/** Durée d'affichage de « ROUND n — FIGHT! », comme en v1. */
+const ROUND_BANNER_MS = 1500;
+
 /** Pause en cours : un combattant coupé, attendu jusqu'à `graceUntil` (D6). */
 export interface BattlePause {
   side: V2Side;
@@ -278,6 +281,17 @@ export class TableBattle {
     if (this.currentPause) return { events: [], matchWinner: null, matchReason: null };
     const res = tickRules(this.rules, now);
     return this.convert(res);
+  }
+
+  /**
+   * Efface la bannière de début de manche après 1,5 s de combat, pause non comptée (le début
+   * de manche est décalé à la reprise). Retourne true si elle vient d'être effacée.
+   */
+  clearRoundBanner(now: number): boolean {
+    const { phase, banner, roundStartedAt } = this.rules;
+    if (this.currentPause || phase !== 'FIGHT' || banner === null || now - roundStartedAt < ROUND_BANNER_MS) return false;
+    this.rules.banner = null;
+    return true;
   }
 
   commandsLanded(side: V2Side): number {

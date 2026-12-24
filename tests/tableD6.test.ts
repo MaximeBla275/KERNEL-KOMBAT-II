@@ -76,6 +76,43 @@ beforeEach(() => {
 
 afterAll(() => rmSync(process.env.DATA_DIR!, { recursive: true, force: true }));
 
+describe('bannière de début de manche', () => {
+  const banner = (h: Duel) => h.mgr.battleStateFor(A)!.banner;
+
+  it('s’efface après 1,5 s de combat, à chaque manche ; celles de fin restent', () => {
+    const h = startDuel({ ...SHORT, baseHp: 10, roundsToWin: 2, maxRounds: 3 });
+    run(h, T0 + 100, T0 + 1400);
+    expect(banner(h)).toMatch(/^ROUND 1/);
+    expect(got(h, B, 'battle:state').every((s) => s.banner !== null)).toBe(true);
+    h.mgr.tick(T0 + 1500);
+    expect(got(h, B, 'battle:state').at(-1)!.banner).toBeNull(); // diffusé sans attendre le chrono
+    h.mgr.battleExec(A, KO_CMD, T0 + 2000);
+    run(h, T0 + 2100, T0 + 4100);
+    expect(banner(h)).toMatch(/^K\.O\./);
+    run(h, T0 + 4200, T0 + 5300);
+    expect(h.mgr.battleStateFor(A)).toMatchObject({ phase: 'FIGHT', round: 2 });
+    expect(banner(h)).toMatch(/^ROUND 2/);
+    run(h, T0 + 5400, T0 + 7000);
+    expect(banner(h)).toBeNull();
+    h.mgr.battleExec(A, KO_CMD, T0 + 12_000);
+    run(h, T0 + 12_100, T0 + 16_000);
+    expect(got(h, B, 'battle:end')).toHaveLength(1);
+    expect(got(h, B, 'battle:state').at(-1)!.banner).toMatch(/^VICTOIRE/);
+  });
+
+  it('la pause ne compte pas dans les 1,5 s', () => {
+    const h = startDuel();
+    h.mgr.disconnect(A, T0 + 1000);
+    run(h, T0 + 1100, T0 + 8900);
+    expect(banner(h)).toMatch(/^ROUND 1/);
+    h.mgr.reconnect(A, T0 + 9000);
+    run(h, T0 + 9000, T0 + 9400);
+    expect(banner(h)).toMatch(/^ROUND 1/);
+    h.mgr.tick(T0 + 9500);
+    expect(banner(h)).toBeNull();
+  });
+});
+
 describe('D6 — coupure en plein combat', () => {
   it('met le combat en pause : siège et place gardés, événement disconnect, chrono arrêté, coups refusés', () => {
     const h = startDuel();

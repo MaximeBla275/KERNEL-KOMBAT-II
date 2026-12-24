@@ -67,7 +67,8 @@ export function TableBattleScreenV2({
   );
 
   return (
-    <>
+    // au-dessus de la barre et du menu du monde (z-10), sous les écrans de résultat (z-30)
+    <div className="fixed inset-0 z-20">
     <MinimalBattleScreen
       me={me}
       battle={netBattle}
@@ -87,6 +88,6 @@ export function TableBattleScreenV2({
         </p>
       </div>
     )}
-    </>
+    </div>
   );
 }

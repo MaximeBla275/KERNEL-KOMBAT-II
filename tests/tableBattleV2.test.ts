@@ -142,6 +142,9 @@ describe('adaptateur v2 -> v1 (tableBattleV2)', () => {
     const paused = render({ ...b, phase: 'PAUSED', p2: { ...b.p2, connected: false } });
     expect(paused).toContain('Bob a perdu la connexion… reprise dans 60 s');
     expect(paused).toContain('disabled=""');
+    // l'arène et son bandeau passent au-dessus de la barre et du menu du monde (z-10)
+    expect(paused).toMatch(/^<div class="fixed inset-0 z-20">/);
+    expect(paused.indexOf('role="status"')).toBeGreaterThan(paused.indexOf('<canvas'));
     const offline = render(b, true);
     expect(offline).toContain('Connexion perdue… reconnexion en cours');
     expect(offline).toContain('disabled=""');
