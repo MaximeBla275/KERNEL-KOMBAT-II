@@ -61,7 +61,7 @@ export function compileWordFilter(entries: readonly string[]): WordFilter {
   for (const raw of new Set(entries.map((entry) => foldText(entry).trim().replace(/\s+/g, ' ')))) {
     const word = raw.replace(/^\*+|\*+$/g, '').trim();
     if (word.length < 2) continue; // une lettre seule bloquerait presque tout
-    const before = raw.startsWith('*') ? '\\p{L}*' : '(?<!\\p{L})';
+    const before = raw.startsWith('*') ? '(?<!\\p{L})\\p{L}*' : '(?<!\\p{L})'; // toujours depuis un début de mot : temps linéaire
     const after = raw.endsWith('*') ? '\\p{L}*' : `${/[sx]$/.test(word) ? '' : '[sx]?'}(?!\\p{L})`;
     rules.push(new RegExp(before + wordPattern(word) + after, 'gu'));
   }

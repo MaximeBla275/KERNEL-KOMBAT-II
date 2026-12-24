@@ -19,12 +19,22 @@ export function commandsFor(role: Role): CommandName[] {
 
 export interface ChatCommand { name: string; rest: string }
 
+/** Dossiers de la racine : « /tmp est plein » parle du disque, ce n'est pas une commande. */
+const ROOT_DIRS = new Set(['bin', 'boot', 'dev', 'etc', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root',
+  'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']);
+
 /**
- * « /mute bob 5m » est une commande, connue ou non ; « /var/log est plein » reste un message.
+ * « /mute bob 5m » est une commande, connue ou non ; « /var/log est plein », « / est plein » et
+ * « /!\ attention » restent des messages. Un « / ban bob » mal tapé n'est pas diffusé pour autant.
  */
 export function parseChatCommand(text: string): ChatCommand | null {
   const match = /^\s*\/([^\s/]*)(?:\s+(.*))?$/su.exec(text);
-  return match ? { name: match[1].toLowerCase(), rest: (match[2] ?? '').trim() } : null;
+  if (!match) return null;
+  const name = match[1].toLowerCase();
+  const rest = (match[2] ?? '').trim();
+  if (ROOT_DIRS.has(name) || (name && !/^[\p{L}?]/u.test(name))) return null;
+  if (!name && rest && !COMMAND_NAMES.some((known) => known === takeArgument(rest).value.toLowerCase())) return null;
+  return { name, rest };
 }
 
 /** Premier mot, ou texte entre guillemets pour un nom affiché avec des espaces. */

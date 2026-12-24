@@ -42,6 +42,17 @@ describe('mots interdits', () => {
     for (const name of ['Nazir', 'Monique', 'Dispute42', 'tux_fan', 'RetardMan', 'Computer']) expect(hasForbiddenWord(filter, name), name).toBe(false);
   });
 
+  it('reste rapide sur un texte fait pour le ralentir, même avec une longue liste', () => {
+    // « ㌖ » se déplie en six lettres. Avant correction : plus d'une seconde. Large marge pour une machine chargée.
+    const long = compileWordFilter([...DEFAULT_FORBIDDEN_WORDS, ...Array.from({ length: 100 }, (_, i) => `*mot${i}*`)]);
+    const started = performance.now();
+    for (const text of ['㌖', 'ﷺ', 'n', 'con']) {
+      maskForbiddenWords(long, text.repeat(140));
+      containsLink(text.repeat(140));
+    }
+    expect(performance.now() - started).toBeLessThan(600);
+  });
+
   it('accepte des entrées quelconques sans jamais planter', () => {
     const custom = compileWordFilter(['a', '***', '', 'c++ (', 'gros mot', '*troll*']);
     expect(maskForbiddenWords(custom, 'un gros-mot et un supertrolleur').text).toBe('un **** et un ****');
@@ -54,12 +65,15 @@ describe('liens', () => {
     'http://exemple.test', 'va sur https://a.b/c', 'hxxps://piege.example', 'www.exemple.org', 'exemple.com', 'EXEMPLE.COM!',
     '(exemple.fr)', 'bob@exemple.com', 'exemple[.]com', 'exemple (point) com', 'exemple .com', 'exemple。com', 'bit.ly/abc',
     'exemple.sh/piege', 'discord.gg/abc', '/exemple.com', '//exemple.zz/x', 'exe\u200bmple.com', 'regarde:exemple.com',
+    'piege.shop', 'docker.io.exemple.com', 'asp.net.exemple.com', 'piege-docker.io', 'exemple.info', 'auth.info/piege', 'piege.sh/run.sh', 'install.sh/piege', 'exemple.net', 'piege.stream',
   ])('bloque « %s »', (text) => expect(containsLink(text)).toBe(true));
 
   it.each([
     'ls /var/log', 'systemd.service', 'systemctl restart nginx.service', 'cat main.py script.sh README.md', './build.sh',
     '10-eth0.link', 'ping 8.8.8.8', 'curl 127.0.0.1:3000', 'cd /srv/www/exemple.com', '~/sites/exemple.com', 'version 2.0.1',
     'ASP.NET et node.js', '[System.Net.Dns]::GetHostName()', 'fini.ca marche', 'ok... on y va', 'et/ou', 'tar xzf a.tar.gz', 'C:\\Windows\\System32',
+    'on code en .NET', 'docker pull docker.io/library/nginx', 'socket.io', 'auth.info et kern.info', 'local3.info', 'tcp.stream eq 5',
+    'install.sh/run.sh', '(main.py/test.py)',
   ])('laisse passer « %s »', (text) => expect(containsLink(text)).toBe(false));
 });
 
@@ -99,6 +113,9 @@ describe('commandes et rôles', () => {
     expect(parseChatCommand('/')).toEqual({ name: '', rest: '' });
     expect(parseChatCommand('/var/log est plein')).toBeNull();
     expect(parseChatCommand('ls /var/log')).toBeNull();
+    for (const text of ['/tmp est plein', '/ est plein', '/!\\ attention', '/etc', '/2 minutes']) expect(parseChatCommand(text), text).toBeNull();
+    // Une commande mal tapée reste privée plutôt que d'être lue par toute la salle.
+    for (const text of ['/ ban bob 1d', '/bna bob 1d', '/?']) expect(parseChatCommand(text), text).not.toBeNull();
     expect(takeArgument('"Jean Loup" 1h bla bla')).toEqual({ value: 'Jean Loup', rest: '1h bla bla' });
   });
   it('lit les durées', () => {
