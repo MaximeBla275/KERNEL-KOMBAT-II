@@ -4,6 +4,8 @@ import { DEFAULT_PLAYER_AVATAR_ID } from '../shared/playerAvatars';
 import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import type { UserProfile } from '../types/multiplayer';
+import { t } from '../shared/content/i18n';
+import { ConductRules } from './moderation/ConductRules';
 
 export type AuthMode = 'login' | 'register';
 
@@ -19,6 +21,7 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [playerAvatarId, setPlayerAvatarId] = useState(DEFAULT_PLAYER_AVATAR_ID);
+  const [rulesAccepted, setRulesAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const isRegister = mode === 'register';
@@ -39,7 +42,7 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
       const res = await fetch(isRegister ? '/api/auth/register' : '/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username.trim(), password, ...(isRegister ? { displayName: displayName.trim(), playerAvatarId } : {}) }),
+        body: JSON.stringify({ username: username.trim(), password, ...(isRegister ? { displayName: displayName.trim(), playerAvatarId, rulesAccepted } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -97,6 +100,15 @@ export function AuthScreen({ initialMode, onAuthenticated, onBack }: AuthScreenP
                 onChange={(e) => setDisplayName(e.target.value)} className={field} />
             </div>
             <PlayerAvatarPicker value={playerAvatarId} onChange={setPlayerAvatarId} />
+            <section aria-labelledby="account-rules-title" className="rounded border border-slate-600 bg-[#080c15] p-3">
+              <h2 id="account-rules-title" className="mb-2 text-sm font-semibold">{t('conduct.title')}</h2>
+              <ConductRules />
+              <label className="mt-3 flex items-center gap-2 text-sm font-semibold">
+                <input name="rulesAccepted" type="checkbox" required checked={rulesAccepted}
+                  onChange={(e) => setRulesAccepted(e.target.checked)} className="h-4 w-4 accent-amber-400" />
+                {t('conduct.accept')}
+              </label>
+            </section>
           </>}
 
           {error && <p role="alert" className="bg-red-950/70 border border-red-500/60 px-3 py-2 text-sm text-red-200">{error}</p>}

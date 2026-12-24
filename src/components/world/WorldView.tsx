@@ -29,6 +29,11 @@ import { ROUTE_MONSTERS } from '../../shared/world/hunt';
 import { CAFE_VENDOR, FOOD, FOOD_ATLAS, foodPoint, foodTile, nearFood, resalePrice, rpgHp, RPG_MAX_HP, type FoodAction, type FoodInventory, type FoodPoint } from '../../shared/world/food';
 import { WorldHudActions, WorldTopBar, WorldHudDialog, WorldRoomMap, WorldInventory, WorldDex, WorldSettings, WorldGrades, hudButton, type WorldPanel } from './WorldHud';
 import type { GameSettings } from '../../types/game';
+import { ChatLines } from '../moderation/ChatLines';
+import { ModerationLayer } from '../moderation/ModerationLayer';
+import { pickPlayer } from '../moderation/pickPlayer';
+import { useModeration, type ChatLine } from '../moderation/useModeration';
+import { t as text } from '../../shared/content/i18n';
 import { ChevronUp, Menu, MessageSquare } from 'lucide-react';
 import { getPersona } from '../../shared/world/personas/index.ts';
 import {
@@ -137,11 +142,13 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
     finally { foodPendingRef.current = false; setFoodPending(false); }
   }
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sockRef = useRef<WorldSocket | null>(null);
+  const mod = useModeration(sockRef);
   const [roomName, setRoomName] = useState('…');
   const [musicRoom, setMusicRoom] = useState<string | null>(null);
   const [status, setStatus] = useState('connexion…');
   const [online, setOnline] = useState(1);
-  const [chat, setChat] = useState<Array<{ id: string; username: string; displayName?: string; color: string; text: string }>>([]);
+  const [chat, setChat] = useState<ChatLine[]>([]);
   const [notices, setNotices] = useState<string[]>([]);
   const [chatInput, setChatInput] = useState('');
   // Chat repliable : état ouvert/fermé + non-lus + salle courante (logique pure testée)
@@ -154,7 +161,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   useEffect(() => {
     const log = chatLogRef.current;
     if (chatPanel.open && log) log.scrollTop = log.scrollHeight;
-  }, [chatPanel.open, chat, notices]);
+  }, [chatPanel.open, chat, notices, mod.lines]);
   const lastChatRoomRef = useRef<string | null>(null);
   // D5/E5 : parcours table -> arène -> salon
   const [battle, setBattle] = useState<BattleStateMsg | null>(null);
@@ -169,13 +176,12 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   const resultRef = useRef<BattleEndMsg | null>(null);
   resultRef.current = result;
 
-  const sockRef = useRef<WorldSocket | null>(null);
   const mapsRef = useRef<Map<string, LoadedMap>>(new Map());
   const sheetsRef = useRef<Map<string, { manifest: import('../../shared/spritesManifest.ts').SpriteManifest; image: HTMLImageElement }>>(new Map());
   const empriseRef = useRef<EmpriseMap>(empriseCache);
   const selfRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const keysRef = useRef<Set<string>>(new Set());
-  const overlaysOpen = sheetOpen || panel !== null || huntPoint !== null;
+  const overlaysOpen = sheetOpen || panel !== null || huntPoint !== null || mod.open;
   const overlaysOpenRef = useRef(overlaysOpen);
   overlaysOpenRef.current = overlaysOpen;
   useEffect(() => { if (overlaysOpen) keysRef.current.clear(); }, [overlaysOpen]);
@@ -270,13 +276,13 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         const me = players.find((p) => p.id === user.id);
         if (me) selfRef.current = { x: me.x, y: me.y };
         // chatLog est toujours fourni (par salle) : on remplace, jamais d'ajout
-        setChat((chatLog ?? []).map((c) => ({ id: c.id, username: c.username, displayName: c.displayName, color: c.color, text: c.text })));
+        setChat((chatLog ?? []).map((c) => ({ id: c.id, userId: c.userId, username: c.username, displayName: c.displayName, color: c.color, text: c.text, at: c.timestamp })));
         sitRetriedTableRef.current = null; // assise réussie (ou snapshot reçu) : le retry repart à zéro
         loadMap(roomId).then(() => setTick((t) => t + 1));
         setOnline(players.length);
       },
       onChat: (entry) => {
-        setChat((prev) => [...prev.slice(-29), { id: entry.id, username: entry.username, displayName: entry.displayName, color: entry.color, text: entry.text }]);
+        setChat((prev) => [...prev.slice(-29), { id: entry.id, userId: entry.userId, username: entry.username, displayName: entry.displayName, color: entry.color, text: entry.text, at: entry.timestamp }]);
         setChatPanel((s) => onIncomingChat(s)); // non-lu uniquement si panneau fermé
       },
       onNotice: (text) => {
@@ -337,6 +343,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         // Lot C : réponse du PNJ -> append dans le dialogue ouvert (nom en-tête)
         setNpcMessages((prev) => [...prev, { from: npcId.charAt(0).toUpperCase() + npcId.slice(1), text, generated }]);
       },
+      onModState: mod.onState,
+      onModNotice: (notice) => mod.onNotice(notice, Date.now() + serverOffsetRef.current),
     });
       sockRef.current = sock;
       sock.connect();
@@ -877,8 +885,29 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, user.id]);
 
+  /** Clic sur un avatar : même menu que la liste « Joueurs », qui reste l'accès au clavier. */
+  function openPlayerMenu(e: React.MouseEvent<HTMLCanvasElement>) {
+    const sock = sockRef.current;
+    const map = sock && mapsRef.current.get(sock.roomId)?.map;
+    if (!sock || !map || overlaysOpen || battle) return;
+    const drawn = [...sock.players.values()].filter((p) => p.id !== user.id).map((p) => {
+      const seat = p.seat && map.objects.find((o) => o.type === 'seat' && String(o.properties.tableId) === String(p.seat!.tableId) && Number(o.properties.side) === p.seat!.side);
+      return { x: seat ? seat.x : p.x, y: seat ? seat.y : p.y, id: p.id, username: p.name, displayName: p.displayName };
+    });
+    const player = pickPlayer({ x: e.clientX, y: e.clientY }, {
+      box: e.currentTarget.getBoundingClientRect(), canvas: e.currentTarget,
+      world: { width: map.width * map.tileW, height: map.height * map.tileH },
+      center: selfRef.current, playerHeight: map.roomId === 'central_hall' ? 80 : AVATAR_H,
+    }, drawn);
+    if (!player) return;
+    e.preventDefault();
+    mod.setView({ kind: 'player', player });
+  }
+
   return (
     <div className="min-h-screen bg-[#0b0e17] text-slate-100 flex flex-col">
+      <ModerationLayer mod={mod} selfId={user.id} token={token} username={sockRef.current?.players.get(user.id)?.name ?? user.username} chatOpen={chatPanel.open} busy={!!battle} onLogout={onLogout}
+        players={[...(sockRef.current?.players.values() ?? [])].map((p) => ({ id: p.id, username: p.name, displayName: p.displayName }))} />
       {panel && <WorldHudDialog panel={panel} onClose={() => {
         setPanel(null);
         // Le bouton de comptoir est remonté quand le dialogue disparaît.
@@ -894,7 +923,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         {panel === 'settings' && <WorldSettings settings={settings} onChange={onSettings} audioEnabled={audioEnabled} onToggleAudio={onToggleAudio} />}
       </WorldHudDialog>}
       <main aria-label="Monde du jeu" className="relative grid h-[100dvh] w-full min-w-0 place-items-center overflow-hidden bg-[#0b0e17] p-1 sm:p-2">
-        <canvas ref={canvasRef} width={960} height={600} className="h-auto w-[min(100%,160dvh)] max-w-full border border-slate-800 bg-black" style={{ imageRendering: 'pixelated' }} />
+        <canvas ref={canvasRef} width={960} height={600} onClick={openPlayerMenu} onContextMenu={openPlayerMenu} className="h-auto w-[min(100%,160dvh)] max-w-full border border-slate-800 bg-black" style={{ imageRendering: 'pixelated' }} />
         <WorldTopBar inventory={food} roomName={roomName} online={online} status={status}
           onSettings={() => { keysRef.current.clear(); setPanel('settings'); }} />
         {((near && !panel && !huntPoint && !battle && !result && !sheetOpen && !arcadeOpen && !npcDialog) || (foodNotice && !panel)) &&
@@ -923,6 +952,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
                   {onOpenAdventure && sockRef.current?.roomId === 'central_hall' && !sockRef.current?.players.get(user.id)?.seat && !battle && !result && (
                     <button type="button" className={hudButton + ' text-emerald-200'} onClick={onOpenAdventure}>Expédition</button>
                   )}
+                  <button type="button" className={hudButton} aria-haspopup="dialog" onClick={() => mod.setView({ kind: 'players' })}>{text('mod.menu.open')}</button>
+                  <button type="button" className={hudButton} aria-haspopup="dialog" onClick={() => mod.setView({ kind: 'rules' })}>{text('conduct.title')}</button>
                   <button type="button" onClick={onLogout} className={hudButton}>Quitter</button>
                 </div>
               </div>
@@ -930,7 +961,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
                 <h2 className="flex items-center gap-2 text-xs font-bold text-cyan-200"><MessageSquare size={14} aria-hidden="true" /> Chat de la salle</h2>
                 <div ref={chatLogRef} role="log" aria-live="polite" className="mt-1 flex min-h-12 max-h-[min(7rem,20dvh)] flex-col gap-1 overflow-y-auto py-1 text-xs">
                   {notices.map((n, i) => <div key={`n${i}`} className="break-words italic text-amber-200/80">— {n} —</div>)}
-                  {chat.map(c => <div key={c.id} className="break-words"><span className="font-bold" style={{ color: c.color }}>{c.displayName ?? c.username}</span><span className="text-slate-200"> : {c.text}</span></div>)}
+                  <ChatLines chat={chat} mod={mod} selfId={user.id} />
                 </div>
                 <form className="mt-1 flex rounded border border-slate-700" onSubmit={e => {
                   e.preventDefault();

@@ -412,7 +412,8 @@
       "report_help": "Les 20 derniers messages de la salle sont joints au signalement.",
       "report_send": "Envoyer le signalement",
       "close": "Fermer",
-      "dismiss": "Masquer ce message"
+      "dismiss": "Masquer ce message",
+      "quit": "Se déconnecter"
     },
     "announce": "Annonce : {message}",
     "rename_title": "Choisis un nouveau pseudo",
