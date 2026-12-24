@@ -9,6 +9,7 @@ vi.mock('../src/engine/soundEngine', () => ({ soundEngine: new Proxy({}, { get: 
 import { renderHooks, resetHooks } from './helpers/miniReact';
 import { ARCADE_RECORDS_KEY, ARCADE_RUN_KEY } from '../src/client/arcadeStorage';
 import { ArcadeMode } from '../src/components/arcadeRun/ArcadeMode';
+import { ArcadePanel } from '../src/components/arcadeRun/ArcadePanel';
 import { DEFAULT_SETTINGS } from '../src/data/fightersAndStages';
 import { createTally } from '../src/shared/arcadeRun/score';
 
@@ -32,11 +33,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-/** Écran affiché : nom du composant et props. Pour un combat, l'arène est le premier enfant. */
-function screen(): { name: string; props: Props } {
+/** Écran affiché : nom du composant et props. Pour un combat : l'arène, puis les réglages. */
+function screen(): { name: string; props: Props; settings?: Props } {
   const el = renderHooks(() => ArcadeMode({ profile: null, settings: DEFAULT_SETTINGS, onSettingsChange: () => {}, onExit })) as ReactElement<Props>;
   const shown = typeof el.type === 'function' ? el : el.props.children[0];
-  return { name: shown.type.name, props: shown.props };
+  return { name: shown.type.name, props: shown.props, settings: shown === el ? undefined : el.props.children[1].props };
 }
 
 const endFight = (winner: 'p1' | 'p2' | 'draw', rackPct = 0) => ({
@@ -125,6 +126,44 @@ it('quitter un combat garde la partie, ignore sa fin en retard et permet de repr
   screen().props.onStart();
   late(endFight('p2'));
   expect(screen().name).toBe('BattleArena');
+});
+
+it('les réglages ouverts en fin de combat ne se rouvrent pas au combat suivant', () => {
+  startRun('tux');
+  screen().props.onStart();
+  screen().props.onOpenSettings();
+  expect(screen().settings!.open).toBe(true);
+  screen().props.onMatchEnd(endFight('p1'));
+  screen().props.onNext();
+  screen().props.onStart();
+  expect(screen()).toMatchObject({ name: 'BattleArena', settings: { open: false } });
+});
+
+it('un double clic ne valide pas aussi l’écran suivant', () => {
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
+  vi.stubGlobal('window', { ...window, setTimeout: () => 0, clearTimeout: () => {} });
+  const onClick = vi.fn();
+  const click = () => {
+    const panel = renderHooks(() => ArcadePanel({ title: 'Fin', background: '', primary: { label: 'TERMINER', onClick }, children: null }));
+    const buttons: Props[] = [];
+    const walk = (node: any): void => {
+      if (Array.isArray(node)) node.forEach(walk);
+      else if (node?.props) {
+        if (node.type === 'button') buttons.push(node.props);
+        walk(node.props.children);
+      }
+    };
+    walk(panel);
+    buttons[0].onClick();
+  };
+  click();
+  clock.mockReturnValue(1300);
+  click();
+  expect(onClick).not.toHaveBeenCalled();
+  clock.mockReturnValue(1600);
+  click();
+  expect(onClick).toHaveBeenCalledTimes(1);
+  clock.mockRestore();
 });
 
 it('une sauvegarde abîmée est ignorée', () => {

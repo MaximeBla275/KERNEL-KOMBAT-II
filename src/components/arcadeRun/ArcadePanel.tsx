@@ -4,6 +4,8 @@ import { t } from '../../shared/content/i18n';
 
 /** Le joueur tape encore quand un combat finit : l'action ne prend le focus qu'après ce délai. */
 const FOCUS_DELAY_MS = 700;
+/** Le second clic d'un double clic tombe sur l'écran suivant : il est ignoré. Plus court que le délai du focus. */
+const CLICK_GUARD_MS = 500;
 
 const BUTTON = 'min-h-11 px-5 py-3 font-arcade text-[10px] sm:text-xs border-2 transition-colors motion-reduce:transition-none focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white';
 export const PRIMARY_BUTTON = `${BUTTON} bg-amber-400 border-amber-300 text-slate-950 hover:bg-amber-300`;
@@ -25,6 +27,7 @@ interface ArcadePanelProps {
 export function ArcadePanel({ title, background, primary, secondary, children }: ArcadePanelProps) {
   const titleRef = useRef<HTMLHeadingElement | null>(null);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
+  const shownAtRef = useRef(Date.now());
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -34,6 +37,10 @@ export function ArcadePanel({ title, background, primary, secondary, children }:
     }, FOCUS_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, []);
+
+  const handlePrimary = () => {
+    if (Date.now() - shownAtRef.current >= CLICK_GUARD_MS) primary.onClick();
+  };
 
   return (
     <main
@@ -47,7 +54,7 @@ export function ArcadePanel({ title, background, primary, secondary, children }:
         </h1>
         {children}
         <div className="flex flex-wrap justify-center gap-4">
-          <button ref={primaryRef} type="button" onClick={primary.onClick} className={PRIMARY_BUTTON}>
+          <button ref={primaryRef} type="button" onClick={handlePrimary} className={PRIMARY_BUTTON}>
             {primary.label}
           </button>
           {secondary && (

@@ -71,6 +71,7 @@ export function ArcadeMode({ profile, settings, onSettingsChange, onExit }: Arca
   const newBattle = () => {
     battleIdRef.current += 1;
     setBattleId(battleIdRef.current);
+    setSettingsOpen(false);
   };
 
   const enterBattle = (transition: (run: ArcadeRun) => ArcadeRun) => () => {
