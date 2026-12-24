@@ -421,7 +421,8 @@ export default function App() {
   }
 
   if (screen === 'expedition' && token && user) {
-    return <Expedition token={token} user={user} onExit={() => setScreen('world')} />;
+    return <Expedition token={token} user={user} onExit={() => setScreen('world')}
+      onSessionLost={() => { handleLogout(); setScreen('auth-world'); }} />;
   }
 
   if (screen === 'training') {
