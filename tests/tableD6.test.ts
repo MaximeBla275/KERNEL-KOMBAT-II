@@ -256,6 +256,94 @@ describe('D6 — coupure en plein combat', () => {
     expect(h.mgr.disconnect(A, T0 + 5500)).toBe(false);
   });
 
+  /** Coupe un joueur puis le fait revenir `ms` plus tard ; rend l'heure de retour. */
+  function cut(h: Duel, id: string, from: number, ms: number): number {
+    h.mgr.disconnect(id, from);
+    run(h, from + 100, from + ms - 100);
+    expect(h.mgr.reconnect(id, from + ms), `retour de ${id}`).not.toBeNull();
+    return from + ms;
+  }
+  const graceOf = (h: Duel, to: string) => got(h, to, 'battle:event', 'disconnect').at(-1)!.graceUntil;
+
+  it('deux coupures courtes : chacune a droit à 10 s, seul le temps de pause est décompté', () => {
+    const h = startDuel();
+    const back = cut(h, A, T0 + 1000, 3000);
+    run(h, back + 100, back + 5000); // le temps joué ne coûte rien
+    h.mgr.disconnect(A, back + 5000);
+    expect(graceOf(h, B)).toBe(back + 15_000);
+    expect(h.mgr.reconnect(A, back + 7000)).not.toBeNull();
+    expect(h.mgr.battleStateFor(A)!.phase).toBe('FIGHT');
+    expect(got(h, B, 'battle:end')).toHaveLength(0);
+  });
+
+  it('budget de 30 s par match : délai raccourci, puis défaite immédiate sans pause', () => {
+    const h = startDuel();
+    let now = T0 + 1000;
+    for (let i = 0; i < 3; i++) now = cut(h, A, now, 9000) + 500; // 27 s de pause
+    h.mgr.disconnect(A, now);
+    expect(graceOf(h, B)).toBe(now + 3000); // le plus petit des deux restes
+    expect(h.mgr.reconnect(A, now + 3000)).not.toBeNull(); // budget consommé en entier
+    now += 3500;
+
+    h.sent.length = 0;
+    h.rooms.length = 0;
+    expect(h.mgr.disconnect(A, now)).toBe(true);
+    expect(got(h, B, 'battle:event')).toHaveLength(0);
+    expect(got(h, B, 'battle:state').map((s) => s.phase)).toEqual(['MATCH_OVER']);
+    expect(got(h, B, 'battle:end')).toMatchObject([{ winner: 2, reason: 'DISCONNECT' }]);
+    expect(h.rooms.some((m) => m.d.phase === 'PAUSED')).toBe(false);
+    expect(h.removed).toEqual([A]);
+    expect(table(h)).toMatchObject({ phase: 'RESULT', seats: [null, { id: B }] });
+    expect(profile(A)).toMatchObject({ wins: 0, losses: 1 });
+    expect(profile(B)).toMatchObject({ wins: 1, losses: 0 });
+  });
+
+  it('pas revenu avant la fin du budget : défaite à l’échéance raccourcie', () => {
+    const h = startDuel();
+    let now = T0 + 1000;
+    for (let i = 0; i < 3; i++) now = cut(h, A, now, 9000) + 500;
+    h.mgr.disconnect(A, now);
+    run(h, now + 100, now + 2900);
+    expect(got(h, B, 'battle:end')).toHaveLength(0);
+    h.mgr.tick(now + 3000);
+    expect(got(h, B, 'battle:end')).toMatchObject([{ winner: 2, reason: 'DISCONNECT' }]);
+  });
+
+  it('les coupures d’un joueur n’entament pas le budget de l’adversaire', () => {
+    const h = startDuel();
+    let now = T0 + 1000;
+    for (let i = 0; i < 3; i++) now = cut(h, A, now, 10_000) + 500; // A n'a plus rien
+    h.mgr.disconnect(B, now);
+    expect(graceOf(h, A)).toBe(now + 10_000);
+    expect(h.mgr.battleStateFor(A)!.phase).toBe('PAUSED');
+  });
+
+  it('la revanche rend un budget entier', () => {
+    const h = startDuel(SHORT);
+    let now = T0 + 1000;
+    for (let i = 0; i < 3; i++) now = cut(h, A, now, 10_000) + 500;
+    h.mgr.battleExec(B, KO_CMD, now);
+    run(h, now + 100, now + 4000);
+    expect(table(h).phase).toBe('RESULT');
+    h.mgr.rematch(A, true, now + 4000);
+    h.mgr.rematch(B, true, now + 4000);
+    run(h, now + 4100, now + 7500);
+    expect(h.mgr.battleStateFor(A)!.phase).toBe('FIGHT');
+    h.mgr.disconnect(A, now + 8000);
+    expect(h.mgr.battleStateFor(B)!.phase).toBe('PAUSED');
+    expect(graceOf(h, B)).toBe(now + 18_000);
+  });
+
+  it('manche décisive finie : même sans budget, le vainqueur coupé garde sa victoire', () => {
+    const h = startDuel(SHORT);
+    let now = T0 + 1000;
+    for (let i = 0; i < 3; i++) now = cut(h, A, now, 10_000) + 500;
+    h.mgr.battleExec(A, KO_CMD, now);
+    h.mgr.disconnect(A, now + 500);
+    run(h, now + 600, now + 4000);
+    expect(got(h, B, 'battle:end')).toMatchObject([{ winner: 1, reason: 'KO' }]);
+  });
+
   it('les messages de pause respectent le protocole v2', () => {
     const h = startDuel();
     h.mgr.disconnect(A, T0 + 1000);

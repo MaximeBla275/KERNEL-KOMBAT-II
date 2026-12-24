@@ -157,6 +157,7 @@ et l'utilise pour afficher `overheatUntil`, `graceUntil` et le chrono sans déri
 | Situation | Comportement |
 |---|---|
 | Coupure en plein combat | `battle:event disconnect`, phase PAUSED, chrono et surchauffes gelés, `battle:type` et `battle:exec` ignorés, 10 s pour revenir ; sinon `battle:end reason DISCONNECT`, victoire à l'autre |
+| Coupures répétées | au plus 10 s par coupure et 30 s de pause cumulées par combattant et par match ; `graceUntil` annonce le plus petit des deux restes. Seul le temps réellement passé en pause compte, au seul joueur coupé. Budget épuisé : une nouvelle coupure donne aussitôt `battle:end reason DISCONNECT`, sans pause. La revanche remet le budget à neuf |
 | Retour à temps | `battle:event reconnect` puis `battle:state` : `overheatUntil` est décalé de la durée de la pause |
 | Coupure après la manche décisive (`ROUND_END`) | pas de pause : le résultat est acquis, `battle:end` garde son motif `KO` ou `TIME` |
 | Forfait pendant une pause | victoire du joueur coupé, `reason FORFEIT` |

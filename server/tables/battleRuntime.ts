@@ -120,6 +120,8 @@ export class TableBattle {
   private lastRoundReason: 'KO' | 'TIME' | null = null;
   private readonly connected: Record<V2Side, boolean> = { 1: true, 2: true };
   private currentPause: BattlePause | null = null;
+  /** temps réellement passé en pause depuis le début du match, compté au seul joueur coupé */
+  private readonly pausedMs: Record<V2Side, number> = { 1: 0, 2: 0 };
 
   constructor(
     tableId: string,
@@ -181,11 +183,14 @@ export class TableBattle {
   /**
    * D6 : un combattant est coupé. Le combat se met en pause, sauf si la manche décisive
    * est déjà terminée : le résultat est acquis et le match finit normalement.
+   * Le délai est limité par coupure (`graceMs`) et par match (`budgetMs`) ; budget épuisé,
+   * il est nul et l'appelant termine le combat aussitôt.
    */
-  disconnect(side: V2Side, now: number, graceMs: number): void {
+  disconnect(side: V2Side, now: number, graceMs: number, budgetMs: number): void {
     this.connected[side] = false;
     if (this.currentPause || isMatchDecided(this.rules)) return;
-    this.currentPause = { side, startedAt: now, graceUntil: now + graceMs };
+    const leftMs = Math.max(0, budgetMs - this.pausedMs[side]);
+    this.currentPause = { side, startedAt: now, graceUntil: now + Math.min(graceMs, leftMs) };
   }
 
   /** D6 : le combattant est revenu. Retourne la durée de la pause levée (0 s'il n'y en avait pas). */
@@ -195,6 +200,7 @@ export class TableBattle {
     if (!pause || pause.side !== side) return 0;
     this.currentPause = null;
     const pausedMs = Math.max(0, now - pause.startedAt);
+    this.pausedMs[side] += pausedMs;
     resumeAfterPause(this.rules, pause.startedAt, now);
     // la durée de frappe mesurée ne compte pas la pause
     for (const s of [1, 2] as const) {

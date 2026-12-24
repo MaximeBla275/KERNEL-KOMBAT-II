@@ -24,12 +24,14 @@ export interface TableManagerOptions {
   countdownMs?: number; // défaut 3000 (3-2-1)
   resultMs?: number; // fenêtre de revanche après battle:end, défaut 20000
   graceMs?: number; // délai de retour d'un combattant coupé, défaut 10000
+  pauseBudgetMs?: number; // pause cumulée par combattant et par match, défaut 30000
   battleOptions?: BattleOptions; // surcharge pour les tests (HP/rounds plus courts)
 }
 
 export const COUNTDOWN_MS = 3000;
 export const RESULT_MS = 20_000;
 export const GRACE_MS = 10_000;
+export const PAUSE_BUDGET_MS = 30_000;
 /** Rayon d'assise autour du siège (px). Le client déclenche à ≤ 110 px du centre
  * de la table (PROTOCOLE_V2.md § 4) : on accepte aussi cette zone pour rester cohérent. */
 export const SIT_SEAT_PX = 48;
@@ -55,6 +57,7 @@ export class TableManager {
   private readonly countdownMs: number;
   private readonly resultMs: number;
   private readonly graceMs: number;
+  private readonly pauseBudgetMs: number;
   private readonly battleOptions?: BattleOptions;
 
   constructor(
@@ -65,6 +68,7 @@ export class TableManager {
     this.countdownMs = options.countdownMs ?? COUNTDOWN_MS;
     this.resultMs = options.resultMs ?? RESULT_MS;
     this.graceMs = options.graceMs ?? GRACE_MS;
+    this.pauseBudgetMs = options.pauseBudgetMs ?? PAUSE_BUDGET_MS;
     this.battleOptions = options.battleOptions;
     for (const map of world.maps.values()) {
       for (const t of map.tables) {
@@ -436,15 +440,21 @@ export class TableManager {
 
   /**
    * Coupure réseau. Retourne true si le joueur était en plein combat : la table gère alors
-   * sa présence (siège gardé, ou retrait du monde si le combat est annulé).
+   * sa présence (siège gardé, ou retrait du monde si le combat est annulé ou perdu).
    */
   disconnect(userId: string, now: number): boolean {
     const rt = this.battleOfFighter(userId);
     if (!rt?.battle) return false;
     const battle = rt.battle;
-    battle.disconnect(battle.sideOf(userId)!, now, this.graceMs);
+    const side = battle.sideOf(userId)!;
+    battle.disconnect(side, now, this.graceMs, this.pauseBudgetMs);
     if (battle.pause && !battle.isConnected(1) && !battle.isConnected(2)) {
       this.cancelBattle(rt);
+      return true;
+    }
+    if (battle.pause && now >= battle.pause.graceUntil) {
+      // budget de pause épuisé : défaite immédiate, sans nouvelle pause
+      this.endBattle(rt, side === 1 ? 2 : 1, 'DISCONNECT', now);
       return true;
     }
     if (battle.pause) {
