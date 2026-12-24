@@ -355,15 +355,6 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
   }
 }
 
-/** Session révoquée (mot de passe changé, compte supprimé) : ferme la connexion au monde. */
-export function closeWorldSockets(userId: string): void {
-  for (const [ws, session] of sessions) {
-    if (session.userId !== userId) continue;
-    sendError(ws, 'AUTH', 'Session invalide');
-    ws.close(4001, 'auth');
-  }
-}
-
 /** Appelé à la fermeture de la socket : retire le joueur du monde. Retourne true si c'était une session v2. */
 export function handleV2Close(ws: WebSocket): boolean {
   const session = sessions.get(ws);
@@ -403,6 +394,20 @@ export function startWorldDeltaLoop(): void {
     getTables().tick(Date.now());
   }, 1000 / DELTA_HZ);
   deltaTimer.unref?.();
+}
+
+/**
+ * Session révoquée (mot de passe changé, compte supprimé) : le joueur quitte le monde tout de suite,
+ * sans attendre que son navigateur réponde à la fermeture.
+ */
+export function closeWorldSockets(userId: string): void {
+  for (const [ws, session] of sessions) {
+    if (session.userId !== userId) continue;
+    sendError(ws, 'AUTH', 'Session invalide');
+    ws.close(4001, 'auth');
+    handleV2Close(ws);
+    setTimeout(() => ws.terminate(), 2_000).unref();
+  }
 }
 
 /** Pour les tests : réinitialise le monde, le gestionnaire de tables et les sessions. */

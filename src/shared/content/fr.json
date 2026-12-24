@@ -299,6 +299,7 @@
     "password_length": "Le mot de passe doit contenir entre 8 et 64 caractères.",
     "bad_recovery": "Identifiant ou code de secours incorrect.",
     "network": "Impossible de joindre le serveur. Réessaie.",
+    "session_expired": "Session expirée ou mot de passe changé : reconnecte-toi. La suite de cette partie n’est plus sauvegardée.",
     "current_password": "Mot de passe actuel",
     "new_password": "Nouveau mot de passe",
     "forgot": "Mot de passe oublié ?",

@@ -183,6 +183,8 @@ export default function App() {
           }
 
           case 'auth:error': {
+            clearSession(window.localStorage);
+            setScreen('auth-net');
             setToken(null);
             setUser(null);
             setActiveBattle(null);
@@ -326,7 +328,8 @@ export default function App() {
   };
 
   /** Mot de passe changé : le serveur a révoqué l'ancien jeton et en donne un nouveau. */
-  const handleTokenRenewed = (newToken: string) => {
+  const handleTokenRenewed = (newToken: string, previous: string) => {
+    if (tokenRef.current !== previous) return; // déconnecté pendant la requête : ne pas rouvrir la session
     tokenRef.current = newToken;
     setToken(newToken);
     saveSession(window.localStorage, newToken);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { downloadText } from '../../client/download';
 import { DELETE_CONFIRMATION } from '../../shared/account';
 import { t } from '../../shared/content/i18n';
@@ -9,14 +9,16 @@ type Action = 'codes' | 'password' | 'delete';
 const field = 'mt-1 w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm';
 const button = 'rounded border border-slate-500 px-3 py-2 text-sm hover:bg-slate-800 disabled:opacity-50';
 
-export function AccountPanel({ token, username, codesLeft, onCodesLeft, onToken, onDeleted }: {
+export function AccountPanel({ token, username, codesLeft, onCodesLeft, onLock, onToken, onDeleted }: {
   token: string;
   username: string;
   /** null tant que le serveur n'a pas répondu. */
   codesLeft: number | null;
   onCodesLeft: (count: number) => void;
+  /** Vrai tant que des codes à usage unique sont demandés ou affichés : la fiche doit rester ouverte. */
+  onLock: (locked: boolean) => void;
   /** Le changement de mot de passe remplace la session courante. */
-  onToken: (token: string) => void;
+  onToken: (token: string, previous: string) => void;
   onDeleted: () => void;
 }) {
   const [action, setAction] = useState<Action | null>(null);
@@ -27,6 +29,7 @@ export function AccountPanel({ token, username, codesLeft, onCodesLeft, onToken,
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const renewButton = useRef<HTMLButtonElement>(null);
 
   function open(next: Action | null) {
     setAction(next);
@@ -64,8 +67,9 @@ export function AccountPanel({ token, username, codesLeft, onCodesLeft, onToken,
     event.preventDefault();
     if (busy) return;
     if (action === 'codes') {
+      onLock(true);
       const data = await call('/api/account/recovery-codes', 'POST', { password });
-      if (!Array.isArray(data?.recoveryCodes)) return;
+      if (!Array.isArray(data?.recoveryCodes)) return onLock(false);
       open(null);
       setCodes(data.recoveryCodes as string[]);
       onCodesLeft(data.recoveryCodes.length);
@@ -74,7 +78,7 @@ export function AccountPanel({ token, username, codesLeft, onCodesLeft, onToken,
       if (typeof data?.token !== 'string') return;
       open(null);
       setDone(t('account.password_done'));
-      onToken(data.token);
+      onToken(data.token, token);
     } else if (action === 'delete') {
       if (await call('/api/account', 'DELETE', { password, confirmation: confirmation.trim() })) onDeleted();
     }
@@ -93,12 +97,16 @@ export function AccountPanel({ token, username, codesLeft, onCodesLeft, onToken,
   return (
     <section className="mt-5 border-t border-slate-800 pt-4" aria-labelledby="account-panel-title">
       <h3 id="account-panel-title" className="text-sm font-semibold">{t('account.title')}</h3>
-      {codes ? <div className="mt-3"><RecoveryCodes codes={codes} username={username} onDone={() => setCodes(null)} /></div> : <>
+      {codes ? <div className="mt-3"><RecoveryCodes codes={codes} username={username} onDone={() => {
+        setCodes(null);
+        onLock(false);
+        requestAnimationFrame(() => renewButton.current?.focus());
+      }} /></div> : <>
         {codesLeft !== null && <p className={`mt-1 text-xs ${codesLeft === 0 ? 'text-amber-300' : 'text-slate-400'}`}>
           {codesLeft === 0 ? t('account.codes_none') : t('account.codes_left', { n: codesLeft })}
         </p>}
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className={button} disabled={busy} aria-expanded={action === 'codes'} onClick={() => open(action === 'codes' ? null : 'codes')}>{t('account.codes_renew')}</button>
+          <button ref={renewButton} type="button" className={button} disabled={busy} aria-expanded={action === 'codes'} onClick={() => open(action === 'codes' ? null : 'codes')}>{t('account.codes_renew')}</button>
           <button type="button" className={button} disabled={busy} aria-expanded={action === 'password'} onClick={() => open(action === 'password' ? null : 'password')}>{t('account.password_title')}</button>
           <button type="button" className={button} disabled={busy} title={t('account.export_help')} onClick={() => void exportData()}>{t('account.export_title')}</button>
           <button type="button" className={`${button} border-red-500/70 text-red-200`} disabled={busy} aria-expanded={action === 'delete'} onClick={() => open(action === 'delete' ? null : 'delete')}>{t('account.delete_title')}</button>

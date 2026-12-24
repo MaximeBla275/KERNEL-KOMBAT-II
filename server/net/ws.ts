@@ -71,6 +71,7 @@ export function attachWebSocketServer(server: http.Server): void {
     }, 5_000);
 
     ws.on('message', (rawBuf) => {
+      if (ws.readyState !== WebSocket.OPEN) return; // connexion en cours de fermeture : plus rien n'est traité
       // v2 d'abord : enveloppe {t,d} validée par les schémas zod (D1)
       if (handleV2Message(ws, rawBuf.toString('utf-8'))) {
         clearTimeout(authDeadline); // session v2 authentifiée par hello : plus de deadline v1

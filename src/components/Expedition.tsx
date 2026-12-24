@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { adventureSaveSchema, DEFAULT_ADVENTURE_SAVE, loadAdventureSave, type AdventureSave } from '../shared/adventure';
+import { t } from '../shared/content/i18n';
 import type { UserProfile } from '../types/multiplayer';
 import { AdventureScreen } from './AdventureScreen';
 
@@ -51,6 +52,11 @@ export function Expedition({ token, user, onExit }: { token: string; user: UserP
           blocked.current = true;
           setConflict(true);
           setMessage('Cette partie a changé dans un autre onglet. Recharge la sauvegarde du compte avant de continuer.');
+          return false;
+        }
+        if (r.status === 401) {
+          blocked.current = true;
+          setMessage(t('account.session_expired'));
           return false;
         }
         if (!r.ok) throw Error();

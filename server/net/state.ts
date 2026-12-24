@@ -39,6 +39,11 @@ export function addChatMessage(msg: ChatMessage): void {
   chatHistory = [...chatHistory.slice(-49), msg];
 }
 
+/** Compte supprimé : retire ses messages et les avis du salon qui citent son pseudo. */
+export function forgetChat(userId: string, username: string): void {
+  chatHistory = chatHistory.filter((m) => m.userId !== userId && !(m.isSystem && m.text.split(/[^\w-]+/).includes(username)));
+}
+
 export function getChatHistory(): ChatMessage[] {
   return chatHistory;
 }

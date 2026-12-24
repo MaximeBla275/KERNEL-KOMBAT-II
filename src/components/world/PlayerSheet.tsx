@@ -11,7 +11,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated, onToken, onDelete
   user: UserProfile;
   onClose: () => void;
   onUpdated?: (profile: UserProfile) => void;
-  onToken?: (token: string) => void;
+  onToken?: (token: string, previous: string) => void;
   onDeleted?: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -20,6 +20,8 @@ export function PlayerSheet({ token, user, onClose, onUpdated, onToken, onDelete
   const [avatar, setAvatar] = useState(user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
   const [affinities, setAffinities] = useState(() => normalizeTrainingSystems(user.trainingSystems));
   const [codesLeft, setCodesLeft] = useState<number | null>(null);
+  const [locked, setLocked] = useState(false);
+  const filled = useRef(false);
   const [showTraining, setShowTraining] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -47,9 +49,13 @@ export function PlayerSheet({ token, user, onClose, onUpdated, onToken, onDelete
         if (data.user?.id !== user.id) throw new Error('Profil invalide');
         if (controller.signal.aborted) return;
         setProfile(data.user);
-        setDisplayName(data.user.displayName ?? data.user.username);
-        setAvatar(data.user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
-        setAffinities(normalizeTrainingSystems(data.user.trainingSystems));
+        // Un nouveau jeton relance cette lecture : ne pas effacer ce que le joueur est en train de modifier.
+        if (!filled.current) {
+          filled.current = true;
+          setDisplayName(data.user.displayName ?? data.user.username);
+          setAvatar(data.user.playerAvatarId ?? DEFAULT_PLAYER_AVATAR_ID);
+          setAffinities(normalizeTrainingSystems(data.user.trainingSystems));
+        }
         setMatches(Array.isArray(data.recentTableMatches) ? data.recentTableMatches : []);
         setCodesLeft(typeof data.recoveryCodesLeft === 'number' ? data.recoveryCodesLeft : null);
         setState('ready');
@@ -93,7 +99,8 @@ export function PlayerSheet({ token, user, onClose, onUpdated, onToken, onDelete
       ref={dialogRef}
       aria-label={showTraining ? "Atelier de commandes" : undefined}
       aria-labelledby={showTraining ? undefined : "player-sheet-title"}
-      onCancel={(event) => { event.preventDefault(); if (showTraining) setShowTraining(false); else onClose(); }}
+      onClose={() => { if (locked) dialogRef.current?.showModal(); }}
+      onCancel={(event) => { event.preventDefault(); if (locked) return; if (showTraining) setShowTraining(false); else onClose(); }}
       className={`m-auto w-[calc(100%-2rem)] max-h-[90vh] overflow-y-auto rounded-lg border border-slate-600 bg-slate-950 p-5 text-slate-100 backdrop:bg-black/75 ${showTraining ? "max-w-6xl" : "max-w-2xl"}`}
     >
       {showTraining ? <TrainingScreen embedded token={token} affinities={affinities} onClose={() => setShowTraining(false)} /> : <>
@@ -103,7 +110,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated, onToken, onDelete
           <p className="mt-1 break-all text-amber-300">{profile.displayName ?? profile.username}</p>
           {profile.title && <p className="text-sm text-slate-300">{profile.title}</p>}
         </div>
-        <button type="button" onClick={onClose} className="rounded border border-slate-500 px-3 py-1 text-sm">
+        <button type="button" disabled={locked} onClick={onClose} className="rounded border border-slate-500 px-3 py-1 text-sm disabled:opacity-50">
           Fermer
         </button>
       </div>
@@ -143,7 +150,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated, onToken, onDelete
         {saveError && <p className="mt-2 text-sm text-red-300" role="alert">{saveError}</p>}
         {saved && <p className="mt-2 text-sm text-emerald-300" role="status">Personnage enregistré.</p>}
       </form>
-      <button type="button" disabled={saving || state === 'loading'} className="mt-3 rounded border border-violet-400/60 px-3 py-2 text-sm text-violet-200 disabled:opacity-50" onClick={() => setShowTraining(true)}>
+      <button type="button" disabled={locked || saving || state === 'loading'} className="mt-3 rounded border border-violet-400/60 px-3 py-2 text-sm text-violet-200 disabled:opacity-50" onClick={() => setShowTraining(true)}>
         Ouvrir l’atelier de commandes
       </button>
       {profile.bio && <p className="mt-4 whitespace-pre-wrap break-words text-sm text-slate-300">{profile.bio}</p>}
@@ -181,7 +188,7 @@ export function PlayerSheet({ token, user, onClose, onUpdated, onToken, onDelete
       {state === 'loading' && <p role="status" className="mt-3 text-xs text-slate-400">Actualisation des scores…</p>}
       {state === 'unavailable' && <p role="status" className="mt-3 text-xs text-amber-300">Actualisation impossible : dernières valeurs connues.</p>}
       {onToken && onDeleted && <AccountPanel token={token} username={user.username} codesLeft={codesLeft}
-        onCodesLeft={setCodesLeft} onToken={onToken} onDeleted={onDeleted} />}
+        onCodesLeft={setCodesLeft} onLock={setLocked} onToken={onToken} onDeleted={onDeleted} />}
       </>}
     </dialog>
   );

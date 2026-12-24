@@ -3,11 +3,12 @@ import type { Express, Request, RequestHandler, Response } from 'express';
 import { t } from '../../src/shared/content/i18n.ts';
 import { DELETE_CONFIRMATION } from '../../src/shared/account.ts';
 import { closeWorldSockets } from '../net/worldWs.ts';
-import { clients } from '../net/state.ts';
+import { clients, forgetChat } from '../net/state.ts';
+import { getWorld } from '../world/world.ts';
 import { consumeRecoveryCode, createRecovery } from '../store/recovery.ts';
 import { DELETION_GRACE_MS, purgeDeletedAccounts } from '../store/deletion.ts';
 import { getUsers, hashPassword, saveUsersToDisk, sanitizeText, signToken, verifyPassword, type StoredUser } from '../store/users.ts';
-import type { LoginGuard } from './loginGuard.ts';
+import { LoginGuard } from './loginGuard.ts';
 
 export interface AccountRouteDeps {
   rateLimit: RequestHandler;
@@ -30,7 +31,7 @@ export function updateUser(user: StoredUser, patch: Partial<StoredUser>): boolea
 
 function closeUserSockets(userId: string): void {
   closeWorldSockets(userId);
-  for (const [ws, client] of clients) if (client.userId === userId) ws.close(4001, 'auth');
+  for (const [ws, client] of clients) if (client.userId === userId) ws.terminate();
 }
 
 /** Liste explicite : un futur champ privé n'est jamais exporté par accident. */
@@ -54,6 +55,9 @@ export function exportAccount(user: StoredUser, now: number) {
 }
 
 export function registerAccountRoutes(app: Express, { rateLimit, guard, getAuthUser, toProfile }: AccountRouteDeps): void {
+  // Compteur à part, par identifiant : les essais d'un inconnu sur la page de connexion
+  // ne doivent pas empêcher le propriétaire, déjà connecté, de protéger son compte.
+  const ownerGuard = new LoginGuard();
   const tooMany = (res: Response, minutes: number) => res.status(429).json({ error: t('auth.too_many', { n: minutes }) });
   const notSaved = (res: Response) => res.status(503).json({ error: t('account.not_saved') });
 
@@ -66,18 +70,18 @@ export function registerAccountRoutes(app: Express, { rateLimit, guard, getAuthU
       return null;
     }
     const now = Date.now();
-    const wait = guard.waitMinutes(user.username, now);
+    const wait = ownerGuard.waitMinutes(user.id, now);
     if (wait > 0) {
       tooMany(res, wait);
       return null;
     }
     const password = req.body?.password;
     if (typeof password !== 'string' || password.length > 64 || !verifyPassword(password, user.passwordHash)) {
-      guard.fail(user.username, now);
+      ownerGuard.fail(user.id, now);
       res.status(403).json({ error: t('account.wrong_password') });
       return null;
     }
-    guard.succeed(user.username);
+    ownerGuard.succeed(user.id);
     return user;
   }
 
@@ -86,8 +90,8 @@ export function registerAccountRoutes(app: Express, { rateLimit, guard, getAuthU
     const now = Date.now();
     purgeDeletedAccounts(now);
     const username = sanitizeText(req.body?.username, 18);
-    const wait = guard.waitMinutes(username, now);
-    if (wait > 0) return tooMany(res, wait);
+    // Un mauvais code compte comme un échec de connexion, mais un compte bloqué reste récupérable :
+    // sinon n'importe qui pourrait priver le propriétaire de ses codes. La limite par IP suffit ici.
     if (!validPassword(req.body?.newPassword)) return res.status(400).json({ error: t('account.password_length') });
     const user = getUsers().find((u) => u.username.toLowerCase() === username.toLowerCase());
     const recovery = consumeRecoveryCode(user?.recovery, req.body?.code);
@@ -95,6 +99,7 @@ export function registerAccountRoutes(app: Express, { rateLimit, guard, getAuthU
       guard.fail(username, now);
       return res.status(401).json({ error: t('account.bad_recovery') });
     }
+    const restored = user.deletionRequestedAt !== undefined;
     const saved = updateUser(user, {
       recovery, passwordHash: hashPassword(req.body.newPassword),
       sessionVersion: (user.sessionVersion ?? 0) + 1, deletionRequestedAt: undefined,
@@ -102,7 +107,7 @@ export function registerAccountRoutes(app: Express, { rateLimit, guard, getAuthU
     if (!saved) return notSaved(res);
     guard.succeed(username);
     closeUserSockets(user.id);
-    return res.json({ token: signToken(user.id), user: toProfile(user), recoveryCodesLeft: recovery.hashes.length });
+    return res.json({ token: signToken(user.id), user: toProfile(user), recoveryCodesLeft: recovery.hashes.length, ...(restored ? { restored } : {}) });
   });
 
   app.post('/api/account/recovery-codes', rateLimit, (req, res) => {
@@ -146,6 +151,8 @@ export function registerAccountRoutes(app: Express, { rateLimit, guard, getAuthU
     const saved = updateUser(user, { deletionRequestedAt: now, sessionVersion: (user.sessionVersion ?? 0) + 1 });
     if (!saved) return notSaved(res);
     closeUserSockets(user.id);
+    getWorld().forgetChat(user.id);
+    forgetChat(user.id, user.username);
     return res.json({ erasedAt: now + DELETION_GRACE_MS });
   });
 }

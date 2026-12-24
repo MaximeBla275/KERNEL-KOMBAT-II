@@ -106,6 +106,11 @@ export class World {
     this.chatLog.set(roomId, log.slice(-30));
   }
 
+  /** Compte supprimé : ses messages ne sont plus envoyés aux nouveaux arrivants. */
+  forgetChat(userId: string): void {
+    for (const [roomId, log] of this.chatLog) this.chatLog.set(roomId, log.filter((entry) => entry.userId !== userId));
+  }
+
   /** Siège un joueur à une table (1 ou 2) ; renvoie false si occupé. */
   sitPlayer(userId: string, tableId: string, side: 1 | 2): boolean {
     const p = this.getPlayer(userId);
