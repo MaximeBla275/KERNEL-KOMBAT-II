@@ -5,6 +5,7 @@ import { SCREEN_IMAGES } from '../data/screens';
 import { SHELL_PACK_META } from '../shared/combat/commands/multiOsCommands';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, GameMode, GameSettings, ShellPack, StageId } from '../types/game';
+import { t } from '../shared/content/i18n';
 import { AnimatedFighterShowcase, FighterPortrait, StagePreview } from './FighterPortrait';
 
 interface CharacterSelectProps {
@@ -20,6 +21,9 @@ interface CharacterSelectProps {
   onUpdateSettings: (next: GameSettings) => void;
   onOpenSettings: () => void;
   onStartMatch: () => void;
+  /** Ouvre le parcours du mode Arcade, distinct du combat libre. */
+  onOpenArcade: () => void;
+  hasArcadeRun: boolean;
 }
 
 const PACKS: ShellPack[] = ['linux', 'linux_turbo', 'windows', 'windows_turbo'];
@@ -37,6 +41,8 @@ export function CharacterSelect({
   onUpdateSettings,
   onOpenSettings,
   onStartMatch,
+  onOpenArcade,
+  hasArcadeRun,
 }: CharacterSelectProps) {
   const [pickingSlot, setPickingSlot] = useState<'p1' | 'p2'>('p1');
   const p1 = getFighterById(p1Id);
@@ -97,7 +103,14 @@ export function CharacterSelect({
     <div className="w-full max-w-[1360px] mx-auto px-4 py-4 space-y-5">
       {/* ARCADE SELECT HEADER */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/90 pb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenArcade}
+            className="px-3.5 py-2 text-xs font-semibold border border-emerald-400 bg-emerald-400/15 text-emerald-200 hover:bg-emerald-400/25 transition-colors whitespace-nowrap"
+          >
+            {t(hasArcadeRun ? 'arcade.menu.resume' : 'arcade.menu.open')}
+          </button>
           {(['arcade', 'versus', 'bonus_rack'] as GameMode[]).map((m) => (
             <button
               key={m}
@@ -110,7 +123,7 @@ export function CharacterSelect({
               }`}
             >
               {m === 'arcade'
-                ? '1P Arcade vs CPU'
+                ? t('arcade.menu.free')
                 : m === 'versus'
                   ? '2P Local Versus'
                   : 'Bonus : Rack Windows'}

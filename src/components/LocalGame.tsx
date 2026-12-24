@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { getFighterById, getStageById } from '../data/fightersAndStages';
 import { loadGameSettings, saveGameSettings } from '../client/settingsStorage';
+import { loadArcadeRun } from '../client/arcadeStorage';
 import { SCREEN_IMAGES } from '../data/screens';
 import { soundEngine } from '../engine/soundEngine';
 import { FighterId, GameMode, GameSettings, StageId } from '../types/game';
 import type { LocalProfile } from '../client/profile';
+import { ArcadeMode } from './arcadeRun/ArcadeMode';
 import { BattleArena, MatchSummaryData } from './BattleArena';
 import { CharacterSelect } from './CharacterSelect';
 import { FighterPortrait } from './FighterPortrait';
@@ -16,6 +18,8 @@ import { SettingsModal } from './SettingsModal';
  *
  * La simulation BattleArena tourne entièrement côté client ; en mode 'arcade',
  * le p2 est piloté par l'IA (typing de commandes, voir getCpuCommandPool).
+ * Le mode 'arcade' de la boucle est le combat libre ; le parcours du mode Arcade
+ * (7 combats, bonus, boss) est dans arcadeRun/ArcadeMode, qui réutilise cette arène.
  *
  * Le profil local (src/client/profile.ts) choisit le combattant du joueur 1
  * et son pseudo affiché dans l'écran VS et le HUD.
@@ -33,7 +37,7 @@ export function LocalGame({
   profile: LocalProfile | null;
   onExitToHome: () => void;
 }) {
-  const [screen, setScreen] = useState<'select' | 'vs' | 'battle' | 'over'>('select');
+  const [screen, setScreen] = useState<'select' | 'vs' | 'battle' | 'over' | 'arcade'>('select');
   const [matchId, setMatchId] = useState(0);
   const [p1Id, setP1Id] = useState<FighterId>(profile?.fighterId ?? 'linus');
   const [p2Id, setP2Id] = useState<FighterId>('ballmer');
@@ -80,6 +84,17 @@ export function LocalGame({
       </button>
     </div>
   );
+
+  if (screen === 'arcade') {
+    return (
+      <ArcadeMode
+        profile={profile}
+        settings={settings}
+        onSettingsChange={setSettings}
+        onExit={() => setScreen('select')}
+      />
+    );
+  }
 
   if (screen === 'vs') {
     const p1 = getFighterById(p1Id);
@@ -223,6 +238,12 @@ export function LocalGame({
           onUpdateSettings={setSettings}
           onOpenSettings={() => setSettingsOpen(true)}
           onStartMatch={startMatch}
+          onOpenArcade={() => {
+            soundEngine.unlock();
+            soundEngine.menuSelect();
+            setScreen('arcade');
+          }}
+          hasArcadeRun={loadArcadeRun() !== null}
         />
         </div>
       </div>
