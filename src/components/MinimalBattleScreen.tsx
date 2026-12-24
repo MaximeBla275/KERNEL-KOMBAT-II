@@ -97,7 +97,8 @@ export function MinimalBattleScreen({
   const mySide: 'p1' | 'p2' | null =
     me.id === battle.p1.userId ? 'p1' : me.id === battle.p2.userId ? 'p2' : null;
 
-  const [myInput, setMyInput] = useState('');
+  // reprise après une coupure : la saisie repart de ce que le serveur a gardé
+  const [myInput, setMyInput] = useState(mySide ? battle[mySide].livePrompt : '');
   const typingStartRef = useRef<number | null>(null);
 
   // Smooth trailing health bars for dynamic SF2 drain effect
@@ -242,7 +243,7 @@ export function MinimalBattleScreen({
   // Smoothly drain trailing red/yellow HP bars & refresh overheat progress bar
   useEffect(() => {
     const id = window.setInterval(() => {
-      setNowTick(Date.now());
+      if (battleRef.current.phase !== 'PAUSED') setNowTick(Date.now()); // surchauffe gelée en pause
       setP1TrailHp((prev) => {
         const target = battleRef.current.p1.hp;
         if (prev <= target) return target;

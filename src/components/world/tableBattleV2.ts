@@ -14,7 +14,7 @@ const PHASE_MAP: Record<V2Battle['phase'], NetBattleState['phase']> = {
   COUNTDOWN: 'COUNTDOWN',
   FIGHT: 'FIGHT',
   ROUND_END: 'ROUND_END',
-  PAUSED: 'ROUND_END', // pas de PAUSED dans ce lot : affichage défensif
+  PAUSED: 'PAUSED',
   MATCH_OVER: 'MATCH_OVER',
 };
 
@@ -65,6 +65,17 @@ export function v2BattleToNet(
     p2: v2FighterToNet(b.p2, opts.serverOffsetMs),
     spectatorCount: opts.spectatorCount,
   };
+}
+
+/** Bandeau de pause : joueur attendu et secondes restantes, null si le combat n'est pas en pause. */
+export function pauseNotice(
+  b: V2Battle,
+  graceUntil: number | null,
+  serverNow: number
+): { pseudo: string; n: number } | null {
+  const absent = [b.p1, b.p2].find((f) => !f.connected);
+  if (b.phase !== 'PAUSED' || !absent || graceUntil === null) return null;
+  return { pseudo: absent.name, n: Math.max(0, Math.ceil((graceUntil - serverNow) / 1000)) };
 }
 
 /** battle:end + noms/identifiants capturés AVANT de vider le combat actif (sinon perdus). */

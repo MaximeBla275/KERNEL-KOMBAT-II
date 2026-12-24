@@ -21,6 +21,7 @@ import { playerAvatarSheet } from '../../shared/playerAvatars.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
 import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
 import { captureBattleEnd } from './tableBattleV2.ts';
+import { t as text } from '../../shared/content/i18n.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
 import { FoodPanel } from './FoodPanel';
 import { RouteHuntScreen } from './RouteHuntScreen';
@@ -162,6 +163,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   const [eventSeq, setEventSeq] = useState(0);
   const [result, setResult] = useState<BattleEndMsg | null>(null);
   const [myRematch, setMyRematch] = useState(false);
+  // D6 : limite de retour du joueur coupé, et état de notre propre connexion
+  const [graceUntil, setGraceUntil] = useState<number | null>(null);
+  const [offline, setOffline] = useState(false);
   const serverOffsetRef = useRef(0);
   const sitRetriedTableRef = useRef<string | null>(null); // retry DENIED -> autre siège, 1 fois par table
   const battleRef = useRef<BattleStateMsg | null>(null);
@@ -252,6 +256,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         setRoomName(roomId);
         setStatus('');
         serverOffsetRef.current = serverTime - Date.now();
+        setOffline(false);
+        setGraceUntil(null); // redonné juste après si l'adversaire est encore attendu
         setBattle(welcomeBattle); // le serveur décide si un combat existe encore
         if (welcomeBattle) { setHuntPoint(null); setPanel(null); }
         loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); setTick((t) => t + 1); });
@@ -302,6 +308,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       onClose: (code) => {
         if (disposed) return;
         if (sockRef.current !== sock) return; // socket fantôme remplacé : on ignore
+        setOffline(true);
         const terminal = worldCloseMessage(code);
         if (terminal) {
           sockRef.current = null;
@@ -322,7 +329,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         if (retryTimer !== null) return; // un retry est déjà programmé
         retryTimer = window.setTimeout(() => {
           retryTimer = null;
-          retryDelay = Math.min(retryDelay * 2, 10000);
+          // en plein duel, on n'a que 10 s pour revenir : on réessaie chaque seconde
+          retryDelay = battleRef.current ? 1000 : Math.min(retryDelay * 2, 10000);
           openSocket();
         }, retryDelay);
       },
@@ -330,7 +338,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       onTableUpdate: () => { versionRef.current++; setTick((t) => t + 1); },
       onBattleStart: (b) => { setHuntPoint(null); setPanel(null); setResult(null); setMyRematch(false); setBattle(b); },
       onBattleState: (b) => setBattle(b),
-      onBattleEvent: (e) => { setLastEvent(e); setEventSeq((n) => n + 1); },
+      onBattleEvent: (e) => { if (e.k === 'disconnect') setGraceUntil(e.graceUntil); setLastEvent(e); setEventSeq((n) => n + 1); },
       // D5 finitions : on capture noms des 2 joueurs + id de table AVANT de vider le combat
       onBattleEnd: (d) => { setResult(captureBattleEnd(d, battleRef.current)); setBattle(null); },
       onNpcSay: (npcId, text, generated) => {
@@ -816,10 +824,11 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       for (const o of map.objects) {
         if (o.type !== 'table_screen') continue;
         const tv = sockNow.tables.get(String(o.properties.tableId));
+        const fighting = tv?.phase === 'FIGHT' || tv?.phase === 'PAUSED';
         const label = tv
           ? tv.phase === 'COUNTDOWN'
             ? `⚔ ${tv.countdown ?? ''}`
-            : tv.phase === 'FIGHT'
+            : fighting
               ? '⚔ COMBAT !'
               : tv.phase === 'RESULT'
                 ? '🏆 RÉSULTAT'
@@ -831,17 +840,17 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         const s2 = tv?.seats[1]?.displayName ?? tv?.seats[1]?.name ?? '—';
         ctx.fillStyle = 'rgba(2,6,23,0.85)';
         ctx.fillRect(Math.round(o.x), Math.round(o.y), Math.round(o.width), Math.round(o.height));
-        ctx.strokeStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : cafe ? '#98784f' : '#334155';
+        ctx.strokeStyle = fighting || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : cafe ? '#98784f' : '#334155';
         ctx.strokeRect(Math.round(o.x) + 0.5, Math.round(o.y) + 0.5, Math.round(o.width) - 1, Math.round(o.height) - 1);
         if (cafe) {
           ctx.fillStyle = '#3a3028';
           ctx.fillRect(o.x + 3, o.y + 3, o.width - 6, 2);
-          ctx.fillStyle = tv?.phase === 'FIGHT' ? '#efb463' : '#63ad8e';
+          ctx.fillStyle = fighting ? '#efb463' : '#63ad8e';
           ctx.fillRect(o.x + 8, o.y + 11, 4, 4);
         }
         ctx.font = 'bold 11px monospace';
         ctx.textAlign = 'center';
-        ctx.fillStyle = tv?.phase === 'FIGHT' || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : cafe ? '#d9c6a9' : '#94a3b8';
+        ctx.fillStyle = fighting || tv?.phase === 'COUNTDOWN' ? '#fbbf24' : cafe ? '#d9c6a9' : '#94a3b8';
         ctx.fillText(label, Math.round(o.x + o.width / 2), Math.round(o.y + 14));
         ctx.font = '9px monospace';
         ctx.fillStyle = '#e2e8f0';
@@ -1007,6 +1016,8 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           lastEvent={lastEvent}
           eventSeq={eventSeq}
           serverOffsetMs={serverOffsetRef.current}
+          graceUntil={graceUntil}
+          offline={offline}
           audioEnabled={audioEnabled}
           onToggleAudio={onToggleAudio}
           onTyping={(text) => sockRef.current?.sendBattleType(text)}
@@ -1033,6 +1044,11 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
               <div className="font-['Press_Start_2P'] text-sm text-amber-400 mb-4">
                 {winnerName ? `🏆 ${winnerName} remporte le duel !` : '🤝 Match nul !'}
               </div>
+              {result.reason === 'DISCONNECT' && result.winner !== 0 && (
+                <p className="text-xs text-slate-200 mb-3 font-sans">
+                  {text('battle.forfeit', { pseudo: (result.winner === 1 ? result.p2Name : result.p1Name) ?? '' })}
+                </p>
+              )}
               <div className="text-xs text-slate-400 mb-5 font-sans">
                 {result.p1Name} vs {result.p2Name} — Raison : {result.reason} — table {result.tableId}
               </div>
