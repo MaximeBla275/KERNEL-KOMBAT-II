@@ -38,7 +38,7 @@ sequenceDiagram
   participant C as Client
   participant S as Serveur
   C->>S: (HTTP) POST /api/auth/login → { token, user }
-  C->>S: ouvre wss://kernel-kombat-ii.duckdns.org/ws
+  C->>S: ouvre wss://www.kernel-kombat-ii.duckdns.org/ws
   C->>S: hello { token, protocol: 2, resume: true }
   alt jeton valide et bon protocole
     S-->>C: welcome { user, serverTime, roomId, battle? }

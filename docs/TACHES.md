@@ -59,7 +59,7 @@ Format de chaque tâche :
 - **À faire** : `app.set('trust proxy', 1)` ; `SESSION_SECRET` obligatoire si `NODE_ENV=production`
   (sinon arrêt avec message clair) ; `maxPayload: 4096` ; fermeture sans `auth` sous 5 s ;
   ping/pong 15 s ; nettoyage de `authAttempts` ; mot de passe ≥ 8.
-- **Fini quand** : tests manuels de `RESEAU.md` § 4.5 OK sur `kernel-kombat-ii.duckdns.org`.
+- **Fini quand** : tests manuels de `RESEAU.md` § 4.5 OK sur `www.kernel-kombat-ii.duckdns.org`.
 
 ### [x] B2 · Moins d'écritures disque, égalité, durée de frappe serveur (commit 1da4c3c)
 - **Dépend de** : B1

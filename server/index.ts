@@ -11,8 +11,7 @@ import { registerHealthRoute } from './http/health.ts';
 import { attachWebSocketServer } from './net/ws.ts';
 import { IS_PROD, PORT } from './config.ts';
 import { initUsers } from './store/users.ts';
-import { getActiveBattleRuntime } from './net/battle.ts';
-import { lobbyPlayers } from './net/state.ts';
+import { readLiveState } from './net/live.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,10 +29,7 @@ async function startServer() {
   registerHuntRoutes(app);
   registerExpeditionRoutes(app);
 
-  registerHealthRoute(app, () => ({
-    onlinePlayers: lobbyPlayers.size,
-    matchActive: Boolean(getActiveBattleRuntime()),
-  }));
+  registerHealthRoute(app, readLiveState);
 
   const server = http.createServer(app);
   attachWebSocketServer(server);

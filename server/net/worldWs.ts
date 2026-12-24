@@ -376,6 +376,16 @@ export function handleV2Close(ws: WebSocket): boolean {
   return true;
 }
 
+/** Joueurs connectés au monde v2 et présence d'un duel de table, pour /api/health. */
+export function worldLiveState(): { userIds: string[]; matchActive: boolean } {
+  const userIds = [...sessions.values()].map((session) => session.userId);
+  if (userIds.length === 0) return { userIds, matchActive: false };
+  const tables = getTables();
+  const matchActive = [...getWorld().maps.values()].some((map) =>
+    map.tables.some(({ tableId }) => ['FIGHT', 'PAUSED'].includes(tables.viewExtra(tableId)?.phase ?? '')));
+  return { userIds, matchActive };
+}
+
 /** Boucle de diffusion des deltas par salle (10 Hz). */
 export function startWorldDeltaLoop(): void {
   if (deltaTimer) return;

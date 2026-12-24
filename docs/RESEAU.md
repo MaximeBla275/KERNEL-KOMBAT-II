@@ -154,10 +154,10 @@ Un seul conteneur suffit largement (un salon, quelques dizaines de joueurs).
 
 | Réglage Coolify | Valeur |
 |---|---|
-| Source | GitHub `propann/KERNEL-KOMBAT-II`, branche `main` |
+| Source | GitHub `propann/KERNEL-KOMBAT-II`, branche `deploy/coolify`, SHA complet épinglé (voir `../COOLIFY.md`) |
 | Build Pack | `Dockerfile` |
 | Port exposé | `3000` |
-| Domaine | `https://kernel-kombat-ii.duckdns.org` (HTTPS → le jeu passe tout seul en `wss://`) |
+| Domaine | `https://www.kernel-kombat-ii.duckdns.org` (HTTPS → le jeu passe tout seul en `wss://`) |
 | Healthcheck | chemin `/api/health`, port 3000 |
 | Volume persistant | monté sur **`/data`** (sinon les comptes disparaissent à chaque déploiement) |
 | Instances | **1 seule** (l'état du salon est en mémoire : 2 conteneurs = 2 salons séparés) |
@@ -172,25 +172,26 @@ Un seul conteneur suffit largement (un salon, quelques dizaines de joueurs).
 | `DATA_DIR` | `/data` | oui (déjà dans le Dockerfile) |
 | `SESSION_SECRET` | longue chaîne aléatoire (`openssl rand -hex 32`) | **oui** — sans elle, chaque redéploiement déconnecte tout le monde |
 | `APP_URL` | l'URL publique | non (pas encore utilisée) |
-| `GEMINI_API_KEY` | — | non, inutilisée : à supprimer |
 
-### 4.3 Nom de domaine : `kernel-kombat-ii.duckdns.org`
+### 4.3 Nom de domaine : `www.kernel-kombat-ii.duckdns.org`
 
-Le chemin d'un joueur : `kernel-kombat-ii.duckdns.org` → DuckDNS donne l'IP publique de la box
+Le chemin d'un joueur : `www.kernel-kombat-ii.duckdns.org` → DuckDNS donne l'IP publique de la box
 → la box redirige 80/443 vers la machine Coolify → Traefik → conteneur du jeu (port 3000).
 
 | Vérification | Comment | Attendu |
 |---|---|---|
-| Le nom pointe vers la bonne IP | `nslookup kernel-kombat-ii.duckdns.org` | l'IP publique actuelle de la box (comparer avec ifconfig.me) |
+| Le nom pointe vers la bonne IP | `nslookup www.kernel-kombat-ii.duckdns.org` | l'IP publique actuelle de la box (comparer avec ifconfig.me) |
 | L'IP se met à jour toute seule | le petit programme de mise à jour DuckDNS (cron ou conteneur) tourne sur une machine du réseau | IP DuckDNS = IP publique, même après un redémarrage de la box |
 | Ports ouverts sur la box | redirection **80** et **443** TCP → IP locale de la machine Coolify | le certificat HTTPS peut être obtenu |
-| Certificat HTTPS | dans Coolify, champ Domaine = `https://kernel-kombat-ii.duckdns.org` ; Coolify demande le certificat Let's Encrypt tout seul (il faut le port 80 ouvert) | cadenas dans le navigateur |
+| Certificat HTTPS | dans Coolify, champ Domaine = `https://www.kernel-kombat-ii.duckdns.org` ; Coolify demande le certificat Let's Encrypt tout seul (il faut le port 80 ouvert) | cadenas dans le navigateur |
 | Test depuis l'extérieur | téléphone en 4G/5G (pas en Wi-Fi maison) | le jeu s'ouvre |
 
 À savoir :
+- **Avec `www`** : le 24/12/2026, seule l'adresse en `www.` a un certificat valide. Sans `www`, le navigateur
+  affiche une alerte de sécurité. Pour l'accepter aussi, ajouter les deux domaines dans Coolify.
 - **Depuis la maison**, certaines box ne savent pas « revenir » sur leur propre IP publique
   (NAT loopback) : le site marche en 4G mais pas en Wi-Fi. Solution : le DNS local de la maison
-  répond l'IP locale de la machine Coolify pour `kernel-kombat-ii.duckdns.org`
+  répond l'IP locale de la machine Coolify pour `www.kernel-kombat-ii.duckdns.org`
   (entrée DNS locale / « réécriture DNS »).
 - Le port 3000 n'a **pas** besoin d'être ouvert sur la box : seul Traefik (80/443) est exposé.
 
@@ -211,8 +212,8 @@ Le chemin d'un joueur : `kernel-kombat-ii.duckdns.org` → DuckDNS donne l'IP pu
 
 | Test | Résultat attendu |
 |---|---|
-| Ouvrir `https://kernel-kombat-ii.duckdns.org/` | écran titre du jeu |
-| Ouvrir `https://kernel-kombat-ii.duckdns.org/api/health` | `{"status":"ok","onlinePlayers":0,"matchActive":false}` |
+| Ouvrir `https://www.kernel-kombat-ii.duckdns.org/` | écran titre du jeu |
+| Ouvrir `https://www.kernel-kombat-ii.duckdns.org/api/health` | `{"status":"ok","onlinePlayers":0,"matchActive":false}` |
 | Créer un compte, entrer dans le salon | son personnage apparaît |
 | 2ᵉ navigateur (ou navigation privée), 2ᵉ compte | les deux se voient bouger, le chat marche |
 | Les deux s'assoient | compte à rebours 3-2-1 puis combat |

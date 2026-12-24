@@ -62,7 +62,7 @@ fin normale (1 an) pour éviter qu'un banni efface son passé en recréant un co
 ## 5. Sécurité
 
 - Mots de passe : 8 caractères minimum, hachés avec scrypt + sel (déjà le cas), jamais dans les journaux.
-- Connexion uniquement en **HTTPS** (`kernel-kombat-ii.duckdns.org`, certificat Let's Encrypt via Coolify).
+- Connexion uniquement en **HTTPS** (`www.kernel-kombat-ii.duckdns.org`, certificat Let's Encrypt via Coolify).
 - Limitation des tentatives de connexion par IP **et** par compte (10 échecs → attente de 15 minutes).
 - `SESSION_SECRET` long et secret ; le changer déconnecte tout le monde (à faire en cas de doute).
 - Sauvegarde du volume `/data` : chiffrée si elle sort de la machine, gardée 30 jours.
