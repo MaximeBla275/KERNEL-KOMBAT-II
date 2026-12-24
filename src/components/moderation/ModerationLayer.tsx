@@ -102,7 +102,7 @@ function ModDialog({ title, onClose, children }: { title: string; onClose?: () =
   return <dialog ref={ref} aria-labelledby="moderation-dialog-title"
     onCancel={(event) => { event.preventDefault(); onClose?.(); }}
     // Certains navigateurs ferment au second Échap : une fenêtre obligatoire se rouvre.
-    onClose={() => { if (!onClose && ref.current?.isConnected) ref.current.showModal(); }}
+    onClose={() => { if (!onClose && ref.current?.isConnected && !ref.current.open) ref.current.showModal(); }}
     className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-lg border border-cyan-500/70 bg-[#0b1325] p-4 text-slate-100 shadow-2xl backdrop:bg-black/70">
     <header className="mb-4 flex items-start justify-between gap-3">
       <h2 id="moderation-dialog-title" className="min-w-0 break-words text-lg font-bold text-amber-300">{title}</h2>
