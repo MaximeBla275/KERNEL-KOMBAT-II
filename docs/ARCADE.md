@@ -168,3 +168,38 @@ Il trouve ça très satisfaisant.
 **Linus « Kernel Panic »** (fin commune du boss Linux, montrée aux joueurs Windows après la leur) —
 Les flammes s'éteignent. Linus se relève, essuie ses lunettes et dit : « Bon match. Mais ton code
 est toujours mauvais. » Il tend la main. Cette fois, on la serre.
+
+## 9. État du code (tâche J3)
+
+Jouable depuis Solo rapide → **Mode Arcade**. Logique dans `src/shared/arcadeRun/`, écrans dans
+`src/components/arcadeRun/`. À ne pas confondre avec `src/shared/arcade/`, la borne « Command Arcade ».
+
+### Précisions prises là où ce document ne tranche pas
+
+| Sujet | Règle codée |
+|---|---|
+| Règles du combat | fixes pendant une partie : 99 s, 140 PV pour le joueur, surchauffe après 2 commandes, vitesse × 1. Les réglages du combat libre ne s'appliquent pas |
+| Pack de l'IA | celui de son camp, sans Cisco |
+| « Se trompe 1 fois sur 5 » | une commande entière sur cinq est refusée par le parser |
+| Facile et Difficile | la vitesse agit sur la frappe et sur les pauses |
+| Pause de l'IA | la surchauffe s'ajoute : après 2 commandes sans être touchée, l'IA attend 2,8 s même si sa pause est plus courte |
+| Supervision (combat 4) | sous 40 % de vie et sans bouclier actif ; avec un bouclier, elle attaque |
+| Super du rival | jauge pleine, il joue des commandes de 1-2★ jusqu'à ce qu'un coup 4★ mette K.O. |
+| Attaque spéciale du boss | jauge de super remplie, puis commande 4★ tapée : un super combo normal du moteur. La première part dès l'entrée en phase 2, qui se rejoue à chaque round |
+| Dégâts comptés au score | PV réellement perdus par l'adversaire |
+| Combat perdu | ses dégâts, 4★, supers et rounds gagnés comptent ; les bonus « sans surchauffe » et « sans erreur » exigent la victoire |
+| Match nul | compte comme une défaite |
+| Partie quittée ou page rechargée | gardée sur l'appareil ; le combat ou le bonus interrompu se rejoue depuis son début |
+
+### Écarts et manques
+
+- **Arènes** : la salle Cisco utilise la salle serveurs, le toit du campus utilise la cathédrale de
+  Redmond. L'écran VS et l'arène affichent le nom du décor réellement utilisé. Pas de nuit d'orage.
+- **Linus « Kernel Panic »** : son nom, ses PV, sa phase 2 et son bonus × 1,12 sont là ; il garde les
+  images de Linus, sans la taille ni les flammes.
+- **Fins** : portrait du perso à la place des illustrations, texte fixe, pas de crédits (aucun texte fourni).
+- **Rack Linux** : textes et couleurs du rack changés ; le décor derrière reste celui du rack Windows.
+- **Récompenses (§ 7)** : seules les fins vues et les 10 meilleurs scores sont gardés, sur l'appareil.
+  Titres, pseudo doré, statue, salle des trophées et tableau de la salle d'arcade ne sont pas livrés :
+  ils demandent un compte.
+- **Bornes du monde** : le parcours ne s'y lance pas encore (tâche F2).

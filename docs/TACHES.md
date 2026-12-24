@@ -229,7 +229,7 @@ Format de chaque tâche :
 
 > **Planches RPG 17/12** — 21 PNG par thème, dont six terrains opaques de 48 × 32 tuiles, accessoires transparents et planches manquantes des deux boss. Voir [le dépôt des planches et l’index SHA-256](../assets-src/planches-violettes/2026-12-17/README.md).
 
-### [~] F1 · Menu solo et modes (branche `integration/demo-en-ligne` : accueil 4 entrées + créateur local + solo invité vs IA OK ; mode Arcade pas encore)
+### [~] F1 · Menu solo et modes (branche `integration/demo-en-ligne` : accueil 4 entrées + créateur local + solo invité vs IA OK ; mode Arcade et records locaux codés dans J3, recette en navigateur à faire)
 - **Dépend de** : C5, C6
 - **À faire** : menu SOLO : Arcade (adversaires du camp opposé puis boss Gates), Combat libre,
   Entraînement (mannequin + détail des tokens) ; records locaux.
@@ -346,12 +346,16 @@ Format de chaque tâche :
 - **À faire** : scénario de `TEXTES.md` § 2 (12 étapes, Mannequin, variantes Windows), passable, proposé à la première partie.
 - **Fini quand** : un nouveau joueur va du début à la fin du tuto sans rester bloqué ; « Passer » fonctionne à chaque étape.
 
-### [ ] J3 · Parcours du mode Arcade
+### [~] J3 · Parcours du mode Arcade — branche `tache/J3-mode-arcade` (commits 423a440, 1197909, d44ce67)
 - **Dépend de** : F1
 - **À faire** : `ARCADE.md` : ordre des adversaires par camp, rivaux du même camp, courbe de difficulté,
   niveau bonus, score, continues, récompenses, fins (texte + illustration provisoire).
 - **Fini quand** : test du générateur de parcours pour les 12 persos (7 combats, jamais soi-même,
   rival en 6ᵉ, bon boss) ; une partie complète jouable.
+- **Fait** : 7 combats, bonus, rival, boss en deux phases, 3 niveaux de difficulté, score détaillé, continues,
+  12 fins, reprise et records sur l'appareil. Une partie complète passe en test automatique.
+- **Reste** : recette en navigateur, récompenses liées au compte, illustrations des fins, deux arènes et
+  Linus « Kernel Panic » à dessiner. Détail dans `ARCADE.md` § 9.
 
 ### [ ] J4 · Dialogues des PNJ et panneaux
 - **Dépend de** : E4, J1

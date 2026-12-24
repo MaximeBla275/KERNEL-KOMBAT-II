@@ -111,6 +111,14 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   (protégé par un drapeau, donc sans effet, mais à déplacer au démarrage).
 - [ ] 🟡 `FighterProfile` déclare un `assistId` et des sprites d'assist, sans visuel dédié.
 
+- [ ] 🟠 **Rack bonus libre impossible à finir** (relevé pendant J3) : le chrono affiche 99 s et repart à 99 s à
+  chaque frappe, car `mirrorRules` recopie celui du moteur ; après 140 dégâts, le moteur croit le round fini
+  et refuse les commandes alors qu'il reste des PV au rack. Le rack du mode Arcade n'est pas touché.
+- [ ] 🟡 **La pause solo n'arrête pas le chrono** : `rules.ts` compte le temps réel, donc la durée de la pause est
+  retirée du round à la reprise.
+- [ ] 🟡 **Le renfort F1 affiche -14 sans enlever de PV** hors rack : le coup n'est pas transmis à `rules.ts`.
+- [ ] 🟡 **Le son réglé depuis le solo ne change pas tout de suite** : seul `App.tsx` configure le moteur audio.
+
 ## 4. Graphismes (qualité des sources)
 
 - [ ] 🟠 **Les planches sources sont des JPG générés par IA** : fond bleu-gris à détourer, artefacts
