@@ -20,7 +20,7 @@ de passe et des statistiques de jeu. Moins on garde, moins il y a à protéger.
 | Statistiques (victoires, défaites, commandes, classement) | jeu et classement | `users`, `matches` | idem |
 | Historique des matchs (adversaire, date, score) | historique, classement | `matches` | 1 an, puis résumé anonyme |
 | Messages du chat | affichage en direct | **mémoire seulement** (perdus au redémarrage) | quelques minutes |
-| Extraits de chat joints à un signalement | modération | `moderation_log` | 1 an |
+| Extraits de chat joints à un signalement | modération | `moderation_log` | jusqu'à la décision de la modération, 1 an au plus |
 | Sanctions, signalements et leurs auteurs | modération | `moderation_log` | 1 an ; une sanction en cours reste jusqu'à sa fin |
 | Date de dernière connexion, rôle, date d'acceptation des règles, joueurs ignorés | modération et confort | `users` | tant que le compte existe |
 | Adresse IP | limiter les abus (inscriptions en série, attaques) | mémoire ; journal de sécurité | 7 jours max |

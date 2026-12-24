@@ -55,7 +55,10 @@ Précisions sur ce qui est en place :
 - Un modérateur bannit 30 jours au plus. Il ne peut ni lever ni remplacer une sanction posée par un admin.
 - Un avertissement donné à un joueur absent lui est remis à sa prochaine connexion.
 - Après `/rename`, l'ancien pseudo sert encore à se connecter, mais le chat reste fermé jusqu'au choix
-  d'un nouveau pseudo. L'ancien ne peut plus être pris par personne pendant un an.
+  d'un nouveau pseudo. L'ancien ne peut plus être pris par personne pendant un an, ni comme pseudo, ni comme nom affiché.
+- Un muet ou un joueur renommé ne peut changer ni son nom affiché, ni son titre, ni sa présentation :
+  tous s'affichent chez les autres. Pour tout le monde : 3 changements de nom par 10 minutes et 15
+  enregistrements de fiche par minute.
 - Un muet garde `/help`, `/ignore`, `/unignore` et `/report`.
 
 ## 4. Commandes de modération (tapées dans le chat)
@@ -127,7 +130,9 @@ La liste de mots est un fichier modifiable sans redéployer le code : `DATA_DIR/
 
 Fichier (ou table SQLite) `moderation_log` : date, auteur, cible, action, durée, motif, extrait
 des messages concernés. Conservation **1 an**, puis suppression (voir `DONNEES_PERSONNELLES.md`).
-Les signalements traités sont marqués « classé » ou « sanctionné ».
+Les signalements traités sont marqués « classé » ou « sanctionné », et leurs messages sont alors effacés.
+Un joueur n'a qu'un signalement ouvert par cible, 5 par 10 minutes et 20 par jour. Le journal en garde 500 :
+au-delà, un signalement traité laisse sa place ; si tous sont en attente, les nouveaux sont refusés.
 
 En place : `DATA_DIR/moderation/moderation_log.json`, écrit de façon atomique comme `users.json`. Il
 contient aussi les sanctions en cours, qui survivent donc à un redémarrage et à la purge annuelle.
@@ -155,5 +160,6 @@ Voir `TACHES.md`, bloc I (I1 à I3).
 - Options « Chat : désactivé / amis seulement » et « Masquer les bulles » : ni liste d'amis, ni bulles dans le monde v2.
 - Émotes : le serveur les refuse toutes pour l'instant ; le muet devra les couvrir quand elles existeront.
 - Le texte tapé pendant un combat est montré aux spectateurs sans filtre ; un muet peut toujours combattre.
-- Le salon v1 n'a pas de menu : on y ignore et signale avec `/ignore` et `/report`.
+- Le salon v1 (`?mode=net`) n'a pas de menu : on y ignore et signale avec `/ignore` et `/report`. Un joueur
+  renommé de force ne peut pas y choisir son pseudo : le chat lui dit d'ouvrir le monde, sans `?mode=net`.
 - § 6 : le collage, la frappe inhumaine et les paires arrangées ne sont pas détectés.

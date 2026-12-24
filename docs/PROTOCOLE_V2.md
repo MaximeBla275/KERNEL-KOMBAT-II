@@ -76,7 +76,7 @@ sequenceDiagram
 | `battle:forfeit` | `{}` | combattant | fin du combat, victoire de l'autre |
 | `battle:rematch` | `{ want: boolean }` | combattant, phase RESULT | si les 2 veulent : nouveau compte à rebours |
 | `mod:ignore` | `{ userId, ignore: boolean }` | compte existant, pas soi-même, 1 action `mod:*` / 500 ms | `mod:state` + `mod:notice` |
-| `mod:report` | `{ userId, reason: "insultes" \| "triche" \| "pseudo" \| "spam" \| "autre", details: string }` (≤ 100) | idem ; 5 signalements / 10 min et 20 / jour | `mod:notice` à l'auteur et aux modérateurs connectés |
+| `mod:report` | `{ userId, reason: "insultes" \| "triche" \| "pseudo" \| "spam" \| "autre", details: string }` (≤ 100) | idem ; un seul ouvert par cible, 5 / 10 min et 20 / jour | `mod:notice` à l'auteur et aux modérateurs connectés |
 
 Un `room:chat` qui commence par `/mot` est une **commande** (`MODERATION.md` § 4) : elle n'est jamais
 diffusée et la réponse arrive par `mod:notice`. Un message refusé (muet, lien, spam) suit le même chemin.
