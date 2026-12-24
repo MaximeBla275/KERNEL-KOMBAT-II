@@ -56,8 +56,13 @@ Légende priorité : 🔴 bloquant · 🟠 important · 🟡 confort / propreté
   👉 fermer si pas d'`auth` sous 5 s.
 - [x] 🟠 **Pas de ping/pong (heartbeat)** : un joueur dont le Wi-Fi coupe reste « fantôme » dans le salon
   et peut bloquer une chaise. 👉 ping toutes les 15 s, coupure si pas de pong.
-- [ ] 🟠 **Déconnexion en plein combat = combat annulé immédiatement**, sans résultat.
+- [~] 🟠 **Déconnexion en plein combat = combat annulé immédiatement**, sans résultat.
   👉 délai de grâce (10 s) pour revenir ; sinon victoire par forfait à l'adversaire.
+  Réglé pour les duels à la table v2 (D6) ; le duel réseau v1 annule toujours le combat.
+- [x] 🟠 **Second onglet du même compte (v2)** : l'ancien siège restait occupé et le joueur pouvait
+  apparaître dans deux salles. Réglé avec D6.
+- [ ] 🟡 **Spectateur qui change de salle (v2)** : il reste compté et reçoit encore le combat ; seul son
+  départ du jeu le retire (`table:watch` n'est pas encore envoyé par le client).
 - [x] 🟠 **`saveUsersToDisk()` synchrone à chaque commande valide** (`commandsRun += 1`) : écriture du
   fichier complet plusieurs fois par seconde en combat. 👉 compter en mémoire et sauvegarder
   en fin de match (ou toutes les 30 s).
