@@ -8,6 +8,7 @@ import type { FighterId, ShellPack, StageId } from '../../src/types/game.ts';
 import type { RecentTableMatch, UserProfile } from '../../src/types/multiplayer.ts';
 import { SESSION_SECRET, USERS_FILE } from '../config.ts';
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
+import { normalizeRole, type Role } from '../../src/shared/moderation/roles.ts';
 
 export interface StoredUser extends UserProfile {
   expedition?: import('../http/expedition.ts').ExpeditionRecord;
@@ -22,6 +23,14 @@ export interface StoredUser extends UserProfile {
   sessionVersion?: number;
   /** Date de demande de suppression ; effacement définitif 7 jours plus tard. */
   deletionRequestedAt?: number;
+  // Modération (server/moderation) : jamais dans le profil public, jamais lus depuis le client.
+  role?: Role;
+  lastLoginAt?: number;
+  rulesAcceptedAt?: number;
+  /** Comptes ignorés par ce joueur. */
+  ignored?: string[];
+  /** Ancien pseudo après un renommage forcé, tant que le joueur n'en a pas choisi un autre. */
+  renamedFrom?: string;
 }
 
 export const VALID_AVATARS = new Set<FighterId>([
@@ -71,6 +80,8 @@ function loadUsersFromDisk(): StoredUser[] {
       playerAvatarId: normalizePlayerAvatarId(u.playerAvatarId),
       trainingSystems: normalizeTrainingSystems(u.trainingSystems),
       accountSettings: parseAccountSettings(u.accountSettings),
+      role: normalizeRole(u.role),
+      ignored: Array.isArray(u.ignored) ? u.ignored.filter((id: unknown) => typeof id === 'string') : undefined,
     }));
   } catch {
     // Ne jamais prendre un fichier existant et illisible pour une base vide.

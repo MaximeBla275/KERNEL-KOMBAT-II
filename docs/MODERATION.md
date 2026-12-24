@@ -2,8 +2,8 @@
 
 > Dès qu'il y a des comptes et un chat ouverts sur Internet, il faut pouvoir **calmer, faire taire
 > ou exclure** quelqu'un, et le faire **vite**, depuis le jeu, sans toucher au serveur.
-> Aujourd'hui (v1) : **aucun outil**. Le chat est seulement limité en longueur (140 caractères) et
-> en débit (1 message toutes les 450 ms). Ce document décrit ce qu'il faut construire.
+> **État (24/12/2026)** : les § 1 à 5, 7 et 8 sont en place dans le salon v1 et le monde v2, sauf les
+> points listés au § 10. Le § 6 (anti-triche) ne fait pas partie de ce lot.
 
 ## 1. Les rôles
 
@@ -15,6 +15,16 @@
 
 Le rôle est stocké sur le compte (`role`), jamais envoyé par le client. Le premier admin est
 défini par une variable d'environnement `ADMIN_USERNAMES=pseudo1,pseudo2` (lue au démarrage).
+
+**Ordre à suivre** : 1) créer le compte dans le jeu, 2) ajouter son pseudo à `ADMIN_USERNAMES`,
+3) redémarrer. Le serveur écrit alors « … est admin (compte créé le …) » : vérifier que la date est la bonne.
+
+- Un pseudo listé **sans compte** ne donne aucun droit et reste **réservé** : l'inscription avec ce
+  pseudo est refusée, même avec d'autres majuscules ou séparateurs. Sinon, le premier venu qui le
+  devinerait deviendrait admin.
+- `ADMIN_USERNAMES` est la seule source du rôle admin : retirer un pseudo retire le rôle au
+  redémarrage suivant, et `/role` ne sait nommer que `player` ou `moderator`.
+- Personne ne peut sanctionner quelqu'un de rang égal ou supérieur, ni soi-même.
 
 ## 2. Ce que chaque joueur peut faire seul
 
@@ -38,6 +48,19 @@ défini par une variable d'environnement `ADMIN_USERNAMES=pseudo1,pseudo2` (lue 
 
 Chaque sanction est **enregistrée** (qui, quoi, quand, pourquoi) dans le journal de modération.
 
+Précisions sur ce qui est en place :
+- Muet et bannissement sont vérifiés par le serveur sur les deux protocoles WebSocket. Un banni est
+  aussi refusé par `POST /api/auth/login` (après le mot de passe, pour ne rien révéler aux autres), et
+  son ancien jeton ne donne plus accès à l'API.
+- Un modérateur bannit 30 jours au plus. Il ne peut ni lever ni remplacer une sanction posée par un admin.
+- Un avertissement donné à un joueur absent lui est remis à sa prochaine connexion.
+- Après `/rename`, l'ancien pseudo sert encore à se connecter, mais le chat reste fermé jusqu'au choix
+  d'un nouveau pseudo. L'ancien ne peut plus être pris par personne pendant un an, ni comme pseudo, ni comme nom affiché.
+- Un muet ou un joueur renommé ne peut changer ni son nom affiché, ni son titre, ni sa présentation :
+  tous s'affichent chez les autres. Pour tout le monde : 3 changements de nom par 10 minutes et 15
+  enregistrements de fiche par minute.
+- Un muet garde `/help`, `/ignore`, `/unignore` et `/report`.
+
 ## 4. Commandes de modération (tapées dans le chat)
 
 Thème oblige, la modération se fait **en ligne de commande** dans le chat :
@@ -52,14 +75,18 @@ Thème oblige, la modération se fait **en ligne de commande** dans le chat :
 | `/kick <pseudo> [motif]` | modérateur | `/kick troll42 afk à la table` |
 | `/ban <pseudo> <durée> <motif>` · `/unban <pseudo>` | modérateur (définitif : admin) | `/ban troll42 7d triche` |
 | `/rename <pseudo>` | modérateur | `/rename n4zi_lol` |
-| `/reports` | modérateur | liste des signalements non traités |
+| `/reports` · `/reports <n>` · `/reports <n> classer` | modérateur | liste des signalements non traités, détail avec les messages, classement sans suite |
 | `/whois <pseudo>` | modérateur | date de création, nombre de sanctions, dernière connexion |
 | `/announce <message>` | admin | bandeau pour tout le monde : « Maintenance dans 10 min » |
 | `/role <pseudo> <player\|moderator>` | admin | nommer un modérateur |
-| `/void <matchId>` | admin | annuler un match |
+| `/void <matchId>` | admin | annuler un match — **pas encore disponible** : attend le classement |
 
 Durées : `5m`, `1h`, `24h`, `7d`, `perm`. Une commande refusée répond seulement à son auteur
-(« Commande inconnue ou non autorisée »).
+(« Commande inconnue ou non autorisée ») et n'est jamais diffusée.
+
+`<pseudo>` accepte le pseudo de connexion, le nom affiché (entre guillemets s'il contient une espace)
+ou l'identifiant `usr_…` donné par `/whois`. Si plusieurs comptes répondent au même nom, le serveur
+refuse de deviner et liste les identifiants. `/var/log est plein` n'est pas une commande.
 
 ## 5. Filtres automatiques
 
@@ -75,6 +102,20 @@ Durées : `5m`, `1h`, `24h`, `7d`, `perm`. Une commande refusée répond seuleme
 La liste de mots est un fichier modifiable sans redéployer le code : `DATA_DIR/moderation/words.txt`
 (un mot par ligne), rechargé toutes les 5 minutes.
 
+- Sans ce fichier, une courte liste par défaut s'applique (`server/moderation/defaultWords.ts`).
+  **Présent, il la remplace** : recopier d'abord les mots à garder. Un fichier vide coupe le filtre.
+- `#` en début de ligne : commentaire. `mot` : le mot entier, son pluriel et ses variantes.
+  `*mot*` : aussi à l'intérieur d'un autre mot. Accents, l33t, lettres répétées, points ou espaces
+  entre les lettres sont gérés. « dispute », « technique » ou « retard » ne sont pas touchés.
+- La même liste vaut pour le pseudo, le nom affiché, le titre et la présentation. Un nom affiché ne peut
+  pas non plus reprendre le pseudo d'un autre compte.
+- Liens : `exemple.com`, `exemple[.]com` ou `bit.ly/abc` sont bloqués ; `ls /var/log`, `systemd.service`,
+  `main.py` et une adresse IP seule passent.
+- Spam : premier abus, message ignoré ; second dans la minute, muet 5 minutes. La modération est
+  soumise aux filtres, mais jamais rendue muette automatiquement.
+- Comptes en série : seules les inscriptions réussies comptent. En IPv6, la limite vaut par réseau /64.
+  Le compteur est en mémoire : un redémarrage le remet à zéro.
+
 ## 6. Anti-triche
 
 | Triche possible | Parade |
@@ -89,7 +130,14 @@ La liste de mots est un fichier modifiable sans redéployer le code : `DATA_DIR/
 
 Fichier (ou table SQLite) `moderation_log` : date, auteur, cible, action, durée, motif, extrait
 des messages concernés. Conservation **1 an**, puis suppression (voir `DONNEES_PERSONNELLES.md`).
-Les signalements traités sont marqués « classé » ou « sanctionné ».
+Les signalements traités sont marqués « classé » ou « sanctionné », et leurs messages sont alors effacés.
+Un joueur n'a qu'un signalement ouvert par cible, 5 par 10 minutes et 20 par jour. Le journal en garde 500 :
+au-delà, un signalement traité laisse sa place ; si tous sont en attente, les nouveaux sont refusés.
+
+En place : `DATA_DIR/moderation/moderation_log.json`, écrit de façon atomique comme `users.json`. Il
+contient aussi les sanctions en cours, qui survivent donc à un redémarrage et à la purge annuelle.
+Un journal illisible **arrête le démarrage** sans être modifié : le remplacer par un vide lèverait tous
+les bannissements. Jamais d'adresse IP, de mot de passe ni de jeton dans ce fichier.
 
 ## 8. Règles de conduite (affichées à l'inscription et dans le menu)
 
@@ -105,3 +153,13 @@ Case à cocher obligatoire à l'inscription : « J'ai lu les règles de conduite
 ## 9. Tâches correspondantes
 
 Voir `TACHES.md`, bloc I (I1 à I3).
+
+## 10. Ce qui manque encore
+
+- `/void` et « Annulation d'un match » : il n'y a pas encore de classement.
+- Options « Chat : désactivé / amis seulement » et « Masquer les bulles » : ni liste d'amis, ni bulles dans le monde v2.
+- Émotes : le serveur les refuse toutes pour l'instant ; le muet devra les couvrir quand elles existeront.
+- Le texte tapé pendant un combat est montré aux spectateurs sans filtre ; un muet peut toujours combattre.
+- Le salon v1 (`?mode=net`) n'a pas de menu : on y ignore et signale avec `/ignore` et `/report`. Un joueur
+  renommé de force ne peut pas y choisir son pseudo : le chat lui dit d'ouvrir le monde, sans `?mode=net`.
+- § 6 : le collage, la frappe inhumaine et les paires arrangées ne sont pas détectés.

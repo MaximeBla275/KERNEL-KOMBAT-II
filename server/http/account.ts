@@ -3,6 +3,7 @@ import type { Express, Request, RequestHandler, Response } from 'express';
 import { t } from '../../src/shared/content/i18n.ts';
 import { DELETE_CONFIRMATION } from '../../src/shared/account.ts';
 import { closeWorldSockets } from '../net/worldWs.ts';
+import { banMessage } from '../moderation/service.ts';
 import { clients, forgetChat } from '../net/state.ts';
 import { getWorld } from '../world/world.ts';
 import { consumeRecoveryCode, createRecovery } from '../store/recovery.ts';
@@ -99,6 +100,9 @@ export function registerAccountRoutes(app: Express, { rateLimit, guard, getAuthU
       guard.fail(username, now);
       return res.status(401).json({ error: t('account.bad_recovery') });
     }
+    // Même règle qu'à la connexion ; le code n'est pas consommé.
+    const banned = banMessage(user.id, now);
+    if (banned) return res.status(403).json({ error: banned });
     const restored = user.deletionRequestedAt !== undefined;
     const saved = updateUser(user, {
       recovery, passwordHash: hashPassword(req.body.newPassword),

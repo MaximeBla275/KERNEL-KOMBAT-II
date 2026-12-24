@@ -209,5 +209,6 @@ Chaque perso a : une phrase d'**entrée**, trois phrases de **victoire** (une au
 | `auth.banned` | Compte suspendu jusqu'au {date}. Motif : {motif} |
 | `mod.muted` | Tu es muet jusqu'à {heure}. Motif : {motif} |
 | `mod.warned` | Avertissement de la modération : {message} |
+| `mod.*`, `conduct.*`, autres `auth.*` | réponses des commandes, menu d'un joueur et règles de conduite (`MODERATION.md`) : textes complets dans `fr.json` |
 | `maintenance` | Maintenance dans {n} minutes. Termine ton combat ! |
 | `error.generic` | Oups, kernel panic. Réessaie dans un instant. |

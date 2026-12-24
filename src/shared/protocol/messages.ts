@@ -2,6 +2,8 @@
 // (docs/PROTOCOLE_V2.md § 4-6). Le serveur valide chaque message entrant ici.
 import { z } from 'zod';
 import { PROTOCOL_VERSION } from './version.ts';
+import { ROLES } from '../moderation/roles.ts';
+import { REPORT_DETAILS_MAX, REPORT_REASONS } from '../moderation/reports.ts';
 
 /* ---------- types de base ---------- */
 
@@ -165,6 +167,9 @@ const C2S = {
   'battle:rematch': z.strictObject({ want: z.boolean() }),
   // Lot C : parler à un PNJ (texte adressé volontairement au PNJ uniquement)
   'npc:talk': z.strictObject({ npcId: z.string().min(1).max(32), text: z.string().min(1).max(200) }),
+  // I3 : menu d'un joueur. Les autres actions de modération sont des commandes de room:chat.
+  'mod:ignore': z.strictObject({ userId: UserId, ignore: z.boolean() }),
+  'mod:report': z.strictObject({ userId: UserId, reason: z.enum(REPORT_REASONS), details: z.string().trim().max(REPORT_DETAILS_MAX) }),
 } as const;
 
 /* ---------- § 5 : serveur -> client ---------- */
@@ -212,6 +217,17 @@ const S2C = {
     text: z.string().max(400),
     generated: z.boolean(),
   }),
+  // I1/I3 : messages privés de la modération (une version antérieure du client les ignore)
+  'mod:state': z.strictObject({
+    role: z.enum(ROLES),
+    muted: z.nullable(z.strictObject({ until: z.nullable(z.number().int().min(0)), reason: z.string().max(200) })),
+    ignored: z.array(z.strictObject({ id: UserId, name: z.string() })).max(200),
+    renameRequired: z.boolean(),
+  }),
+  'mod:notice': z.strictObject({
+    kind: z.enum(['info', 'error', 'warning', 'announce', 'report', 'kick', 'ban']),
+    text: z.string().min(1).max(5000),
+  }),
 } as const;
 
 /* ---------- enveloppe ---------- */
@@ -237,6 +253,8 @@ export const ClientMessage = z.discriminatedUnion('t', [
   envelope('battle:forfeit', C2S['battle:forfeit']),
   envelope('battle:rematch', C2S['battle:rematch']),
   envelope('npc:talk', C2S['npc:talk']),
+  envelope('mod:ignore', C2S['mod:ignore']),
+  envelope('mod:report', C2S['mod:report']),
 ]);
 
 export const ServerMessage = z.discriminatedUnion('t', [
@@ -256,6 +274,8 @@ export const ServerMessage = z.discriminatedUnion('t', [
   envelope('battle:event', S2C['battle:event']),
   envelope('battle:end', S2C['battle:end']),
   envelope('npc:say', S2C['npc:say']),
+  envelope('mod:state', S2C['mod:state']),
+  envelope('mod:notice', S2C['mod:notice']),
 ]);
 
 export type ClientMessage = z.infer<typeof ClientMessage>;

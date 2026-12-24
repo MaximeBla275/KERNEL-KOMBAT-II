@@ -18,6 +18,9 @@ import {
 import { getUsers, sanitizeText, toPublicProfile, verifyToken, type StoredUser } from '../store/users.ts';
 import { normalizeDisplayName, normalizePlayerAvatarId } from '../../src/shared/playerAvatars.ts';
 import { getNpcService, npcIsNearby } from '../npc/npcService.ts';
+import { ignoreFromMenu, reportFromMenu } from '../moderation/messages.ts';
+import { banMessage, ignores, moderateChat, viewFor, welcomeUser } from '../moderation/service.ts';
+import { CLOSE_BANNED, registerTransport } from '../moderation/transports.ts';
 
 export const WORLD_ENTRY_ROOM = 'central_hall'; // Root Café
 const MAX_MSG_PER_SEC = 30; // PROTOCOLE_V2.md § 1
@@ -30,6 +33,7 @@ export function refreshWorldUser(user: StoredUser): void {
   const world = getWorld();
   const p = world.getPlayer(user.id);
   if (!p) return;
+  const before = { name: p.user.displayName, avatar: p.user.playerAvatar };
   world.updateUser(user.id, {
     name: user.username,
     displayName: normalizeDisplayName(user.displayName, user.username),
@@ -39,9 +43,10 @@ export function refreshWorldUser(user: StoredUser): void {
     title: user.title,
   });
   broadcastRoom(world, p.roomId, 'room:snapshot', world.snapshot(p.roomId));
+  if (before.name === p.user.displayName && before.avatar === p.user.playerAvatar) return;
   broadcastRoom(world, p.roomId, 'world:notice', {
     text: `${normalizeDisplayName(user.displayName, user.username)} a changé de nom ou d'avatar`,
-  });
+  }, user.id);
 }
 const MAX_VIOLATIONS_10S = 3;
 const DELTA_HZ = 10;
@@ -89,15 +94,33 @@ function sendError(ws: WebSocket, code: 'AUTH' | 'PROTOCOL' | 'RATE' | 'INVALID'
   send(ws, 'error', { code, msg, ...(s !== undefined ? { s } : {}) });
 }
 
-/** Diffuse à tous les clients v2 dont le joueur est dans la salle. */
-function broadcastRoom(world: World, roomId: string, t: string, d: unknown): void {
+/** Diffuse à tous les clients v2 dont le joueur est dans la salle, sauf à ceux qui ignorent `authorId`. */
+function broadcastRoom(world: World, roomId: string, t: string, d: unknown, authorId?: string): void {
   const payload = JSON.stringify({ t, d });
   for (const [ws, session] of sessions) {
     if (ws.readyState !== ws.OPEN) continue;
     const p = world.getPlayer(session.userId);
-    if (p && p.roomId === roomId) ws.send(payload);
+    if (!p || p.roomId !== roomId) continue;
+    if (authorId !== undefined && ignores(session.userId, authorId)) continue;
+    const view = viewFor(session.userId, t, d); // sans les messages des joueurs ignorés
+    if (view !== undefined) ws.send(view === d ? payload : JSON.stringify({ t, d: view }));
   }
 }
+
+registerTransport('v2', {
+  sockets: () => [...sessions].map(([ws, session]) => [ws, session.userId] as const),
+  notice: (ws, notice) => send(ws, 'mod:notice', notice),
+  state: (ws, state) => send(ws, 'mod:state', state),
+  history(userId) {
+    const world = getWorld();
+    const roomId = world.getPlayer(userId)?.roomId;
+    return roomId === undefined ? null : {
+      room: roomId,
+      messages: (world.chatLog.get(roomId) ?? []).map((m) => ({ at: m.timestamp, userId: m.userId, username: m.username, text: m.text })),
+    };
+  },
+  renamed: refreshWorldUser,
+});
 
 function checkRate(session: V2Session, now: number): 'ok' | 'rate' | 'kick' {
   session.stamps = session.stamps.filter((t) => now - t < 1000);
@@ -149,6 +172,13 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
       ws.close(4001, 'auth');
       return true;
     }
+    const banned = banMessage(user.id, now);
+    if (banned) {
+      send(ws, 'mod:notice', { kind: 'ban', text: banned });
+      sendError(ws, 'AUTH', banned.slice(0, 200));
+      ws.close(CLOSE_BANNED, 'ban');
+      return true;
+    }
     // dédoublonne : une autre socket v2 du même user est fermée
     for (const [otherWs, other] of sessions) {
       if (other.userId === user.id && otherWs !== ws) {
@@ -183,13 +213,14 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
       roomId: player.roomId,
       battle: getTables().battleStateFor(user.id), // reprise d'un combat en cours (resume)
     });
-    send(ws, 'room:snapshot', world.snapshot(player.roomId));
+    send(ws, 'room:snapshot', viewFor(user.id, 'room:snapshot', world.snapshot(player.roomId)));
+    welcomeUser(user, now);
     getTables().sendPauseTo(user.id); // adversaire coupé : délai restant pour ce nouvel onglet
     if (resumed) return true; // jamais parti de la salle : rien à annoncer
     broadcastRoom(world, player.roomId, 'room:enter', world.snapshot(player.roomId).players.find((p) => p.id === user.id));
     broadcastRoom(world, player.roomId, 'world:notice', {
       text: `${normalizeDisplayName(user.displayName, user.username)} a rejoint la salle`,
-    });
+    }, user.id);
     return true;
   }
 
@@ -230,7 +261,7 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
       // quitte l'ancienne salle, snapshot de la nouvelle
       broadcastRoom(world, r.from!, 'room:leave', { id: session.userId });
       const p = world.getPlayer(session.userId);
-      send(ws, 'room:snapshot', world.snapshot(r.to!));
+      send(ws, 'room:snapshot', viewFor(session.userId, 'room:snapshot', world.snapshot(r.to!)));
       if (p) {
         broadcastRoom(world, r.to!, 'room:enter', world.snapshot(r.to!).players.find((pl) => pl.id === session.userId));
       }
@@ -238,9 +269,9 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
     }
     case 'room:chat': {
       const d = msg.d as { text: string };
-      const text = sanitizeText(d.text, 140);
+      const raw = sanitizeText(d.text, 140);
       const p = world.getPlayer(session.userId);
-      if (!text || !p) return true;
+      if (!raw || !p) return true;
       // limite 2 msg/s
       session.chatStamps = (session.chatStamps ?? []).filter((t) => now - t < 1000);
       if (session.chatStamps.length >= 2) {
@@ -248,6 +279,8 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
         return true;
       }
       session.chatStamps.push(now);
+      const text = moderateChat(session.userId, raw, now); // commande, muet, filtres
+      if (text === null) return true;
       const entry = {
         id: `c-${now}-${Math.random().toString(36).slice(2, 8)}`,
         userId: session.userId,
@@ -359,6 +392,14 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
         });
       return true;
     }
+    case 'mod:ignore': {
+      ignoreFromMenu(session.userId, msg.d as Parameters<typeof ignoreFromMenu>[1], now);
+      return true;
+    }
+    case 'mod:report': {
+      reportFromMenu(session.userId, msg.d as Parameters<typeof reportFromMenu>[1], now);
+      return true;
+    }
     default:
       sendError(ws, 'DENIED', `Message non géré dans cette démo: ${msg.t}`, msg.s);
       return true;
@@ -374,7 +415,7 @@ function removeFromWorld(world: World, userId: string): void {
     broadcastRoom(world, removed.roomId, 'room:leave', { id: userId });
     broadcastRoom(world, removed.roomId, 'world:notice', {
       text: `${leaving?.user.displayName ?? 'Un joueur'} s'est déconnecté de la salle`,
-    });
+    }, userId);
   }
 }
 

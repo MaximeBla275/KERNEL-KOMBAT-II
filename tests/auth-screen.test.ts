@@ -15,7 +15,10 @@ it.each([
   expect(html).toContain('for="account-username"');
   expect(html).toContain('for="account-password"');
   expect(html).toContain(`autoComplete="${autocomplete}"`);
-  expect(html.match(/<input\b/g)).toHaveLength(mode === 'register' ? 3 : 2);
+  expect(html.match(/<input\b/g)).toHaveLength(mode === 'register' ? 4 : 2);
+  // Règles de conduite et case obligatoire, à l'inscription seulement
+  expect(/<input[^>]*type="checkbox"[^>]*required/.test(html)).toBe(mode === 'register');
+  expect(html.includes('Règles de conduite')).toBe(mode === 'register');
   expect(html.includes('Choisir un avatar de salon')).toBe(mode === 'register');
   expect(html.includes('account-display-name')).toBe(mode === 'register');
   expect(html).not.toMatch(/CRÉER MON COMBATTANT|Camp &amp; Avatar|Pack Turbo/);

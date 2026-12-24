@@ -18,6 +18,7 @@ const { DELETED_OPPONENT, DELETION_GRACE_MS, purgeDeletedAccounts, withoutExpire
 const { consumeRecoveryCode, createRecovery, normalizeRecoveryCode } = await import('../server/store/recovery.ts');
 const { LOCK_MS, LoginGuard, MAX_FAILURES } = await import('../server/http/loginGuard.ts');
 const { DELETE_CONFIRMATION } = await import('../src/shared/account.ts');
+const { updateJournal } = await import('../server/moderation/store.ts');
 const { getWorld } = await import('../server/world/world.ts');
 const { PROTOCOL_VERSION } = await import('../src/shared/protocol/version.ts');
 
@@ -32,6 +33,7 @@ beforeAll(() => initUsers());
 // Un serveur neuf par test : les limites de débit par IP et par compte repartent de zéro.
 beforeEach(async () => {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json());
   registerAuthRoutes(app);
   server = http.createServer(app);
@@ -50,17 +52,19 @@ afterAll(() => {
   }
 });
 
-async function call(method: string, url: string, body?: unknown, token?: string) {
+async function call(method: string, url: string, body?: unknown, token?: string, ip?: string) {
   const response = await fetch(`http://${base}${url}`, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(ip ? { 'X-Forwarded-For': ip } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { status: response.status, body: await response.json() };
 }
 
+// Une adresse par compte : la modération limite les inscriptions en série depuis la même.
+let address = 0;
 async function register(username: string) {
-  const { status, body } = await call('POST', '/api/auth/register', { username, password });
+  const { status, body } = await call('POST', '/api/auth/register', { username, password, rulesAccepted: true }, undefined, `10.0.0.${++address}`);
   expect(status).toBe(201);
   return body as { token: string; user: { id: string }; recoveryCodes: string[] };
 }
@@ -263,5 +267,19 @@ describe('mon compte', () => {
     const [unsure] = withoutExpiredAccounts([gone, witness, namesake], DELETION_GRACE_MS);
     expect(unsure.recentTableMatches![3].opponent).toBe('Le Parti');
     expect(kept.recentTableMatches![0]).toMatchObject({ outcome: 'win', roundsFor: 2 });
+  });
+});
+
+describe('avec la modération', () => {
+  it('un banni ne revient ni par mot de passe ni par code de secours, et garde son code', async () => {
+    const { token, user, recoveryCodes } = await register('Banni');
+    updateJournal(Date.now(), (journal) => {
+      journal.players[user.id] = { ban: { at: Date.now(), until: Date.now() + 60_000, reason: 'test', byName: 'Modo', byRole: 'moderator' } };
+    });
+    const recover = () => call('POST', '/api/auth/recover', { username: 'Banni', code: recoveryCodes[0], newPassword: 'nouveau-secret' });
+    expect((await login('Banni')).status).toBe(403);
+    expect((await recover()).status).toBe(403);
+    expect((await call('GET', '/api/account/export', undefined, token)).status).toBe(401);
+    expect(getUsers().find((u) => u.id === user.id)!.recovery!.hashes).toHaveLength(8);
   });
 });

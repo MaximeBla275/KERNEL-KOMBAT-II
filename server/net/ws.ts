@@ -37,6 +37,9 @@ import {
   verifyToken,
 } from '../store/users.ts';
 import type { ChatMessage, LobbyPlayer } from '../../src/types/multiplayer.ts';
+import { banMessage, moderateChat, welcomeUser } from '../moderation/service.ts';
+import { CLOSE_BANNED } from '../moderation/transports.ts';
+import '../moderation/lobbyTransport.ts';
 
 export function attachWebSocketServer(server: http.Server): void {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
@@ -94,6 +97,13 @@ export function attachWebSocketServer(server: http.Server): void {
           return;
         }
 
+        const banned = banMessage(user.id, Date.now());
+        if (banned) {
+          ws.send(JSON.stringify({ event: 'auth:error', data: { error: banned } }));
+          ws.close(CLOSE_BANNED, 'ban');
+          return;
+        }
+
         // Kick duplicate socket for same user if any
         for (const [otherWs, info] of clients.entries()) {
           if (info.userId === user.id && otherWs !== ws) {
@@ -130,6 +140,7 @@ export function attachWebSocketServer(server: http.Server): void {
         ws.send(JSON.stringify({ event: 'auth:ok', data: { user: toPublicProfile(user) } }));
         pushSystemChat(`${user.username} a rejoint le salon !`);
         broadcast('lobby:snapshot', getLobbySnapshot());
+        welcomeUser(user, Date.now());
         return;
       }
 
@@ -164,7 +175,8 @@ export function attachWebSocketServer(server: http.Server): void {
           const now = Date.now();
           if (now - client.lastChatAt < 450) return;
           client.lastChatAt = now;
-          const text = sanitizeText(msg.data?.text, 140);
+          const raw = sanitizeText(msg.data?.text, 140);
+          const text = raw && moderateChat(player.id, raw, now); // commande, muet, filtres
           if (!text) return;
 
           const chatMsg: ChatMessage = {

@@ -1,6 +1,7 @@
 // État partagé du salon v1 : connexions, joueurs, chat, sièges.
 import { WebSocket } from 'ws';
 import type { ChatMessage, LobbyPlayer } from '../../src/types/multiplayer.ts';
+import { viewFor } from '../moderation/service.ts';
 
 export const ROOM_W = 640;
 export const ROOM_H = 400;
@@ -50,10 +51,10 @@ export function getChatHistory(): ChatMessage[] {
 
 export function broadcast(event: string, data: unknown) {
   const payload = JSON.stringify({ event, data });
-  for (const ws of clients.keys()) {
-    if (ws.readyState === WebSocket.OPEN) {
-      ws.send(payload);
-    }
+  for (const [ws, client] of clients) {
+    if (ws.readyState !== WebSocket.OPEN) continue;
+    const view = viewFor(client.userId, event, data); // sans les messages des joueurs ignorés
+    if (view !== undefined) ws.send(view === data ? payload : JSON.stringify({ event, data: view }));
   }
 }
 

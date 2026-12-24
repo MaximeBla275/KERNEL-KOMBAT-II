@@ -28,7 +28,8 @@ export function NpcDialog({ name, messages, onSend, onClose }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Escape') {
+      // Une fenêtre modale ouverte par-dessus reçoit Échap avant ce dialogue.
+      if (e.code === 'Escape' && !document.querySelector('dialog[open]')) {
         e.preventDefault();
         e.stopPropagation();
         onClose();

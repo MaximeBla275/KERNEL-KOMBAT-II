@@ -14,6 +14,9 @@ if (IS_PROD && !process.env.SESSION_SECRET) {
 // Hors production : secret éphémère en mémoire (développement local uniquement).
 export const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
+// Pseudos des comptes admin, séparés par des virgules. Le compte doit déjà exister (server/moderation/roles.ts).
+export const ADMIN_USERNAMES = (process.env.ADMIN_USERNAMES ?? '').split(',').map((name) => name.trim()).filter(Boolean);
+
 // Persistent data store (volume Coolify) with strict path confinement
 export const DATA_DIR = path.resolve(process.cwd(), process.env.DATA_DIR || 'data');
 export const USERS_FILE = path.resolve(DATA_DIR, 'users.json');
