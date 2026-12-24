@@ -75,6 +75,11 @@ sequenceDiagram
 | `battle:exec` | `{ text: string }` (≤ 160) | combattant, phase FIGHT | `battle:event` + `battle:state` |
 | `battle:forfeit` | `{}` | combattant | fin du combat, victoire de l'autre |
 | `battle:rematch` | `{ want: boolean }` | combattant, phase RESULT | si les 2 veulent : nouveau compte à rebours |
+| `mod:ignore` | `{ userId, ignore: boolean }` | compte existant, pas soi-même, 1 action `mod:*` / 500 ms | `mod:state` + `mod:notice` |
+| `mod:report` | `{ userId, reason: "insultes" \| "triche" \| "pseudo" \| "spam" \| "autre", details: string }` (≤ 100) | idem ; 5 signalements / 10 min et 20 / jour | `mod:notice` à l'auteur et aux modérateurs connectés |
+
+Un `room:chat` qui commence par `/mot` est une **commande** (`MODERATION.md` § 4) : elle n'est jamais
+diffusée et la réponse arrive par `mod:notice`. Un message refusé (muet, lien, spam) suit le même chemin.
 
 ⚠ Plus de `typingDurationMs` envoyé par le client : le serveur mesure lui-même entre le premier
 `battle:type` non vide et `battle:exec`.
@@ -94,10 +99,17 @@ sequenceDiagram
 | `room:emote` | `{ id, emote }` | la salle |
 | `table:update` | `TableView` | la salle |
 | `world:notice` | `{ text }` (ex. « Arch a gagné à la table Linux 1 ») | tout le monde |
+| `mod:state` | `{ role, muted: { until: number \| null, reason } \| null, ignored: { id, name }[], renameRequired: boolean }` ; `until: null` = définitif | le joueur, après `welcome` puis à chaque changement |
+| `mod:notice` | `{ kind: "info" \| "error" \| "warning" \| "announce" \| "report" \| "kick" \| "ban", text }` | le joueur ; `report` aux modérateurs, `announce` à tout le monde |
 | `battle:start` | `BattleState` | combattants + spectateurs de la table |
 | `battle:state` | `BattleState` | combattants + spectateurs |
 | `battle:event` | `BattleEvent` | combattants + spectateurs |
 | `battle:end` | `{ battleId, winner: Side \| 0, reason: "KO" \| "TIME" \| "FORFEIT" \| "DISCONNECT", stats }` | combattants + spectateurs |
+
+Les `room:chat` d'un joueur ignoré ne sont pas envoyés, et ses messages sont retirés de `room:snapshot`.
+
+Fermetures sans reconnexion automatique : `4004` compte banni (précédé de `mod:notice`, et de `error AUTH`
+si le refus a lieu au `hello`), `4005` expulsé par la modération (retour possible en rechargeant).
 
 ## 6. Types de données
 
@@ -161,6 +173,8 @@ et l'utilise pour afficher `overheatUntil`, `graceUntil` et le chrono sans déri
 | Redémarrage du serveur | tout le monde reconnecte, retour au hall, combats perdus (prévenir par `world:notice` avant un déploiement) |
 
 ## 9. Version
+
+Les messages `mod:*` sont des ajouts compatibles : un client antérieur les ignore, la version reste 2.
 
 `protocol: 2` dans `hello`. Toute modification **incompatible** du protocole = +1, et le serveur
 refuse les clients d'une autre version avec `error PROTOCOL` (le client affiche « Nouvelle version :

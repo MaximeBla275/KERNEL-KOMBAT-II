@@ -293,7 +293,7 @@ Format de chaque tâche :
 
 ## Bloc I — Comptes, modération, données personnelles
 
-### [ ] I1 · Rôles et commandes de modération
+### [x] I1 · Rôles et commandes de modération — branche `tache/I1-I3-moderation` : rôles, `ADMIN_USERNAMES`, commandes, journal, sanctions sur v1, v2 et connexion HTTP. **Reste** `/void`, qui attend le classement.
 - **Dépend de** : D4 (fonctionne aussi sur la v1 si fait avant : l'adapter ensuite)
 - **Fichiers** : `server/moderation/*`, `src/shared/protocol/messages.ts`
 - **À faire** : champ `role` (player / moderator / admin), `ADMIN_USERNAMES` ; commandes du chat de
@@ -302,13 +302,13 @@ Format de chaque tâche :
 - **Fini quand** : tests : un joueur ne peut pas utiliser une commande de modérateur ; un muet ne peut
   plus écrire ; un banni est refusé à la connexion avec motif et date.
 
-### [ ] I2 · Filtres automatiques et anti-spam
+### [x] I2 · Filtres automatiques et anti-spam — branche `tache/I1-I3-moderation` : règles pures dans `src/shared/moderation/`, liste `words.txt`, limite d'inscriptions (`tests/moderation-filters.test.ts`, `tests/moderation.test.ts`).
 - **Dépend de** : I1
 - **À faire** : liste de mots `DATA_DIR/moderation/words.txt` rechargée toutes les 5 min, variantes l33t,
   filtrage des pseudos et messages, liens bloqués, spam → muet 5 min, limite d'inscriptions par IP.
 - **Fini quand** : tests sur une liste d'exemples (insulte, variante l33t, lien, spam, faux positifs à éviter).
 
-### [ ] I3 · Ignorer / signaler côté client + règles de conduite
+### [~] I3 · Ignorer / signaler côté client + règles de conduite — branche `tache/I1-I3-moderation` : menu d'un joueur, bandeaux, règles et case obligatoire, scénario à deux clients testé par WebSocket. **Reste** la recette à deux navigateurs et les options de chat (désactivé / amis / bulles).
 - **Dépend de** : I1, E4
 - **À faire** : menu contextuel sur un joueur (Ignorer, Signaler), options de chat, écran des règles
   à l'inscription (case obligatoire), bandeaux muet / avertissement / annonce.
