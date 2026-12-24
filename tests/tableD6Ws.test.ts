@@ -18,6 +18,7 @@ const { attachWebSocketServer } = await import('../server/net/ws.ts');
 const { resetWorldStateForTests } = await import('../server/net/worldWs.ts');
 const { getWorld } = await import('../server/world/world.ts');
 const { WorldSocket } = await import('../src/client/net/socket.ts');
+const { captureBattleEnd, createForfeit } = await import('../src/components/world/tableBattleV2.ts');
 
 const ROOM = 'linux_lab'; // pas la salle d'entrée : le retour doit y replacer le joueur
 const TABLE = 'linux_lab:1';
@@ -167,6 +168,36 @@ describe('D6 — reconnexion en plein duel (/ws)', () => {
     const back = await new Tab(a.user).open();
     expect(back.welcome).toEqual({ roomId: 'central_hall', battle: null });
     expect(back.sock.players.get(a.user.id)!.seat).toBeNull();
+  }, 40_000);
+
+  it('un combattant qui regardait la table n’est plus compté comme spectateur après son retrait', async () => {
+    const { a, b } = await startDuel(400);
+    a.sock.sendWatch(TABLE, true);
+    await until(() => b.sock.tables.get(TABLE)!.spectators === 1, 'A compté comme spectateur');
+    a.sock.close();
+    await until(() => b.left.includes(a.user.id), 'A retiré de la salle');
+    expect(b.sock.tables.get(TABLE)).toMatchObject({ phase: 'RESULT', spectators: 0 });
+  }, 40_000);
+
+  it('abandon pendant sa propre coupure : le forfait part au retour, sans rouvrir l’arène', async () => {
+    const { a, b } = await startDuel();
+    let sock = a.sock;
+    const forfeit = createForfeit(() => sock.sendBattleForfeit());
+    sock.close();
+    await until(() => b.last.phase === 'PAUSED', 'pause');
+    forfeit.leave(a.last); // hors ligne : ce premier envoi est perdu
+    const back = new Tab(a.user);
+    sock = back.sock;
+    await back.open();
+    expect(back.welcome!.battle).not.toBeNull();
+    expect(forfeit.resume(back.welcome!.battle)).toBeNull();
+    await until(() => b.ends.length && back.ends.length, 'fin du combat');
+    expect(b.ends).toMatchObject([{ winner: 2, reason: 'FORFEIT' }]);
+    expect(back.states.length).toBeGreaterThan(0);
+    expect(back.states.every((s) => forfeit.isLeft(s))).toBe(true); // aucun état ne rouvre l'arène
+    // le résultat garde les noms, et le duel suivant s'ouvre normalement
+    expect(captureBattleEnd(back.ends[0], forfeit.end())).toMatchObject({ p1Name: 'AliceD6', p2Name: 'BobD6' });
+    expect(forfeit.isLeft(a.last)).toBe(false);
   }, 40_000);
 
   it('les deux coupés : combat annulé, ni statistique ni historique', async () => {

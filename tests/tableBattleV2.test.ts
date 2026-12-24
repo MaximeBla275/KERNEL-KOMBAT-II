@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { TableBattleScreenV2 } from '../src/components/world/TableBattleScreenV2.tsx';
-import { pauseNotice, v2BattleToNet, v2EventToNet, v2FighterToNet, captureBattleEnd, type V2Battle, type V2Event } from '../src/components/world/tableBattleV2.ts';
+import { createForfeit, pauseNotice, v2BattleToNet, v2EventToNet, v2FighterToNet, captureBattleEnd, type V2Battle, type V2Event } from '../src/components/world/tableBattleV2.ts';
 import { parseServerMessage } from '../src/shared/protocol/messages.ts';
 import { t } from '../src/shared/content/i18n.ts';
 
@@ -98,6 +98,23 @@ describe('adaptateur v2 -> v1 (tableBattleV2)', () => {
     const net = v2BattleToNet({ ...b, p1: { ...b.p1, rounds: 1 } }, { spectatorCount: 0, serverOffsetMs: 0 });
     expect(net.phase).toBe('PAUSED');
     expect(net.winnerSide).toBeUndefined();
+  });
+
+  it('createForfeit : seul le duel abandonné est refermé, un autre s’ouvre et l’oublie', () => {
+    let sent = 0;
+    const forfeit = createForfeit(() => { sent++; });
+    const left = v2Battle();
+    const other = v2Battle({ battleId: 'b_1765800000001_b2e4' });
+    expect(forfeit.resume(left)).toBe(left); // rien d'abandonné : reprise normale
+    forfeit.leave(left);
+    expect(sent).toBe(1);
+    expect(forfeit.isLeft(other)).toBe(false);
+    expect(forfeit.resume(other)).toBe(other);
+    expect(forfeit.isLeft(left)).toBe(false);
+    forfeit.leave(left);
+    expect(forfeit.resume(null)).toBeNull(); // déjà terminé côté serveur : aucun forfait en trop
+    expect(sent).toBe(2);
+    expect(forfeit.end()).toBeNull();
   });
 
   it('pauseNotice : nom du joueur coupé et secondes restantes, seulement pendant la pause', () => {

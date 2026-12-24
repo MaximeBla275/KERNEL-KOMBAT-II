@@ -77,8 +77,12 @@ export interface BattleFighterInit {
   shell: ShellPack;
 }
 
+function stripControl(text: string): string {
+  return text.replace(/[\x00-\x1F\x7F]/g, '');
+}
+
 function sanitize(text: string, maxLen: number): string {
-  return text.replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, maxLen);
+  return stripControl(text).trim().slice(0, maxLen);
 }
 
 function makeFighter(init: BattleFighterInit, baseHp: number): BattleFighterState {
@@ -139,7 +143,8 @@ export function applyTyping(state: BattleState, side: Side, text: string, now: n
   const actor = state[side];
   const defender = state[other(side)];
   const clean = sanitize(text, BATTLE.MAX_TYPING_LEN);
-  actor.prompt = clean;
+  // les espaces restent dans la saisie affichée et restaurée ; l'analyse ne lit que `clean`
+  actor.prompt = stripControl(text).slice(0, BATTLE.MAX_TYPING_LEN);
 
   const prev = previewCommand(clean, actor.fighterId, actor.shell);
   const validToks = prev?.valid ? prev.tokens.filter((t) => t.points > 0).length : 0;

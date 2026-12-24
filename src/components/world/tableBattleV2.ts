@@ -78,6 +78,37 @@ export function pauseNotice(
   return { pseudo: absent.name, n: Math.max(0, Math.ceil((graceUntil - serverNow) / 1000)) };
 }
 
+/**
+ * Abandon d'un duel. Hors ligne, `send` se perd : on retient le duel quitté pour renvoyer le
+ * forfait au retour, sans rouvrir l'arène, jusqu'à son battle:end.
+ */
+export function createForfeit(send: () => void) {
+  let left: V2Battle | null = null;
+  const isLeft = (b: V2Battle | null) => b !== null && b.battleId === left?.battleId;
+  return {
+    isLeft,
+    leave(battle: V2Battle): void {
+      left = battle;
+      send();
+    },
+    /** Combat reçu dans welcome -> combat à afficher (null si c'est le duel abandonné). */
+    resume(battle: V2Battle | null): V2Battle | null {
+      if (isLeft(battle)) {
+        send();
+        return null;
+      }
+      left = null;
+      return battle;
+    },
+    /** battle:end : rend le duel abandonné (noms du résultat) et l'oublie. */
+    end(): V2Battle | null {
+      const battle = left;
+      left = null;
+      return battle;
+    },
+  };
+}
+
 /** battle:end + noms/identifiants capturés AVANT de vider le combat actif (sinon perdus). */
 export interface CapturedBattleEnd {
   battleId: string;

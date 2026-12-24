@@ -367,6 +367,7 @@ export function handleV2Message(ws: WebSocket, raw: string): boolean {
 
 /** Retire un joueur du monde et prévient sa salle. */
 function removeFromWorld(world: World, userId: string): void {
+  getTables().dropSpectator(userId);
   const leaving = world.getPlayer(userId);
   const removed = world.removePlayer(userId);
   if (removed) {
@@ -390,7 +391,6 @@ export function handleV2Close(ws: WebSocket): boolean {
   const seatTableId = leaving?.seat?.tableId ?? null;
   if (leaving?.seat) world.standPlayer(session.userId);
   if (seatTableId) getTables().afterSeatChange(session.userId, seatTableId, Date.now());
-  getTables().dropSpectator(session.userId);
   removeFromWorld(world, session.userId);
   return true;
 }

@@ -20,7 +20,7 @@ import { worldAvatarFrame } from '../../shared/spritesManifest.ts';
 import { playerAvatarSheet } from '../../shared/playerAvatars.ts';
 import type { UserProfile } from '../../types/multiplayer.ts';
 import { TableBattleScreenV2 } from './TableBattleScreenV2.tsx';
-import { captureBattleEnd } from './tableBattleV2.ts';
+import { captureBattleEnd, createForfeit } from './tableBattleV2.ts';
 import { t as text } from '../../shared/content/i18n.ts';
 import { NpcDialog, type NpcDialogMessage } from './NpcDialog.tsx';
 import { FoodPanel } from './FoodPanel';
@@ -174,6 +174,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
   resultRef.current = result;
 
   const sockRef = useRef<WorldSocket | null>(null);
+  const [forfeit] = useState(() => createForfeit(() => sockRef.current?.sendBattleForfeit()));
   const mapsRef = useRef<Map<string, LoadedMap>>(new Map());
   const sheetsRef = useRef<Map<string, { manifest: import('../../shared/spritesManifest.ts').SpriteManifest; image: HTMLImageElement }>>(new Map());
   const empriseRef = useRef<EmpriseMap>(empriseCache);
@@ -258,8 +259,9 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
         serverOffsetRef.current = serverTime - Date.now();
         setOffline(false);
         setGraceUntil(null); // redonné juste après si l'adversaire est encore attendu
-        setBattle(welcomeBattle); // le serveur décide si un combat existe encore
-        if (welcomeBattle) { setHuntPoint(null); setPanel(null); }
+        const resumed = forfeit.resume(welcomeBattle); // abandonné pendant la coupure : forfait renvoyé
+        setBattle(resumed); // le serveur décide si un combat existe encore
+        if (resumed) { setHuntPoint(null); setPanel(null); }
         loadMap(roomId).then((lm) => { if (lm) setRoomName(lm.map.displayName || roomId); setTick((t) => t + 1); });
       },
       onSnapshot: (roomId, players, chatLog) => {
@@ -337,10 +339,10 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
       // D5/E5 : tables + combat v2
       onTableUpdate: () => { versionRef.current++; setTick((t) => t + 1); },
       onBattleStart: (b) => { setHuntPoint(null); setPanel(null); setResult(null); setMyRematch(false); setBattle(b); },
-      onBattleState: (b) => setBattle(b),
+      onBattleState: (b) => { if (!forfeit.isLeft(b)) setBattle(b); },
       onBattleEvent: (e) => { if (e.k === 'disconnect') setGraceUntil(e.graceUntil); setLastEvent(e); setEventSeq((n) => n + 1); },
       // D5 finitions : on capture noms des 2 joueurs + id de table AVANT de vider le combat
-      onBattleEnd: (d) => { setResult(captureBattleEnd(d, battleRef.current)); setBattle(null); },
+      onBattleEnd: (d) => { setResult(captureBattleEnd(d, forfeit.end() ?? battleRef.current)); setBattle(null); },
       onNpcSay: (npcId, text, generated) => {
         // Lot C : réponse du PNJ -> append dans le dialogue ouvert (nom en-tête)
         setNpcMessages((prev) => [...prev, { from: npcId.charAt(0).toUpperCase() + npcId.slice(1), text, generated }]);
@@ -1024,7 +1026,7 @@ export function WorldView({ token, user, onLogout, onOpenSheet, onOpenAdventure,
           onExecute={(text) => sockRef.current?.sendBattleExec(text)}
           onLeave={() => {
             const mySide = battle.p1.userId === user.id ? 1 : battle.p2.userId === user.id ? 2 : 0;
-            if (mySide) sockRef.current?.sendBattleForfeit(); // abandon = défaite
+            if (mySide) forfeit.leave(battle); // abandon = défaite
             setBattle(null);
           }}
         />
